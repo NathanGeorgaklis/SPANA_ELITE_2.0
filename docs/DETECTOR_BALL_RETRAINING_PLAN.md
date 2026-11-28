@@ -14,7 +14,7 @@ What the ball work measured (`records/ball_score_dev_2026-11-23`, `ball_path_v1_
 | Every miss examined is the detector not firing | FRESH_03: 55 of 55 missed frames had no sighting on the ball |
 | The detector is weakest on small balls | detector v1, ball recall by short side: 0-8 px 1/5; 8-12 px 0.81 (valid), 0.62 (DEV bench); 12-16 px 0.96 / 0.88 |
 | Showing it the ball larger (tiling) helps where it already works, and makes it call other things a ball | tiled: FRESH_05 / 07 / 03 +0.02 to +0.06 coverage, 0 new wrong; FRESH_02 42 of 62 SEEN wrong, FRESH_08 17 of 83 |
-| Those false objects are steady, ball-sized and not a tiling bug | one piece of equipment (cone-like) across almost all of FRESH_02, one background object on FRESH_08; all from single tile passes; none in the untiled detections |
+| Those false objects are steady, ball-sized and not a tiling bug | one player's jersey (first recorded as a piece of equipment; corrected by Nathan 2026-11-29) across almost all of FRESH_02, one background object on FRESH_08; all from single tile passes; none in the untiled detections |
 | The untiled detector also fires on body parts, briefly | jersey, shorts, boot, glove on FRESH_02 / 07 / 08 (`records/ball_player_aware_2026-11-23`) |
 | No tracker or path rule separates a steady look-alike from the ball | accepted false objects lasted 0.6-2.8 s at density 0.63-0.97; the real ball's stretches: median 1.3-1.6 s |
 
@@ -67,7 +67,7 @@ refuses `bench:v1` frames, and the ingest refuses any split but train / dev.
 
 ### 3b. Hard negatives (look-alikes the detector must learn are NOT a ball)
 - **What**, in the generic categories of `config/ball_fp_diag.yaml`, most important first by today's evidence:
-  1. equipment / cone;
+  1. body / kit (a player's jersey; recorded as equipment / cone until Nathan's correction of 2026-11-29);
   2. crowd / background;
   3. boot / foot, glove / hand, shin / sock, and jersey or shorts details: seen on the untiled detector, brief;
   4. head, pitch marking: not observed so far, included because they are ball-sized and round.

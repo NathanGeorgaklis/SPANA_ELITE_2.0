@@ -113,3 +113,14 @@ full. Review order, decided before any of them was looked at:
    matches before the valid match. In the clips this kind held most of the look-alikes.
 2. `missed_ball` and `tiled_extends` of the full broadcasts only if a category is still THIN after that. The clips
    already gave 348 match-ball pictures (241 train, 107 valid).
+
+## Correction 2026-11-29: "equipment" in the clip reviews was a player's jersey
+
+While reviewing the full-broadcast sheets Nathan said that the pictures he had called equipment showed a player's
+jersey marked as the ball; there was no category for that. Asked which ones: "they were all jerseys". `body/kit`
+(torso, back, shirt, shorts) was added to the look-alike categories (`config/ball_fp_diag.yaml`). The clip reviews are
+re-issued with every "equipment" answer as `body/kit`, nothing else changed: `review_M001_v3.txt` (from v2),
+`review_M002_v2.txt`, `review_M003_v2.txt`. Use these; the earlier files are kept as typed.
+
+Corrected clip totals (493 pictures): equipment/cone 0, body/kit 14 (M001 10, M002 3, M003 1). Other counts unchanged.
+The same correction applies to the FRESH_02 diagnostic (`docs/BALL_TILING_FP_FINDINGS.md`).

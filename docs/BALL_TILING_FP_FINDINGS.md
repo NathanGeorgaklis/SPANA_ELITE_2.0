@@ -1,5 +1,12 @@
 # Tiled-detector ball false positives on FRESH_02 and FRESH_08: findings
 
+> **Correction, 2026-11-29 (Nathan).** The FRESH_02 object labelled `equipment/cone` below was a **player's jersey**
+> marked as the ball, not a piece of equipment. There was no body/kit category when the sheets were labelled; it has
+> since been added (`body/kit`: torso, back, shirt, shorts). Read every "equipment/cone" and "piece of equipment" in
+> this document as body/kit. The measurements (frames, persistence, density, single-tile, new with tiling) are
+> unchanged. The hard-negative category to mine first is therefore body/kit, not equipment/cone.
+
+
 Owner layer: ball tracking (detector diagnostics). Analysis only: no detector, tracker, ball-path or config-default
 change; tiling stays OFF. Branch `ball/tiling-fp-diagnostic`.
 

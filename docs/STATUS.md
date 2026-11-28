@@ -93,6 +93,10 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      (`config/detector_mine.yaml`): 232 objects, 493 pictures, all reviewed by Nathan per picture. Match ball 348,
      nothing there 49, crowd/background 43, shin/sock 19, equipment/cone 14, boot/foot 11, spare ball 6, head 2,
      unclear 1. Only crowd/background reaches `min_per_category` 40; equipment/cone (the FRESH_02 failure) is THIN.
+     CORRECTION 2026-11-29 (Nathan): every "equipment" answer, in these reviews and in the FRESH_02 diagnostic, was a
+     player's JERSEY marked as the ball. New look-alike category `body/kit`; clip totals are equipment/cone 0,
+     body/kit 14; the FRESH_02 failure type is body/kit (`docs/BALL_TILING_FP_FINDINGS.md` carries the correction).
+     Full broadcasts mined 2026-11-29 (1288 objects); Nathan is reviewing `tiled_only` (193 objects), one answer each.
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
