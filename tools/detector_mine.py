@@ -370,7 +370,9 @@ def yield_report(out: Path, cfg: MineConfig, diag) -> str:
 # ------------------------------------------------------------------------------------------ per-picture review
 def parse_review(text: str, cfg: MineConfig, diag) -> Dict[int, dict]:
     """A review as typed by the reviewer: one line per contact sheet, `<kind>_sheet_NN: #7 match ball, #7 sock, ...`,
-    one answer per picture in sheet order. Returns {object: {"kind", "choices": [per picture]}}."""
+    one answer per picture in sheet order. Short cuts: `rest <choice>` on a line answers every object of that kind not
+    named, and (see `apply_review`) one answer per object. on a line answers every object of that kind not named. Returns {object: {"kind", "choices":
+    [per picture]}}, plus {("rest", kind): choice} for the lines that use it."""
     allowed = choices(cfg, diag)
     alias = {k.strip(): v.strip() for k, _, v in (x.partition("=") for x in cfg.review_aliases)}
     out: Dict[int, dict] = {}
@@ -380,12 +382,17 @@ def parse_review(text: str, cfg: MineConfig, diag) -> Dict[int, dict]:
         if kind not in KINDS:
             raise SystemExit(f"review line starts with {head.strip()!r}; expected one of {list(KINDS)}_sheet_NN")
         for item in filter(None, (x.strip().rstrip(".").strip() for x in rest.split(","))):
-            m = re.fullmatch(r"#(\d+)\s+(.+)", item)
+            m = re.fullmatch(r"(#\d+|rest)\s+(.+)", item)
             if not m:
                 raise SystemExit(f"cannot read {item!r} on the {head.strip()} line")
             c = alias.get(m[2].lower(), m[2].lower())
             if c not in allowed:
-                raise SystemExit(f"#{m[1]}: {m[2]!r} is not a choice; use one of {allowed} or {sorted(alias)}")
+                raise SystemExit(f"{m[1]}: {m[2]!r} is not a choice; use one of {allowed} or {sorted(alias)}")
+            if m[1] == "rest":
+                if out.setdefault(("rest", kind), c) != c:
+                    raise SystemExit(f"{kind}: two different `rest` answers")
+                continue
+            m = re.fullmatch(r"#(\d+)\s+(.+)", item)
             o = out.setdefault(int(m[1]), {"kind": kind, "choices": []})
             if o["kind"] != kind:
                 raise SystemExit(f"#{m[1]} is answered under both {o['kind']} and {kind}")
@@ -393,12 +400,21 @@ def parse_review(text: str, cfg: MineConfig, diag) -> Dict[int, dict]:
     return out
 
 
-def apply_review(report: dict, review: Dict[int, dict]) -> List[dict]:
+def apply_review(report: dict, review: dict, kinds: Sequence[str] = KINDS, per_object: bool = False) -> List[dict]:
     """One row per mined picture with the reviewer's answer. Fails unless the review answers every picture of every
-    object exactly once, under the object's own kind: a miscount would attach answers to the wrong frames."""
+    object of the reviewed `kinds` exactly once, under the object's own kind: a miscount would attach answers to the
+    wrong frames. With `per_object`, an object with one answer has it for all its pictures (otherwise one answer for
+    several pictures is a miscount); `rest` answers the objects not named."""
     problems, rows = [], []
     for o in report["objects"]:
         r = review.get(o["object"])
+        if r is None and ("rest", o["kind"]) in review:
+            r = {"kind": o["kind"], "choices": [review[("rest", o["kind"])]]}
+        if r is not None and r["kind"] == o["kind"] and len(r["choices"]) == 1 and (
+                per_object or ("rest", o["kind"]) in review and o["object"] not in review):
+            r = {**r, "choices": r["choices"] * len(o["frames"])}
+        if r is None and o["kind"] not in kinds:
+            continue
         if r is None:
             problems.append(f"#{o['object']} ({o['kind']}) has no answer")
         elif r["kind"] != o["kind"]:
@@ -408,7 +424,7 @@ def apply_review(report: dict, review: Dict[int, dict]) -> List[dict]:
         else:
             rows += [{"match_id": report["match_id"], "object": o["object"], "kind": o["kind"], "frame": f["frame"],
                       "choice": c} for f, c in zip(o["frames"], r["choices"])]
-    extra = sorted(set(review) - {o["object"] for o in report["objects"]})
+    extra = sorted({k for k in review if isinstance(k, int)} - {o["object"] for o in report["objects"]})
     if extra:
         problems.append(f"answers for objects that do not exist: {extra}")
     if problems:
@@ -429,13 +445,13 @@ def picture_table(rows: List[dict], cfg: MineConfig, diag) -> str:
 def cmd_review_apply(a: argparse.Namespace) -> int:
     cfg, diag = load_config(a.mine_config), fp.load_config(a.diag_config)
     report = json.loads((Path(a.out) / f"{a.match_id}.mine.json").read_text())
-    rows = apply_review(report, parse_review(Path(a.review).read_text(), cfg, diag))
+    rows = apply_review(report, parse_review(Path(a.review).read_text(), cfg, diag), a.kinds or KINDS, a.per_object)
     dest = Path(a.out) / f"{a.match_id}.pictures.csv"
     with dest.open("w", newline="") as fh:
         w = csv.DictWriter(fh, ["match_id", "object", "kind", "frame", "choice"])
         w.writeheader()
         w.writerows(rows)
-    print(f"{a.match_id}: review matches all {len(rows)} mined pictures; written to {dest}")
+    print(f"{a.match_id}: review matches all {len(rows)} mined pictures of {list(a.kinds or KINDS)}; written to {dest}")
     print(picture_table(rows, cfg, diag))
     return 0
 
@@ -500,6 +516,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ra = sub.add_parser("review-apply")
     for k in ("review", "match-id", "out"):
         ra.add_argument(f"--{k}", required=True)
+    ra.add_argument("--kinds", nargs="+", choices=KINDS, help="review only these kinds (default: all)")
+    ra.add_argument("--per-object", action="store_true", help="one answer for an object covers all its pictures")
     for q in (au, mi, yi, ra):
         q.add_argument("--mine-config", default=str(DEFAULT_CONFIG))
         q.add_argument("--diag-config", default=str(fp.DEFAULT_CONFIG))

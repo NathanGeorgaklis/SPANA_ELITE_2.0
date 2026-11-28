@@ -97,3 +97,19 @@ Plan for them:
   time (different files); near-duplicates of labelled frames are left to the dataset audit's pHash check in task 3.
 - Nathan confirmed 2026-11-28: the same three matches at a larger size; he cut unused minutes from the start of each,
   which is why they are shorter than the first downloads.
+
+## Run 3: the full broadcasts, 720p transcodes, `window_every_s: 60.0` (2026-11-28 to 29)
+
+| Match (split) | Windows | Frames analysed | SEEN untiled | SEEN tiled | missed_ball | tiled_only | tiled_extends |
+|---|---|---|---|---|---|---|---|
+| TRAIN_M002_EASTERN_SUBURBS (train) | 114 | 10260 | 6346 | 6350 | 262 | 82 | 104 |
+| TRAIN_M003_SYDNEY_OLYMPIC (train) | 116 | 10440 | 5920 | 6114 | 255 | 30 | 107 |
+| TRAIN_M001_MORETON_CITY (valid) | 118 | 10620 | 5538 | 5425 | 253 | 81 | 114 |
+| Total | 348 | 31320 | 17804 | 17889 | 770 | 193 | 325 |
+
+1288 candidate objects (output under `Downloads/SPANA_mine_full/`), roughly 3000 pictures: too many to review in
+full. Review order, decided before any of them was looked at:
+1. `tiled_only` first (193 objects), one answer per object (`review-apply --kinds tiled_only --per-object`), train
+   matches before the valid match. In the clips this kind held most of the look-alikes.
+2. `missed_ball` and `tiled_extends` of the full broadcasts only if a category is still THIN after that. The clips
+   already gave 348 match-ball pictures (241 train, 107 valid).

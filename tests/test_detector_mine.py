@@ -208,6 +208,19 @@ class PictureReview(unittest.TestCase):
             with self.subTest(why), self.assertRaisesRegex(SystemExit, why):
                 self.rows(bad)
 
+    def test_one_answer_per_object_rest_and_a_single_kind(self):
+        rows = dm.apply_review(self.REPORT, dm.parse_review(
+            "tiled_only_sheet_01: #2 crowd\nmissed_ball_sheet_01: rest match ball", CFG, self.DIAG), per_object=True)
+        self.assertEqual([(r["object"], r["choice"]) for r in rows],
+                         [(1, "match ball")] * 2 + [(2, "crowd/background")] * 3)
+        only = dm.apply_review(self.REPORT, dm.parse_review("tiled_only_sheet_01: rest sock", CFG, self.DIAG),
+                               kinds=["tiled_only"])
+        self.assertEqual([(r["object"], r["choice"]) for r in only], [(2, "shin/sock")] * 3)
+        with self.assertRaisesRegex(SystemExit, "#1 .* no answer"):
+            self.rows("tiled_only_sheet_01: rest sock")                      # all kinds wanted, missed_ball unanswered
+        with self.assertRaisesRegex(SystemExit, "3 pictures, 2 answers"):
+            self.rows("missed_ball_sheet_01: rest nothing\ntiled_only_sheet_01: #2 sock, #2 sock")
+
     def test_recorded_reviews_parse(self):
         for f in sorted((ROOT / "records").glob("detector_retrain_task2_*/review_*_raw.txt")):
             self.assertTrue(dm.parse_review(f.read_text(), CFG, self.DIAG), f.name)
