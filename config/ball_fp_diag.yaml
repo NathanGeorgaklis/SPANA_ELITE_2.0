@@ -15,6 +15,7 @@ categories:
   - head
   - glove/hand
   - shin/sock
+  - body/kit          # torso, back, shirt, shorts (added 2026-11-29 for the TRAIN mining review)
   - pitch marking
   - crowd/background
   - other ball
