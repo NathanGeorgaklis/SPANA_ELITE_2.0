@@ -371,8 +371,8 @@ def yield_report(out: Path, cfg: MineConfig, diag) -> str:
 def parse_review(text: str, cfg: MineConfig, diag) -> Dict[int, dict]:
     """A review as typed by the reviewer: one line per contact sheet, `<kind>_sheet_NN: #7 match ball, #7 sock, ...`,
     one answer per picture in sheet order. Short cuts: `rest <choice>` on a line answers every object of that kind not
-    named, and (see `apply_review`) one answer per object. on a line answers every object of that kind not named. Returns {object: {"kind", "choices":
-    [per picture]}}, plus {("rest", kind): choice} for the lines that use it."""
+    named, and (see `apply_review`) one answer per object. Returns {object: {"kind", "choices": [per picture]}}, plus
+    {("rest", kind): choice} for the lines that use it."""
     allowed = choices(cfg, diag)
     alias = {k.strip(): v.strip() for k, _, v in (x.partition("=") for x in cfg.review_aliases)}
     out: Dict[int, dict] = {}
