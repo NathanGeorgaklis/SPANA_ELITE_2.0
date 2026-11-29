@@ -1,0 +1,30 @@
+# Detector retraining task 3: dataset version 3 (2026-11-29, in progress)
+
+## Selection (Nathan's Mac, `tools.detector_select`, rules of DECISIONS 2026-11-29)
+
+Seven reviewed runs: the three 10-minute clips (clip reviews re-applied with the body/kit correction) and the four
+full broadcasts. Output `Downloads/SPANA_v3_selection/selection.json`.
+
+| split | bucket | reviewed pictures | objects | objects used | frames selected | cap |
+|---|---|---|---|---|---|---|
+| train | body/kit | 20 | 7 | 7 | 16 | 60 |
+| train | boot/foot | 30 | 10 | 10 | 22 | 60 |
+| train | crowd/background | 176 | 31 | 31 | 60 | 60 |
+| train | equipment/cone | 18 | 3 | 3 | 12 | 60 |
+| train | glove/hand | 18 | 3 | 3 | 12 | 60 |
+| train | head | 13 | 3 | 3 | 9 | 60 |
+| train | match ball | 535 | 165 | 165 | 200 | 200 |
+| train | pitch marking | 6 | 1 | 1 | 4 | 60 |
+| train | shin/sock | 19 | 9 | 9 | 15 | 60 |
+| train | spare ball | 527 | 88 | 65 | 60 | 60 |
+| valid | body/kit | 33 | 9 | 9 | 15 | 15 |
+| valid | boot/foot | 5 | 5 | 5 | 5 | 15 |
+| valid | crowd/background | 141 | 28 | 15 | 15 | 15 |
+| valid | glove/hand | 6 | 1 | 1 | 4 | 15 |
+| valid | head | 1 | 1 | 1 | 1 | 15 |
+| valid | match ball | 167 | 64 | 64 | 60 | 60 |
+| valid | shin/sock | 76 | 15 | 15 | 15 | 15 |
+| valid | spare ball | 83 | 14 | 13 | 13 | 20 |
+
+Sum of the bucket counts: train 410, valid 128 (a frame marked by two objects is in two buckets, so the number of
+distinct frames is at most 538). Training look-alikes 150 frames from 67 objects; body/kit 16.
