@@ -106,8 +106,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      ball 535, look-alikes 300 (crowd/background 176, boot/foot 30, body/kit 20, shin/sock 19, glove/hand 18,
      equipment/cone 18, head 13, pitch marking 6), spare ball 527; valid match ball 167, look-alikes 262, spare ball
      83. Totals meet the plan; per category only crowd/background reaches 40 in train; body/kit stays at 20. The
-     commonest non-match-ball object the tiled detector finds is a SPARE BALL. NEXT (Nathan to confirm): task 3
-     selection with caps (near-duplicates per object, spare-ball frames), then upload and labelling.
+     commonest non-match-ball object the tiled detector finds is a SPARE BALL.
+   - RETRAINING TASK 3 STARTED 2026-11-29. Selection rules recorded in DECISIONS before selecting;
+     `tools/detector_select.py` + `config/detector_select.yaml` (9 tests) turn the reviewed mining runs into
+     `selection.json` (one entry per frame to export; caps per object and per split / bucket). NOT BUILT YET: frame
+     export from the videos, pre-labels, upload of given frames to the project (the ingest tool only samples), the
+     post-labelling checks, version 3. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

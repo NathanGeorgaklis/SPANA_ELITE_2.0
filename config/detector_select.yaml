@@ -1,0 +1,31 @@
+# tools/detector_select.py: which reviewed mined pictures become frames of detector dataset version 3
+# (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
+# A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
+# config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
+schema_version: "1.0.0"
+
+# Never selected, whatever the caps: no usable label can come from these.
+excluded_choices: [nothing there, not live play, unclear, other ball]
+
+# Pictures of one object are near-duplicates (the same thing within 6 s). At most this many per object and bucket,
+# spread evenly over the object's pictures. "bucket = n"; `default` covers every bucket not named.
+per_object_max:
+  - default = 4            # thin look-alike categories: keep more of the little there is
+  - match ball = 2
+  - crowd/background = 2
+  - spare ball = 1         # a spare ball looks exactly like the match ball: many copies of one risk match-ball recall
+
+# Most frames per split and bucket. "split:bucket = n"; `split:default` covers every bucket not named.
+# Plan section 3d: about 200 / 60 small-ball positives and about 200 / 60 hard negatives (train / valid).
+caps:
+  - train:match ball = 200
+  - train:spare ball = 60
+  - train:crowd/background = 60
+  - train:default = 60
+  - valid:match ball = 60
+  - valid:spare ball = 20
+  - valid:default = 15
+
+# Within a bucket, objects are taken smallest first where the size is a real detection (the plan wants small balls),
+# otherwise in a fixed order that alternates between matches.
+smallest_first: [match ball]
