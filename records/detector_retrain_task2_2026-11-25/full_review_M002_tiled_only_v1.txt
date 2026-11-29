@@ -7,5 +7,5 @@ tiled_only_sheet_06: rest not live play
 tiled_only_sheet_13: #240 head, #241 match ball, #242 match ball, #243 leg, #251 background/crowd
 tiled_only_sheet_14: #252 spare ball, #253 spare ball, #256 crowd/background, #258 back, #314 background/crowd, #319 match ball
 tiled_only_sheet_15: #323 glove, #354 crowd/background, #367 spare ball, #382 boot, #395 match ball
-tiled_only_sheet_16: #410 crowd/background, #413 crowd/background, #413 boot, #443 crowd/background, #444 spare ball, #445 spare ball
+tiled_only_sheet_16: #410 crowd/background, #413 unclear, #443 crowd/background, #444 spare ball, #445 spare ball
 tiled_only_sheet_17: #447 match ball

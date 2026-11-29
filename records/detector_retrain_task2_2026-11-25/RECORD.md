@@ -152,3 +152,20 @@ different answers without a picture split (#108 coach / match ball, #146 coach /
 recorded as unclear, which excludes them.
 Named objects: crowd/background 17, spare ball 14, shin/sock 11, match ball 10, body/kit 4, unclear 3,
 not live play 2, glove/hand 1.
+
+## Check of the tiled_only reviews against the mined pictures (Nathan's Mac, 2026-11-29)
+
+`review-apply --kinds tiled_only --per-object`: M003 matches all 178 pictures (30 objects), M001 all 481 (81 objects).
+M002 #413 has 6 pictures and two answers (crowd/background, boot) with no split given: recorded as unclear (excluded)
+in `full_review_M002_tiled_only_v1.txt`, like the three mixed objects of M001.
+
+| choice (tiled_only pictures) | M003 (train) | M001 (valid) |
+|---|---|---|
+| match ball | 36 | 60 |
+| spare ball | 90 | 83 |
+| not live play | 30 | 126 |
+| crowd/background | 12 | 101 |
+| shin/sock | 0 | 64 |
+| body/kit | 10 | 23 |
+| glove/hand | 0 | 6 |
+| unclear | 0 | 18 |
