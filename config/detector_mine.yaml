@@ -18,7 +18,7 @@ min_per_category: 40     # yield report: a look-alike category with fewer mined 
 audit_flags: [ball_static, ball_offpitch]
 audit_choices: [match ball, spare ball, not a ball, unsure]
 # Review choices for mined objects, besides the look-alike categories of config/ball_fp_diag.yaml.
-ball_choices: [match ball, spare ball, nothing there]
+ball_choices: [match ball, spare ball, nothing there, not live play]   # not live play (warm-up, half-time): excluded
 # Short forms accepted in a per-picture review (`review-apply`), mapped to the choices above or to a look-alike category.
 review_aliases:            # "short form = choice"
   - nothing = nothing there
@@ -27,6 +27,15 @@ review_aliases:            # "short form = choice"
   - boot = boot/foot
   - sock = shin/sock
   - legs = shin/sock
+  - leg = shin/sock
+  - glove = glove/hand
+  - hand = glove/hand
+  - water bottle = equipment/cone
+  - bottle = equipment/cone
+  - cone = equipment/cone
+  - warm up = not live play
+  - half-time = not live play
+  - excluded = not live play
   - back = body/kit
   - body = body/kit
   - shirt = body/kit
