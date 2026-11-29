@@ -1,0 +1,248 @@
+"""Export the selected mined frames as full pictures, pre-label them, and upload them to the project UNREVIEWED.
+
+    python -m tools.detector_frames export --selection SELECTION.json --model-record M --runtime torch --device mps --out DIR
+    python -m tools.detector_frames upload --export DIR [--limit N] [--dry-run]
+
+`export` reads each source video named in the selection (checked by sha256), writes every selected frame as a JPEG
+(named as in the selection), runs detector v1 on it and writes `export.json`: per frame its sha256, the proposed boxes
+and its tags. Nothing leaves the machine.
+
+`upload` sends each exported frame to the Roboflow project with its match / split tags and its proposed boxes as an
+annotation that is NOT added to the dataset and NOT tagged reviewed: a person reviews every frame in the project.
+It refuses a match that is not a licensed TRAIN match with third-party processing confirmed. It can be stopped and run
+again: a frame already uploaded (upload_log.json) is skipped.
+
+The proposed boxes are a starting point, never a label (rules in config/detector_select.yaml). Only the match ball is
+ever proposed as `ball`; a spare ball or look-alike the reviewer marked is never pre-boxed.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence
+
+from spana.dataset.config import DatasetConfig, authorize, load_dataset_config
+from tools import detector_select as ds
+
+REPO = Path(__file__).resolve().parents[1]
+SCHEMA = ("spana.detector_frames_export", "1.0.0")
+MATCH_BALL = "match ball"
+
+
+def slug(bucket: str) -> str:
+    return bucket.replace("/", "-").replace(" ", "-")
+
+
+def _on(center: Sequence[float], mark: dict, cfg: ds.SelectConfig) -> bool:
+    r = max(cfg.mark_radius_factor * mark["diameter"], cfg.mark_radius_min_px)
+    return math.dist(center, mark["center"]) <= r
+
+
+def propose(dets: List[dict], marks: List[dict], ball_classes: Sequence[str], confidence: float,
+            cfg: ds.SelectConfig, width: int, height: int) -> dict:
+    """Proposed boxes and tags of one frame. `dets`: [{class, box [x1, y1, x2, y2], score}] of the full frame.
+    Persons at `confidence`; at most one ball box, and never on a spare-ball / look-alike mark."""
+    boxes = [{**d, "source": "detector"} for d in dets if d["class"] not in ball_classes and d["score"] >= confidence]
+    balls = [d for d in dets if d["class"] in ball_classes]
+    centre = lambda d: ((d["box"][0] + d["box"][2]) / 2, (d["box"][1] + d["box"][3]) / 2)        # noqa: E731
+    negative = [m for m in marks if m["bucket"] != MATCH_BALL]
+    positive = [m for m in marks if m["bucket"] == MATCH_BALL]
+    free = [d for d in balls if not any(_on(centre(d), m, cfg) for m in negative)]
+    tags = [cfg.tag_version, cfg.tag_prelabel] + sorted({cfg.tag_mark_prefix + slug(m["bucket"]) for m in marks})
+    ball = None
+    if positive:
+        m = positive[0]
+        near = sorted((d for d in free if _on(centre(d), m, cfg)), key=lambda d: -d["score"])
+        if near:
+            ball = {**near[0], "source": "detector at the match-ball mark"}
+        elif not any(_on(m["center"], n, cfg) for n in negative):
+            h = m["diameter"] / 2
+            x, y = m["center"]
+            box = [max(0.0, x - h), max(0.0, y - h), min(float(width), x + h), min(float(height), y + h)]
+            ball = {"class": ball_classes[0], "box": [round(v, 2) for v in box], "score": None,
+                    "source": "interpolated mark" if m["hint"] else "tiled detection at the mark"}
+            if m["hint"]:
+                tags.append(cfg.tag_hint_ball)
+    else:
+        best = sorted((d for d in free if d["score"] >= confidence), key=lambda d: -d["score"])
+        if best:
+            ball = {**best[0], "source": "detector, on no mark"}
+    if ball is None:
+        tags.append(cfg.tag_no_ball_box)
+    else:
+        boxes.append(ball)
+    return {"boxes": boxes, "tags": tags}
+
+
+def yolo(boxes: List[dict], classes: Sequence[str], width: int, height: int):
+    lines = [f"{classes.index(b['class'])} {(b['box'][0] + b['box'][2]) / 2 / width:.6f} "
+             f"{(b['box'][1] + b['box'][3]) / 2 / height:.6f} {(b['box'][2] - b['box'][0]) / width:.6f} "
+             f"{(b['box'][3] - b['box'][1]) / height:.6f}" for b in boxes]
+    return "\n".join(lines) + "\n", {str(i): c for i, c in enumerate(classes)}
+
+
+def _train_only(dcfg: DatasetConfig, match_ids, third_party: bool) -> None:
+    for m in sorted(set(match_ids)):
+        authorize(dcfg, m, "train", third_party=third_party)                 # refuses DEV / EVAL / unlisted
+        if m not in dcfg.preflight.expected():
+            raise SystemExit(f"refusing: {m} has no split in preflight.split_matches")
+
+
+# ---------------------------------------------------------------------------------------------------- export
+def cmd_export(a: argparse.Namespace) -> int:
+    import cv2
+    from spana.config import load_config as load_spana_config
+    from spana.video import VideoSource
+    from tools.diagnostics import ball_tiling_fp as fp
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    sel = json.loads(Path(a.selection).expanduser().read_text())
+    if (sel.get("schema"), sel.get("schema_version")) != ds.SCHEMA:
+        raise SystemExit(f"{a.selection} is not a {ds.SCHEMA[0]} {ds.SCHEMA[1]} file")
+    _train_only(dcfg, (f["match_id"] for f in sel["frames"]), third_party=False)
+    out = Path(a.out).expanduser()
+    if (out / "export.json").exists():
+        raise SystemExit(f"refusing to overwrite {out / 'export.json'}")
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    videos = {r["video"]["sha256"]: r["video"]["path"] for r in sel["provenance"]["runs"]}
+    spana_cfg = load_spana_config(a.config)
+    detector, ball_classes = fp._detector(a, spana_cfg.ball, spana_cfg)
+    names = list(detector.class_names)
+    frames = []
+    for sha in sorted({f["source_sha256"] for f in sel["frames"]}):
+        wanted = {f["frame"]: f for f in sel["frames"] if f["source_sha256"] == sha}
+        src = VideoSource(videos[sha])
+        if src.meta.sha256 != sha:
+            raise SystemExit(f"refusing: {videos[sha]} is not the video the frames were mined from (sha256 differs)")
+        print(f"{Path(videos[sha]).name}: {len(wanted)} frames", flush=True)
+        for i, t, img in src.frames(0, max(wanted) + 1):
+            f = wanted.pop(i, None)
+            if f is None:
+                continue
+            ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), dcfg.sampling.jpeg_quality])
+            if not ok:
+                raise SystemExit(f"JPEG encoding failed for {f['name']}")
+            data = buf.tobytes()
+            (out / "images" / f["name"]).write_bytes(data)
+            h, w = img.shape[:2]
+            dets = [{"class": names[d.class_id], "box": [round(float(v), 2) for v in d.box], "score": round(float(d.score), 4)}
+                    for d in detector.detect(img)]
+            frames.append({**f, "timestamp_s": round(float(t), 6), "width": w, "height": h,
+                           "sha256": hashlib.sha256(data).hexdigest(),
+                           **propose(dets, f["marks"], ball_classes, dcfg.detector.confidence, cfg, w, h)})
+        if wanted:
+            raise SystemExit(f"{videos[sha]} ended before frames {sorted(wanted)[:5]} (decode stopped early)")
+    frames.sort(key=lambda f: f["name"])
+    doc = {"schema": SCHEMA[0], "schema_version": SCHEMA[1], "classes": list(dcfg.classes), "frames": frames,
+           "selection_sha256": hashlib.sha256(Path(a.selection).expanduser().read_bytes()).hexdigest(),
+           "model": detector.model_id, "confidence": dcfg.detector.confidence}
+    (out / "export.json").write_text(json.dumps(doc, indent=1, sort_keys=True))
+    print(summary(doc, cfg))
+    print(f"export: {out / 'export.json'}")
+    return 0
+
+
+def summary(doc: dict, cfg: ds.SelectConfig) -> str:
+    fr = doc["frames"]
+    n = lambda tag: sum(tag in f["tags"] for f in fr)                                            # noqa: E731
+    per = {s: sum(f["split"] == s for f in fr) for s in sorted({f["split"] for f in fr})}
+    return (f"{len(fr)} frames exported ({', '.join(f'{k} {v}' for k, v in per.items())}); a ball box is proposed on "
+            f"{len(fr) - n(cfg.tag_no_ball_box)} ({n(cfg.tag_hint_ball)} of them an interpolated position), none on "
+            f"{n(cfg.tag_no_ball_box)}; {sum(len(f['boxes']) for f in fr)} boxes in all")
+
+
+# ---------------------------------------------------------------------------------------------------- upload
+def upload(doc: dict, images: Path, dcfg: DatasetConfig, cfg: ds.SelectConfig, uploader, project, log: Dict[str, dict],
+           *, limit: int = 0, dry_run: bool = False, save=lambda: None) -> Dict[str, int]:
+    """Uploads the frames not yet in `log` (name -> {id, status, annotation}). Returns counts of this call."""
+    _train_only(dcfg, (f["match_id"] for f in doc["frames"]), third_party=not dry_run)
+    splits = dcfg.preflight.expected()
+    counts = {"uploaded": 0, "duplicate": 0, "skipped": 0, "failed": 0}
+    todo = [f for f in doc["frames"] if log.get(f["name"], {}).get("annotation") not in ("saved", "already_annotated", "none")]
+    counts["skipped"] = len(doc["frames"]) - len(todo)
+    for f in todo[:limit or None]:
+        path = images / f["name"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != f["sha256"]:
+            raise SystemExit(f"refusing: {path} is not the exported frame (sha256 differs)")
+        if splits[f["match_id"]] != f["split"]:
+            raise SystemExit(f"refusing: {f['name']} is marked {f['split']}, its match is {splits[f['match_id']]}")
+        if dcfg.review.reviewed_tag in f["tags"]:
+            raise SystemExit("refusing: an exported frame carries the reviewed tag")
+        tags = [f"match:{f['match_id']}", f"split:{f['split']}"] + list(f["tags"])
+        meta = {"match_id": f["match_id"], "split": "train", "frame_index": f["frame"], "timestamp_s": f["timestamp_s"],
+                "video_sha256": f["source_sha256"], "image_sha256": f["sha256"], "mined": True}
+        if dry_run:
+            log[f["name"]] = {"id": None, "status": "dry_run", "annotation": None}
+            continue
+        entry = log.setdefault(f["name"], {"id": None, "status": None, "annotation": None})
+        try:
+            if not entry["id"]:
+                res = uploader.single_upload(image_path=str(path), split=f["split"],
+                                             batch_name=f"{cfg.batch_prefix}_{f['match_id']}", tag_names=tags,
+                                             metadata=meta, num_retry_uploads=dcfg.roboflow.upload_retries)
+                entry["id"], entry["status"] = str(res["image"]["id"]), ("duplicate" if res["image"]["duplicate"] else "uploaded")
+            if f["boxes"]:
+                content, labelmap = yolo(f["boxes"], doc["classes"], f["width"], f["height"])
+                entry["annotation"] = project.save_annotation(entry["id"], name=Path(f["name"]).stem + ".txt",
+                                                              content=content, labelmap=labelmap, add_to_dataset=False)
+            else:
+                entry["annotation"] = "none"
+            counts[entry["status"]] += 1
+        except Exception as e:                                                # the clients redact the key themselves
+            entry["error"] = f"{type(e).__name__}: {e}"[:300]
+            counts["failed"] += 1
+        save()
+    return counts
+
+
+def cmd_upload(a: argparse.Namespace) -> int:
+    from spana.dataset.prep import open_project, open_uploader
+    from spana.secrets import load_secret
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    doc = json.loads((d / "export.json").read_text())
+    if (doc.get("schema"), doc.get("schema_version")) != SCHEMA:
+        raise SystemExit(f"{d / 'export.json'} is not a {SCHEMA[0]} {SCHEMA[1]} file")
+    log_path = d / "upload_log.json"
+    log = json.loads(log_path.read_text()) if log_path.is_file() else {}
+    uploader = project = None
+    if not a.dry_run:
+        key = load_secret(dcfg.roboflow.api_key_env)
+        uploader, project = open_uploader(dcfg, key), open_project(dcfg, key)
+        uploader.check_project(dcfg.roboflow.project_type)
+    counts = upload(doc, d / "images", dcfg, cfg, uploader, project, log, limit=a.limit, dry_run=a.dry_run,
+                    save=lambda: None if a.dry_run else log_path.write_text(json.dumps(log, indent=1, sort_keys=True)))
+    done = sum(e.get("annotation") in ("saved", "already_annotated", "none") for e in log.values())
+    print(f"this run: {counts}; in the project so far: {done} of {len(doc['frames'])} frames"
+          + (" (dry run: nothing sent)" if a.dry_run else f"; log: {log_path}"))
+    bad = [(n, e["error"]) for n, e in sorted(log.items()) if e.get("error") and e.get("annotation") is None]
+    for n, e in bad[:5]:
+        print(f"  failed: {n}: {e}")
+    return 1 if counts["failed"] else 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    ex = sub.add_parser("export")
+    for k in ("selection", "model-record", "out"):
+        ex.add_argument(f"--{k}", required=True)
+    ex.add_argument("--runtime", choices=("torch", "onnx"), required=True)
+    ex.add_argument("--device", choices=("mps", "cpu"), required=True)
+    ex.add_argument("--config", default=str(REPO / "config" / "default.yaml"))
+    up = sub.add_parser("upload")
+    up.add_argument("--export", required=True)
+    up.add_argument("--limit", type=int, default=0, help="upload at most N frames this run (a trial)")
+    up.add_argument("--dry-run", action="store_true")
+    for q in (ex, up):
+        q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
+        q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
+    a = p.parse_args(argv)
+    return {"export": cmd_export, "upload": cmd_upload}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

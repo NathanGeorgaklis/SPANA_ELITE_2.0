@@ -109,9 +109,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      commonest non-match-ball object the tiled detector finds is a SPARE BALL.
    - RETRAINING TASK 3 STARTED 2026-11-29. Selection rules recorded in DECISIONS before selecting;
      `tools/detector_select.py` + `config/detector_select.yaml` (9 tests) turn the reviewed mining runs into
-     `selection.json` (one entry per frame to export; caps per object and per split / bucket). NOT BUILT YET: frame
-     export from the videos, pre-labels, upload of given frames to the project (the ingest tool only samples), the
-     post-labelling checks, version 3. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+     `selection.json` (one entry per frame to export; caps per object and per split / bucket). Selection run on
+     Nathan's Mac: at most 538 frames (train 410, valid 128; `records/detector_retrain_task3_2026-11-29`).
+     `tools/detector_frames.py` (10 tests): `export` writes the selected frames as JPEGs from the source videos
+     (sha256-checked) with proposed boxes from detector v1 (persons; at most one ball, never on a spare-ball or
+     look-alike mark; the match-ball mark itself when the detector has nothing there); `upload` sends them to the
+     project unreviewed, not added to the dataset, tagged `dataset:v3-new` + `mined:<bucket>`, resumable. Not yet
+     run. NOT BUILT YET: the post-labelling checks (no ball box on a marked spare ball / look-alike), version 3. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

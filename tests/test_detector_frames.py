@@ -1,0 +1,157 @@
+"""tools/detector_frames.py: proposed boxes for the selected mined frames, and their upload as unreviewed frames."""
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from spana.dataset.config import load_dataset_config
+from tools import detector_frames as df
+from tools import detector_select as ds
+
+CFG = ds.load_config()
+DCFG = load_dataset_config(df.REPO / "config" / "roboflow.yaml")
+BALL = ("ball",)
+W, H = 1280, 720
+
+
+def det(cls, x, y, score, size=12.0):
+    return {"class": cls, "box": [x - size / 2, y - size / 2, x + size / 2, y + size / 2], "score": score}
+
+
+def mark(bucket, x, y, d=12.0, hint=False):
+    return {"bucket": bucket, "center": [x, y], "diameter": d, "hint": hint, "run": "r", "object": 1, "kind": "k"}
+
+
+def propose(dets, marks):
+    out = df.propose(dets, marks, BALL, 0.5, CFG, W, H)
+    return [b for b in out["boxes"] if b["class"] == "ball"], out
+
+
+class Propose(unittest.TestCase):
+    def test_persons_at_the_confidence_and_one_free_ball(self):
+        balls, out = propose([det("player", 100, 100, 0.9, 40), det("referee", 300, 100, 0.4, 40),
+                              det("ball", 500, 500, 0.6), det("ball", 700, 500, 0.8)], [mark("head", 50, 50)])
+        self.assertEqual([b["class"] for b in out["boxes"]], ["player", "ball"])
+        self.assertEqual(balls[0]["score"], 0.8)                               # one ball only: the best one
+        self.assertIn("mined:head", out["tags"])
+        self.assertIn(CFG.tag_version, out["tags"])
+        self.assertNotIn(DCFG.review.reviewed_tag, out["tags"])
+
+    def test_a_ball_on_a_spare_ball_or_lookalike_mark_is_never_proposed(self):
+        for bucket in ("spare ball", "crowd/background", "body/kit"):
+            balls, out = propose([det("ball", 500, 500, 0.95)], [mark(bucket, 503, 498)])
+            self.assertEqual(balls, [], bucket)
+            self.assertIn(CFG.tag_no_ball_box, out["tags"])
+        balls, _ = propose([det("ball", 500, 500, 0.95), det("ball", 900, 300, 0.6)], [mark("spare ball", 500, 500)])
+        self.assertEqual([b["box"][0] for b in balls], [894.0])               # the other ball, not the spare one
+
+    def test_match_ball_mark_takes_the_detection_there_even_a_weak_one(self):
+        balls, out = propose([det("ball", 500, 500, 0.2), det("ball", 900, 300, 0.9)], [mark("match ball", 502, 501)])
+        self.assertEqual((len(balls), balls[0]["score"]), (1, 0.2))
+        self.assertNotIn(CFG.tag_hint_ball, out["tags"])
+
+    def test_match_ball_mark_without_a_detection_proposes_the_mark(self):
+        balls, out = propose([det("ball", 900, 300, 0.9)], [mark("match ball", 500, 400, d=10.0, hint=True)])
+        self.assertEqual(balls[0]["box"], [495.0, 395.0, 505.0, 405.0])
+        self.assertIn(CFG.tag_hint_ball, out["tags"])
+        balls, out = propose([], [mark("match ball", 3, 716, d=10.0)])        # clipped to the frame, a tiled detection
+        self.assertEqual(balls[0]["box"], [0.0, 711.0, 8.0, 720.0])
+        self.assertNotIn(CFG.tag_hint_ball, out["tags"])
+
+    def test_match_ball_mark_on_top_of_a_negative_mark_proposes_nothing(self):
+        balls, out = propose([det("ball", 500, 500, 0.9)], [mark("match ball", 500, 500), mark("spare ball", 502, 500)])
+        self.assertEqual(balls, [])
+        self.assertIn(CFG.tag_no_ball_box, out["tags"])
+
+    def test_yolo(self):
+        content, labelmap = df.yolo([{"class": "ball", "box": [0, 0, 128, 72]}], DCFG.classes, W, H)
+        self.assertEqual(content, "3 0.050000 0.050000 0.100000 0.100000\n")
+        self.assertEqual(labelmap["3"], "ball")
+
+
+class FakeUploader:
+    def __init__(self):
+        self.calls = []
+
+    def single_upload(self, **kw):
+        self.calls.append(kw)
+        return {"image": {"id": f"id{len(self.calls)}", "duplicate": False}}
+
+
+class FakeProject:
+    def __init__(self, fail_on=None):
+        self.saved, self.fail_on = [], fail_on
+
+    def save_annotation(self, image_id, **kw):
+        if image_id == self.fail_on:
+            self.fail_on = None
+            raise RuntimeError("network")
+        self.saved.append((image_id, kw))
+        return "saved"
+
+
+class Upload(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.images = Path(self.tmp.name)
+        self.frames = [self.frame("TRAIN_M002_EASTERN_SUBURBS", "train", 10, [det("ball", 5, 5, 0.9)]),
+                       self.frame("TRAIN_M001_MORETON_CITY", "valid", 20, [])]
+        self.doc = {"classes": list(DCFG.classes), "frames": self.frames}
+
+    def frame(self, match, split, n, boxes):
+        name = f"{match}_m{'a' * 8}_f{n:07d}.jpg"
+        (self.images / name).write_bytes(name.encode())
+        return {"name": name, "match_id": match, "split": split, "frame": n, "timestamp_s": 1.0, "width": W, "height": H,
+                "source_sha256": "a" * 64, "sha256": hashlib.sha256(name.encode()).hexdigest(), "boxes": boxes,
+                "tags": [CFG.tag_version, "mined:head"], "marks": []}
+
+    def run_upload(self, up, pr, log, **kw):
+        return df.upload(self.doc, self.images, DCFG, CFG, up, pr, log, **kw)
+
+    def test_frames_go_up_unreviewed_with_match_and_split_tags(self):
+        up, pr, log = FakeUploader(), FakeProject(), {}
+        counts = self.run_upload(up, pr, log)
+        self.assertEqual(counts["uploaded"], 2)
+        by = {c["split"]: c for c in up.calls}
+        self.assertEqual(set(by), {"train", "valid"})
+        self.assertEqual(by["valid"]["tag_names"][:2], ["match:TRAIN_M001_MORETON_CITY", "split:valid"])
+        self.assertEqual(by["train"]["batch_name"], f"{CFG.batch_prefix}_TRAIN_M002_EASTERN_SUBURBS")
+        self.assertEqual(by["train"]["metadata"]["image_sha256"], self.frames[0]["sha256"])
+        self.assertTrue(all(DCFG.review.reviewed_tag not in c["tag_names"] for c in up.calls))
+        self.assertEqual(len(pr.saved), 1)                                     # the frame without boxes: no annotation
+        self.assertFalse(pr.saved[0][1]["add_to_dataset"])
+        self.assertEqual(sorted(e["annotation"] for e in log.values()), ["none", "saved"])
+
+    def test_a_second_run_skips_what_is_done_and_retries_a_failed_annotation_without_a_second_upload(self):
+        up, pr, log = FakeUploader(), FakeProject(fail_on="id1"), {}
+        self.assertEqual(self.run_upload(up, pr, log)["failed"], 1)
+        counts = self.run_upload(up, pr, log)
+        self.assertEqual((counts["skipped"], counts["failed"], len(up.calls), len(pr.saved)), (1, 0, 2, 1))
+
+    def test_limit_and_dry_run(self):
+        up, pr, log = FakeUploader(), FakeProject(), {}
+        self.run_upload(up, pr, log, limit=1)
+        self.assertEqual(len(up.calls), 1)
+        up2, log2 = FakeUploader(), {}
+        self.run_upload(up2, FakeProject(), log2, dry_run=True)
+        self.assertEqual((len(up2.calls), {e["status"] for e in log2.values()}), (0, {"dry_run"}))
+
+    def test_refusals(self):
+        for change, why in (({"match_id": "DEV_G2_NWS_SPIRIT_SD_RAIDERS"}, None), ({"split": "train"}, "its match is"),
+                            ({"sha256": "0" * 64}, "sha256 differs"),
+                            ({"tags": [DCFG.review.reviewed_tag]}, "reviewed tag")):
+            with self.subTest(change):
+                self.doc = {"classes": list(DCFG.classes), "frames": [{**self.frames[1], **change}]}
+                up = FakeUploader()
+                with self.assertRaises(BaseException) as e:
+                    self.run_upload(up, FakeProject(), {})
+                if why:
+                    self.assertIn(why, str(e.exception))
+                self.assertEqual(up.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
