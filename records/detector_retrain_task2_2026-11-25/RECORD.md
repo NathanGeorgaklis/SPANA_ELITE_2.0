@@ -204,3 +204,10 @@ Source `Downloads/SPANA_reid/TRAIN_M004/TRAIN_M004_MACARTHUR_RAMS_full.mp4`: av1
 and mined at `window_every_s: 60.0`: 115 windows, 10350 frames analysed, ball SEEN on 5939 (untiled) / 5628 (tiled).
 Candidate objects: missed_ball 261, tiled_only 122, tiled_extends 118 (501). The detector has never trained on this
 match. Review: `tiled_only` first, one answer per object.
+
+## Full-broadcast review, tiled_only, TRAIN_M004 (Nathan, 2026-11-29)
+
+`full_review_M004_tiled_only_raw.txt` as typed, `full_review_M004_tiled_only_v1.txt` one line per sheet ("penalty
+spot" is read as pitch marking, "play not live" as not live play). All 122 objects answered, one answer each:
+spare ball 66, crowd/background 23, match ball 15, not live play 10, boot/foot 3, glove/hand 2, equipment/cone 2,
+shin/sock 1, pitch marking 1. No body/kit.
