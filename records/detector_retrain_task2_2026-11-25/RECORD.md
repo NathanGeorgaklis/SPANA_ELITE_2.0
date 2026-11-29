@@ -124,3 +124,13 @@ re-issued with every "equipment" answer as `body/kit`, nothing else changed: `re
 
 Corrected clip totals (493 pictures): equipment/cone 0, body/kit 14 (M001 10, M002 3, M003 1). Other counts unchanged.
 The same correction applies to the FRESH_02 diagnostic (`docs/BALL_TILING_FP_FINDINGS.md`).
+
+## Full-broadcast review, tiled_only, TRAIN_M002 (Nathan, 2026-11-29)
+
+`full_review_M002_tiled_only_raw.txt` is as typed; `full_review_M002_tiled_only_v1.txt` is the same in the tool's form
+(one answer per object; sheets 06 to 12, which Nathan said are half-time or pre-match warm-up with balls marked
+correctly, as `rest not live play`). Nathan's follow-up: #395 is the match ball throughout; #413 has two pictures,
+the first crowd/background and the second a boot. 82 objects: match ball 28, not live play 35, crowd/background 6
+(+1 picture), spare ball 5, head 2, equipment/cone (water bottle) 1, shin/sock 1, body/kit 1, glove/hand 1,
+boot/foot 1 (+1 picture). To be checked against the mined pictures with
+`review-apply --kinds tiled_only --per-object`.
