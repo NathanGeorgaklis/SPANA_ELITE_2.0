@@ -108,6 +108,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      83. Totals meet the plan; per category only crowd/background reaches 40 in train; body/kit stays at 20. The
      commonest non-match-ball object the tiled detector finds is a SPARE BALL. NEXT (Nathan to confirm): task 3
      selection with caps (near-duplicates per object, spare-ball frames), then upload and labelling.
+   - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
+     afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
+     detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
+     (1) BALL TRACKER / PATH, MOVEMENT RULE: a ball first seen standing still and never seen moving (camera-compensated)
+     is a spare ball and ignored; a ball seen moving that comes to rest is still the match ball; of two balls the one
+     that has moved wins. (2) GRASS CHECK as a second signal in the ball layer: reuse the dataset tools' grass mask
+     (`spana/dataset/review_flags.py` ball_offpitch, `prelabel.grass` settings); a ball not on grass is never the match
+     ball. Does not separate balls on grass just outside the touchline. (3) PITCH-LINES LAYER (INTERFACES: pitch
+     context NOT DEFINED): find the lines, fit the pitch per frame, "inside the lines" rule; needs pitch-line labels on
+     DEV frames; a project of its own, also the basis for positions / heat maps. For (1) and (2): rule, settings and
+     pass bar recorded BEFORE building, judged only on unseen clips. Nothing built.
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
