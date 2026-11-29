@@ -196,3 +196,11 @@ Reading:
   12 % of missed_ball pictures were look-alikes, mostly one or two pictures per object.
 - Decision for Nathan (plan section 8, task 2 STOP point): more TRAIN footage (the unassigned Macarthur Rams v
   Western Rangers match), more review of what is mined, or proceed with what there is.
+
+## Run 4: TRAIN_M004_MACARTHUR_RAMS (train; assigned 2026-11-29), full broadcast
+
+Source `Downloads/SPANA_reid/TRAIN_M004/TRAIN_M004_MACARTHUR_RAMS_full.mp4`: av1, 1920 x 1080, 60 fps, 6888 s, sha256
+`65ebe3f0def3b501ae9f0d65cd6d33f476241fb86c074f86802c1f40bdad2acd`. Transcoded to 1280 x 720 H.264 like the others
+and mined at `window_every_s: 60.0`: 115 windows, 10350 frames analysed, ball SEEN on 5939 (untiled) / 5628 (tiled).
+Candidate objects: missed_ball 261, tiled_only 122, tiled_extends 118 (501). The detector has never trained on this
+match. Review: `tiled_only` first, one answer per object.
