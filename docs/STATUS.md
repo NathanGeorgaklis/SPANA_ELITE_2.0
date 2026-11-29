@@ -102,7 +102,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      equipment/cone 6), spare ball 125; valid (M001) match ball 167, look-alikes 262, spare ball 83. Positives and
      valid meet the plan; TRAIN hard negatives do not (about 200 wanted, 40 per category; only crowd/background has
      40). DECIDED 2026-11-29 (Nathan): the Macarthur Rams v Western Rangers match becomes TRAIN_M004_MACARTHUR_RAMS
-     (train). NEXT: transcode and mine it on Nathan's Mac, review its `tiled_only` sheets, then task 3.
+     (train); mined and its `tiled_only` reviewed the same day. FINAL TASK-2 YIELD (reviewed pictures): train match
+     ball 535, look-alikes 300 (crowd/background 176, boot/foot 30, body/kit 20, shin/sock 19, glove/hand 18,
+     equipment/cone 18, head 13, pitch marking 6), spare ball 527; valid match ball 167, look-alikes 262, spare ball
+     83. Totals meet the plan; per category only crowd/background reaches 40 in train; body/kit stays at 20. The
+     commonest non-match-ball object the tiled detector finds is a SPARE BALL. NEXT (Nathan to confirm): task 3
+     selection with caps (near-duplicates per object, spare-ball frames), then upload and labelling.
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with

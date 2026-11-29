@@ -213,3 +213,35 @@ spare ball 67, crowd/background 21, match ball 15, not live play 10, boot/foot 3
 shin/sock 1, pitch marking 1. No body/kit.
 Check on the Mac: "#243" on sheet 10 is a missed_ball object and tiled_only #234 had no answer. #243 is read as a
 slip for #234 (it sits between #211 and #235 on the sheets); v1 corrected, the raw file kept as typed.
+Re-run: M004 matches all 732 tiled_only pictures (122 objects): spare ball 402, crowd/background 126, match ball 90,
+not live play 60, boot/foot 18, glove/hand 12, equipment/cone 12, shin/sock 6, pitch marking 6. Nathan confirmed #234.
+
+## Final yield of task 2 (2026-11-29): reviewed pictures by split
+
+Clips (per picture) + full-broadcast `tiled_only` (per object), all checked against the mined pictures.
+
+| | train (M002 + M003 + M004) | valid (M001) | plan (3d) |
+|---|---|---|---|
+| match ball | 535 | 167 | about 200 / about 60 |
+| crowd/background | 176 | 141 | at least 40 per category found |
+| boot/foot | 30 | 5 | |
+| body/kit | 20 | 33 | |
+| shin/sock | 19 | 76 | |
+| glove/hand | 18 | 6 | |
+| equipment/cone | 18 | 0 | |
+| head | 13 | 1 | |
+| pitch marking | 6 | 0 | |
+| all look-alikes | 300 | 262 | about 200 / about 60 |
+| spare ball | 527 | 83 | not planned for |
+| excluded (not live play, unclear, nothing there) | 300 + 33 clip "nothing there" | 144 + 16 | |
+
+- Totals meet the plan on both sides. Per category, only crowd/background reaches 40 on the training side; the
+  player-body categories together (boot, body/kit, sock, glove, head) are 100.
+- body/kit, the FRESH_02 failure type, is 20 training pictures from four matches: a steady detection on a jersey is
+  rare in this footage. M004, never trained on, produced none.
+- The commonest thing the tiled detector adds that is not the match ball is a SPARE BALL: 527 training pictures
+  (402 from M004), about 100 distinct objects. Under decision 2 these are unboxed. Risk recorded: a spare ball looks
+  identical to the match ball, so many such frames may cost match-ball recall near the touchline; the adoption rule's
+  recall checks guard against adopting that. Proposal for task 3: cap spare-ball frames and near-duplicate pictures
+  per object in the selection.
+- Not reviewed: `missed_ball` and `tiled_extends` of the four full broadcasts (1031 and 443 objects).
