@@ -211,3 +211,5 @@ match. Review: `tiled_only` first, one answer per object.
 spot" is read as pitch marking, "play not live" as not live play). All 122 objects answered, one answer each:
 spare ball 67, crowd/background 21, match ball 15, not live play 10, boot/foot 3, glove/hand 2, equipment/cone 2,
 shin/sock 1, pitch marking 1. No body/kit.
+Check on the Mac: "#243" on sheet 10 is a missed_ball object and tiled_only #234 had no answer. #243 is read as a
+slip for #234 (it sits between #211 and #235 on the sheets); v1 corrected, the raw file kept as typed.
