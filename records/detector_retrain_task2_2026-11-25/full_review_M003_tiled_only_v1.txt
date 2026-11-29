@@ -1,0 +1,6 @@
+tiled_only_sheet_01: #18 spare ball, #31 spare ball, #36 spare ball, #57 arm, #67 spare ball
+tiled_only_sheet_02: #68 spare ball, #73 match ball, #142 spare ball, #161 spare ball, #163 spare ball
+tiled_only_sheet_03: #180 not live play, #181 not live play, #190 spare ball, #191 spare ball, #195 crowd/background
+tiled_only_sheet_04: #196 not live play, #199 not live play, #200 not live play, #203 spare ball, #244 match ball
+tiled_only_sheet_05: #294 match ball, #304 match ball, #308 match ball, #309 match ball, #310 spare ball
+tiled_only_sheet_06: #322 spare ball, #354 spare ball, #361 arm, #386 crowd

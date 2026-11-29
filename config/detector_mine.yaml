@@ -37,6 +37,7 @@ review_aliases:            # "short form = choice"
   - half-time = not live play
   - excluded = not live play
   - back = body/kit
+  - arm = body/kit
   - body = body/kit
   - shirt = body/kit
   - jersey = body/kit

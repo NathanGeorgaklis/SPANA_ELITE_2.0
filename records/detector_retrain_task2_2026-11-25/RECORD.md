@@ -134,3 +134,9 @@ the first crowd/background and the second a boot. 82 objects: match ball 28, not
 (+1 picture), spare ball 5, head 2, equipment/cone (water bottle) 1, shin/sock 1, body/kit 1, glove/hand 1,
 boot/foot 1 (+1 picture). To be checked against the mined pictures with
 `review-apply --kinds tiled_only --per-object`.
+
+## Full-broadcast review, tiled_only, TRAIN_M003 (Nathan, 2026-11-29)
+
+`full_review_M003_tiled_only_raw.txt` as typed, `full_review_M003_tiled_only_v1.txt` in the tool's form ("arm" is read
+as body/kit; the second "sheet_05" as sheet 06). 29 objects answered of 30 mined: spare ball 14, match ball 6,
+not live play 5, body/kit (arm) 2, crowd/background 2. The missing object is found by `review-apply` on the Mac.
