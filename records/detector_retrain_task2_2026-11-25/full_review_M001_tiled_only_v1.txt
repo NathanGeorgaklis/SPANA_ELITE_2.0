@@ -1,0 +1,13 @@
+tiled_only_sheet_01: #2 not live play, #15 crowd/background, #25 spare ball, #33 spare ball, #34 spare ball, #38 match ball
+tiled_only_sheet_02: #51 coach, #64 crowd/background, #77 spare ball, #105 match ball, #108 unclear
+tiled_only_sheet_03: #112 coach, #126 match ball, #145 coach, #146 unclear, #147 coach
+tiled_only_sheet_04: rest not live play
+tiled_only_sheet_08: #229 not live play, #246 sock, #247 sock, #248 background, #250 background, #259 spare ball
+tiled_only_sheet_09: #260 spare ball, #261 sock, #271 sock, #275 sock, #279 sock
+tiled_only_sheet_10: #280 sock, #286 background, #296 match ball, #297 sock, #302 sock
+tiled_only_sheet_11: #309 back/jersey, #310 spare ball, #313 match ball, #340 shoulder, #342 back/jersey
+tiled_only_sheet_12: #343 background, #357 background, #360 sock, #379 spare ball, #380 spare ball
+tiled_only_sheet_13: #381 match ball, #384 spare ball, #385 bench, #386 bench, #387 jersey/back
+tiled_only_sheet_14: #388 sock, #389 match ball, #391 match ball, #404 spare ball, #405 unclear
+tiled_only_sheet_15: #406 crowd, #407 spare ball, #409 crowd, #411 crowd, #412 crowd
+tiled_only_sheet_16: #416 match ball, #417 glove, #428 spare ball, #433 match ball, #448 spare ball

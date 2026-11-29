@@ -140,3 +140,15 @@ boot/foot 1 (+1 picture). To be checked against the mined pictures with
 `full_review_M003_tiled_only_raw.txt` as typed, `full_review_M003_tiled_only_v1.txt` in the tool's form ("arm" is read
 as body/kit; the second "sheet_05" as sheet 06). 30 objects (#32 spare ball added by Nathan in a follow-up): spare ball 15, match ball 6,
 not live play 5, body/kit (arm) 2, crowd/background 2. To be checked with `review-apply` on the Mac.
+
+## Full-broadcast review, tiled_only, TRAIN_M001 (Nathan, 2026-11-29)
+
+`full_review_M001_tiled_only_raw.txt` as typed, `full_review_M001_tiled_only_v1.txt` in the tool's form. 62 objects
+named of 81; the other 19 are on sheets 04 to 07 and are answered as `rest not live play`: sheets 05 to 07 are
+half-time advertising, and sheet 04 was "too small to correctly identify but none of them were the match ball"
+(strictly unclear; excluded either way, and its object numbers were not given). Readings: coach and bench as
+crowd/background (people and furniture off the pitch), shoulder and back / jersey as body/kit. Three objects had two
+different answers without a picture split (#108 coach / match ball, #146 coach / sock, #405 crowd / spare ball):
+recorded as unclear, which excludes them.
+Named objects: crowd/background 17, spare ball 14, shin/sock 11, match ball 10, body/kit 4, unclear 3,
+not live play 2, glove/hand 1.
