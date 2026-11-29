@@ -96,7 +96,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      CORRECTION 2026-11-29 (Nathan): every "equipment" answer, in these reviews and in the FRESH_02 diagnostic, was a
      player's JERSEY marked as the ball. New look-alike category `body/kit`; clip totals are equipment/cone 0,
      body/kit 14; the FRESH_02 failure type is body/kit (`docs/BALL_TILING_FP_FINDINGS.md` carries the correction).
-     Full broadcasts mined 2026-11-29 (1288 objects); Nathan is reviewing `tiled_only` (193 objects), one answer each.
+     Full broadcasts mined 2026-11-29 (1288 objects); `tiled_only` (193 objects, 1149 pictures) reviewed by Nathan and
+     checked against the mined pictures. YIELD BY SPLIT (clips + full tiled_only): train (M002 + M003) match ball 445,
+     look-alikes 120 (crowd/background 50, body/kit 20, head 13, shin/sock 13, boot/foot 12, glove/hand 6,
+     equipment/cone 6), spare ball 125; valid (M001) match ball 167, look-alikes 262, spare ball 83. Positives and
+     valid meet the plan; TRAIN hard negatives do not (about 200 wanted, 40 per category; only crowd/background has
+     40). STOP POINT, Nathan to decide: assign the unassigned Macarthur Rams match to TRAIN, review more of what is
+     mined (`missed_ball` of M002 / M003), or proceed.
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with

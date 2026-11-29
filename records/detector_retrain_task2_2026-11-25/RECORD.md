@@ -169,3 +169,30 @@ in `full_review_M002_tiled_only_v1.txt`, like the three mixed objects of M001.
 | body/kit | 10 | 23 |
 | glove/hand | 0 | 6 |
 | unclear | 0 | 18 |
+
+M002 re-run with #413 unclear: matches all 490 pictures (82 objects): match ball 168, not live play 210, crowd/background
+35, spare ball 29, head 12, boot/foot 6, glove/hand 6, shin/sock 6, body/kit 6, equipment/cone 6, unclear 6.
+
+## Yield at the STOP point (2026-11-29): reviewed pictures, clips + full-broadcast tiled_only, by split
+
+| | train (M002 + M003) | valid (M001) | plan (3d) |
+|---|---|---|---|
+| match ball (small-ball positives) | 445 (clips 241, full tiled_only 204) | 167 (107 + 60) | about 200 / about 60 |
+| crowd/background | 50 (3 + 47) | 141 (40 + 101) | at least 40 per category |
+| body/kit | 20 (4 + 16) | 33 (10 + 23) | |
+| head | 13 (1 + 12) | 1 | |
+| shin/sock | 13 (7 + 6) | 76 (12 + 64) | |
+| boot/foot | 12 (6 + 6) | 5 | |
+| glove/hand | 6 | 6 | |
+| equipment/cone | 6 | 0 | |
+| all look-alikes | 120 | 262 | about 200 / about 60 |
+| spare ball (unboxed under decision 2) | 125 (6 + 119) | 83 | not planned for |
+
+Reading:
+- Positives and the whole valid side meet the plan.
+- Training-side hard negatives do not: 120 pictures against about 200, from only about 25 distinct objects (up to six
+  pictures of one object within 6 s), and only crowd/background reaches 40. body/kit, the FRESH_02 failure type, has 20.
+- Not yet reviewed: `missed_ball` (770 objects) and `tiled_extends` (325) of the full broadcasts. In the clips about
+  12 % of missed_ball pictures were look-alikes, mostly one or two pictures per object.
+- Decision for Nathan (plan section 8, task 2 STOP point): more TRAIN footage (the unassigned Macarthur Rams v
+  Western Rangers match), more review of what is mined, or proceed with what there is.
