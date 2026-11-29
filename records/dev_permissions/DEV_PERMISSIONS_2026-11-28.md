@@ -50,3 +50,11 @@ What the project does with that (permission allows a use; the dataset protocol d
 - **Macarthur Rams v Western Rangers is not yet assigned.** It stays on the allow-list as `dev` (id DEV_G4_...), and
   nothing is run on it, until Nathan decides after the full-broadcast mining of TRAIN_M001 to M003: either it stays
   an unseen DEV match (task 6), or it becomes a TRAIN match under a new TRAIN_ id, which is one-way.
+
+## Assignment, 2026-11-29: Macarthur Rams v Western Rangers is a TRAIN match
+
+After the mining of the three TRAIN matches left the training-side hard negatives short
+(`records/detector_retrain_task2_2026-11-25/RECORD.md`), Nathan chose: "option 1, add M004 to training". The match is
+now `TRAIN_M004_MACARTHUR_RAMS` in `config/roboflow.yaml` (split train; the DEV_G4 id is retired and was never used
+for anything). The assignment is one-way. Local file: `Downloads/SPANA_dev/UNASSIGNED_G4_MACARTHUR_RAMS_WESTERN_RANGERS_full.mp4`,
+to be moved to `Downloads/SPANA_reid/TRAIN_M004/`.

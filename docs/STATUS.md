@@ -101,14 +101,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      look-alikes 120 (crowd/background 50, body/kit 20, head 13, shin/sock 13, boot/foot 12, glove/hand 6,
      equipment/cone 6), spare ball 125; valid (M001) match ball 167, look-alikes 262, spare ball 83. Positives and
      valid meet the plan; TRAIN hard negatives do not (about 200 wanted, 40 per category; only crowd/background has
-     40). STOP POINT, Nathan to decide: assign the unassigned Macarthur Rams match to TRAIN, review more of what is
-     mined (`missed_ball` of M002 / M003), or proceed.
+     40). DECIDED 2026-11-29 (Nathan): the Macarthur Rams v Western Rangers match becomes TRAIN_M004_MACARTHUR_RAMS
+     (train). NEXT: transcode and mine it on Nathan's Mac, review its `tiled_only` sheets, then task 3.
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
      permission for TRAIN or DEV (`records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md`): Game 2 again, which
-     stays DEV, and a NEW match, DEV_G4_MACARTHUR_RAMS_WESTERN_RANGERS (allow-listed as dev, nothing run on it;
-     Nathan assigns it to TRAIN or keeps it as unseen DEV after the full-broadcast yield is known). Nothing labelled or trained.
+     stays DEV, and a NEW match, Macarthur Rams v Western Rangers (held unassigned until 2026-11-29, see below). Nothing labelled or trained.
      Next lever for coverage: tiling for the football detector. Touches v1 (unmerged) reads `spana.ball` OBSERVED: it must be switched to the path's SEEN frames, and
      its `possession` section becomes config 2.22.0 on merge.
    - CORRECTION 2026-11-23: FRESH_08 re-scored on Nathan's every-frame labels (ball labels v2, 391 frames; on his

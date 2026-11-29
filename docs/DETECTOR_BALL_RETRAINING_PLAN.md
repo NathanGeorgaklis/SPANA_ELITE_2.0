@@ -50,7 +50,8 @@ measured on DEV through the ball path, without lowering player / goalkeeper / re
 
 ## 3. Data: TRAIN footage only
 Sources: the three licensed TRAIN matches, split as today (`preflight.split_matches`): train = TRAIN_M002,
-TRAIN_M003; valid = TRAIN_M001. The current dataset version 2 has 578 train and 295 valid frames.
+TRAIN_M003; valid = TRAIN_M001. (2026-11-29, decision 5 used: a fourth match, TRAIN_M004_MACARTHUR_RAMS, joins
+train; valid is unchanged.) The current dataset version 2 has 578 train and 295 valid frames.
 
 DEV frames (FRESH_01-10, the DEV bench, the full DEV match videos) are never added. That includes the false-positive
 crops of the diagnosis: they say WHAT to look for in TRAIN footage. The existing guards stay: the version gate

@@ -77,10 +77,10 @@ licensed_matches:
     split: dev
     permission: "written permission dated 2026-10-31 (records/dev_permissions/DEV_PERMISSIONS_2026-11-14.md)"
     third_party_processing_confirmed: true
-  # Added 2026-11-28 (Nathan): a new match. Its permission allows TRAIN or DEV; held as dev, with nothing run on
-  # it, until Nathan assigns it (records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md). Never EVAL.
-  - match_id: DEV_G4_MACARTHUR_RAMS_WESTERN_RANGERS
-    split: dev
+  # Assigned to TRAIN by Nathan on 2026-11-29 (was held unassigned as DEV_G4_... since 2026-11-28; nothing was run on
+  # it). One-way: it can no longer serve as an unseen DEV match. Never EVAL.
+  - match_id: TRAIN_M004_MACARTHUR_RAMS
+    split: train
     permission: "written permission dated 2026-11-22 (records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md)"
     third_party_processing_confirmed: true
 
@@ -199,11 +199,12 @@ version:
 
 # Read-only checks before a version is generated (tools/roboflow_preflight.py). Nothing is written to Roboflow.
 preflight:
-  # The only matches each Roboflow split may hold (Nathan, 2026-11-14). All three are TRAIN-licensed matches; the
+  # The only matches each Roboflow split may hold (Nathan, 2026-11-14; a fourth added 2026-11-29). All are TRAIN-licensed matches; the
   # "valid" split is a held-out TRAIN match used for model selection. It is not SPANA DEV and not EVAL.
   split_matches:
     - "train:TRAIN_M002_EASTERN_SUBURBS"
     - "train:TRAIN_M003_SYDNEY_OLYMPIC"
+    - "train:TRAIN_M004_MACARTHUR_RAMS"   # added 2026-11-29 for dataset version 3 (hard negatives); not in version 2
     - "valid:TRAIN_M001_MORETON_CITY"
   ball_small_px: 16.0          # report the share of ball boxes with a short side below this (source pixels)
   ball_size_buckets_px: [8.0, 12.0, 16.0, 24.0]   # short-side bucket edges for size reports (source pixels)
