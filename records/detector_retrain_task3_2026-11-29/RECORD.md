@@ -35,3 +35,13 @@ distinct frames is at most 538). Training look-alikes 150 frames from 67 objects
 (6453 boxes in all). Per source video: M001 clip 72, M002 clip 67, M003 clip 68, M001 full 51, M002 full 87, M003 full
 37, M004 full 145. A ball box is proposed on 404 frames (54 of them an interpolated position, tagged
 `mined:hint-ball`) and on none of 123 (tagged `mined:no-ball-proposed`). Nothing uploaded yet.
+
+## Upload (Nathan's Mac, `tools.detector_frames upload`, 2026-11-30)
+
+Trial of 5 frames checked by Nathan in the project (classes ball / player / goalkeeper / referee, boxes present), then
+the rest. Upload log: 527 frames, 0 errors. 518 are new images with their proposed boxes saved (not added to the
+dataset, not tagged reviewed). 9 were reported by the project as duplicates of images it already holds and already
+annotated: byte-identical to frames of dataset version 2 (the clips are the footage version 2 was sampled from), so
+they keep their existing reviewed labels and get no new tags. New frames for Nathan to review: 518.
+Still to do in the project by hand: remove the spare-ball box of TRAIN_M001_MORETON_CITY_f0020508 (version 2) and tag
+that frame `has-spare-ball`.
