@@ -153,5 +153,41 @@ class Upload(unittest.TestCase):
                 self.assertEqual(up.calls, [])
 
 
+class CheckLabels(unittest.TestCase):
+    def lab(self, name, *balls, annotated=True):
+        return {"name": name, "annotated": annotated, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [
+            {"class": "ball", "box": [x - 6, y - 6, x + 6, y + 6]} for x, y in balls]}
+
+    def check(self, frames, labels, log=None):
+        return df.check_labels({"frames": frames}, {"frames": labels}, log or {}, BALL, CFG)
+
+    def frame(self, name, *marks):
+        return {"name": name + ".jpg", "marks": list(marks)}
+
+    def test_clean_labels_pass(self):
+        res = self.check([self.frame("a", mark("match ball", 100, 100)), self.frame("b", mark("spare ball", 300, 300))],
+                         [self.lab("a.jpg", (101, 99)), self.lab("b", (700, 200))])
+        self.assertTrue(res["ok"])
+        self.assertEqual((res["checked"], res["with_ball_box"]), (2, 2))
+
+    def test_ball_box_on_a_marked_spare_ball_or_lookalike_fails(self):
+        for bucket in ("spare ball", "body/kit"):
+            res = self.check([self.frame("a", mark(bucket, 300, 300))], [self.lab("a", (303, 298))])
+            self.assertFalse(res["ok"])
+            self.assertEqual(res["ball_on_marked_object"], [f"a.jpg ({bucket})"])
+
+    def test_two_ball_boxes_fail_on_any_frame_of_the_labels(self):
+        res = self.check([], [self.lab("old_frame", (10, 10), (500, 500))])
+        self.assertEqual((res["ok"], res["two_ball_boxes"]), (False, ["old_frame"]))
+
+    def test_left_out_duplicates_and_unboxed_match_balls_are_reported_not_failed(self):
+        res = self.check([self.frame("gone", mark("match ball", 1, 1)), self.frame("dup", mark("head", 1, 1)),
+                          self.frame("nobox", mark("match ball", 100, 100)), self.frame("raw", mark("head", 5, 5))],
+                         [self.lab("nobox"), self.lab("raw", annotated=False)], {"dup.jpg": {"status": "duplicate"}})
+        self.assertTrue(res["ok"])
+        self.assertEqual((res["not_in_labels"], res["already_in_project"], res["match_ball_without_box"]),
+                         (["gone.jpg", "raw.jpg"], ["dup.jpg"], ["nobox.jpg"]))
+
+
 if __name__ == "__main__":
     unittest.main()

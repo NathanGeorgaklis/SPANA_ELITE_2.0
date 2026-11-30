@@ -9,6 +9,7 @@ and its tags. Nothing leaves the machine.
 
 `upload` sends each exported frame to the Roboflow project with its match / split tags and its proposed boxes as an
 annotation that is NOT added to the dataset and NOT tagged reviewed: a person reviews every frame in the project.
+`check` (after the review) compares the project's reviewed labels with the reviewer's marks.
 It refuses a match that is not a licensed TRAIN match with third-party processing confirmed. It can be stopped and run
 again: a frame already uploaded (upload_log.json) is skipped.
 
@@ -224,6 +225,60 @@ def cmd_upload(a: argparse.Namespace) -> int:
     return 1 if counts["failed"] else 0
 
 
+# ---------------------------------------------------------------------------------- check after labelling
+def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> dict:
+    """The reviewed labels of the project (tools.roboflow_preflight labels file) against the reviewer's marks.
+    Problems (each must be fixed in the project, or the frame left out, before a version is generated):
+    a ball box on a marked spare ball / look-alike; two ball boxes on one frame (any frame of the labels).
+    Reported, not problems: mined frames that are not in the labels (left out), match-ball frames without a ball box."""
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+    balls = lambda f: [b["box"] for b in f.get("boxes") or [] if b["class"] in ball_classes]      # noqa: E731
+    out = {"two_ball_boxes": sorted(f["name"] for f in labels["frames"] if len(balls(f)) > 1),
+           "ball_on_marked_object": [], "not_in_labels": [], "match_ball_without_box": [], "already_in_project": [],
+           "checked": 0, "with_ball_box": 0}
+    for f in doc["frames"]:
+        if log.get(f["name"], {}).get("status") == "duplicate":
+            out["already_in_project"].append(f["name"])
+            continue
+        lab = by_name.get(Path(f["name"]).stem)
+        if lab is None or not lab.get("annotated", True):
+            out["not_in_labels"].append(f["name"])
+            continue
+        out["checked"] += 1
+        bb = balls(lab)
+        out["with_ball_box"] += bool(bb)
+        for m in f["marks"]:
+            hit = any(_on(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), m, cfg) for b in bb)
+            if m["bucket"] != MATCH_BALL and hit:
+                out["ball_on_marked_object"].append(f"{f['name']} ({m['bucket']})")
+        if any(m["bucket"] == MATCH_BALL for m in f["marks"]) and not bb:
+            out["match_ball_without_box"].append(f["name"])
+    out["ok"] = not (out["two_ball_boxes"] or out["ball_on_marked_object"])
+    return out
+
+
+def cmd_check(a: argparse.Namespace) -> int:
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    doc = json.loads((d / "export.json").read_text())
+    log = json.loads((d / "upload_log.json").read_text())
+    res = check_labels(doc, json.loads(Path(a.labels).expanduser().read_text()), log, dcfg.detector.ball_classes, cfg)
+    print(f"{res['checked']} mined frames checked against the labels ({res['with_ball_box']} with a ball box); "
+          f"{len(res['already_in_project'])} were already in the project; {len(res['not_in_labels'])} are not in the labels")
+    for k, title in (("ball_on_marked_object", "PROBLEM: a ball box on a marked spare ball / look-alike"),
+                     ("two_ball_boxes", "PROBLEM: two ball boxes on one frame"),
+                     ("match_ball_without_box", "note: marked match ball, no ball box in the labels"),
+                     ("not_in_labels", "note: mined frames not in the labels (left out of the version)")):
+        if res[k]:
+            print(f"{title}: {len(res[k])}")
+            for n in res[k][:a.show]:
+                print("   ", n)
+    print("RESULT:", "OK" if res["ok"] else "NOT OK - fix the frames listed as PROBLEM in the project, then run again")
+    if a.out:
+        Path(a.out).expanduser().write_text(json.dumps(res, indent=1, sort_keys=True))
+    return 0 if res["ok"] else 3
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -237,11 +292,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     up.add_argument("--export", required=True)
     up.add_argument("--limit", type=int, default=0, help="upload at most N frames this run (a trial)")
     up.add_argument("--dry-run", action="store_true")
-    for q in (ex, up):
+    ck = sub.add_parser("check")
+    ck.add_argument("--export", required=True)
+    ck.add_argument("--labels", required=True, help="labels_<stamp>.json written by tools.roboflow_preflight")
+    ck.add_argument("--show", type=int, default=40)
+    ck.add_argument("--out")
+    for q in (ex, up, ck):
         q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
         q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
     a = p.parse_args(argv)
-    return {"export": cmd_export, "upload": cmd_upload}[a.cmd](a)
+    return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check}[a.cmd](a)
 
 
 if __name__ == "__main__":
