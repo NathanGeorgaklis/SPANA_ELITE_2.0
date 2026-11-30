@@ -225,6 +225,61 @@ def cmd_upload(a: argparse.Namespace) -> int:
     return 1 if counts["failed"] else 0
 
 
+# ------------------------------------------------------------------------------------------------ sign-off
+def sign_off(doc: dict, log: Dict[str, dict], dcfg: DatasetConfig, cfg: ds.SelectConfig, project, *, reviewer: str,
+             confirm: str, done: Dict[str, list]) -> Dict[str, int]:
+    """Sets the review tag on the uploaded mined frames ON THE REVIEWER'S STATEMENT that they checked every frame,
+    and the spare-ball tag on the frames whose reviewed marks include a spare ball. The dataset tools themselves
+    never set the review tag (spana/dataset/guard.py); this is the person's sign-off, recorded with their name.
+    `done` (name -> tags set) makes a second run skip what is finished."""
+    if confirm != cfg.signoff_phrase or not reviewer.strip():
+        raise SystemExit(f'refusing: sign-off needs --reviewer NAME and --confirm "{cfg.signoff_phrase}"')
+    _train_only(dcfg, (f["match_id"] for f in doc["frames"]), third_party=True)
+    counts = {"tagged": 0, "spare_ball": 0, "skipped": 0, "already_in_project": 0, "failed": 0}
+    for f in doc["frames"]:
+        entry = log.get(f["name"]) or {}
+        if entry.get("status") == "duplicate":
+            counts["already_in_project"] += 1
+            continue
+        if not entry.get("id"):
+            raise SystemExit(f"refusing: {f['name']} was never uploaded")
+        if f["name"] in done:
+            counts["skipped"] += 1
+            continue
+        tags = [dcfg.review.reviewed_tag] + ([cfg.tag_spare_ball] if any(m["bucket"] == "spare ball" for m in f["marks"]) else [])
+        try:
+            project.update_tags(entry["id"], add=tags)
+        except Exception as e:
+            counts["failed"] += 1
+            print(f"  failed: {f['name']}: {type(e).__name__}: {str(e)[:200]}")
+            continue
+        done[f["name"]] = tags
+        counts["tagged"] += 1
+        counts["spare_ball"] += len(tags) > 1
+    return counts
+
+
+def cmd_sign_off(a: argparse.Namespace) -> int:
+    import datetime as dt
+    from spana.dataset.prep import open_project
+    from spana.secrets import load_secret
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    doc, log = json.loads((d / "export.json").read_text()), json.loads((d / "upload_log.json").read_text())
+    path = d / "signoff.json"
+    rec = json.loads(path.read_text()) if path.is_file() else {"frames": {}}
+    project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
+    try:
+        counts = sign_off(doc, log, dcfg, cfg, project, reviewer=a.reviewer, confirm=a.confirm, done=rec["frames"])
+    finally:
+        rec.update({"reviewer": a.reviewer, "statement": a.confirm, "tool": "tools.detector_frames sign-off",
+                    "utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+        path.write_text(json.dumps(rec, indent=1, sort_keys=True))
+    print(f"this run: {counts}; signed off so far: {len(rec['frames'])} frames "
+          f"({sum(len(t) > 1 for t in rec['frames'].values())} tagged {cfg.tag_spare_ball}); record: {path}")
+    return 1 if counts["failed"] else 0
+
+
 # ---------------------------------------------------------------------------------- check after labelling
 def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> dict:
     """The reviewed labels of the project (tools.roboflow_preflight labels file) against the reviewer's marks.
@@ -297,11 +352,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ck.add_argument("--labels", required=True, help="labels_<stamp>.json written by tools.roboflow_preflight")
     ck.add_argument("--show", type=int, default=40)
     ck.add_argument("--out")
-    for q in (ex, up, ck):
+    so = sub.add_parser("sign-off")
+    so.add_argument("--export", required=True)
+    so.add_argument("--reviewer", required=True)
+    so.add_argument("--confirm", required=True)
+    for q in (ex, up, ck, so):
         q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
         q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
     a = p.parse_args(argv)
-    return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check}[a.cmd](a)
+    return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check,
+            "sign-off": cmd_sign_off}[a.cmd](a)
 
 
 if __name__ == "__main__":

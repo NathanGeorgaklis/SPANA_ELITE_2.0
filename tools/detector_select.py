@@ -34,7 +34,7 @@ from spana.dataset.config import authorize, load_dataset_config
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO / "config" / "detector_select.yaml"
-CONFIG_VERSION = "1.1.0"
+CONFIG_VERSION = "1.2.0"
 SCHEMA = ("spana.detector_selection", "1.0.0")
 UNSURE = "unclear"
 
@@ -53,6 +53,8 @@ class SelectConfig:
     tag_hint_ball: str
     tag_no_ball_box: str
     tag_prelabel: str
+    tag_spare_ball: str
+    signoff_phrase: str
     batch_prefix: str
 
     def _table(self, entries: Sequence[str], what: str) -> Dict[str, int]:
@@ -80,7 +82,8 @@ def load_config(path=DEFAULT_CONFIG) -> SelectConfig:
     if "default" not in cfg._table(cfg.per_object_max, "per_object_max"):
         raise ConfigError("detector_select.per_object_max needs a `default`")
     cfg._table(cfg.caps, "caps")
-    tags = (cfg.tag_version, cfg.tag_mark_prefix, cfg.tag_hint_ball, cfg.tag_no_ball_box, cfg.tag_prelabel)
+    tags = (cfg.tag_version, cfg.tag_mark_prefix, cfg.tag_hint_ball, cfg.tag_no_ball_box, cfg.tag_prelabel,
+            cfg.tag_spare_ball, cfg.signoff_phrase)
     if cfg.mark_radius_factor <= 0 or cfg.mark_radius_min_px <= 0 or not cfg.batch_prefix.strip() or any(
             not t.strip() or t.startswith(("match:", "split:")) for t in tags):
         raise ConfigError("detector_select: mark radius must be positive; tags non-empty and not match: / split: tags")

@@ -153,6 +153,47 @@ class Upload(unittest.TestCase):
                 self.assertEqual(up.calls, [])
 
 
+class Tagger:
+    def __init__(self):
+        self.calls = []
+
+    def update_tags(self, image_id, add=(), remove=()):
+        self.calls.append((image_id, list(add)))
+
+
+class SignOff(unittest.TestCase):
+    def setUp(self):
+        m = "TRAIN_M002_EASTERN_SUBURBS"
+        self.doc = {"frames": [{"name": "a.jpg", "match_id": m, "marks": [mark("spare ball", 1, 1)]},
+                               {"name": "b.jpg", "match_id": m, "marks": [mark("match ball", 1, 1)]},
+                               {"name": "c.jpg", "match_id": m, "marks": [mark("head", 1, 1)]}]}
+        self.log = {"a.jpg": {"id": "A", "status": "uploaded"}, "b.jpg": {"id": "B", "status": "uploaded"},
+                    "c.jpg": {"id": "C", "status": "duplicate"}}
+
+    def go(self, pr, done, confirm=CFG.signoff_phrase, reviewer="Nathan"):
+        return df.sign_off(self.doc, self.log, DCFG, CFG, pr, reviewer=reviewer, confirm=confirm, done=done)
+
+    def test_review_tag_and_spare_ball_tag_on_the_new_frames_only(self):
+        pr, done = Tagger(), {}
+        counts = self.go(pr, done)
+        self.assertEqual(pr.calls, [("A", [DCFG.review.reviewed_tag, CFG.tag_spare_ball]), ("B", [DCFG.review.reviewed_tag])])
+        self.assertEqual((counts["tagged"], counts["spare_ball"], counts["already_in_project"]), (2, 1, 1))
+        self.assertEqual(self.go(pr, done)["skipped"], 2)                       # a second run does nothing
+        self.assertEqual(len(pr.calls), 2)
+
+    def test_needs_the_exact_statement_and_a_name(self):
+        for kw in ({"confirm": "yes"}, {"reviewer": " "}):
+            pr = Tagger()
+            with self.assertRaisesRegex(SystemExit, "sign-off needs"):
+                self.go(pr, {}, **kw)
+            self.assertEqual(pr.calls, [])
+
+    def test_a_frame_that_was_never_uploaded_refuses(self):
+        self.log.pop("b.jpg")
+        with self.assertRaisesRegex(SystemExit, "never uploaded"):
+            self.go(Tagger(), {})
+
+
 class CheckLabels(unittest.TestCase):
     def lab(self, name, *balls, annotated=True):
         return {"name": name, "annotated": annotated, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [

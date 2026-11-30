@@ -2,7 +2,7 @@
 # (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
 # A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
 # config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
-schema_version: "1.1.0"
+schema_version: "1.2.0"
 
 # Never selected, whatever the caps: no usable label can come from these.
 excluded_choices: [nothing there, not live play, unclear, other ball]
@@ -46,4 +46,7 @@ tag_mark_prefix: "mined:"                 # + the bucket of each mark on the fra
 tag_hint_ball: "mined:hint-ball"          # the proposed ball box is an interpolated position, not a detection
 tag_no_ball_box: "mined:no-ball-proposed" # no ball box proposed: the reviewer boxes the match ball if it is visible
 tag_prelabel: "prelabel:detector-v1-mined"
+tag_spare_ball: "has-spare-ball"          # DECISIONS 2026-11-24: every frame with a visible spare ball. Set by
+                                          # `sign-off` on the frames whose reviewed marks include a spare ball
+signoff_phrase: "I checked every frame"   # `sign-off --confirm` must repeat this exactly
 batch_prefix: "spana_v3_mined"            # upload batch: <prefix>_<match_id>
