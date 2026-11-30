@@ -28,3 +28,10 @@ full broadcasts. Output `Downloads/SPANA_v3_selection/selection.json`.
 
 Sum of the bucket counts: train 410, valid 128 (a frame marked by two objects is in two buckets, so the number of
 distinct frames is at most 538). Training look-alikes 150 frames from 67 objects; body/kit 16.
+
+## Export (Nathan's Mac, `tools.detector_frames export`, 2026-11-30)
+
+527 distinct frames (train 404, valid 123) written to `Downloads/SPANA_v3_export/` with proposed boxes from detector v1
+(6453 boxes in all). Per source video: M001 clip 72, M002 clip 67, M003 clip 68, M001 full 51, M002 full 87, M003 full
+37, M004 full 145. A ball box is proposed on 404 frames (54 of them an interpolated position, tagged
+`mined:hint-ball`) and on none of 123 (tagged `mined:no-ball-proposed`). Nothing uploaded yet.
