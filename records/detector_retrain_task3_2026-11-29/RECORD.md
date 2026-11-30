@@ -45,3 +45,16 @@ annotated: byte-identical to frames of dataset version 2 (the clips are the foot
 they keep their existing reviewed labels and get no new tags. New frames for Nathan to review: 518.
 Still to do in the project by hand: remove the spare-ball box of TRAIN_M001_MORETON_CITY_f0020508 (version 2) and tag
 that frame `has-spare-ball`.
+
+## Review and sign-off (2026-11-30 to 2026-12-01)
+
+- Nathan reviewed the 518 new frames in the project and added them to the Dataset (all 518 in the Dataset, read
+  2026-11-30). He removed the spare-ball box of TRAIN_M001_MORETON_CITY_f0020508 (now one ball box, [911, 422, 938,
+  447] kept) and tagged it `has-spare-ball`. A stray class `a` (0 boxes) seen in the project on 2026-11-30 is gone.
+- Sign-off (DECISIONS 2026-11-30): `tools.detector_frames sign-off --reviewer Nathan --confirm "I checked every
+  frame"` on Nathan's Mac tagged 491 frames, then the project's API answered HTTP 429 with a Retry-After of about 11
+  hours. The last 27 frames (all TRAIN_M004; 9 with a spare-ball mark) were tagged from this session through the
+  Roboflow connector, on the same instruction, with the same tags. `signoff.json` on the Mac therefore lists 491.
+- Project state read afterwards: `reviewed` on 1393 images (875 of version 2 + 518), no `dataset:v3-new` image
+  without `reviewed`, `has-spare-ball` on 74 (73 mined frames with a spare-ball mark + f0020508).
+- Next: `roboflow_progress`, `roboflow_preflight`, `detector_frames check` once the API limit has lifted.
