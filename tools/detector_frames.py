@@ -564,11 +564,14 @@ def cmd_fix_apply(a: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------------- check after labelling
-def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> dict:
+def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig,
+                 confirmed: Optional[Dict[str, list]] = None) -> dict:
     """The reviewed labels of the project (tools.roboflow_preflight labels file) against the reviewer's marks.
     Problems (each must be fixed in the project, or the frame left out, before a version is generated):
     a ball box on a marked spare ball / look-alike; two ball boxes on one frame (any frame of the labels).
-    Reported, not problems: mined frames that are not in the labels (left out), match-ball frames without a ball box."""
+    Reported, not problems: mined frames that are not in the labels (left out), match-ball frames without a ball box.
+    `confirmed` (frame name -> the ball box a person confirmed on a fix sheet): that box is the match ball even when
+    it lies on another mark (a ball at a player's boot); any other ball box on the frame is still checked."""
     by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
     balls = lambda f: [b["box"] for b in f.get("boxes") or [] if b["class"] in ball_classes]      # noqa: E731
     out = {"two_ball_boxes": sorted(f["name"] for f in labels["frames"] if len(balls(f)) > 1),
@@ -585,8 +588,11 @@ def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Se
         out["checked"] += 1
         bb = balls(lab)
         out["with_ball_box"] += bool(bb)
+        ok = (confirmed or {}).get(f["name"])
+        rest = [b for b in bb if ok is None or max(abs(u - v) for u, v in zip(b, ok)) > 1.5]
+        out["confirmed_on_sheet"] = out.get("confirmed_on_sheet", 0) + (len(rest) != len(bb))
         for m in f["marks"]:
-            hit = any(_on(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), m, cfg) for b in bb)
+            hit = any(_on(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), m, cfg) for b in rest)
             if m["bucket"] != MATCH_BALL and hit:
                 out["ball_on_marked_object"].append(f"{f['name']} ({m['bucket']})")
         if any(m["bucket"] == MATCH_BALL for m in f["marks"]) and not bb:
@@ -600,7 +606,15 @@ def cmd_check(a: argparse.Namespace) -> int:
     d = Path(a.export).expanduser()
     doc = json.loads((d / "export.json").read_text())
     log = json.loads((d / "upload_log.json").read_text())
-    res = check_labels(doc, json.loads(Path(a.labels).expanduser().read_text()), log, dcfg.detector.ball_classes, cfg)
+    confirmed = {}
+    if (d / "fix" / "fix_plan.json").is_file():                       # the plan of the last `fix-apply`
+        for p_ in json.loads((d / "fix" / "fix_plan.json").read_text())["frames"]:
+            balls = [b["box"] for b in p_["boxes"] if b["class"] in dcfg.detector.ball_classes]
+            if not p_["manual"] and len(balls) == 1 and MATCH_BALL in p_["answers"].values():
+                confirmed[p_["name"]] = balls[0]
+    res = check_labels(doc, json.loads(Path(a.labels).expanduser().read_text()), log, dcfg.detector.ball_classes, cfg,
+                       confirmed)
+    print(f"{res.get('confirmed_on_sheet', 0)} ball boxes were confirmed as the match ball on a fix sheet")
     print(f"{res['checked']} mined frames checked against the labels ({res['with_ball_box']} with a ball box); "
           f"{len(res['already_in_project'])} were already in the project; {len(res['not_in_labels'])} are not in the labels")
     for k, title in (("ball_on_marked_object", "PROBLEM: a ball box on a marked spare ball / look-alike"),

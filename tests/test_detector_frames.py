@@ -335,6 +335,15 @@ class CheckLabels(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertEqual(res["ball_on_marked_object"], [f"a.jpg ({bucket})"])
 
+    def test_a_box_confirmed_on_a_fix_sheet_may_lie_on_another_mark_but_only_that_box(self):
+        frames = [self.frame("a", mark("boot/foot", 300, 300), mark("match ball", 304, 301))]
+        labels = [self.lab("a", (303, 298))]
+        self.assertFalse(self.check(frames, labels)["ok"])
+        res = df.check_labels({"frames": frames}, {"frames": labels}, {}, BALL, CFG, {"a.jpg": [297, 292, 309, 304]})
+        self.assertEqual((res["ok"], res["confirmed_on_sheet"]), (True, 1))
+        res = df.check_labels({"frames": frames}, {"frames": labels}, {}, BALL, CFG, {"a.jpg": [600, 600, 612, 612]})
+        self.assertFalse(res["ok"])                                             # a different box was confirmed
+
     def test_two_ball_boxes_fail_on_any_frame_of_the_labels(self):
         res = self.check([], [self.lab("old_frame", (10, 10), (500, 500))])
         self.assertEqual((res["ok"], res["two_ball_boxes"]), (False, ["old_frame"]))
