@@ -256,6 +256,50 @@ class Repair(unittest.TestCase):
         self.assertEqual((p["id"], p["rewrite"], p["boxes"][0], p["boxes"][1]["box"]), ("A", True, person, [495.0, 395.0, 505.0, 405.0]))
 
 
+class FixSheets(unittest.TestCase):
+    """The frames repair leaves for a person, settled by answers on numbered crops."""
+    def setUp(self):
+        prop = lambda x, y, src: {**det("ball", x, y, None, 10.0), "source": src}                 # noqa: E731
+        self.doc = {"frames": [
+            {"name": "pos.jpg", "frame": 1, "marks": [mark("match ball", 500, 400, hint=True)], "boxes": [prop(500, 400, "interpolated mark")]},
+            {"name": "chk.jpg", "frame": 2, "marks": [mark("head", 100, 100)], "boxes": [prop(705, 205, "detector, on no mark")]},
+            {"name": "fine.jpg", "frame": 3, "marks": [mark("match ball", 500, 400)], "boxes": [prop(500, 400, "detector at the match-ball mark")]}]}
+        lab = lambda n, *balls: {"name": n, "width": W, "height": H, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [  # noqa: E731
+            {"class": "ball", "box": b} for b in balls]}
+        self.labels = {"frames": [lab("pos", [495, 395, 505, 405]), lab("chk", [300, 300, 310, 310]), lab("fine", [496, 396, 506, 406])]}
+        self.log = {n: {"id": n[:3].upper(), "status": "uploaded"} for n in ("pos.jpg", "chk.jpg", "fine.jpg")}
+        self.cands = df.fix_candidates(self.doc, self.labels, self.log, BALL, CFG)
+
+    def test_candidates_are_the_label_balls_plus_the_export_ball_the_labels_lack(self):
+        self.assertEqual([(c["n"], c["name"], c["source"].split(":")[0]) for c in self.cands],
+                         [(1, "pos.jpg", "label"), (2, "chk.jpg", "label"), (3, "chk.jpg", "export")])
+
+    def plan(self, text):
+        ans = df.parse_fix_answers(text, [c["n"] for c in self.cands], CFG)
+        return {p["name"]: p for p in df.fix_plan(self.cands, ans, self.labels, BALL, CFG)}
+
+    def test_answers_set_the_ball_label(self):
+        p = self.plan("#1 match ball, #2 not a ball, #3 match ball")
+        self.assertEqual((p["pos.jpg"]["rewrite"], p["pos.jpg"]["manual"]), (False, False))          # confirmed as it is
+        self.assertTrue(p["chk.jpg"]["rewrite"])
+        self.assertEqual([b["box"] for b in p["chk.jpg"]["boxes"] if b["class"] == "ball"], [[700.0, 200.0, 710.0, 210.0]])
+        self.assertEqual(p["chk.jpg"]["boxes"][0]["class"], "player")                                 # persons kept
+        p = self.plan("#2 spare ball, rest not a ball")
+        self.assertEqual([b for b in p["chk.jpg"]["boxes"] if b["class"] == "ball"], [])
+
+    def test_off_unsure_or_two_match_balls_go_to_a_person_with_the_label_kept(self):
+        for text in ("#1 off, rest not a ball", "#1 unsure, rest not a ball"):
+            p = self.plan(text)["pos.jpg"]
+            self.assertEqual((p["manual"], p["rewrite"], p["tags"]), (True, False, [CFG.tag_fix_position]))
+        p = self.plan("rest match ball")["chk.jpg"]
+        self.assertEqual((p["manual"], len([b for b in p["boxes"] if b["class"] == "ball"])), (True, 1))
+
+    def test_every_crop_needs_one_valid_answer(self):
+        for bad in ("#1 match ball", "#1 match ball, #1 off, rest off", "#9 off, rest off", "#1 a ball, rest off"):
+            with self.subTest(bad), self.assertRaises(SystemExit):
+                df.parse_fix_answers(bad, [1, 2, 3], CFG)
+
+
 class CheckLabels(unittest.TestCase):
     def lab(self, name, *balls, annotated=True):
         return {"name": name, "annotated": annotated, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [

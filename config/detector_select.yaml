@@ -2,7 +2,7 @@
 # (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
 # A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
 # config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
-schema_version: "1.3.0"
+schema_version: "1.4.0"
 
 # Never selected, whatever the caps: no usable label can come from these.
 excluded_choices: [nothing there, not live play, unclear, other ball]
@@ -57,3 +57,11 @@ batch_prefix: "spana_v3_mined"            # upload batch: <prefix>_<match_id>
 tag_fix_position: "fix:ball-position"     # the restored ball box is an interpolated position: move it onto the ball
 tag_fix_ambiguous: "fix:ball-ambiguous"   # a match-ball mark and another mark coincide, or two match-ball marks disagree
 tag_fix_check: "fix:ball-check"           # no match-ball mark: the detector's ball at export and the labels disagree
+
+# --- `fix-sheet` / `fix-apply`: the frames `repair` leaves for a person are settled on contact sheets, one crop per
+# candidate ball position, instead of in the project's editor. Answers, one per numbered crop:
+fix_choices: ["match ball", "spare ball", "not a ball", "off", "unsure"]
+#   match ball: the ring is on the ball in play -> that box is the frame's ball label
+#   spare ball / not a ball: no ball box there
+#   off: the match ball is in the crop but the ring is not on it; unsure: cannot tell
+#        -> the frame keeps its label, is tagged tag_fix_position and listed with a link for a fix by hand

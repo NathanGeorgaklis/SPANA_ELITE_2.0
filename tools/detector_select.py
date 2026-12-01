@@ -34,7 +34,7 @@ from spana.dataset.config import authorize, load_dataset_config
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO / "config" / "detector_select.yaml"
-CONFIG_VERSION = "1.3.0"
+CONFIG_VERSION = "1.4.0"
 SCHEMA = ("spana.detector_selection", "1.0.0")
 UNSURE = "unclear"
 
@@ -58,6 +58,7 @@ class SelectConfig:
     tag_fix_position: str
     tag_fix_ambiguous: str
     tag_fix_check: str
+    fix_choices: Tuple[str, ...]
     batch_prefix: str
 
     def _table(self, entries: Sequence[str], what: str) -> Dict[str, int]:

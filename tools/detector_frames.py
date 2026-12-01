@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
@@ -395,6 +396,167 @@ def cmd_repair(a: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+# ------------------------------------------------------------------------- settle the tagged frames on sheets
+def fix_candidates(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
+    """One numbered candidate per ball position a person must judge, on the frames `repair` would tag: every ball box
+    of the labels, the export's detector ball when the labels have nothing there, and a match-ball mark without a
+    ball box."""
+    frames = {f["name"]: f for f in doc["frames"]}
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+    out = []
+    for p_ in repair_plan(doc, labels, log, ball_classes, cfg):
+        if not p_["tags"]:
+            continue
+        f = frames[p_["name"]]
+        lab = by_name[Path(p_["name"]).stem]
+        cands = [("label", b["box"]) for b in lab["boxes"] if b["class"] in ball_classes]
+        far = lambda box: all(math.dist(_c(box), _c(b)) > max(cfg.mark_radius_min_px, box[2] - box[0]) for _, b in cands)  # noqa: E731
+        proposed = next((b for b in f["boxes"] if b["class"] in ball_classes), None)
+        if proposed is not None and far(proposed["box"]):
+            cands.append(("export: " + proposed["source"], proposed["box"]))
+        for m in f["marks"]:
+            h = m["diameter"] / 2
+            box = [m["center"][0] - h, m["center"][1] - h, m["center"][0] + h, m["center"][1] + h]
+            if m["bucket"] == MATCH_BALL and far(box):
+                cands.append(("match-ball mark", box))
+        for source, box in cands:
+            out.append({"n": len(out) + 1, "name": p_["name"], "id": p_["id"], "frame": f["frame"], "tags": p_["tags"],
+                        "source": source, "box": [round(float(v), 2) for v in box]})
+    return out
+
+
+def parse_fix_answers(text: str, numbers: Sequence[int], cfg: ds.SelectConfig) -> Dict[int, str]:
+    """`#3 match ball, #4 off, rest match ball` -> {number: choice}. Every candidate must be answered exactly once."""
+    out: Dict[int, str] = {}
+    rest = None
+    for item in filter(None, (x.strip().rstrip(".").strip() for x in text.replace("\n", ",").split(","))):
+        m = re.fullmatch(r"(#\d+|rest)\s+(.+)", item)
+        if not m or m[2].lower() not in cfg.fix_choices:
+            raise SystemExit(f"cannot read {item!r}; write '#<number> <one of {list(cfg.fix_choices)}>' or 'rest <choice>'")
+        if m[1] == "rest":
+            rest = m[2].lower()
+        elif int(m[1][1:]) in out or int(m[1][1:]) not in numbers:
+            raise SystemExit(f"{m[1]} is answered twice or is not a candidate number")
+        else:
+            out[int(m[1][1:])] = m[2].lower()
+    missing = [n for n in numbers if n not in out]
+    if missing and rest is None:
+        raise SystemExit(f"no answer for {['#%d' % n for n in missing[:20]]}")
+    out.update({n: rest for n in missing})
+    return out
+
+
+def fix_plan(cands: List[dict], answers: Dict[int, str], labels: dict, ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
+    """Per frame: its ball boxes from the answers. A frame with an `off` / `unsure` candidate, or with two `match
+    ball` answers, keeps its labels and goes to a person (manual)."""
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+    frames: Dict[str, List[dict]] = {}
+    for c in cands:
+        frames.setdefault(c["name"], []).append(c)
+    out = []
+    for name, cs in frames.items():
+        lab = by_name[Path(name).stem]
+        ans = [answers[c["n"]] for c in cs]
+        balls = [c["box"] for c, a_ in zip(cs, ans) if a_ == MATCH_BALL]
+        now = [b["box"] for b in lab["boxes"] if b["class"] in ball_classes]
+        manual = any(a_ in ("off", "unsure") for a_ in ans) or len(balls) > 1
+        same = len(balls) == len(now) and all(any(max(abs(u - v) for u, v in zip(x, y)) <= 1.5 for y in now) for x in balls)
+        others = [b for b in lab["boxes"] if b["class"] not in ball_classes]
+        out.append({"name": name, "id": cs[0]["id"], "width": lab["width"], "height": lab["height"], "manual": manual,
+                    "rewrite": not manual and not same, "answers": {f"#{c['n']}": a_ for c, a_ in zip(cs, ans)},
+                    "tags": [cfg.tag_fix_position] if manual else [],
+                    "boxes": others + [{"class": ball_classes[0], "box": b} for b in (now if manual else balls)]})
+    return out
+
+
+def _write_plan(plan: List[dict], doc: dict, dcfg: DatasetConfig, done_path: Path, limit: int) -> int:
+    """Writes the rewrites and tags of a repair / fix plan to the project (resumable). -> frames that failed."""
+    from spana.dataset.prep import open_project
+    from spana.secrets import load_secret
+    _train_only(dcfg, (f["match_id"] for f in doc["frames"]), third_party=True)
+    project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
+    done = json.loads(done_path.read_text()) if done_path.is_file() else {}
+    failed = 0
+    for p_ in [x for x in plan if x["name"] not in done and (x["rewrite"] or x["tags"])][:limit or None]:
+        try:
+            if p_["rewrite"]:
+                if p_["boxes"]:
+                    content, labelmap = yolo(p_["boxes"], doc["classes"], p_["width"], p_["height"])
+                    name = Path(p_["name"]).stem + ".txt"
+                else:
+                    name, labelmap = Path(p_["name"]).stem + ".xml", None
+                    content = (f"<annotation><filename>{p_['name']}</filename><size><width>{p_['width']}</width>"
+                               f"<height>{p_['height']}</height><depth>3</depth></size></annotation>\n")
+                res = project.save_annotation(p_["id"], name=name, content=content, labelmap=labelmap,
+                                              add_to_dataset=False, overwrite=True)
+                if res != "saved":
+                    raise RuntimeError(f"annotation not replaced ({res})")
+            if p_["tags"]:
+                project.update_tags(p_["id"], add=p_["tags"])
+            done[p_["name"]] = {"rewrite": p_["rewrite"], "tags": p_["tags"]}
+        except Exception as e:
+            failed += 1
+            print(f"  failed: {p_['name']}: {type(e).__name__}: {str(e)[:200]}")
+        done_path.write_text(json.dumps(done, indent=1, sort_keys=True))
+    todo = sum(1 for x in plan if x["rewrite"] or x["tags"])
+    print(f"applied so far: {len(done)} of {todo} frames; failed this run: {failed}; log: {done_path}")
+    return failed
+
+
+def cmd_fix_sheet(a: argparse.Namespace) -> int:
+    import cv2
+    from tools.diagnostics import ball_tiling_fp as fp
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d, diag = Path(a.export).expanduser(), fp.load_config()
+    doc, log = json.loads((d / "export.json").read_text()), json.loads((d / "upload_log.json").read_text())
+    labels_path = Path(a.labels).expanduser()
+    cands = fix_candidates(doc, json.loads(labels_path.read_text()), log, dcfg.detector.ball_classes, cfg)
+    out = d / "fix"
+    if (out / "fix_candidates.json").exists():
+        raise SystemExit(f"refusing to overwrite {out / 'fix_candidates.json'}")
+    out.mkdir(parents=True, exist_ok=True)
+    cells = []
+    for c in cands:
+        img = cv2.imread(str(d / "images" / c["name"]))
+        if img is None:
+            raise SystemExit(f"cannot read the exported frame {d / 'images' / c['name']}")
+        b = c["box"]
+        cells.append(fp.make_cell(f"#{c['n']}", {"frame": c["frame"], "center": list(_c(b)), "w_px": b[2] - b[0],
+                                                  "h_px": b[3] - b[1], "score": None}, img, diag))
+    sheets = fp.pack_sheets(cells, diag, out, "fix") if cells else []
+    (out / "fix_candidates.json").write_text(json.dumps({"labels_file": labels_path.name, "candidates": cands}, indent=1))
+    print(f"{len(cands)} crops to judge on {len({c['name'] for c in cands})} frames; answers: {list(cfg.fix_choices)}")
+    print(*sheets, sep="\n")
+    return 0
+
+
+def cmd_fix_apply(a: argparse.Namespace) -> int:
+    import collections
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    doc = json.loads((d / "export.json").read_text())
+    saved = json.loads((d / "fix" / "fix_candidates.json").read_text())
+    labels_path = Path(a.labels).expanduser()
+    if labels_path.name != saved["labels_file"]:
+        raise SystemExit(f"refusing: the sheets were made from {saved['labels_file']}, not {labels_path.name}")
+    cands = saved["candidates"]
+    answers = parse_fix_answers(Path(a.answers).expanduser().read_text(), [c["n"] for c in cands], cfg)
+    plan = fix_plan(cands, answers, json.loads(labels_path.read_text()), dcfg.detector.ball_classes, cfg)
+    (d / "fix" / "fix_plan.json").write_text(json.dumps({"answers": answers, "frames": plan}, indent=1, sort_keys=True))
+    print(f"answers: {dict(collections.Counter(answers.values()))}")
+    print(f"{len(plan)} frames: {sum(p_['rewrite'] for p_ in plan)} get their ball label rewritten, "
+          f"{sum(not p_['rewrite'] and not p_['manual'] for p_ in plan)} are confirmed as they are, "
+          f"{sum(p_['manual'] for p_ in plan)} need a fix by hand")
+    r = dcfg.roboflow
+    for p_ in plan:
+        if p_["manual"]:
+            print(f"  by hand: https://app.roboflow.com/{r.workspace}/{r.project}/images/{p_['id']}  {p_['answers']}")
+    if not a.apply:
+        print("plan only (nothing sent); add --apply to write it to the project")
+        return 0
+    return 1 if _write_plan(plan, doc, dcfg, d / "fix" / "fix_log.json", a.limit) else 0
+
+
 # ---------------------------------------------------------------------------------- check after labelling
 def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> dict:
     """The reviewed labels of the project (tools.roboflow_preflight labels file) against the reviewer's marks.
@@ -476,12 +638,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     rp.add_argument("--labels", required=True)
     rp.add_argument("--apply", action="store_true")
     rp.add_argument("--limit", type=int, default=0)
-    for q in (ex, up, ck, so, rp):
+    fs = sub.add_parser("fix-sheet")
+    fa = sub.add_parser("fix-apply")
+    for q in (fs, fa):
+        q.add_argument("--export", required=True)
+        q.add_argument("--labels", required=True)
+    fa.add_argument("--answers", required=True)
+    fa.add_argument("--apply", action="store_true")
+    fa.add_argument("--limit", type=int, default=0)
+    for q in (ex, up, ck, so, rp, fs, fa):
         q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
         q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
     a = p.parse_args(argv)
     return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check,
-            "sign-off": cmd_sign_off, "repair": cmd_repair}[a.cmd](a)
+            "sign-off": cmd_sign_off, "repair": cmd_repair,
+            "fix-sheet": cmd_fix_sheet, "fix-apply": cmd_fix_apply}[a.cmd](a)
 
 
 if __name__ == "__main__":
