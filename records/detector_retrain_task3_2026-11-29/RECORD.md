@@ -191,3 +191,7 @@ Second round of sheets (`fix-sheet --round fix2 --siblings-of fix`, `sibling_win
 sheet whose match-ball mark is the same mined object as a rejected mark, or within 2 s of one in the same video.
 `fix-apply` now also tags a frame `has-spare-ball` when a crop on it is answered spare ball; `fix_answers_v4.txt`
 (= v3) is applied once more to set that tag on the first round's frames.
+
+Round 1 re-applied with `fix_answers_v4.txt`: 48 of 48 frames (13 rewrites again, `has-spare-ball` on the frames with
+a spare-ball answer), 0 failed. Round 2 (`fix2`, siblings of rejected marks, on `labels_20261201T100505Z.json`): 3
+crops on 3 frames. Nathan: "#1 match ball, #2 not a ball, #3 not a ball" (`fix2_answers_v1.txt`).
