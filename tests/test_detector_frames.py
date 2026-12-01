@@ -194,6 +194,68 @@ class SignOff(unittest.TestCase):
             self.go(Tagger(), {})
 
 
+class Repair(unittest.TestCase):
+    """Ball labels rebuilt from the reviewer's marks after a model overwrote the uploaded boxes."""
+    def fix(self, marks, label_balls, proposed=None):
+        boxes = [det("player", 50, 50, 0.9, 40)] + ([proposed] if proposed else [])
+        return df.repair_frame({"marks": marks, "boxes": boxes}, label_balls, CFG)
+
+    def prop(self, x, y, source, size=10.0):
+        return {**det("ball", x, y, None, size), "source": source}
+
+    def test_lost_ball_is_restored_at_the_match_ball_mark_and_strays_removed(self):
+        r = self.fix([mark("match ball", 500, 400)], [[100, 100, 110, 110]], self.prop(500, 400, "detector at the match-ball mark"))
+        self.assertEqual((r["balls"], r["tags"]), ([[495.0, 395.0, 505.0, 405.0]], []))
+        r = self.fix([mark("match ball", 500, 400, hint=True)], [], self.prop(500, 400, "interpolated mark"))
+        self.assertEqual((r["balls"], r["tags"]), ([[495.0, 395.0, 505.0, 405.0]], [CFG.tag_fix_position]))
+
+    def test_a_reviewed_box_at_the_mark_is_kept_as_it_is(self):
+        mine = [497, 396, 508, 407]
+        r = self.fix([mark("match ball", 500, 400)], [mine, [900, 100, 910, 110]], self.prop(500, 400, "detector at the match-ball mark"))
+        self.assertEqual((r["balls"], r["tags"]), ([mine], []))
+        r = self.fix([mark("match ball", 500, 400)], [mine], self.prop(500, 400, "detector at the match-ball mark"))
+        self.assertEqual((r["balls"], r["actions"]), ([mine], []))             # nothing to do
+
+    def test_an_untouched_interpolated_box_goes_back_to_the_reviewer(self):
+        r = self.fix([mark("match ball", 500, 400, hint=True)], [[495, 395, 505, 405]], self.prop(500, 400, "interpolated mark"))
+        self.assertEqual(r["tags"], [CFG.tag_fix_position])
+
+    def test_ball_box_on_a_marked_lookalike_or_spare_ball_is_removed(self):
+        for bucket in ("spare ball", "body/kit"):
+            r = self.fix([mark(bucket, 300, 300)], [[295, 295, 306, 306], [700, 200, 710, 210]], self.prop(705, 205, "detector, on no mark"))
+            self.assertEqual((r["balls"], r["tags"]), ([[700, 200, 710, 210]], []), bucket)
+
+    def test_disagreement_without_a_match_ball_mark_is_for_a_person(self):
+        r = self.fix([mark("head", 300, 300)], [], self.prop(705, 205, "detector, on no mark"))
+        self.assertEqual((r["balls"], r["tags"]), ([], [CFG.tag_fix_check]))
+        r = self.fix([mark("head", 300, 300)], [[100, 100, 110, 110]], self.prop(705, 205, "detector, on no mark"))
+        self.assertEqual(r["tags"], [CFG.tag_fix_check])
+        r = self.fix([mark("head", 300, 300)], [[100, 100, 110, 110], [600, 100, 610, 110]])
+        self.assertEqual(r["tags"], [CFG.tag_fix_check])
+        r = self.fix([mark("head", 300, 300)], [[100, 100, 110, 110]])          # one ball, nothing to compare: left
+        self.assertEqual((r["balls"], r["tags"]), ([[100, 100, 110, 110]], []))
+
+    def test_coinciding_or_contradicting_marks_are_left_and_tagged(self):
+        balls = [[495, 395, 505, 405]]
+        r = self.fix([mark("match ball", 500, 400), mark("boot/foot", 503, 401)], balls)
+        self.assertEqual((r["balls"], r["tags"]), (balls, [CFG.tag_fix_ambiguous]))
+        r = self.fix([mark("match ball", 500, 400), mark("match ball", 900, 400)], balls)
+        self.assertEqual((r["balls"], r["tags"]), (balls, [CFG.tag_fix_ambiguous]))
+
+    def test_plan_keeps_person_boxes_and_skips_untouched_and_duplicate_frames(self):
+        f = lambda n, marks, boxes: {"name": n + ".jpg", "marks": marks, "boxes": boxes}       # noqa: E731
+        doc = {"frames": [f("a", [mark("match ball", 500, 400)], [self.prop(500, 400, "tiled detection at the mark")]),
+                          f("b", [mark("match ball", 500, 400)], [self.prop(500, 400, "tiled detection at the mark")]),
+                          f("c", [mark("match ball", 500, 400)], [self.prop(500, 400, "tiled detection at the mark")])]}
+        person = {"class": "player", "box": [0, 0, 40, 90]}
+        lab = lambda n, *balls: {"name": n, "width": W, "height": H, "boxes": [person] + [{"class": "ball", "box": b} for b in balls]}  # noqa: E731
+        labels = {"frames": [lab("a"), lab("b", [497, 396, 508, 407]), lab("c")]}
+        log = {"a.jpg": {"id": "A", "status": "uploaded"}, "b.jpg": {"id": "B", "status": "uploaded"},
+               "c.jpg": {"id": "C", "status": "duplicate"}}
+        (p,) = df.repair_plan(doc, labels, log, BALL, CFG)
+        self.assertEqual((p["id"], p["rewrite"], p["boxes"][0], p["boxes"][1]["box"]), ("A", True, person, [495.0, 395.0, 505.0, 405.0]))
+
+
 class CheckLabels(unittest.TestCase):
     def lab(self, name, *balls, annotated=True):
         return {"name": name, "annotated": annotated, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [

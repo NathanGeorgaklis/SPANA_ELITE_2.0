@@ -100,3 +100,25 @@ upload guide must say so, and the check after labelling is what caught it.
 Repair (to build): ball labels of the mined frames are rebuilt from Nathan's mining-review marks; person boxes stay
 as reviewed. Frames whose ball box would be an interpolated position, or where a match-ball mark and a look-alike
 mark coincide, go back to Nathan with a tag.
+
+## Labels against the export, all 518 mined frames (`tools.diagnostics.v3_prelabel_vs_labels`, 2026-12-01)
+
+Ball, frames with a match-ball mark (249): the labels have a ball at the mark on 168 (64 unchanged, 104 adjusted),
+NONE on 52, a ball ELSEWHERE (more than 12 px away) on 29. So 81 of 249 match-ball frames do not box the ball
+Nathan marked; the check only reported the 52.
+Ball, frames without a match-ball mark (269): none proposed and none in labels 68; none proposed, a ball in labels 54
+(14 of them on a marked object); the detector's on-no-mark ball of the export unchanged 85, adjusted 22, elsewhere 13,
+gone 27.
+Persons: 5961 boxes proposed, 6058 in labels, 2589 unchanged; 512 of 518 frames differ: Auto Label regenerated them.
+
+## Repair rule (`tools.detector_frames repair`, config tags `fix:*`; built 2026-12-01, not yet applied)
+
+Ball labels only; person boxes stay as they are in the labels.
+- Match-ball mark: keep the label's ball at the mark (nearest), remove every other ball box. No ball at the mark:
+  put back the export's box there. If that box is an interpolated position, or the label still holds the untouched
+  interpolated box: tag `fix:ball-position`.
+- No match-ball mark: remove ball boxes on a marked spare ball / look-alike. If more than one ball box remains, or
+  the export's on-no-mark detector ball has no counterpart in the labels: tag `fix:ball-check` (nothing is added).
+- A match-ball mark coinciding with another mark, or two match-ball marks that disagree: left alone, tagged
+  `fix:ball-ambiguous`.
+The marks are Nathan's own answers from the mining review; a model's label does not override them.

@@ -2,7 +2,7 @@
 # (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
 # A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
 # config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
-schema_version: "1.2.0"
+schema_version: "1.3.0"
 
 # Never selected, whatever the caps: no usable label can come from these.
 excluded_choices: [nothing there, not live play, unclear, other ball]
@@ -50,3 +50,10 @@ tag_spare_ball: "has-spare-ball"          # DECISIONS 2026-11-24: every frame wi
                                           # `sign-off` on the frames whose reviewed marks include a spare ball
 signoff_phrase: "I checked every frame"   # `sign-off --confirm` must repeat this exactly
 batch_prefix: "spana_v3_mined"            # upload batch: <prefix>_<match_id>
+
+# --- `repair`: rebuild the BALL labels of the mined frames from the reviewer's marks (2026-12-01: Auto Label in the
+# project replaced the uploaded boxes with detector v1's own predictions). Person boxes are never touched.
+# Frames that need a person again are tagged:
+tag_fix_position: "fix:ball-position"     # the restored ball box is an interpolated position: move it onto the ball
+tag_fix_ambiguous: "fix:ball-ambiguous"   # a match-ball mark and another mark coincide, or two match-ball marks disagree
+tag_fix_check: "fix:ball-check"           # no match-ball mark: the detector's ball at export and the labels disagree

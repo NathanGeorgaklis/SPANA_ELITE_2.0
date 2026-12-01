@@ -280,6 +280,121 @@ def cmd_sign_off(a: argparse.Namespace) -> int:
     return 1 if counts["failed"] else 0
 
 
+# -------------------------------------------------------------------------------------------------- repair
+def _c(box: Sequence[float]):
+    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+
+def repair_frame(f: dict, label_balls: List[list], cfg: ds.SelectConfig) -> dict:
+    """The ball boxes one mined frame should have, from the reviewer's marks. -> {"balls": [box], "tags": [...],
+    "actions": [...]}; `balls` equal to `label_balls` and no tags means the frame is left alone.
+    The marks are the reviewer's own answers about what is at each place; a model's label never overrides them."""
+    pos = [m for m in f["marks"] if m["bucket"] == MATCH_BALL]
+    neg = [m for m in f["marks"] if m["bucket"] != MATCH_BALL]
+    proposed = next((b for b in f["boxes"] if b["class"] not in ("player", "goalkeeper", "referee")), None)
+    out = {"balls": [list(b) for b in label_balls], "tags": [], "actions": []}
+    if pos:
+        m = pos[0]
+        if any(not _on(x["center"], m, cfg) for x in pos[1:]) or any(_on(m["center"], n, cfg) for n in neg):
+            out["tags"].append(cfg.tag_fix_ambiguous)
+            return out
+        near = sorted((b for b in label_balls if _on(_c(b), m, cfg)), key=lambda b: math.dist(_c(b), m["center"]))
+        if near:
+            out["balls"] = [list(near[0])]
+            if len(label_balls) > 1:
+                out["actions"].append(f"removed {len(label_balls) - 1} ball box(es) away from the match-ball mark")
+            if m["hint"] and proposed and max(abs(u - v) for u, v in zip(proposed["box"], near[0])) <= 1.5:
+                out["tags"].append(cfg.tag_fix_position)             # still the interpolated box, never adjusted
+        elif proposed is None:
+            out["tags"].append(cfg.tag_fix_ambiguous)
+        else:
+            out["balls"] = [list(proposed["box"])]
+            out["actions"].append("restored the ball box at the match-ball mark"
+                                  + (f"; removed {len(label_balls)} ball box(es) elsewhere" if label_balls else ""))
+            if proposed["source"].startswith("interpolated"):
+                out["tags"].append(cfg.tag_fix_position)
+        return out
+    keep = [list(b) for b in label_balls if not any(_on(_c(b), n, cfg) for n in neg)]
+    if len(keep) != len(label_balls):
+        out["actions"].append(f"removed {len(label_balls) - len(keep)} ball box(es) on a marked spare ball / look-alike")
+    out["balls"] = keep
+    agrees = proposed is not None and any(
+        math.dist(_c(b), _c(proposed["box"])) <= max(cfg.mark_radius_min_px, proposed["box"][2] - proposed["box"][0])
+        for b in keep)
+    if len(keep) > 1 or (proposed is not None and not agrees):
+        out["tags"].append(cfg.tag_fix_check)
+    return out
+
+
+def repair_plan(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+    plan = []
+    for f in doc["frames"]:
+        entry = log.get(f["name"]) or {}
+        lab = by_name.get(Path(f["name"]).stem)
+        if entry.get("status") == "duplicate" or lab is None:
+            continue
+        balls = [b["box"] for b in lab["boxes"] if b["class"] in ball_classes]
+        r = repair_frame(f, balls, cfg)
+        if r["balls"] != [list(b) for b in balls] or r["tags"]:
+            others = [b for b in lab["boxes"] if b["class"] not in ball_classes]
+            plan.append({"name": f["name"], "id": entry["id"], "width": lab["width"], "height": lab["height"],
+                         "rewrite": r["balls"] != [list(b) for b in balls], "tags": r["tags"], "actions": r["actions"],
+                         "boxes": others + [{"class": ball_classes[0], "box": b} for b in r["balls"]]})
+    return plan
+
+
+def cmd_repair(a: argparse.Namespace) -> int:
+    import collections
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    doc, log = json.loads((d / "export.json").read_text()), json.loads((d / "upload_log.json").read_text())
+    labels_path = Path(a.labels).expanduser()
+    plan = repair_plan(doc, json.loads(labels_path.read_text()), log, dcfg.detector.ball_classes, cfg)
+    (d / "repair_plan.json").write_text(json.dumps({"labels_file": labels_path.name, "frames": plan}, indent=1, sort_keys=True))
+    n = collections.Counter(t for p_ in plan for t in p_["tags"])
+    acts = collections.Counter(x.split(";")[0].replace(" 1 ", " N ").replace(" 2 ", " N ") for p_ in plan for x in p_["actions"])
+    print(f"{len(plan)} of the mined frames change: {sum(p_['rewrite'] for p_ in plan)} get their ball label rewritten, "
+          f"{sum(bool(p_['tags']) for p_ in plan)} are tagged for a person")
+    for k, v in sorted(acts.items()):
+        print(f"  {v:4d}  {k}")
+    for k, v in sorted(n.items()):
+        print(f"  {v:4d}  tagged {k}")
+    if not a.apply:
+        print(f"plan only (nothing sent): {d / 'repair_plan.json'}; add --apply to write it to the project")
+        return 0
+    from spana.dataset.prep import open_project
+    from spana.secrets import load_secret
+    _train_only(dcfg, (f["match_id"] for f in doc["frames"]), third_party=True)
+    project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
+    done_path = d / "repair_log.json"
+    done = json.loads(done_path.read_text()) if done_path.is_file() else {}
+    failed = 0
+    for p_ in [x for x in plan if x["name"] not in done][:a.limit or None]:
+        try:
+            if p_["rewrite"]:
+                if p_["boxes"]:
+                    content, labelmap = yolo(p_["boxes"], doc["classes"], p_["width"], p_["height"])
+                    name = Path(p_["name"]).stem + ".txt"
+                else:
+                    name, labelmap = Path(p_["name"]).stem + ".xml", None
+                    content = (f"<annotation><filename>{p_['name']}</filename><size><width>{p_['width']}</width>"
+                               f"<height>{p_['height']}</height><depth>3</depth></size></annotation>\n")
+                res = project.save_annotation(p_["id"], name=name, content=content, labelmap=labelmap,
+                                              add_to_dataset=False, overwrite=True)
+                if res != "saved":
+                    raise RuntimeError(f"annotation not replaced ({res})")
+            if p_["tags"]:
+                project.update_tags(p_["id"], add=p_["tags"])
+            done[p_["name"]] = {"rewrite": p_["rewrite"], "tags": p_["tags"]}
+        except Exception as e:
+            failed += 1
+            print(f"  failed: {p_['name']}: {type(e).__name__}: {str(e)[:200]}")
+        done_path.write_text(json.dumps(done, indent=1, sort_keys=True))
+    print(f"applied so far: {len(done)} of {len(plan)} frames; failed this run: {failed}; log: {done_path}")
+    return 1 if failed else 0
+
+
 # ---------------------------------------------------------------------------------- check after labelling
 def check_labels(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> dict:
     """The reviewed labels of the project (tools.roboflow_preflight labels file) against the reviewer's marks.
@@ -356,12 +471,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     so.add_argument("--export", required=True)
     so.add_argument("--reviewer", required=True)
     so.add_argument("--confirm", required=True)
-    for q in (ex, up, ck, so):
+    rp = sub.add_parser("repair")
+    rp.add_argument("--export", required=True)
+    rp.add_argument("--labels", required=True)
+    rp.add_argument("--apply", action="store_true")
+    rp.add_argument("--limit", type=int, default=0)
+    for q in (ex, up, ck, so, rp):
         q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
         q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
     a = p.parse_args(argv)
     return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check,
-            "sign-off": cmd_sign_off}[a.cmd](a)
+            "sign-off": cmd_sign_off, "repair": cmd_repair}[a.cmd](a)
 
 
 if __name__ == "__main__":
