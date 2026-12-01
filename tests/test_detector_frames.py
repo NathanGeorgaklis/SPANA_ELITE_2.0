@@ -287,12 +287,24 @@ class FixSheets(unittest.TestCase):
         p = self.plan("#2 spare ball, rest not a ball")
         self.assertEqual([b for b in p["chk.jpg"]["boxes"] if b["class"] == "ball"], [])
 
-    def test_off_unsure_or_two_match_balls_go_to_a_person_with_the_label_kept(self):
+    def test_off_unsure_or_two_different_match_balls_go_to_a_person_with_the_label_kept(self):
         for text in ("#1 off, rest not a ball", "#1 unsure, rest not a ball"):
             p = self.plan(text)["pos.jpg"]
             self.assertEqual((p["manual"], p["rewrite"], p["tags"]), (True, False, [CFG.tag_fix_position]))
-        p = self.plan("rest match ball")["chk.jpg"]
+        p = self.plan("rest match ball")["chk.jpg"]                                  # two rings far apart: two balls
         self.assertEqual((p["manual"], len([b for b in p["boxes"] if b["class"] == "ball"])), (True, 1))
+
+    def test_off_or_unsure_next_to_a_match_ball_answer_is_just_not_this_one(self):
+        for other in ("off", "unsure"):
+            p = self.plan(f"#1 match ball, #2 {other}, #3 match ball")["chk.jpg"]
+            self.assertEqual((p["manual"], [b["box"] for b in p["boxes"] if b["class"] == "ball"]),
+                             (False, [[700.0, 200.0, 710.0, 210.0]]))
+
+    def test_two_rings_on_the_same_ball_are_one_ball_and_the_label_box_is_kept(self):
+        self.cands[2]["box"] = [312.0, 301.0, 322.0, 311.0]                          # 12 px from the label's box
+        p = self.plan("rest match ball")["chk.jpg"]
+        self.assertEqual((p["manual"], p["rewrite"], [b["box"] for b in p["boxes"] if b["class"] == "ball"]),
+                         (False, False, [[300, 300, 310, 310]]))
 
     def test_every_crop_needs_one_valid_answer(self):
         for bad in ("#1 match ball", "#1 match ball, #1 off, rest off", "#9 off, rest off", "#1 a ball, rest off"):

@@ -447,8 +447,11 @@ def parse_fix_answers(text: str, numbers: Sequence[int], cfg: ds.SelectConfig) -
 
 
 def fix_plan(cands: List[dict], answers: Dict[int, str], labels: dict, ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
-    """Per frame: its ball boxes from the answers. A frame with an `off` / `unsure` candidate, or with two `match
-    ball` answers, keeps its labels and goes to a person (manual)."""
+    """Per frame: its ball boxes from the answers. Several `match ball` answers on one frame are the same ball when
+    their rings are within two ring-widths of the first (the first, a label box when there is one, is kept);
+    otherwise the frame goes to a person (manual), as does a frame with no `match ball` answer and an `off` /
+    `unsure` one. Next to a `match ball` answer, `off` / `unsure` on another crop of the frame just means "not this
+    one". A manual frame keeps its labels."""
     by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
     frames: Dict[str, List[dict]] = {}
     for c in cands:
@@ -458,8 +461,11 @@ def fix_plan(cands: List[dict], answers: Dict[int, str], labels: dict, ball_clas
         lab = by_name[Path(name).stem]
         ans = [answers[c["n"]] for c in cs]
         balls = [c["box"] for c, a_ in zip(cs, ans) if a_ == MATCH_BALL]
+        if balls and all(math.dist(_c(b), _c(balls[0])) <= 2 * max(cfg.mark_radius_min_px, b[2] - b[0], balls[0][2] - balls[0][0])
+                         for b in balls[1:]):
+            balls = balls[:1]
         now = [b["box"] for b in lab["boxes"] if b["class"] in ball_classes]
-        manual = any(a_ in ("off", "unsure") for a_ in ans) or len(balls) > 1
+        manual = len(balls) > 1 or (not balls and any(a_ in ("off", "unsure") for a_ in ans))
         same = len(balls) == len(now) and all(any(max(abs(u - v) for u, v in zip(x, y)) <= 1.5 for y in now) for x in balls)
         others = [b for b in lab["boxes"] if b["class"] not in ball_classes]
         out.append({"name": name, "id": cs[0]["id"], "width": lab["width"], "height": lab["height"], "manual": manual,
