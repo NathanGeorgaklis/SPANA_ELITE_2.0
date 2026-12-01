@@ -170,3 +170,10 @@ from the project by Nathan rather than guessed.
 Looking at the full frame of #17 in the project, Nathan: "theres no ball in that frame". `fix_answers_v3.txt` = v2
 with #17 `not a ball` (match ball 65, spare ball 46, not a ball 5, unsure 1, off 1); the frame stays in the dataset
 with no ball box. Each answers file has its own apply log, so a later version is applied in full.
+
+## Fix-sheet answers applied (Nathan's Mac, 2026-12-01)
+
+`fix-apply --answers fix_answers_v3.txt --apply`: 98 frames, 13 ball labels rewritten, 85 confirmed as they are, 0 by
+hand; 13 of 13 applied, 0 failed. Read back from the project: the #17 frame (image 7TMSZMSZykJY1ViVrIbF) has no ball
+box and is still in the Dataset; one leftover `fix:ball-position` tag on it (from the earlier v2 apply) removed from
+this session; all 518 new frames in the Dataset. Next: preflight, `check`, `repair` dry run.
