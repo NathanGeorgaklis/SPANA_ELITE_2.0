@@ -122,3 +122,9 @@ Ball labels only; person boxes stay as they are in the labels.
 - A match-ball mark coinciding with another mark, or two match-ball marks that disagree: left alone, tagged
   `fix:ball-ambiguous`.
 The marks are Nathan's own answers from the mining review; a model's label does not override them.
+
+## Repair, dry run (Nathan's Mac, 2026-12-01, against `labels_20261201T064010Z.json`)
+
+156 of the 518 mined frames change: 91 get their ball label rewritten (77 ball box restored at the match-ball mark,
+11 ball boxes removed from a marked spare ball / look-alike, 3 extra ball boxes removed), 86 are tagged for Nathan
+(`fix:ball-position` 38, `fix:ball-check` 40, `fix:ball-ambiguous` 8). Nothing sent yet.
