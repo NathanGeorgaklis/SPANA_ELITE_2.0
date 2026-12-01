@@ -128,3 +128,11 @@ The marks are Nathan's own answers from the mining review; a model's label does 
 156 of the 518 mined frames change: 91 get their ball label rewritten (77 ball box restored at the match-ball mark,
 11 ball boxes removed from a marked spare ball / look-alike, 3 extra ball boxes removed), 86 are tagged for Nathan
 (`fix:ball-position` 38, `fix:ball-check` 40, `fix:ball-ambiguous` 8). Nothing sent yet.
+
+## Repair applied (Nathan's Mac, 2026-12-01)
+
+Trial on one frame (TRAIN_M001_MORETON_CITY_m2475f26c_f0000084) read back from the project: the 10 person boxes
+unchanged, the ball box restored at the mark, frame still in the Dataset (valid). Then the rest: 156 of 156 frames
+applied, 0 failed. Project read afterwards: `fix:ball-position` 38, `fix:ball-check` 40, `fix:ball-ambiguous` 8, all
+518 new frames still in the Dataset. Next: Nathan settles the 86 tagged frames by hand (no Auto Label), then
+preflight, `check`, and a second `repair` dry run that must propose no rewrite.
