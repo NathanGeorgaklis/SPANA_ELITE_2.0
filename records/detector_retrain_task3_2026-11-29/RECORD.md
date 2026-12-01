@@ -157,6 +157,6 @@ for a fix by hand.
 ## Contact sheets for the tagged frames (Nathan, 2026-12-01)
 
 `fix-sheet` on `labels_20261201T091904Z.json`: 118 crops on 98 frames, four sheets. Nathan's answers, one per crop:
-`fix_answers_raw.txt` (as typed), `fix_answers_v1.txt` (the same without the sheet headings). Match ball 68, spare
-ball 46, unsure 2, not a ball 1, off 1. The 46 "spare ball" answers are ball boxes that Auto Label put on balls not in
+`fix_answers_raw.txt` (as typed), `fix_answers_v1.txt` (the same without the sheet headings). Match ball 70, spare
+ball 44, unsure 2, not a ball 1, off 1. The 44 "spare ball" answers are ball boxes that Auto Label put on balls not in
 play: under the one-ball rule they come off.
