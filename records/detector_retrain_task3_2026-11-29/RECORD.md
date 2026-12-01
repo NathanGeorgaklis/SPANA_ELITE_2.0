@@ -160,3 +160,10 @@ for a fix by hand.
 `fix_answers_raw.txt` (as typed), `fix_answers_v1.txt` (the same without the sheet headings). Match ball 70, spare
 ball 44, unsure 2, not a ball 1, off 1. The 44 "spare ball" answers are ball boxes that Auto Label put on balls not in
 play: under the one-ball rule they come off.
+
+`fix-apply` dry run on v1: 11 rewrites, 81 confirmed, 6 by hand: #17 (unsure) and five frames where two rings far
+apart were both called match ball. Asked which ring is on the ball, Nathan answered: "#41 spare ball, #42 match ball,
+#51 match ball, #53 background, #54 match ball, #56 background, #63 match ball, #64 spare ball, #109 boot, #110 match
+ball". `fix_answers_v2.txt` = v1 with these ten (background and boot recorded as `not a ball`): match ball 65, spare
+ball 46, not a ball 4, unsure 2, off 1. #17 stays unsure: its frame (image 7TMSZMSZykJY1ViVrIbF) is to be removed
+from the project by Nathan rather than guessed.
