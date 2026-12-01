@@ -306,6 +306,23 @@ class FixSheets(unittest.TestCase):
         self.assertEqual((p["manual"], p["rewrite"], [b["box"] for b in p["boxes"] if b["class"] == "ball"]),
                          (False, False, [[300, 300, 310, 310]]))
 
+    def test_a_spare_ball_answer_tags_the_frame(self):
+        p = self.plan("#1 match ball, #2 spare ball, #3 match ball")
+        self.assertEqual((p["chk.jpg"]["tags"], p["pos.jpg"]["tags"]), ([CFG.tag_spare_ball], []))
+
+    def test_siblings_of_a_rejected_mark_same_object_or_close_in_time(self):
+        f = lambda n, t, obj, sha="s": {"name": n + ".jpg", "frame": 1, "timestamp_s": t, "source_sha256": sha,   # noqa: E731
+                                        "marks": [{**mark("match ball", 500, 400), "object": obj}], "boxes": []}
+        doc = {"frames": [f("rejected", 10.0, 1), f("same_object", 99.0, 1), f("near", 11.5, 2), f("far", 20.0, 3),
+                          f("other_video", 10.5, 4, sha="t"), f("boxed_on_sheet", 50.0, 5), f("near_boxed", 50.5, 6)]}
+        lab = lambda n, *balls: {"name": n, "width": W, "height": H, "boxes": [{"class": "ball", "box": b} for b in balls]}  # noqa: E731
+        labels = {"frames": [lab(x["name"]) for x in doc["frames"][:5]] + [lab("boxed_on_sheet", [495, 395, 505, 405]), lab("near_boxed")]}
+        got = df.sibling_names(doc, labels, ["rejected.jpg", "boxed_on_sheet.jpg"], BALL, CFG)
+        self.assertEqual(got, ["same_object.jpg", "near.jpg"])
+        log = {x["name"]: {"id": x["name"][:4], "status": "uploaded"} for x in doc["frames"]}
+        cands = df.fix_candidates(doc, labels, log, BALL, CFG, names=got)
+        self.assertEqual([(c["name"], c["source"]) for c in cands], [("same_object.jpg", "match-ball mark"), ("near.jpg", "match-ball mark")])
+
     def test_every_crop_needs_one_valid_answer(self):
         for bad in ("#1 match ball", "#1 match ball, #1 off, rest off", "#9 off, rest off", "#1 a ball, rest off"):
             with self.subTest(bad), self.assertRaises(SystemExit):

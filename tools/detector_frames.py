@@ -397,14 +397,41 @@ def cmd_repair(a: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------- settle the tagged frames on sheets
-def fix_candidates(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
-    """One numbered candidate per ball position a person must judge, on the frames `repair` would tag: every ball box
-    of the labels, the export's detector ball when the labels have nothing there, and a match-ball mark without a
-    ball box."""
+def sibling_names(doc: dict, labels: dict, sheeted: Sequence[str], ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[str]:
+    """Frames not yet on a sheet whose match-ball mark is the same mined object as a match-ball mark that has no ball
+    box on a sheeted frame (the reviewer rejected it), or lies within `sibling_window_s` of one in the same video."""
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+
+    def unboxed(f):
+        lab = by_name.get(Path(f["name"]).stem)
+        balls = [b["box"] for b in lab["boxes"] if b["class"] in ball_classes] if lab else []
+        return [m for m in f["marks"] if m["bucket"] == MATCH_BALL and not any(_on(_c(b), m, cfg) for b in balls)]
+    rejected = [(f["source_sha256"], f["timestamp_s"], m["run"], m["object"])
+                for f in doc["frames"] if f["name"] in sheeted for m in unboxed(f)]
+    out = []
+    for f in doc["frames"]:
+        if f["name"] in sheeted or Path(f["name"]).stem not in by_name:
+            continue
+        for m in f["marks"]:
+            if m["bucket"] == MATCH_BALL and any(
+                    (run, obj) == (m["run"], m["object"]) or (sha == f["source_sha256"] and abs(t - f["timestamp_s"]) <= cfg.sibling_window_s)
+                    for sha, t, run, obj in rejected):
+                out.append(f["name"])
+                break
+    return out
+
+
+def fix_candidates(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: Sequence[str], cfg: ds.SelectConfig,
+                   names: Optional[Sequence[str]] = None) -> List[dict]:
+    """One numbered candidate per ball position a person must judge: every ball box of the labels, the export's
+    detector ball when the labels have nothing there, and a match-ball mark without a ball box. On the frames
+    `repair` would tag, or on the frames in `names`."""
     frames = {f["name"]: f for f in doc["frames"]}
     by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
     out = []
-    for p_ in repair_plan(doc, labels, log, ball_classes, cfg):
+    todo = ([{"name": n, "id": log[n]["id"], "tags": ["sibling of a rejected mark"]} for n in names] if names is not None
+            else repair_plan(doc, labels, log, ball_classes, cfg))
+    for p_ in todo:
         if not p_["tags"]:
             continue
         f = frames[p_["name"]]
@@ -470,7 +497,8 @@ def fix_plan(cands: List[dict], answers: Dict[int, str], labels: dict, ball_clas
         others = [b for b in lab["boxes"] if b["class"] not in ball_classes]
         out.append({"name": name, "id": cs[0]["id"], "width": lab["width"], "height": lab["height"], "manual": manual,
                     "rewrite": not manual and not same, "answers": {f"#{c['n']}": a_ for c, a_ in zip(cs, ans)},
-                    "tags": [cfg.tag_fix_position] if manual else [],
+                    "tags": ([cfg.tag_fix_position] if manual else [])
+                    + ([cfg.tag_spare_ball] if "spare ball" in ans else []),
                     "boxes": others + [{"class": ball_classes[0], "box": b} for b in (now if manual else balls)]})
     return out
 
@@ -516,8 +544,13 @@ def cmd_fix_sheet(a: argparse.Namespace) -> int:
     d, diag = Path(a.export).expanduser(), fp.load_config()
     doc, log = json.loads((d / "export.json").read_text()), json.loads((d / "upload_log.json").read_text())
     labels_path = Path(a.labels).expanduser()
-    cands = fix_candidates(doc, json.loads(labels_path.read_text()), log, dcfg.detector.ball_classes, cfg)
-    out = d / "fix"
+    labels = json.loads(labels_path.read_text())
+    names = None
+    if a.siblings_of:
+        prev = json.loads((d / a.siblings_of / "fix_candidates.json").read_text())["candidates"]
+        names = sibling_names(doc, labels, sorted({c["name"] for c in prev}), dcfg.detector.ball_classes, cfg)
+    cands = fix_candidates(doc, labels, log, dcfg.detector.ball_classes, cfg, names)
+    out = d / a.round
     if (out / "fix_candidates.json").exists():
         raise SystemExit(f"refusing to overwrite {out / 'fix_candidates.json'}")
     out.mkdir(parents=True, exist_ok=True)
@@ -529,7 +562,7 @@ def cmd_fix_sheet(a: argparse.Namespace) -> int:
         b = c["box"]
         cells.append(fp.make_cell(f"#{c['n']}", {"frame": c["frame"], "center": list(_c(b)), "w_px": b[2] - b[0],
                                                   "h_px": b[3] - b[1], "score": None}, img, diag))
-    sheets = fp.pack_sheets(cells, diag, out, "fix") if cells else []
+    sheets = fp.pack_sheets(cells, diag, out, a.round) if cells else []
     (out / "fix_candidates.json").write_text(json.dumps({"labels_file": labels_path.name, "candidates": cands}, indent=1))
     print(f"{len(cands)} crops to judge on {len({c['name'] for c in cands})} frames; answers: {list(cfg.fix_choices)}")
     print(*sheets, sep="\n")
@@ -541,14 +574,14 @@ def cmd_fix_apply(a: argparse.Namespace) -> int:
     cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
     d = Path(a.export).expanduser()
     doc = json.loads((d / "export.json").read_text())
-    saved = json.loads((d / "fix" / "fix_candidates.json").read_text())
+    saved = json.loads((d / a.round / "fix_candidates.json").read_text())
     labels_path = Path(a.labels).expanduser()
     if labels_path.name != saved["labels_file"]:
         raise SystemExit(f"refusing: the sheets were made from {saved['labels_file']}, not {labels_path.name}")
     cands = saved["candidates"]
     answers = parse_fix_answers(Path(a.answers).expanduser().read_text(), [c["n"] for c in cands], cfg)
     plan = fix_plan(cands, answers, json.loads(labels_path.read_text()), dcfg.detector.ball_classes, cfg)
-    (d / "fix" / "fix_plan.json").write_text(json.dumps({"answers": answers, "frames": plan}, indent=1, sort_keys=True))
+    (d / a.round / "fix_plan.json").write_text(json.dumps({"answers": answers, "frames": plan}, indent=1, sort_keys=True))
     print(f"answers: {dict(collections.Counter(answers.values()))}")
     print(f"{len(plan)} frames: {sum(p_['rewrite'] for p_ in plan)} get their ball label rewritten, "
           f"{sum(not p_['rewrite'] and not p_['manual'] for p_ in plan)} are confirmed as they are, "
@@ -560,7 +593,7 @@ def cmd_fix_apply(a: argparse.Namespace) -> int:
     if not a.apply:
         print("plan only (nothing sent); add --apply to write it to the project")
         return 0
-    return 1 if _write_plan(plan, doc, dcfg, d / "fix" / f"fix_log_{Path(a.answers).stem}.json", a.limit) else 0
+    return 1 if _write_plan(plan, doc, dcfg, d / a.round / f"fix_log_{Path(a.answers).stem}.json", a.limit) else 0
 
 
 # ---------------------------------------------------------------------------------- check after labelling
@@ -607,8 +640,8 @@ def cmd_check(a: argparse.Namespace) -> int:
     doc = json.loads((d / "export.json").read_text())
     log = json.loads((d / "upload_log.json").read_text())
     confirmed = {}
-    if (d / "fix" / "fix_plan.json").is_file():                       # the plan of the last `fix-apply`
-        for p_ in json.loads((d / "fix" / "fix_plan.json").read_text())["frames"]:
+    for plan_file in sorted(d.glob("fix*/fix_plan.json")):            # the plan of the last `fix-apply` of each round
+        for p_ in json.loads(plan_file.read_text())["frames"]:
             balls = [b["box"] for b in p_["boxes"] if b["class"] in dcfg.detector.ball_classes]
             if not p_["manual"] and len(balls) == 1 and MATCH_BALL in p_["answers"].values():
                 confirmed[p_["name"]] = balls[0]
@@ -663,6 +696,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for q in (fs, fa):
         q.add_argument("--export", required=True)
         q.add_argument("--labels", required=True)
+        q.add_argument("--round", default="fix", help="folder of this round of sheets inside the export folder")
+    fs.add_argument("--siblings-of", help="an earlier round: sheet the frames next to the marks rejected in it")
     fa.add_argument("--answers", required=True)
     fa.add_argument("--apply", action="store_true")
     fa.add_argument("--limit", type=int, default=0)

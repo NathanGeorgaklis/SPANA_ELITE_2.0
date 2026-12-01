@@ -177,3 +177,17 @@ with no ball box. Each answers file has its own apply log, so a later version is
 hand; 13 of 13 applied, 0 failed. Read back from the project: the #17 frame (image 7TMSZMSZykJY1ViVrIbF) has no ball
 box and is still in the Dataset; one leftover `fix:ball-position` tag on it (from the earlier v2 apply) removed from
 this session; all 518 new frames in the Dataset. Next: preflight, `check`, `repair` dry run.
+
+## Third check, and one ball labelled two ways (2026-12-01)
+
+Preflight PASSED (`labels_20261201T100505Z.json`); `check` RESULT OK (65 ball boxes confirmed on a sheet; 406 of 518
+mined frames with a ball box). Note: six TRAIN_M002 clip frames (f0025312 to f0025544) carry a match-ball mark and no
+ball box: one object moving across the picture, called match ball in the mining review and rejected on the fix sheet.
+Asked, Nathan: "that is the spare ball". `v3_object_consistency` also shows mined objects 104 and 107 of the M002
+full broadcast: the mark is rejected on the sheeted frame (#53, #56 "not a ball") and still boxed as the ball on the
+object's other frame (f0104496, f0104696). So some "match ball" answers of the mining review do not hold, and frames
+next to a rejected mark may still box the rejected object.
+Second round of sheets (`fix-sheet --round fix2 --siblings-of fix`, `sibling_window_s` 2.0): every frame not yet on a
+sheet whose match-ball mark is the same mined object as a rejected mark, or within 2 s of one in the same video.
+`fix-apply` now also tags a frame `has-spare-ball` when a crop on it is answered spare ball; `fix_answers_v4.txt`
+(= v3) is applied once more to set that tag on the first round's frames.

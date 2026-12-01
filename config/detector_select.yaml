@@ -2,7 +2,7 @@
 # (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
 # A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
 # config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
-schema_version: "1.4.0"
+schema_version: "1.5.0"
 
 # Never selected, whatever the caps: no usable label can come from these.
 excluded_choices: [nothing there, not live play, unclear, other ball]
@@ -65,3 +65,7 @@ fix_choices: ["match ball", "spare ball", "not a ball", "off", "unsure"]
 #   spare ball / not a ball: no ball box there
 #   off: the match ball is in the crop but the ring is not on it; unsure: cannot tell
 #        -> the frame keeps its label, is tagged tag_fix_position and listed with a link for a fix by hand
+# A second round of sheets (`fix-sheet --siblings-of ROUND`): frames whose match-ball mark is the same mined object
+# as a mark the reviewer rejected on a sheet, or lies within this many seconds of one in the same video. The same
+# physical ball must not be boxed on one frame and unboxed on the next.
+sibling_window_s: 2.0
