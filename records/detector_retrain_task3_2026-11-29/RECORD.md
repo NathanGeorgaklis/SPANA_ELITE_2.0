@@ -136,3 +136,20 @@ unchanged, the ball box restored at the mark, frame still in the Dataset (valid)
 applied, 0 failed. Project read afterwards: `fix:ball-position` 38, `fix:ball-check` 40, `fix:ball-ambiguous` 8, all
 518 new frames still in the Dataset. Next: Nathan settles the 86 tagged frames by hand (no Auto Label), then
 preflight, `check`, and a second `repair` dry run that must propose no rewrite.
+
+## Second check after Nathan's pass over the tagged frames (2026-12-01)
+
+Nathan removed all `fix:*` tags in the project (read: 0 / 0 / 0). Preflight PASSED (`labels_20261201T091904Z.json`).
+`check`: 411 of 518 mined frames with a ball box; PROBLEM 3 frames, all with a boot / kit mark and a match-ball mark
+on top of each other (f0027228, f0021740, f0000928: the tagged-ambiguous case); note 1 (f0025260: two match-ball
+marks that disagree, no ball box).
+`v3_fix_frames_after`: of the 86 tagged frames the ball label changed on ONE (a `fix:ball-position` box moved); 37
+position, 40 check and 8 ambiguous frames are exactly as the repair left them. The 70 automatic rewrites hold.
+`repair` dry run on the new labels: 0 rewrites; 98 frames would be tagged again (position 50, check 40, ambiguous 8).
+So the tags were removed without the ball labels being settled. The interpolated boxes in particular are estimates
+that nobody has placed on the ball.
+Change of method: these frames are settled on contact sheets, as in the mining review, not in the project's editor.
+`detector_frames fix-sheet` writes one numbered crop per candidate ball position (the label's ball boxes, the export's
+detector ball where the labels have none, an unboxed match-ball mark); `fix-apply` takes one answer per crop (match
+ball / spare ball / not a ball / off / unsure) and writes the ball label; off / unsure frames are listed with links
+for a fix by hand.
