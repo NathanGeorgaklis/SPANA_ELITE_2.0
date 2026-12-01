@@ -70,3 +70,18 @@ that frame `has-spare-ball`.
 
 1418 frames, 25 excluded, 1393 annotated and reviewed (875 of version 2 + 518 new). Ball boxes: M001 297, M002 299,
 M003 307, M004 111 (1014). Licence-gate rejections: none. Every match is in its one split.
+
+## Preflight and ball check, first run (Nathan's Mac, 2026-12-01)
+
+- `tools.roboflow_preflight`: PASSED, no problems, 1418 project images; `labels_20261201T064010Z.json` and
+  `preflight_20261201T064010Z.json` (on the Mac, not yet pushed).
+- `tools.detector_frames check` against those labels: NOT OK. 518 mined frames checked, 371 with a ball box, 9
+  already in the project, 0 missing from the labels.
+  - PROBLEM, a ball box on a marked spare ball / look-alike: 14 frames (boot/foot 6, body/kit 4, shin/sock 2,
+    crowd/background 1, spare ball 1). The pre-labels never put a ball box on such a mark, so these boxes were drawn
+    or moved in the review; a ball right next to a boot can also trip this check.
+  - PROBLEM, two ball boxes on one frame: 3 frames (TRAIN_M002).
+  - Note, a marked match ball but no ball box in the labels: 52 frames. Nathan called the mark a match ball in the
+    mining review, so a visible unboxed ball is likely on some of them; an unboxed real ball teaches the detector that
+    balls are background (plan 3b), so these are looked at again too.
+- Next: Nathan re-checks these 69 frames in the project; then preflight and check again. No version until OK.
