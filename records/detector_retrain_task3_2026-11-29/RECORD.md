@@ -167,3 +167,6 @@ apart were both called match ball. Asked which ring is on the ball, Nathan answe
 ball". `fix_answers_v2.txt` = v1 with these ten (background and boot recorded as `not a ball`): match ball 65, spare
 ball 46, not a ball 4, unsure 2, off 1. #17 stays unsure: its frame (image 7TMSZMSZykJY1ViVrIbF) is to be removed
 from the project by Nathan rather than guessed.
+Looking at the full frame of #17 in the project, Nathan: "theres no ball in that frame". `fix_answers_v3.txt` = v2
+with #17 `not a ball` (match ball 65, spare ball 46, not a ball 5, unsure 1, off 1); the frame stays in the dataset
+with no ball box. Each answers file has its own apply log, so a later version is applied in full.

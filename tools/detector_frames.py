@@ -560,7 +560,7 @@ def cmd_fix_apply(a: argparse.Namespace) -> int:
     if not a.apply:
         print("plan only (nothing sent); add --apply to write it to the project")
         return 0
-    return 1 if _write_plan(plan, doc, dcfg, d / "fix" / "fix_log.json", a.limit) else 0
+    return 1 if _write_plan(plan, doc, dcfg, d / "fix" / f"fix_log_{Path(a.answers).stem}.json", a.limit) else 0
 
 
 # ---------------------------------------------------------------------------------- check after labelling
