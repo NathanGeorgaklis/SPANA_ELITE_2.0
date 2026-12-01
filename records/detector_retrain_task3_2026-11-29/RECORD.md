@@ -58,3 +58,15 @@ that frame `has-spare-ball`.
 - Project state read afterwards: `reviewed` on 1393 images (875 of version 2 + 518), no `dataset:v3-new` image
   without `reviewed`, `has-spare-ball` on 74 (73 mined frames with a spare-ball mark + f0020508).
 - Next: `roboflow_progress`, `roboflow_preflight`, `detector_frames check` once the API limit has lifted.
+
+## Progress read (Nathan's Mac, `tools.roboflow_progress`, 2026-12-01)
+
+| match | frames | excluded | annotated | reviewed | pre-labelled, not reviewed | in Dataset | splits |
+|---|---|---|---|---|---|---|---|
+| TRAIN_M001_MORETON_CITY | 419 | 3 | 416 | 416 | 0 | 419 | test 2, valid 417 |
+| TRAIN_M002_EASTERN_SUBURBS | 452 | 21 | 431 | 431 | 0 | 452 | train 452 |
+| TRAIN_M003_SYDNEY_OLYMPIC | 402 | 1 | 401 | 401 | 0 | 402 | train 402 |
+| TRAIN_M004_MACARTHUR_RAMS | 145 | 0 | 145 | 145 | 0 | 145 | train 145 |
+
+1418 frames, 25 excluded, 1393 annotated and reviewed (875 of version 2 + 518 new). Ball boxes: M001 297, M002 299,
+M003 307, M004 111 (1014). Licence-gate rejections: none. Every match is in its one split.
