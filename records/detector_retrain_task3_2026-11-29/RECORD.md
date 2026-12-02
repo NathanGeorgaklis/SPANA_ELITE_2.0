@@ -276,3 +276,23 @@ frames in the version (383 with a ball box), 42 mined frames left out as near-du
 version-2 frames), 9 were version-2 frames already.
 `roboflow_version --preflight` (check only): ready, 1345 images, TRAIN_M001 valid, TRAIN_M002 / M003 / M004 train;
 settings auto-orient, resize Fit (black edges) 1280 x 1280, excluded tags filtered, no augmentation: as version 2.
+
+## Dataset version 3 generated and recorded (2026-12-02): TASK 3 DONE
+
+`roboflow_version --generate --preflight preflight_20261202T062521Z.json`: version 3 initialised; `--record 3`:
+`records/roboflow_version/version_3.json` written (the tool writes it only when the server's split sizes and
+settings equal what was asked for). `nathans-workspace-9brdc/spana-elite/3`: 1345 images, train 938 (TRAIN_M002,
+M003, M004), valid 405 (TRAIN_M001), test 2; auto-orient, Fit (black edges) 1280 x 1280, excluded tags filtered, no
+augmentation; labels `labels_20261202T062521Z.json` (sha256 05004ef1...). Boxes: train ball 719, goalkeeper 365,
+player 9418, referee 982; valid ball 304, goalkeeper 189, player 3366, referee 337. Read back from the project:
+version ready, no training on it yet.
+Against version 2 (875 images: 578 / 295 / 2): +360 train, +110 valid.
+
+What version 3 is, in one paragraph: version 2 with its one spare-ball box removed, plus 476 frames mined from the
+four TRAIN matches where detector v1 (untiled or tiled) missed the match ball or fired on something else, labelled
+with ONLY THE MATCH BALL boxed. Ball labels of the mined frames: Nathan's mining-review marks, corrected by his
+answers on 172 contact-sheet crops (four rounds) after Roboflow Auto Label had overwritten the uploaded boxes.
+Person boxes of the mined frames: Auto Label (detector v1), looked over, not checked box by box. Thin look-alike
+categories were accepted as they are (DECISIONS 2026-11-29). 48 near-duplicates redundant for the ball set aside.
+`detector.dataset_version` in config/roboflow.yaml still points at version 2 (detector v1's data) until a model
+trained on version 3 is evaluated.
