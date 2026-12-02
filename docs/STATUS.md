@@ -135,7 +135,10 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      moved-ball pairs kept (DECISIONS 2026-12-02). Final: preflight PASSED, `detector_frames check` OK, no frame with
      two ball boxes, no mined object boxed on some frames and not on others. `detector.dataset_version` still 2.
      NEXT: task 4, train v2a on version 3 with detector v1's recipe (rfdetr-medium, COCO, input 1280, 100 epochs,
-     horizontal flip 0.5): Roboflow's default recipe for version 3 is exactly that. Needs Nathan's go-ahead (credits). The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+     horizontal flip 0.5): Roboflow's default recipe for version 3 is exactly that.
+   - RETRAINING TASK 4 STARTED 2026-12-02 (`records/detector_retrain_task4_2026-12-02`): Nathan's go-ahead; training
+     `065c8d9b3382f94f9bfa` (v2a) running on version 3 with that recipe. `detector.model_id` unchanged (v1). NEXT:
+     when it finishes, task 5: score v1 AND v2a on version 3's valid split (checks A to H), nothing tuned. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
