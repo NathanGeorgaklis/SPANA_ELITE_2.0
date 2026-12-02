@@ -21,3 +21,10 @@ Started from this session through the Roboflow connector: training `065c8d9b3382
 ## Next (task 5, not started)
 Checks A to H of the plan on valid: BOTH detectors scored on version 3's valid split (405 frames), because v1's
 recorded figures are on version 2's 295 frames and the new valid frames follow the one-ball rule.
+
+## Result (read 2026-12-02 11:08 UTC): TASK 4 (v2a) DONE
+Training `065c8d9b3382f94f9bfa` finished: 08:35:46 to 10:17:23 UTC = 102 min (v1: 106 min). Model id
+`nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1`. Roboflow's own figures on version 3's valid split: mAP50
+90.8, precision 92.5, recall 83.3. They are NOT comparable with v1's 91.67 / 91.4 / 87.5, which are on version 2's
+valid split (295 frames, without the mined hard frames). The comparison is task 5: both models on version 3's valid.
+`detector.model_id` and `detector.dataset_version` in config/roboflow.yaml are unchanged (v1, 2).
