@@ -231,3 +231,7 @@ label that disagrees with its twin.
 Nathan, 2026-12-02: "yes, set aside the 36 and keep the 54" (DECISIONS). Third round of sheets (`fix3`, the one-sided
 near-duplicate pairs, `fix-sheet --pairs`): Nathan's answers for crops #1 to #36 in `fix3_answers_v1.txt` (match ball
 17, not a ball 14, spare ball 4, off 1).
+`fix-apply --round fix3` dry run: 36 crops on 34 frames, 10 ball labels rewritten, 23 confirmed, 1 by hand (#28 off:
+image jHAxuow7sdKU97aiYn13, TRAIN_M002 full f0104496, the match ball visible but unboxed). Applied by Nathan; he then
+drew that one ball box by hand in the project. Read back 2026-12-02: one ball box, 7.9 x 8.3 px at (1182, 342), no
+`fix:*` tag left in the project; `has-spare-ball` on 94 images.
