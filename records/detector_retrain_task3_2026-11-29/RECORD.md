@@ -266,3 +266,13 @@ its box stays, no spare-ball tag.
 `exclude-duplicates --allow-one-sided --apply` on `labels_20261202T055936Z.json`: pairs none 31, same 17, moved 50,
 one-sided 16. 48 frames tagged `excluded:near-duplicate` (48 of 48, 0 failed); the 50 moved-ball pairs and the 16
 judged one-sided pairs are kept. Next: a preflight on the project as it now is, then `roboflow_version`.
+
+## Ready for version 3 (Nathan's Mac, 2026-12-02)
+
+Preflight PASSED on the project after the exclusions: `labels_20261202T062521Z.json`,
+`preflight_20261202T062521Z.json`. Frames that enter the version: 1345 (train 938, valid 405, test 2); version 2 had
+875 (578 / 295 / 2). Ball boxes: train 719, valid 304, test 2; no frame with two ball boxes. `check`: OK; 476 mined
+frames in the version (383 with a ball box), 42 mined frames left out as near-duplicates (the other 6 exclusions are
+version-2 frames), 9 were version-2 frames already.
+`roboflow_version --preflight` (check only): ready, 1345 images, TRAIN_M001 valid, TRAIN_M002 / M003 / M004 train;
+settings auto-orient, resize Fit (black edges) 1280 x 1280, excluded tags filtered, no augmentation: as version 2.
