@@ -506,6 +506,44 @@ def _confirmed(d: Path, ball_classes: Sequence[str]) -> Dict[str, list]:
     return out
 
 
+def cmd_exclude_duplicates(a: argparse.Namespace) -> int:
+    """Tags the near-duplicates that are redundant for the ball (relation none / same) with the project's
+    near-duplicate exclusion tag. Refuses while a one-sided pair is left: those are settled on a sheet first."""
+    import collections
+    cfg, dcfg = ds.load_config(a.select_config), load_dataset_config(a.dataset_config)
+    d = Path(a.export).expanduser()
+    pairs = duplicate_pairs(json.loads(Path(a.audit).expanduser().read_text()),
+                            json.loads(Path(a.labels).expanduser().read_text()), dcfg.detector.ball_classes, cfg)
+    n = collections.Counter(p_["relation"] for p_ in pairs)
+    todo = sorted({(p_["exclude"], p_["exclude_id"]) for p_ in pairs if p_["relation"] in ("none", "same")})
+    print(f"near-duplicate pairs in the labels: {dict(n)}; to set aside: {len(todo)}; kept (ball moved): {n['moved']}")
+    if n["one"] and not a.allow_one_sided:
+        print(f"{n['one']} pairs still have a ball box on one frame only; settle them (fix-sheet --pairs) or pass "
+              "--allow-one-sided after a person has judged them")
+        return 3
+    if not a.apply:
+        print("plan only (nothing sent); add --apply to tag them")
+        return 0
+    from spana.dataset.prep import open_project
+    from spana.secrets import load_secret
+    project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
+    log_path = d / "excluded_duplicates.json"
+    done = json.loads(log_path.read_text()) if log_path.is_file() else {}
+    failed = 0
+    for name, iid in todo:
+        if name in done:
+            continue
+        try:
+            project.update_tags(iid, add=[dcfg.splits.excluded_tag])
+            done[name] = iid
+        except Exception as e:
+            failed += 1
+            print(f"  failed: {name}: {type(e).__name__}: {str(e)[:200]}")
+        log_path.write_text(json.dumps(done, indent=1, sort_keys=True))
+    print(f"tagged {dcfg.splits.excluded_tag} so far: {len(done)} of {len(todo)}; failed this run: {failed}; log: {log_path}")
+    return 1 if failed else 0
+
+
 def parse_fix_answers(text: str, numbers: Sequence[int], cfg: ds.SelectConfig) -> Dict[int, str]:
     """`#3 match ball, #4 off, rest match ball` -> {number: choice}. Every candidate must be answered exactly once."""
     out: Dict[int, str] = {}
@@ -758,13 +796,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     fa.add_argument("--answers", required=True)
     fa.add_argument("--apply", action="store_true")
     fa.add_argument("--limit", type=int, default=0)
-    for q in (ex, up, ck, so, rp, fs, fa):
+    xd = sub.add_parser("exclude-duplicates")
+    for k in ("export", "labels", "audit"):
+        xd.add_argument(f"--{k}", required=True)
+    xd.add_argument("--apply", action="store_true")
+    xd.add_argument("--allow-one-sided", action="store_true",
+                    help="the pairs with a ball box on one frame only have been judged by a person and stay as they are")
+    for q in (ex, up, ck, so, rp, fs, fa, xd):
         q.add_argument("--select-config", default=str(ds.DEFAULT_CONFIG))
         q.add_argument("--dataset-config", default=str(REPO / "config" / "roboflow.yaml"))
     a = p.parse_args(argv)
     return {"export": cmd_export, "upload": cmd_upload, "check": cmd_check,
             "sign-off": cmd_sign_off, "repair": cmd_repair,
-            "fix-sheet": cmd_fix_sheet, "fix-apply": cmd_fix_apply}[a.cmd](a)
+            "fix-sheet": cmd_fix_sheet, "fix-apply": cmd_fix_apply,
+            "exclude-duplicates": cmd_exclude_duplicates}[a.cmd](a)
 
 
 if __name__ == "__main__":
