@@ -235,3 +235,11 @@ near-duplicate pairs, `fix-sheet --pairs`): Nathan's answers for crops #1 to #36
 image jHAxuow7sdKU97aiYn13, TRAIN_M002 full f0104496, the match ball visible but unboxed). Applied by Nathan; he then
 drew that one ball box by hand in the project. Read back 2026-12-02: one ball box, 7.9 x 8.3 px at (1182, 342), no
 `fix:*` tag left in the project; `has-spare-ball` on 94 images.
+
+## Fourth check and fourth sheet round (2026-12-02)
+
+Preflight PASSED (`labels_20261202T053359Z.json`); `check` OK (76 ball boxes confirmed on a sheet; 405 of 518 mined
+frames with a ball box). Duplicate preview on these labels: none 27, same 17 (44 to set aside), moved 52, one-sided 18.
+`v3_object_consistency`: one object, TRAIN_M002 clip object 52: f0023516 boxed, f0023552 unboxed by a third-round
+answer. `fix-sheet --round fix4 --siblings-of fix3`: 15 crops on 13 frames. Nathan's answers (`fix4_answers_v1.txt`):
+spare ball 9, match ball 3, not a ball 3. Most of that stretch is the spare ball he identified earlier.
