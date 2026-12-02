@@ -243,3 +243,18 @@ frames with a ball box). Duplicate preview on these labels: none 27, same 17 (44
 `v3_object_consistency`: one object, TRAIN_M002 clip object 52: f0023516 boxed, f0023552 unboxed by a third-round
 answer. `fix-sheet --round fix4 --siblings-of fix3`: 15 crops on 13 frames. Nathan's answers (`fix4_answers_v1.txt`):
 spare ball 9, match ball 3, not a ball 3. Most of that stretch is the spare ball he identified earlier.
+
+## Fifth check (Nathan's Mac, 2026-12-02): labels consistent
+
+`fix-apply --round fix4`: 13 frames, 7 ball labels rewritten, 6 confirmed, 0 by hand, 0 failed.
+Preflight PASSED (`labels_20261202T055936Z.json`). `check` RESULT OK: 518 mined frames, 398 with a ball box, 74 ball
+boxes confirmed on a sheet. Note, 15 frames with a mining-review match-ball mark and no ball box: 12 frames of the
+spare ball rolling along one line in the TRAIN_M002 clip (f0023516 to f0023656, f0025284 to f0025544) and 3 frames of
+the full broadcast (f0104528, f0104564, f0104696); all are Nathan's sheet answers overriding the mining review.
+`v3_object_consistency`: 0 objects boxed on some frames and not on others.
+Duplicate preview on these labels: none 31, same 17 (48 to set aside), moved 50 (kept), one-sided 16 (judged).
+Mining-review "match ball" answers overturned on sheets in total: 15 frames of 249. Sheet rounds: fix (118 crops),
+fix2 (3), fix3 (36), fix4 (15).
+One version-2 frame is in the path of that spare ball and has a ball box on the same line, 1.2 s before the first
+rejected mark: TRAIN_M002_EASTERN_SUBURBS_f0023400, box [1000, 275, 1013, 288]. Not on any sheet (outside the 2 s
+sibling window); Nathan is asked to look at it in the project.
