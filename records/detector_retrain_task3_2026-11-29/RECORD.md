@@ -195,3 +195,23 @@ sheet whose match-ball mark is the same mined object as a rejected mark, or with
 Round 1 re-applied with `fix_answers_v4.txt`: 48 of 48 frames (13 rewrites again, `has-spare-ball` on the frames with
 a spare-ball answer), 0 failed. Round 2 (`fix2`, siblings of rejected marks, on `labels_20261201T100505Z.json`): 3
 crops on 3 frames. Nathan: "#1 match ball, #2 not a ball, #3 not a ball" (`fix2_answers_v1.txt`).
+
+## Final label check (Nathan's Mac, 2026-12-01 / 02)
+
+Round 2 applied (`fix2_answers_v1.txt`): 3 frames, 2 ball labels rewritten (the boxes on mined objects 104 and 107 at
+f0104496 / f0104696 removed), 1 confirmed, 0 failed.
+Preflight PASSED: `labels_20261201T181005Z.json`, `preflight_20261201T181005Z.json`.
+`check`: RESULT OK. 518 mined frames, 404 with a ball box, 66 ball boxes confirmed as the match ball on a sheet, no
+ball box on a marked spare ball / look-alike, no frame with two ball boxes. Note, 8 frames with a mining-review
+match-ball mark and no ball box: the six frames of the ball Nathan identified as a spare ball (TRAIN_M002 clip
+f0025312 to f0025544) and the two frames of objects 104 / 107 (not a ball). All eight are his later, closer answers
+overriding the mining review.
+`v3_object_consistency`: 0 objects boxed on some frames and not on others.
+The ball labels of the mined frames are settled. Remaining before version 3: the near-duplicate audit named in the
+plan, then `roboflow_version --generate` / `--record`.
+
+How the ball labels of the 518 mined frames were arrived at (for whoever reads version 3 later): uploaded with
+mark-based pre-labels; overwritten by Roboflow Auto Label (detector v1); ball labels rebuilt from the mining-review
+marks (`repair`, 91 frames); 121 crops on 101 frames judged by Nathan on contact sheets (`fix`, `fix2`) and applied
+(15 frames rewritten). Person boxes are Auto Label's (detector v1), looked over by Nathan in the project, not checked
+box by box.

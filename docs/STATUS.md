@@ -115,7 +115,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      (sha256-checked) with proposed boxes from detector v1 (persons; at most one ball, never on a spare-ball or
      look-alike mark; the match-ball mark itself when the detector has nothing there); `upload` sends them to the
      project unreviewed, not added to the dataset, tagged `dataset:v3-new` + `mined:<bucket>`, resumable. Not yet
-     run. NOT BUILT YET: the post-labelling checks (no ball box on a marked spare ball / look-alike), version 3. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+     run.
+   - RETRAINING TASK 3, LABELS SETTLED 2026-12-02 (`records/detector_retrain_task3_2026-11-29/RECORD.md`): 527 frames
+     exported, 518 new in the project (9 were version-2 frames), all in the Dataset in their match's split, all
+     `reviewed` (sign-off on Nathan's statement, DECISIONS 2026-11-30). Nathan had run Roboflow AUTO LABEL on the
+     batches, which replaced the mark-based ball boxes with detector v1's predictions (81 of 249 match-ball frames
+     did not box the marked ball; boxes on marked look-alikes). Found by `detector_frames check`; ball labels
+     rebuilt from the mining-review marks (`repair`), then 121 crops on 101 frames judged by Nathan on contact sheets
+     (`fix-sheet` / `fix-apply`, two rounds). Final: preflight PASSED (`labels_20261201T181005Z.json`, on Nathan's
+     Mac until pushed), `check` OK, no mined object boxed on some frames and not on others. Person boxes on the new
+     frames are Auto Label's, looked over but not checked box by box. The version-2 spare-ball box (f0020508) is
+     removed. NEXT: near-duplicate audit, then `roboflow_version --generate` / `--record` (version 3), then task 4. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
