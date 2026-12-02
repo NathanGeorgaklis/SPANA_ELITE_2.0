@@ -258,3 +258,5 @@ fix2 (3), fix3 (36), fix4 (15).
 One version-2 frame is in the path of that spare ball and has a ball box on the same line, 1.2 s before the first
 rejected mark: TRAIN_M002_EASTERN_SUBURBS_f0023400, box [1000, 275, 1013, 288]. Not on any sheet (outside the 2 s
 sibling window); Nathan is asked to look at it in the project.
+Nathan looked at TRAIN_M002_EASTERN_SUBURBS_f0023400 in the project (2026-12-02): "in this frame it's the match ball";
+its box stays, no spare-ball tag.
