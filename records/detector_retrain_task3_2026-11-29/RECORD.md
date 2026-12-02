@@ -227,3 +227,7 @@ Proposal (to Nathan): set aside only what is redundant for the ball (no ball on 
 frames), keep the 54 where the ball moved, and judge the 24 one-sided pairs on a sheet (`fix-sheet --pairs`): a
 near-identical picture with a ball box on one frame and none on the other is either a ball that left the picture or a
 label that disagrees with its twin.
+
+Nathan, 2026-12-02: "yes, set aside the 36 and keep the 54" (DECISIONS). Third round of sheets (`fix3`, the one-sided
+near-duplicate pairs, `fix-sheet --pairs`): Nathan's answers for crops #1 to #36 in `fix3_answers_v1.txt` (match ball
+17, not a ball 14, spare ball 4, off 1).
