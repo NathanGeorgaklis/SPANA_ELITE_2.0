@@ -215,3 +215,15 @@ mark-based pre-labels; overwritten by Roboflow Auto Label (detector v1); ball la
 marks (`repair`, 91 frames); 121 crops on 101 frames judged by Nathan on contact sheets (`fix`, `fix2`) and applied
 (15 frames rewritten). Person boxes are Auto Label's (detector v1), looked over by Nathan in the project, not checked
 box by box.
+
+## Near-duplicate audit (Nathan's Mac, `tools.roboflow_audit`, 2026-12-02; `audit_20261202T045626Z.json`)
+
+1418 images, no licence-gate rejection. 81 near-duplicate groups (pHash Hamming <= 2), 138 frames the audit would
+exclude; 24 of them are the exclusions of version 2. The other 114 pairs, compared on their ball labels
+(`labels_20261201T181005Z.json`): neither frame has a ball box 24; both have it within 3 px 12; the ball moved 3 to
+15 px 22, more than 15 px 32; only one of the two frames has a ball box 24.
+The audit compares whole pictures; a still camera makes frames a second apart "identical" while the ball has moved.
+Proposal (to Nathan): set aside only what is redundant for the ball (no ball on either, or the same place: 36
+frames), keep the 54 where the ball moved, and judge the 24 one-sided pairs on a sheet (`fix-sheet --pairs`): a
+near-identical picture with a ball box on one frame and none on the other is either a ball that left the picture or a
+label that disagrees with its twin.

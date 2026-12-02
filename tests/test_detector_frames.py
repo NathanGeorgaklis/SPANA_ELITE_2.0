@@ -329,6 +329,31 @@ class FixSheets(unittest.TestCase):
                 df.parse_fix_answers(bad, [1, 2, 3], CFG)
 
 
+class DuplicatePairs(unittest.TestCase):
+    def setUp(self):
+        lab = lambda n, *balls: {"name": n, "width": W, "height": H, "boxes": [{"class": "ball", "box": b} for b in balls]}  # noqa: E731
+        self.labels = {"frames": [lab("k1_f0000001"), lab("x1_f0000002"), lab("k2_f0000001", [100, 100, 110, 110]),
+                                  lab("x2_f0000002", [101, 100, 111, 110]), lab("x3_f0000003", [300, 100, 310, 110]),
+                                  lab("x4_f0000004")]}
+        g = lambda k, *xs: {"keep": k.upper(), "keep_name": k + ".jpg", "exclude": [x.upper() for x in xs],        # noqa: E731
+                            "exclude_names": [x + ".jpg" for x in xs]}
+        self.audit = {"near_duplicates": {"groups": [g("k1_f0000001", "x1_f0000002", "gone_f0000009"),
+                                                     g("k2_f0000001", "x2_f0000002", "x3_f0000003", "x4_f0000004")]}}
+        self.pairs = df.duplicate_pairs(self.audit, self.labels, BALL, CFG)
+
+    def test_relations(self):
+        self.assertEqual([(p["exclude"][:2], p["relation"]) for p in self.pairs],
+                         [("x1", "none"), ("x2", "same"), ("x3", "moved"), ("x4", "one")])
+
+    def test_one_sided_pairs_get_a_crop_on_each_frame_unless_the_box_was_confirmed(self):
+        cands = df.pair_candidates(self.pairs, {})
+        self.assertEqual([(c["name"][:2], c["id"], c["source"][:5], c["box"]) for c in cands],
+                         [("k2", "K2_F0000001", "label", [100.0, 100.0, 110.0, 110.0]),
+                          ("x4", "X4_F0000004", "ball ", [100.0, 100.0, 110.0, 110.0])])
+        cands = df.pair_candidates(self.pairs, {"k2_f0000001.jpg": [100, 100, 110, 110]})
+        self.assertEqual([c["name"][:2] for c in cands], ["x4"])
+
+
 class CheckLabels(unittest.TestCase):
     def lab(self, name, *balls, annotated=True):
         return {"name": name, "annotated": annotated, "boxes": [{"class": "player", "box": [0, 0, 40, 90]}] + [

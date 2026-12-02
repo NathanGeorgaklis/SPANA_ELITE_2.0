@@ -452,6 +452,60 @@ def fix_candidates(doc: dict, labels: dict, log: Dict[str, dict], ball_classes: 
     return out
 
 
+def duplicate_pairs(audit: dict, labels: dict, ball_classes: Sequence[str], cfg: ds.SelectConfig) -> List[dict]:
+    """Every (kept, excluded) pair of the audit's near-duplicate groups whose two frames are in the labels, with how
+    their ball labels relate: "none" (neither has a ball box), "same" (both, within duplicate_same_ball_px), "moved",
+    "one" (only one frame has a ball box)."""
+    by_name = {Path(f["name"]).stem: f for f in labels["frames"]}
+    balls = lambda f: [b["box"] for b in f["boxes"] if b["class"] in ball_classes]              # noqa: E731
+    out = []
+    for g in audit["near_duplicates"]["groups"]:
+        keep = by_name.get(Path(g["keep_name"]).stem)
+        for xid, xname in zip(g["exclude"], g["exclude_names"]):
+            x = by_name.get(Path(xname).stem)
+            if keep is None or x is None:
+                continue
+            kb, xb = balls(keep), balls(x)
+            rel = ("none" if not kb and not xb else "one" if bool(kb) != bool(xb)
+                   else "same" if math.dist(_c(kb[0]), _c(xb[0])) <= cfg.duplicate_same_ball_px else "moved")
+            out.append({"keep": g["keep_name"], "keep_id": g["keep"], "exclude": xname, "exclude_id": xid,
+                        "relation": rel, "keep_balls": kb, "exclude_balls": xb})
+    return out
+
+
+def pair_candidates(pairs: List[dict], confirmed: Dict[str, list]) -> List[dict]:
+    """For each near-duplicate pair where only one frame has a ball box: a crop of that box (unless a person already
+    confirmed it on a sheet) and a crop at the same place on the frame without one."""
+    out, seen = [], set()
+
+    def add(name, iid, box, source):
+        if (name, tuple(box)) not in seen:
+            seen.add((name, tuple(box)))
+            out.append({"n": len(out) + 1, "name": name, "id": iid, "frame": int(Path(name).stem.rsplit("_f", 1)[-1]),
+                        "tags": ["near-duplicate pair"], "source": source, "box": [round(float(v), 2) for v in box]})
+    for p_ in pairs:
+        if p_["relation"] != "one":
+            continue
+        has, lacks = (("keep", "exclude") if p_["keep_balls"] else ("exclude", "keep"))
+        box = p_[has + "_balls"][0]
+        ok = confirmed.get(p_[has])
+        if ok is None or max(abs(u - v) for u, v in zip(box, ok)) > 1.5:
+            add(p_[has], p_[has + "_id"], box, "label")
+        add(p_[lacks], p_[lacks + "_id"], box, "ball box of its near-duplicate " + p_[has])
+    return out
+
+
+def _confirmed(d: Path, ball_classes: Sequence[str]) -> Dict[str, list]:
+    """Frame name -> the one ball box a person confirmed as the match ball on a fix sheet (all rounds)."""
+    out = {}
+    for plan_file in sorted(d.glob("fix*/fix_plan.json")):
+        for p_ in json.loads(plan_file.read_text())["frames"]:
+            balls = [b["box"] for b in p_["boxes"] if b["class"] in ball_classes]
+            if not p_["manual"] and len(balls) == 1 and MATCH_BALL in p_["answers"].values():
+                out[p_["name"]] = balls[0]
+    return out
+
+
 def parse_fix_answers(text: str, numbers: Sequence[int], cfg: ds.SelectConfig) -> Dict[int, str]:
     """`#3 match ball, #4 off, rest match ball` -> {number: choice}. Every candidate must be answered exactly once."""
     out: Dict[int, str] = {}
@@ -546,19 +600,26 @@ def cmd_fix_sheet(a: argparse.Namespace) -> int:
     labels_path = Path(a.labels).expanduser()
     labels = json.loads(labels_path.read_text())
     names = None
+    if a.pairs:
+        cands = pair_candidates(duplicate_pairs(json.loads(Path(a.pairs).expanduser().read_text()), labels,
+                                                dcfg.detector.ball_classes, cfg), _confirmed(d, dcfg.detector.ball_classes))
     if a.siblings_of:
         prev = json.loads((d / a.siblings_of / "fix_candidates.json").read_text())["candidates"]
         names = sibling_names(doc, labels, sorted({c["name"] for c in prev}), dcfg.detector.ball_classes, cfg)
-    cands = fix_candidates(doc, labels, log, dcfg.detector.ball_classes, cfg, names)
+    if not a.pairs:
+        cands = fix_candidates(doc, labels, log, dcfg.detector.ball_classes, cfg, names)
     out = d / a.round
     if (out / "fix_candidates.json").exists():
         raise SystemExit(f"refusing to overwrite {out / 'fix_candidates.json'}")
     out.mkdir(parents=True, exist_ok=True)
     cells = []
     for c in cands:
-        img = cv2.imread(str(d / "images" / c["name"]))
+        path = d / "images" / c["name"]
+        if not path.is_file():                                   # a frame of the base version: the image cache
+            path = REPO / dcfg.paths.image_cache_dir / f"{c['id']}.jpg"
+        img = cv2.imread(str(path))
         if img is None:
-            raise SystemExit(f"cannot read the exported frame {d / 'images' / c['name']}")
+            raise SystemExit(f"cannot read the frame {c['name']} ({path})")
         b = c["box"]
         cells.append(fp.make_cell(f"#{c['n']}", {"frame": c["frame"], "center": list(_c(b)), "w_px": b[2] - b[0],
                                                   "h_px": b[3] - b[1], "score": None}, img, diag))
@@ -639,12 +700,7 @@ def cmd_check(a: argparse.Namespace) -> int:
     d = Path(a.export).expanduser()
     doc = json.loads((d / "export.json").read_text())
     log = json.loads((d / "upload_log.json").read_text())
-    confirmed = {}
-    for plan_file in sorted(d.glob("fix*/fix_plan.json")):            # the plan of the last `fix-apply` of each round
-        for p_ in json.loads(plan_file.read_text())["frames"]:
-            balls = [b["box"] for b in p_["boxes"] if b["class"] in dcfg.detector.ball_classes]
-            if not p_["manual"] and len(balls) == 1 and MATCH_BALL in p_["answers"].values():
-                confirmed[p_["name"]] = balls[0]
+    confirmed = _confirmed(d, dcfg.detector.ball_classes)      # the plan of the last `fix-apply` of each round
     res = check_labels(doc, json.loads(Path(a.labels).expanduser().read_text()), log, dcfg.detector.ball_classes, cfg,
                        confirmed)
     print(f"{res.get('confirmed_on_sheet', 0)} ball boxes were confirmed as the match ball on a fix sheet")
@@ -698,6 +754,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         q.add_argument("--labels", required=True)
         q.add_argument("--round", default="fix", help="folder of this round of sheets inside the export folder")
     fs.add_argument("--siblings-of", help="an earlier round: sheet the frames next to the marks rejected in it")
+    fs.add_argument("--pairs", help="an audit file: sheet the near-duplicate pairs where only one frame has a ball box")
     fa.add_argument("--answers", required=True)
     fa.add_argument("--apply", action="store_true")
     fa.add_argument("--limit", type=int, default=0)
