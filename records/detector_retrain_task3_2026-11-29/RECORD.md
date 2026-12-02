@@ -260,3 +260,9 @@ rejected mark: TRAIN_M002_EASTERN_SUBURBS_f0023400, box [1000, 275, 1013, 288]. 
 sibling window); Nathan is asked to look at it in the project.
 Nathan looked at TRAIN_M002_EASTERN_SUBURBS_f0023400 in the project (2026-12-02): "in this frame it's the match ball";
 its box stays, no spare-ball tag.
+
+## Near-duplicates set aside (Nathan's Mac, 2026-12-02)
+
+`exclude-duplicates --allow-one-sided --apply` on `labels_20261202T055936Z.json`: pairs none 31, same 17, moved 50,
+one-sided 16. 48 frames tagged `excluded:near-duplicate` (48 of 48, 0 failed); the 50 moved-ball pairs and the 16
+judged one-sided pairs are kept. Next: a preflight on the project as it now is, then `roboflow_version`.
