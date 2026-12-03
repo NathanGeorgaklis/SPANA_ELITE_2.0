@@ -138,7 +138,19 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      horizontal flip 0.5): Roboflow's default recipe for version 3 is exactly that.
    - RETRAINING TASK 4 STARTED 2026-12-02 (`records/detector_retrain_task4_2026-12-02`): Nathan's go-ahead; training
      `065c8d9b3382f94f9bfa` (v2a) running on version 3 with that recipe. `detector.model_id` unchanged (v1). NEXT:
-     when it finishes, task 5: score v1 AND v2a on version 3's valid split (checks A to H), nothing tuned. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+     when it finishes, task 5: score v1 AND v2a on version 3's valid split (checks A to H), nothing tuned.
+   - RETRAINING TASK 4 DONE, TASK 5 CHECKS A TO D DONE 2026-12-03 (`records/detector_retrain_task5_2026-12-02`): v2a =
+     `nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1` (102 min). Both detectors on version 3's 405 valid
+     frames, confidence 0.50: ball recall 0.737 (v1) / 0.714 (v2a); 8-12 px 55 / 50 of 93; 12-16 px 101 / 99 of 120;
+     background called ball 33 / 25; goalkeeper recall 0.640 / 0.820; player and referee recall level; referee
+     precision 0.981 / 0.892. CHECK A FAILS: V2A IS NOT ADOPTED, `detector.model_id` stays v1. Breakdown: on the
+     mined valid frames both find 25 of 79 balls; the loss is 7 balls on version-2 frames that now score just under
+     0.50; at `ball.score_min` 0.30 the two are level (234 / 235 of 304). For the ball, v2a at full-frame scale is
+     about the same detector as v1: the small-ball misses look like a limit of scale, not of data.
+     OPEN, NATHAN TO DECIDE (nothing started): (1) checks G / H, v2a with TILING on FRESH_02 / 08 on the local
+     backend (needs v2a's weights as a local model record): what the hard negatives were for; (2) v2b with scale
+     copies (not built); (3) the parked tracker-side rules. Dataset version 3 stands whatever is chosen.
+     Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

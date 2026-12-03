@@ -43,3 +43,41 @@ on 2026-11-24, v2a is NOT adopted on this evidence. The rule is not revisited af
 Side effects seen: goalkeeper recall much higher; referee precision lower (more background called referee).
 Not yet known: how the two differ on the version-2 valid frames against the mined ones, at the ball layer's own
 threshold (`ball.score_min` 0.30), and on the reviewer's marks (check D): `tools/diagnostics/v3_valid_breakdown.py`.
+
+## Breakdown (`tools/diagnostics/v3_valid_breakdown.py`, Nathan's Mac, 2026-12-03; cached predictions, nothing tuned)
+
+Ball, IoU 0.5:
+
+| frames | threshold | v1 found / labels | v1 false | v2a found / labels | v2a false |
+|---|---|---|---|---|---|
+| all 405 | 0.50 (the rule) | 224 / 304 = 0.737 | 33 | 217 / 304 = 0.714 | 25 |
+| version-2 valid, 294 | 0.50 | 199 / 225 = 0.884 | 13 | 192 / 225 = 0.853 | 8 |
+| mined valid, 111 | 0.50 | 25 / 79 = 0.316 | 20 | 25 / 79 = 0.316 | 17 |
+| all 405 | 0.30 (`ball.score_min`) | 234 / 304 = 0.770 | 82 | 235 / 304 = 0.773 | 88 |
+| version-2 valid, 294 | 0.30 | 203 / 225 = 0.902 | 41 | 203 / 225 = 0.902 | 40 |
+| mined valid, 111 | 0.30 | 31 / 79 = 0.392 | 41 | 32 / 79 = 0.405 | 48 |
+
+Check D, a ball prediction on the reviewer's mark, mined valid frames, at 0.50 (v1 / v2a): match ball 11 / 12 of 62;
+spare ball 4 / 3 of 12; shin/sock 1 / 0 of 13; crowd/background 0 / 1 of 14; body/kit 0 / 0 of 11; boot/foot 0 / 0 of
+5; glove/hand 0 / 0 of 4; head 0 / 0 of 1. At 0.30: match ball 16 / 16; spare ball 6 / 3; shin/sock 3 / 3;
+crowd/background 0 / 2; body/kit 0 / 1; boot/foot 1 / 1; glove/hand 1 / 0.
+
+Reading:
+1. On the hard balls the retraining changed NOTHING: both detectors find 25 of the 79 balls of the mined valid frames
+   (0.316), and 11 / 12 of the 62 marked match balls. About 300 extra hard positives in train did not move it.
+2. The loss in check A is on the version-2 frames at 0.50 only (199 -> 192): seven balls now score just under 0.50.
+   At the ball layer's own threshold, 0.30, the two detectors are level everywhere (203 / 203, 234 / 235).
+3. Check D cannot show the hard negatives' effect here: on the full frame v1 already puts no ball on the marked
+   kit / boot / crowd objects (they were mined from the TILED detector). Only spare balls move a little (6 -> 3 of 12
+   at 0.30). Whether v2a fires less on look-alikes at tile scale is checks G and H (tiled runs on FRESH_02 / 08).
+4. So for the ball, v2a at full-frame scale is about the same detector as v1. The misses of small balls look like a
+   limit of scale (the ball is 8 to 12 px at the detector's input), not of the amount of this kind of data.
+
+## Where this leaves the plan (for Nathan's decision; nothing started)
+- v2a is not adopted (check A, rule of 2026-11-24). `detector.model_id` stays v1.
+- Untested and cheap: checks G / H, v2a WITH tiling on FRESH_02 / FRESH_08, on the local backend. This is what the
+  hard negatives were for; it needs v2a's weights as a local model record (as `models/rfdetr_v1.json`,
+  `records/local_inference_2026-11-16`).
+- v2b (scale copies, plan 3c) is the planned variant that trains at tile scale; not built (the scale-copy generator
+  is on the unmerged branch `detection/dataset-v3-builder`). About 5 to 6 credits a run.
+- Parked tracker-side work (STATUS): the movement rule for spare balls, the grass check.
