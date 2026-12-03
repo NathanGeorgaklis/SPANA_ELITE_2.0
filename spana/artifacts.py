@@ -55,6 +55,14 @@ Change log:
         meaning. A track_embeddings document validates with validate_track_embeddings.
   2.3.0 target: + target_config.resume_after_doubt_resolved (a no-rival doubt episode does not taint the followed
         track). Answers keep the 2.2.0 rules. 2.2.0 documents keep their meaning.
+  1.1.0 ball_path: needs a spana.ball 1.4.0 document. + stretch keys on_grass (sightings on the grass mask, null
+        when any was not measured), extent_d (how far it moved, in ball diameters, camera motion removed) and
+        off_pitch_static (ball_path.off_pitch_static: every sighting measured off the grass and extent_d below
+        ball_path.static_max_extent_d). Such a stretch is not the ball: it covers no frame. 1.0.0 is not written
+        or accepted any more (re-run `spana.cli ball` and `ball-path`).
+  1.4.0 ball: + sighting key on_grass (true / false: the sighting's centre on the ball pass's grass mask; null:
+        not measured) and top-level grass_config (the ball_grass settings used, or null = nothing measured).
+        Evidence for the offline ball path only. 1.3.0 documents keep their meaning.
   1.0.0 ball_path: the ball decided offline over a whole spana.ball 1.3.0 document: per-frame SEEN (with the
         sighted position) or UNKNOWN (HOLE / CONFLICT / GAP / NO_BALL, never a position), every stretch with its
         duration / density / confident flag, and gap records from both ends (CAMERA_BREAK / CONFLICT / IMPLAUSIBLE /
@@ -1113,9 +1121,9 @@ def validate_track_embeddings(doc: Any, tracks: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- ball
-BALL_SCHEMA = ("spana.ball", "1.3.0")
-BALL_ACCEPTED = ("1.0.0", "1.1.0", "1.2.0", "1.3.0")   # 1.0.0: no LOST SPARSE_OBSERVATIONS; < 1.2.0: no
-#   tracks_sha256; < 1.3.0: no per-frame sightings / camera_affine
+BALL_SCHEMA = ("spana.ball", "1.4.0")
+BALL_ACCEPTED = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0")   # 1.0.0: no LOST SPARSE_OBSERVATIONS; < 1.2.0: no
+#   tracks_sha256; < 1.3.0: no per-frame sightings / camera_affine; < 1.4.0: no sighting on_grass / grass_config
 _BALL_SIGHTING_KEYS = ("hypothesis", "center", "diameter", "score", "rejoin_d")
 _BALL_FRAME_KEYS = ("frame", "t", "camera_status", "state", "reason", "hypothesis", "center", "diameter",
                     "confidence", "contested", "candidates", "confirmed_live")
@@ -1132,8 +1140,11 @@ def is_ball_view(ddoc: dict) -> bool:
     return isinstance(ddoc.get("model"), dict) and "ball_view" in ddoc["model"]
 
 
-def ball_frame(bf, oc: OutputConfig) -> dict:
+def ball_frame(bf, oc: OutputConfig, on_grass: Optional[Sequence[bool]] = None) -> dict:
+    """on_grass: per sighting of bf.sightings (same order), is its centre on the grass mask; None = not measured."""
     r = lambda v, n: None if v is None else round(v, n)   # noqa: E731
+    if on_grass is not None and len(on_grass) != len(bf.sightings):
+        raise ArtifactError(f"frame {bf.frame_index}: on_grass must have one entry per sighting")
     return {"frame": bf.frame_index, "t": round(bf.time_s, 6), "camera_status": bf.camera_status.value,
             "state": bf.state.value, "reason": bf.reason.value, "hypothesis": bf.hypothesis,
             "center": None if bf.center is None else [round(v, oc.box_decimals) for v in bf.center],
@@ -1141,8 +1152,9 @@ def ball_frame(bf, oc: OutputConfig) -> dict:
             "contested": bf.contested, "candidates": bf.candidates, "confirmed_live": bf.confirmed_live,
             "sightings": [{"hypothesis": h, "center": [round(x, oc.box_decimals), round(y, oc.box_decimals)],
                            "diameter": round(d, oc.box_decimals), "score": round(s, oc.score_decimals),
-                           "rejoin_d": None if rj is None else round(rj, 3)}
-                          for h, x, y, d, s, rj in bf.sightings],
+                           "rejoin_d": None if rj is None else round(rj, 3),
+                           "on_grass": None if on_grass is None else bool(on_grass[k])}
+                          for k, (h, x, y, d, s, rj) in enumerate(bf.sightings)],
             "camera_affine": [[round(v, 6) for v in row] for row in bf.camera_affine]}
 
 
@@ -1150,7 +1162,8 @@ def ball_hypothesis_rows(summaries) -> List[dict]:
     return [{k: getattr(s, k) for k in _BALL_HYP_KEYS} for s in summaries]
 
 
-def _check_ball_sightings(fr: dict, hyps: dict) -> None:
+def _check_ball_sightings(fr: dict, hyps: dict, grass: Optional[bool] = None) -> None:
+    """grass: None = a 1.3.0 frame (no on_grass key); True / False = 1.4.0 with / without a measured grass mask."""
     where = f"frame {fr['frame']}"
     a = fr["camera_affine"]
     if not (isinstance(a, list) and len(a) == 2 and all(isinstance(r, list) and len(r) == 3 and all(map(_num, r))
@@ -1163,7 +1176,9 @@ def _check_ball_sightings(fr: dict, hyps: dict) -> None:
         raise ArtifactError(f"{where}: sightings must be a list of at most `candidates` entries")
     ids = []
     for x in s:
-        _keys(x, _BALL_SIGHTING_KEYS, f"{where} sighting")
+        _keys(x, _BALL_SIGHTING_KEYS + (() if grass is None else ("on_grass",)), f"{where} sighting")
+        if grass is not None and (isinstance(x["on_grass"], bool) if grass else x["on_grass"] is None) is not True:
+            raise ArtifactError(f"{where}: sighting on_grass must be true / false with a grass_config, null without")
         h = hyps.get(x["hypothesis"])
         if h is None or not h["first_frame"] <= fr["frame"] <= h["last_observed_frame"]:
             raise ArtifactError(f"{where}: sighting of an unknown hypothesis, or outside its observed span")
@@ -1181,12 +1196,13 @@ def _check_ball_sightings(fr: dict, hyps: dict) -> None:
 
 
 def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
-    """spana.ball 1.3.0 (1.0.0 - 1.2.0 still accepted). With the source detections: same hash, same frames, candidate
+    """spana.ball 1.4.0 (1.0.0 - 1.3.0 still accepted). With the source detections: same hash, same frames, candidate
     counts match."""
     version = doc.get("schema_version") if isinstance(doc, dict) else None
     _header(doc, (BALL_SCHEMA[0], version if version in BALL_ACCEPTED else BALL_SCHEMA[1]),
             ("schema", "schema_version", "provenance", "video", "detections_sha256", "ball_config", "frames",
-             "hypotheses") + (("tracks_sha256",) if version not in ("1.0.0", "1.1.0") else ()))
+             "hypotheses") + (("tracks_sha256",) if version not in ("1.0.0", "1.1.0") else ())
+            + (("grass_config",) if version not in ("1.0.0", "1.1.0", "1.2.0", "1.3.0") else ()))
     if doc.get("tracks_sha256") is not None and not isinstance(doc["tracks_sha256"], str):
         raise ArtifactError("tracks_sha256 must be a sha256 string or null")
     if not doc["frames"]:
@@ -1205,12 +1221,24 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
     prev, prev_t = -1, -math.inf
     cams = {c.value for c in CameraStatus}
     v13 = version not in ("1.0.0", "1.1.0", "1.2.0")
+    grass = None
+    if v13 and version != "1.3.0":
+        grass = doc["grass_config"] is not None
+        if grass:
+            import dataclasses as _dc
+            from .config import BallGrassConfig, ConfigError
+            _keys(doc["grass_config"], [f.name for f in _dc.fields(BallGrassConfig)], "grass_config")
+            try:
+                BallGrassConfig(**{k: tuple(v) if isinstance(v, list) else v
+                                   for k, v in doc["grass_config"].items()}).validate()
+            except (ConfigError, TypeError) as e:
+                raise ArtifactError(f"grass_config: {e}") from e
     frame_keys = _BALL_FRAME_KEYS + (("sightings", "camera_affine") if v13 else ())
     for fr in doc["frames"]:
         _keys(fr, frame_keys, "ball frame")
         prev = _frame_order(fr, prev)
         if v13:
-            _check_ball_sightings(fr, hyps)
+            _check_ball_sightings(fr, hyps, grass)
         if not (_num(fr["t"]) and fr["t"] > prev_t):
             raise ArtifactError(f"frame {fr['frame']}: time not increasing")
         prev_t = fr["t"]
@@ -1347,7 +1375,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
 
 # ----------------------------------------------------------------------------- ball path
 def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
-    """spana.ball_path 1.0.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
+    """spana.ball_path 1.1.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
     With the source ball document: same hash, and every frame, stretch and gap recomputed."""
     import dataclasses as _dc
     from .ball.path import (FRAME_KEYS, GAP_END_KEYS, GAP_KEYS, GAP_KINDS, PATH_SCHEMA, STATES_REASONS, STRETCH_KEYS,
@@ -1363,8 +1391,8 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
         raise ArtifactError(f"ball_path_config: {e}") from e
     if not doc["frames"]:
         raise ArtifactError("ball path has no frames")
-    confident = {}
-    spans = {}                         # confident stretch -> (first_frame, last_frame)
+    confident = {}                     # stretch -> is it a ball answer (confident and not off_pitch_static)
+    spans = {}                         # ball-answer stretch -> (first_frame, last_frame)
     for s in doc["stretches"]:
         _keys(s, STRETCH_KEYS, "stretch")
         ints = all(isinstance(s[k], int) and not isinstance(s[k], bool)
@@ -1373,8 +1401,17 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
                 isinstance(s["confident"], bool) and s["first_frame"] <= s["last_frame"]
                 and 1 <= s["sightings"] <= s["frames"] and _num(s["duration_s"]) and _num(s["density"])):
             raise ArtifactError(f"bad or duplicate stretch {s.get('stretch')!r}")
-        confident[s["stretch"]] = s["confident"]
-        if s["confident"]:
+        g = s["on_grass"]
+        if not (isinstance(s["off_pitch_static"], bool) and _num(s["extent_d"]) and s["extent_d"] >= 0
+                and (g is None or (isinstance(g, int) and not isinstance(g, bool) and 0 <= g <= s["sightings"]))):
+            raise ArtifactError(f"stretch {s['stretch']}: bad on_grass / extent_d / off_pitch_static")
+        if s["off_pitch_static"] and not (pc.off_pitch_static and g == 0
+                                          and s["extent_d"] < pc.static_max_extent_d + 1e-3):
+            raise ArtifactError(f"stretch {s['stretch']} is marked off_pitch_static against the rule (switched on, "
+                                f"no sighting on the grass, extent below static_max_extent_d)")
+        answer = s["confident"] and not s["off_pitch_static"]
+        confident[s["stretch"]] = answer
+        if answer:
             spans[s["stretch"]] = (s["first_frame"], s["last_frame"])
         if s["confident"] and (s["duration_s"] < pc.min_stretch_s - 1e-6 or s["density"] < pc.min_density - 1e-4):
             raise ArtifactError(f"stretch {s['stretch']} is marked confident below the configured duration / density")
@@ -1400,7 +1437,8 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
             raise ArtifactError(f"{where}: only SEEN carries a position (never a guessed one)")
         if (fr["stretch"] is not None) != (why in ("CONFIDENT_STRETCH", "HOLE")) or \
                 (fr["stretch"] is not None and confident.get(fr["stretch"]) is not True):
-            raise ArtifactError(f"{where}: SEEN / HOLE name a confident stretch, other frames none")
+            raise ArtifactError(f"{where}: SEEN / HOLE name a confident stretch that is not off_pitch_static, "
+                                f"other frames none")
         covering = [sid for sid, (a, b) in spans.items() if a <= fr["frame"] <= b]
         if fr["stretch"] is not None and covering != [fr["stretch"]]:
             raise ArtifactError(f"{where}: SEEN / HOLE only where exactly that one confident stretch covers the frame")

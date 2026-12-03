@@ -16,11 +16,11 @@ import json
 import math
 from dataclasses import dataclass, fields
 from pathlib import Path
-from typing import Any, Mapping, Type, TypeVar, get_args, get_origin, get_type_hints
+from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get_type_hints
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.22.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.23.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -41,6 +41,8 @@ CONFIG_SCHEMA_VERSION = "2.22.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   the player tracks)
 #   2.21.0: + ball_path section (offline ball path: confident stretches, spana.ball.path)
 #   2.22.0: + ball.tile_size_frac / tile_overlap_frac / tile_edge_margin_frac (ball-only tiled detector pass)
+#   2.23.0: + ball_grass section (grass mask of the ball pass: on_grass per sighting), ball_path.off_pitch_static /
+#   static_max_extent_d (a stretch off the grass that does not move is not the ball)
 
 
 class ConfigError(ValueError):
@@ -448,16 +450,41 @@ class TeamConfig:
 
 
 @dataclass(frozen=True)
+class BallGrassConfig:
+    """Grass mask of the ball pass (spana.ball.grass): is a ball sighting's centre on the grass. Evidence for the
+    offline ball path only (ball_path.off_pitch_static); never an online gate, a ball in the air is off the mask."""
+    hsv_lower: Tuple[int, ...]     # OpenCV HSV (H 0..179, S and V 0..255): a grass pixel lies within lower..upper
+    hsv_upper: Tuple[int, ...]
+    close_frac: float              # closing kernel as a fraction of frame height (pitch lines, players, shadows)
+    min_component_frac: float      # grass components smaller than this fraction of the frame area are ignored
+    convex_hull: bool              # fill each grass component to its convex hull (players on the pitch stay inside)
+    dilate_frac: float             # final dilation as a fraction of frame height
+
+    def validate(self) -> None:
+        for n in ("hsv_lower", "hsv_upper"):
+            v = getattr(self, n)
+            if len(v) != 3 or not (0 <= v[0] <= 179 and 0 <= v[1] <= 255 and 0 <= v[2] <= 255):
+                raise ConfigError(f"ball_grass.{n} must be [H 0..179, S 0..255, V 0..255]")
+        if any(a > b for a, b in zip(self.hsv_lower, self.hsv_upper)):
+            raise ConfigError("ball_grass.hsv_lower must be <= hsv_upper per channel")
+        for n in ("close_frac", "min_component_frac", "dilate_frac"):
+            _unit(f"ball_grass.{n}", getattr(self, n))
+
+
+@dataclass(frozen=True)
 class BallPathConfig:
     """Offline ball path (spana.ball.path): which sightings are the ball, decided over the whole clip."""
     max_hole_s: float              # a hypothesis' sightings farther apart than this are separate stretches
     min_stretch_s: float           # a stretch is the ball only if it lasts at least this long (first to last sighting)
     min_density: float             # ... and was sighted on at least this share of its frames
+    off_pitch_static: bool         # a stretch with every sighting measured off the grass mask that moves less than ...
+    static_max_extent_d: float     # ... this many ball diameters (camera motion removed) is not the ball
 
     def validate(self) -> None:
         _pos("ball_path.max_hole_s", self.max_hole_s)
         _pos("ball_path.min_stretch_s", self.min_stretch_s)
         _unit("ball_path.min_density", self.min_density)
+        _pos("ball_path.static_max_extent_d", self.static_max_extent_d)
 
 
 @dataclass(frozen=True)
@@ -482,6 +509,7 @@ class SpanaConfig:
     reid: ReidConfig
     reid_resolve: ReidResolveConfig
     ball: BallConfig
+    ball_grass: BallGrassConfig
     ball_path: BallPathConfig
     team: TeamConfig
     output: OutputConfig

@@ -389,12 +389,28 @@ class BallCli(unittest.TestCase):
         with self.assertRaises(ArtifactError):                                  # reason not allowed with LOST
             validate_ball(bad)
 
-        self.assertEqual((doc["schema_version"], doc["tracks_sha256"]), ("1.3.0", None))
+        self.assertEqual((doc["schema_version"], doc["tracks_sha256"]), ("1.4.0", None))
         self.assertTrue(all(len(f["sightings"]) == 1 for f in doc["frames"]))     # the still ball, every frame
-        strip = lambda d: {**d, "frames": [{k: v for k, v in f.items() if k not in ("sightings", "camera_affine")}
-                                           for f in d["frames"]]}             # noqa: E731
+        self.assertEqual(doc["grass_config"], json.loads(json.dumps(dataclasses.asdict(load_config(CONFIG_PATH).ball_grass))))
+        self.assertTrue(all(isinstance(s["on_grass"], bool) for f in doc["frames"] for s in f["sightings"]))
+        unmeasured = {**doc, "frames": [{**f, "sightings": [{**s, "on_grass": None} for s in f["sightings"]]}
+                                        for f in doc["frames"]]}
+        with self.assertRaises(ArtifactError):                                  # a grass_config, but nothing measured
+            validate_ball(unmeasured)
+        validate_ball({**unmeasured, "grass_config": None})                     # written without the pictures
+        with self.assertRaises(ArtifactError):                                  # measured, but with which settings
+            validate_ball({**doc, "grass_config": None})
+        with self.assertRaises(ArtifactError):
+            validate_ball({**doc, "grass_config": {**doc["grass_config"], "hsv_lower": [200, 0, 0]}})
+        v13 = {**{k: v for k, v in doc.items() if k != "grass_config"}, "schema_version": "1.3.0",
+               "frames": [{**f, "sightings": [{k: v for k, v in s.items() if k != "on_grass"} for s in f["sightings"]]}
+                          for f in doc["frames"]]}
+        validate_ball(v13)                                                      # 1.3.0 documents still validate
+        strip = lambda d: {**{k: v for k, v in d.items() if k != "grass_config"},        # noqa: E731
+                           "frames": [{k: v for k, v in f.items() if k not in ("sightings", "camera_affine")}
+                                      for f in d["frames"]]}
         with self.assertRaises(ArtifactError):                                  # 1.3.0 needs the sightings
-            validate_ball(strip(doc))
+            validate_ball({**strip(doc), "schema_version": "1.3.0"})
         validate_ball({**strip(doc), "schema_version": "1.2.0"})
         moved = {**doc, "frames": [dict(f) for f in doc["frames"]]}
         moved["frames"][-1] = {**moved["frames"][-1], "sightings": []}

@@ -141,8 +141,8 @@ def stride_of(fps: float, cfg: MineConfig) -> int:
 def _ball_doc(rows: list, trk: BallTracker, video: dict, ball_cfg) -> dict:
     doc = {"schema": BALL_SCHEMA[0], "schema_version": BALL_SCHEMA[1], "provenance": {"tool": "tools.detector_mine"},
            "video": video, "detections_sha256": "0" * 64, "tracks_sha256": None,
-           "ball_config": dataclasses.asdict(ball_cfg), "frames": rows,
-           "hypotheses": ball_hypothesis_rows(trk.summaries())}
+           "ball_config": dataclasses.asdict(ball_cfg), "grass_config": None,   # grass not measured while mining
+           "frames": rows, "hypotheses": ball_hypothesis_rows(trk.summaries())}
     validate_ball(doc)
     return doc
 

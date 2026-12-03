@@ -222,6 +222,7 @@ def cmd_track(a: argparse.Namespace) -> int:
 def cmd_ball(a: argparse.Namespace) -> int:
     """Ball tracker over a ball-view detections artifact. Camera motion is estimated on the video here, so the ball
     layer does not depend on the player tracks."""
+    from .ball.grass import centers_on_grass
     from .ball.tracker import BallTracker
     cfg = load_config(a.config)
     decisions_path = Path(a.out).with_suffix(".decisions.jsonl")
@@ -260,7 +261,9 @@ def cmd_ball(a: argparse.Namespace) -> int:
         dets = detections_from_frame(det_frames[i])
         bf = trk.update(i, t, dets, cam.observe(img, [d.box for d in dets]),
                         None if player_boxes is None else player_boxes[i])
-        frames.append(ball_frame(bf, cfg.output))
+        # grass under every sighting: evidence for the offline ball path only, the tracker never sees it
+        frames.append(ball_frame(bf, cfg.output, centers_on_grass(img, [s[1:3] for s in bf.sightings],
+                                                                 cfg.ball_grass)))
         log.extend({"frame": i, **d} for d in bf.decisions)
     if not frames or frames[-1]["frame"] != last:
         raise ArtifactError("video ended before the last detection frame")
@@ -271,7 +274,8 @@ def cmd_ball(a: argparse.Namespace) -> int:
                                                **({"tracks": sha256_doc(tdoc)} if tdoc else {})}),
         "video": video.meta.to_dict(), "detections_sha256": sha256_doc(ddoc),
         "tracks_sha256": sha256_doc(tdoc) if tdoc else None,
-        "ball_config": dataclasses.asdict(cfg.ball), "frames": frames,
+        "ball_config": dataclasses.asdict(cfg.ball),
+        "grass_config": json.loads(json.dumps(dataclasses.asdict(cfg.ball_grass))), "frames": frames,
         "hypotheses": ball_hypothesis_rows(trk.summaries()),
     }
     validate_ball(doc, ddoc)
@@ -432,7 +436,7 @@ def cmd_teams(a: argparse.Namespace) -> int:
 
 
 def cmd_ball_path(a: argparse.Namespace) -> int:
-    """Offline ball path (spana.ball_path) from one spana.ball 1.3.0 document: the ball decided over the whole clip."""
+    """Offline ball path (spana.ball_path) from one spana.ball 1.4.0 document: the ball decided over the whole clip."""
     from .artifacts import validate_ball, validate_ball_path
     from .ball.path import ball_path_document, summary
     cfg = load_config(a.config)
@@ -527,7 +531,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     k.add_argument("--linking-config", required=True, help="e.g. config/tracking/linking.yaml")
     k.add_argument("--out", required=True)
     bp = sub.add_parser("ball-path", help="the ball decided offline over the whole clip (spana.ball_path)")
-    bp.add_argument("--ball", required=True, help="spana.ball 1.3.0 document (spana.cli ball)")
+    bp.add_argument("--ball", required=True, help="spana.ball 1.4.0 document (spana.cli ball)")
     bp.add_argument("--config", required=True)
     bp.add_argument("--out", required=True)
     a = p.parse_args(argv)

@@ -2,6 +2,8 @@
 
 Used ONLY to prepare pre-labels for human review (tools/roboflow_prelabel.py). The runtime detector never uses these:
 a pre-label that is dropped here costs a human a few clicks, a wrong runtime filter would hide real players.
+One exception, and not a filter: `grass_mask` is also what the ball pass measures `on_grass` with (spana/ball/grass.py,
+with its own `ball_grass` settings), as evidence for the offline ball path; no detection is dropped by it.
 All sizes are fractions of the frame or come from config (prelabel.blur / grass / ball_tiling); nothing is
 specific to a match, venue or camera.
 """

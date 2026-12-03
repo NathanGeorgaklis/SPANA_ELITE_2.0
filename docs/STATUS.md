@@ -172,7 +172,30 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      (b) categories of the two FRESH_08 false objects (tiled:
      background spot; untiled: at a player's foot); (c) FRESH_03's wrong frames 288 / 348 not looked at; (d) NATHAN TO
      DECIDE the next step: v2b, more background hard negatives, or the parked tracker-side rules.
+     (d) DECIDED 2026-12-03 (Nathan): the grass check, as the rule "off the grass AND still" (next bullet).
      Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+   - BALL PATH RULE "OFF THE GRASS AND STILL" v1: BUILT 2026-12-03, NOT MEASURED, OFF BY DEFAULT (branch
+     `ball/off-pitch-static-v1`, on top of `detection/ball-retraining-plan`; DECISIONS 2026-12-03; design, settings
+     and pass bar written first in `records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md`). A stretch is not the
+     ball when every sighting was measured and none is on the grass mask AND it moves less than
+     `ball_path.static_max_extent_d` 1.0 ball diameters after camera motion is removed. Why not the plain grass
+     check: on FRESH_08 the real ball in the air is off the mask (92 of 162 labelled visible frames on it), so "off
+     the grass" alone deletes real ball; exploration on the Mac (design clips, not a test) is in the design record.
+     Built: grass measured in the ball pass (`spana.ball` 1.4.0, `on_grass` per sighting, `spana/ball/grass.py`,
+     config section `ball_grass` = the `prelabel.grass` values copied as priors); rule in the path (`spana.ball_path`
+     1.1.0: stretch keys `on_grass`, `extent_d`, `off_pitch_static`); config 2.23.0. Evidence for the offline path
+     only, the tracker is unchanged. Unmeasured grass blocks the rule; it only removes answers.
+     `tools/diagnostics/ball_tiling_fp.py` counts such a stretch as rejected. Tests: 22 new (rule 14, grass 7, ball
+     document 1 extended), 15 of 15 mutations caught; full suite 892 passed, 2 known failures (`supervision` not
+     installed). `records/ball_tiling_v1_2026-11-23/tiling_on.config.yaml` was brought to schema 2.23.0 (still
+     default + ONE change; it could no longer load).
+     DOES NOT COVER: false objects ON the grass (v2a's object at a player's foot on FRESH_08, FRESH_02's jersey)
+     and false objects that move. Saved `spana.ball` 1.3.0 / `spana.ball_path` 1.0.0 files must be re-made
+     (`ball`, then `ball-path`; the ball detections are reused).
+     NEXT (Mac): the pass bar of the design record on the five labelled clips, four runs, with
+     `rule_on.config.yaml` / `rule_on_tiled.config.yaml`: both FRESH_08 background objects gone (17 and 18 wrong
+     SEEN), zero correct SEEN lost, rule off = the saved paths. THEN an unseen clip Nathan labels (FRESH_09 or
+     FRESH_10) before the rule is switched on. v2a and tiling decisions are unchanged.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
@@ -184,13 +207,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      context NOT DEFINED): find the lines, fit the pitch per frame, "inside the lines" rule; needs pitch-line labels on
      DEV frames; a project of its own, also the basis for positions / heat maps. For (1) and (2): rule, settings and
      pass bar recorded BEFORE building, judged only on unseen clips. Nothing built.
+     2026-12-03: the grass part of (2) and the stillness part of (1) are built together for OFF-grass objects only
+     (bullet above; the plain form of (2), "not on grass = never the match ball", was found to delete real ball in
+     the air and is NOT built). Still parked: a movement rule for objects ON the grass (spare ball), and (3).
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
      permission for TRAIN or DEV (`records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md`): Game 2 again, which
      stays DEV, and a NEW match, Macarthur Rams v Western Rangers (held unassigned until 2026-11-29, see below). Nothing labelled or trained.
      Next lever for coverage: tiling for the football detector. Touches v1 (unmerged) reads `spana.ball` OBSERVED: it must be switched to the path's SEEN frames, and
-     its `possession` section becomes config 2.22.0 on merge.
+     its `possession` section becomes config 2.22.0 on merge (2026-12-03: 2.22.0 and 2.23.0 are taken; the next
+     free number at merge time).
    - CORRECTION 2026-11-23: FRESH_08 re-scored on Nathan's every-frame labels (ball labels v2, 391 frames; on his
      Mac, not yet pushed): 2 wrong OBSERVED of 59 (frames 361-362, ball out of the picture), not 0; coverage 0.352;
      77 of 162 visible frames have no answer. The every-3rd-frame labels missed the 2 errors, so FRESH_05 / 07's
