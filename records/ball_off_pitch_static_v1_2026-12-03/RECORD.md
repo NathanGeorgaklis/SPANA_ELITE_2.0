@@ -89,3 +89,46 @@ ball rule; FRESH_10 is the one unused clip left. v2a's numbers on FRESH_09 are w
 rule would read; they are reported, and v2a stays not adopted whatever they are (it failed check A).
 If the rule removes nothing on this clip, the bar is met trivially and that is said: it then shows only that
 the rule does no harm here, not that it helps.
+
+## Unseen clip FRESH_09 — result (measured 2026-12-03 on the Mac, checkout 061bfab, labels v1 as frozen)
+Outputs `~/spana-ball-run/ops_f09/<run>/`; log `runs/off_pitch_static/run_f09.log` (the script was restarted once
+after the first run: the shell that started it was closed; finished files were kept, nothing was re-made).
+265 labelled VISIBLE frames, 391 scored.
+
+| run | correct SEEN, rule off = on | correct SEEN lost | wrong SEEN, rule off = on | coverage | stretches removed |
+|---|---|---|---|---|---|
+| v1 untiled | 98 | 0 | 107 | 0.370 | none |
+| v1 tiled | 41 | 0 | 185 | 0.155 | none |
+| v2a untiled | 139 | 0 | 18 | 0.525 | none |
+| v2a tiled | 113 | 0 | 122 | 0.426 | none |
+
+BAR: MET, TRIVIALLY. No correct SEEN is lost in any run, because the rule removes NOTHING on this clip: no confident
+stretch here is off the grass and still. As written in the protocol, this shows only that the rule does no harm on
+FRESH_09, not that it helps. Its evidence of helping is still only FRESH_08 (design clip, tiled runs). In the default
+configuration (detector v1, untiled) the rule has changed no answer on any of the six labelled clips.
+The real ball in the air at the start of the clip (v2a, frames 4-40: 2 of 20 / 26 sightings on the grass, extent 56-57
+diameters) is kept.
+
+### What FRESH_09 shows instead (not this rule's ground)
+The ball path is badly wrong on this clip, in every run, for a reason this rule does not address: a SPARE BALL lying
+still ON THE GRASS beside the goal, behind the goal line (picture `runs/off_pitch_static/F09_v1_untiled_wrong.jpg`
+on the Mac; about x 220-350, y 460-480). The match ball is out of the picture on frames 67-191.
+- v1 untiled: 107 wrong of 205 answers. The spare ball is the answer on frames 63-195 (77 sightings, all on the
+  grass) and 256-308 (32 sightings), 109 wrong sightings in all; the match ball is answered on 193-241 and 323-380.
+- v1 tiled: 185 wrong: the spare ball is one stretch over frames 63-322 (243 sightings) and again 364-390.
+- v2a untiled: 18 wrong: the spare ball only on 268-294 (21 sightings, extent 0.55).
+- v2a tiled: 122 wrong: the spare ball on 71-208 (83 sightings), and a MIXED stretch 193-321 (42 hits, 72 wrong).
+Extent of the spare-ball stretches: 0.39, 0.55, 1.02, 6.4, 7.2, 10.5 diameters. The larger values belong to the long
+stretches while the camera pans; whether that is drift of the camera estimate or the hypothesis taking other
+objects in was NOT examined. So a stillness test alone, as built here, would not have caught them all even on
+the grass.
+Against the ball bar of 2026-11-23 (95 % upper bound on wrong SEEN <= 2 % on unseen clips): detector v1 untiled, the
+adopted configuration, has 107 wrong of 205 answers on FRESH_09: far outside it. v2a untiled: 18 of 157; what
+check I of the 2026-11-24 rule would read, also outside it. v2a stays not adopted, tiling stays off.
+FRESH_09 is no longer an unseen clip. FRESH_10 is the one unused clip left.
+
+## Still open
+- Nathan: whether `ball_path.off_pitch_static` is switched on in config/default.yaml (a decision row of its own).
+- The spare ball on the grass (parked movement rule, DECISIONS 2026-11-29) is now the largest known ball error.
+- FRESH_09 labels v1 are frozen on the Mac only (`data/ball_labels/FRESH_09_G3_2705_attack_box_keeper_action/v1`,
+  record sha256 above); not in git yet.

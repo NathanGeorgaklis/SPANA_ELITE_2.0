@@ -201,7 +201,19 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      re-detected (saved detections pre-date config 2.22.0 and are refused by `ball`); it reproduced the saved paths
      exactly. Still wrong with the rule on, as designed: FRESH_02 v1 tiled 42 (six still objects ON the grass,
      extent 0.25-0.81), FRESH_08 v2a untiled 10 (at a player's foot), FRESH_03 1-3.
-     THE RULE IS STILL OFF in config/default.yaml. NEXT, NATHAN: label an unseen clip (FRESH_09 or FRESH_10) with
+     UNSEEN CLIP FRESH_09 MEASURED 2026-12-03 (labels v1 by Nathan, every frame, 391 frames, frozen on the Mac before
+     any inference; protocol written first; record as above): BAR MET, TRIVIALLY: no correct SEEN lost in any of the
+     four runs because the rule removes NOTHING on this clip. It does no harm here; its only evidence of helping is
+     FRESH_08 tiled (design clip). In the default configuration (v1 untiled) it changes no answer on any of the six
+     labelled clips. NATHAN TO DECIDE whether to switch it on.
+     WHAT FRESH_09 SHOWS INSTEAD, THE LARGEST KNOWN BALL ERROR: a SPARE BALL lying still ON THE GRASS beside the goal
+     is taken as the ball while the match ball is out of the picture. Wrong SEEN on FRESH_09: v1 untiled 107 of 205
+     answers (coverage 0.370), v1 tiled 185, v2a untiled 18 of 157 (coverage 0.525), v2a tiled 122. The adopted
+     configuration is far outside the ball bar (<= 2 %) on this clip. This is parked follow-up (1), the movement rule
+     for objects on the grass; the spare-ball stretches' extent is 0.4-10.5 diameters, so stillness as measured
+     here would not catch them all (cause of the large values not examined). FRESH_09 is no longer unseen;
+     FRESH_10 is the one unused clip left. FRESH_09 labels v1 are on the Mac only, NOT IN GIT YET.
+     (Earlier note, done:) NEXT, NATHAN: label an unseen clip (FRESH_09 or FRESH_10) with
      the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
      own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
      fast-forwarded there, Nathan's approval); outputs `~/spana-ball-run/ops/`.
