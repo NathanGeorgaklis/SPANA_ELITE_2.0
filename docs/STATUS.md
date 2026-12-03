@@ -205,14 +205,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      any inference; protocol written first; record as above): BAR MET, TRIVIALLY: no correct SEEN lost in any of the
      four runs because the rule removes NOTHING on this clip. It does no harm here; its only evidence of helping is
      FRESH_08 tiled (design clip). In the default configuration (v1 untiled) it changes no answer on any of the six
-     labelled clips. NATHAN TO DECIDE whether to switch it on.
+     labelled clips. DECIDED 2026-12-03 (Nathan): IT STAYS OFF (DECISIONS); next is the spare-ball rule.
      WHAT FRESH_09 SHOWS INSTEAD, THE LARGEST KNOWN BALL ERROR: a SPARE BALL lying still ON THE GRASS beside the goal
      is taken as the ball while the match ball is out of the picture. Wrong SEEN on FRESH_09: v1 untiled 107 of 205
      answers (coverage 0.370), v1 tiled 185, v2a untiled 18 of 157 (coverage 0.525), v2a tiled 122. The adopted
      configuration is far outside the ball bar (<= 2 %) on this clip. This is parked follow-up (1), the movement rule
      for objects on the grass; the spare-ball stretches' extent is 0.4-10.5 diameters, so stillness as measured
      here would not catch them all (cause of the large values not examined). FRESH_09 is no longer unseen;
-     FRESH_10 is the one unused clip left. FRESH_09 labels v1 are on the Mac only, NOT IN GIT YET.
+     FRESH_10 is the one unused clip left. FRESH_09 labels v1 are in git (pushed from the Mac, 7da6ce5, then picked
+     onto this branch; sha256 checked).
      (Earlier note, done:) NEXT, NATHAN: label an unseen clip (FRESH_09 or FRESH_10) with
      the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
      own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
