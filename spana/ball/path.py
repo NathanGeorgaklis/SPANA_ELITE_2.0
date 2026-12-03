@@ -1,9 +1,10 @@
 """Ball path v1: which sightings are the ball, decided afterwards over the whole clip. Never a guessed position.
 
-In: one validated `spana.ball` 1.4.0 document (per-frame `sightings` of every hypothesis, each with `on_grass`, +
-`camera_affine`). Out: `spana.ball_path` 1.1.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
+In: one validated `spana.ball` 1.5.0 document (per-frame `sightings` of every hypothesis, each with `on_grass` and
+`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.2.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
 function of the ball document and the `ball_path` config section. Design: records/ball_path_v1_2026-11-23/DESIGN.md
-and, for 2b, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md.
+and, for 2b / 2c, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md and
+records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
 
 1. Stretch: the sightings of one hypothesis, split wherever two consecutive sightings are more than max_hole_s
    apart, a CUT / UNKNOWN camera frame lies between them, or the hypothesis was found again far from where it was
@@ -18,7 +19,20 @@ and, for 2b, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md.
    largest distance between two of them, over max(min_diameter_px, the stretch's median sighting diameter). A
    sighting whose grass was not measured blocks the rule; a ball in the air is off the grass but moves; a ball at
    rest on the pitch is on the grass. `on_grass` and `extent_d` are written for every stretch, rule on or off.
-   Below, "confident stretch" means a confident stretch that is not off_pitch_static.
+2c. Spare ball (only with ball_path.spare_ball): a confident stretch is a spare ball, not the ball (`spare_ball`),
+   when (i) it is still: `move_d`, the largest distance between two of its sightings at most still_window_s apart
+   (the earlier carried through the camera transforms into the later one's picture) over max(min_diameter_px, its
+   median sighting diameter), is below still_max_move_d; (ii) it is not linked, directly or through a chain of
+   still confident stretches, to a confident stretch that is not still (`moved` false). Two confident stretches are
+   linked when one's last sighting is before the other's first, no CUT / UNKNOWN camera frame lies between, the wait
+   is at most link_max_wait_s and the earlier one's last position, carried into the later one's first picture, is
+   at most link_max_d diameters away (the larger of the two stretches' diameters as in (i)); (iii) the nearest
+   observed player box (`player_gap` of the ball pass) was measured on every sighting and on none is it within
+   spare_min_player_gap_d diameters (per sighting, over max(min_diameter_px, its diameter); `player_gap_d` is the
+   smallest). A ball that moved and came to rest, a ball at rest that is then played, and a ball at a player's feet
+   are kept; an unmeasured player distance blocks the rule. Like 2b it covers no frame. `move_d`, `player_gap_d`
+   and `moved` are written for every stretch, rule on or off (a stretch that is not confident has no links).
+   Below, "confident stretch" means a confident stretch that is neither off_pitch_static nor spare_ball.
 3. One ball: frames covered by two or more confident stretches are UNKNOWN / CONFLICT for all of them.
 4. Per frame: SEEN (exactly one confident stretch covers the frame and sighted the ball on it; carries the position)
    or UNKNOWN with a reason and no position: HOLE (inside the one covering stretch, not sighted), CONFLICT, GAP
@@ -43,13 +57,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallPathConfig
 
-PATH_SCHEMA = ("spana.ball_path", "1.1.0")
-BALL_VERSION_NEEDED = "1.4.0"                     # sightings (with on_grass) + camera_affine
+PATH_SCHEMA = ("spana.ball_path", "1.2.0")
+BALL_VERSION_NEEDED = "1.5.0"                     # sightings (with on_grass, player_gap) + camera_affine
 BALL_CONFIG_KEYS = ("reacquire_max_d", "gate_base_d", "max_speed_d_per_s", "min_diameter_px")   # read from the ball doc
 STATES_REASONS = {"SEEN": ("CONFIDENT_STRETCH",), "UNKNOWN": ("HOLE", "CONFLICT", "GAP", "NO_BALL")}
 GAP_KINDS = ("CAMERA_BREAK", "CONFLICT", "IMPLAUSIBLE", "OPEN")
 STRETCH_KEYS = ("stretch", "hypothesis", "first_frame", "last_frame", "sightings", "frames", "duration_s", "density",
-                "confident", "on_grass", "extent_d", "off_pitch_static")
+                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "spare_ball")
 FRAME_KEYS = ("frame", "t", "state", "reason", "stretch", "center", "diameter", "score")
 GAP_KEYS = ("from", "to", "frames", "duration_s", "kind", "distance_d", "allowed_d")
 GAP_END_KEYS = ("frame", "t", "center", "diameter", "stretch")
@@ -62,25 +76,69 @@ def _carry(p: Tuple[float, float], affine: Sequence[Sequence[float]]) -> Tuple[f
     return a * p[0] + b * p[1] + c, d * p[0] + e * p[1] + f
 
 
-def _grass_and_extent(frames: Sequence[dict], run: Sequence[int], hid: str,
-                      min_diameter_px: float) -> Tuple[Optional[int], float]:
-    """(sightings of the run on the grass mask, or None when any was not measured; extent in ball diameters).
-    Extent: the sighting centres carried into the picture of the last sighting, largest distance between two."""
+def _evidence(frames: Sequence[dict], run: Sequence[int], hid: str, min_diameter_px: float,
+              window_s: float) -> Tuple[Optional[int], float, float, Optional[float], float]:
+    """Of one stretch (the indices `run` of hypothesis `hid`): (sightings on the grass mask, or None when any was
+    not measured; extent in ball diameters; largest movement within window_s in ball diameters; smallest player
+    distance in ball diameters, or None when any was not measured; the diameter used = max(min_diameter_px, median
+    sighting diameter)). Extent: the sighting centres carried into the picture of the last sighting, largest
+    distance between two. Movement: the same, over pairs of sightings at most window_s apart."""
     at = set(run)
     pts: List[Tuple[float, float]] = []
+    times: List[float] = []
     diameters: List[float] = []
     grass: List[Optional[bool]] = []
+    gaps: List[Optional[float]] = []
+    move = 0.0
     for k in range(run[0], run[-1] + 1):
         if pts:
             pts = [_carry(p, frames[k]["camera_affine"]) for p in pts]
         if k in at:
             s = next(x for x in frames[k]["sightings"] if x["hypothesis"] == hid)
-            pts.append((s["center"][0], s["center"][1]))
+            c, t = (s["center"][0], s["center"][1]), frames[k]["t"]
+            for p, tp in zip(reversed(pts), reversed(times)):
+                if t - tp > window_s + _EPS:
+                    break
+                move = max(move, math.hypot(c[0] - p[0], c[1] - p[1]))
+            pts.append(c)
+            times.append(t)
             diameters.append(s["diameter"])
             grass.append(s["on_grass"])
+            gaps.append(None if s["player_gap"] is None else s["player_gap"] / max(min_diameter_px, s["diameter"]))
     extent = max((math.hypot(p[0] - q[0], p[1] - q[1]) for i, p in enumerate(pts) for q in pts[i + 1:]), default=0.0)
+    d = max(min_diameter_px, statistics.median(diameters))
     on = None if any(g is None for g in grass) else sum(grass)
-    return on, extent / max(min_diameter_px, statistics.median(diameters))
+    return on, extent / d, move / d, None if any(g is None for g in gaps) else min(gaps), d
+
+
+def _mark_moved(frames: Sequence[dict], rows: Sequence[dict], pc: BallPathConfig, broken) -> None:
+    """Sets `moved` on every row: not still, or (confident stretches only) linked directly or through still
+    confident stretches to a confident stretch that is not still."""
+    for r in rows:
+        r["moved"] = r["_move"] >= pc.still_max_move_d
+    conf = [r for r in rows if r["confident"]]
+    group = list(range(len(conf)))                 # union-find over linked confident stretches
+
+    def root(i: int) -> int:
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+
+    for i, a in enumerate(conf):
+        for j, b in enumerate(conf):
+            if a["_last"] >= b["_first"] or broken(a["_last"], b["_first"]) or \
+                    frames[b["_first"]]["t"] - frames[a["_last"]]["t"] > pc.link_max_wait_s + _EPS:
+                continue
+            p = next(tuple(x["center"]) for x in frames[a["_last"]]["sightings"] if x["hypothesis"] == a["hypothesis"])
+            for k in range(a["_last"] + 1, b["_first"] + 1):
+                p = _carry(p, frames[k]["camera_affine"])
+            q = next(x["center"] for x in frames[b["_first"]]["sightings"] if x["hypothesis"] == b["hypothesis"])
+            if math.hypot(q[0] - p[0], q[1] - p[1]) / max(a["_d"], b["_d"]) <= pc.link_max_d + _EPS:
+                group[root(i)] = root(j)
+    moving = {root(i) for i, r in enumerate(conf) if r["moved"]}
+    for i, r in enumerate(conf):
+        r["moved"] = root(i) in moving
 
 
 def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, min_diameter_px: float) -> List[dict]:
@@ -109,7 +167,7 @@ def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, m
             first, last = run[0], run[-1]
             duration = frames[last]["t"] - frames[first]["t"]
             density = len(run) / (last - first + 1)
-            on_grass, extent_d = _grass_and_extent(frames, run, hid, min_diameter_px)
+            on_grass, extent_d, move_d, gap_d, d = _evidence(frames, run, hid, min_diameter_px, pc.still_window_s)
             rows.append({"hypothesis": hid, "first_frame": frames[first]["frame"], "last_frame": frames[last]["frame"],
                          "sightings": len(run), "frames": last - first + 1, "duration_s": round(duration, 6),
                          "density": round(density, 4),
@@ -117,8 +175,14 @@ def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, m
                          "on_grass": on_grass, "extent_d": round(extent_d, 3),
                          "off_pitch_static": pc.off_pitch_static and on_grass == 0
                          and extent_d < pc.static_max_extent_d,
+                         "move_d": round(move_d, 3), "player_gap_d": None if gap_d is None else round(gap_d, 3),
+                         "_move": move_d, "_gap": gap_d, "_d": d,
                          "_first": first, "_last": last, "_seen": set(run)})
             start = j
+    _mark_moved(frames, rows, pc, broken)
+    for r in rows:
+        r["spare_ball"] = bool(pc.spare_ball and r["confident"] and not r["moved"] and r["_gap"] is not None
+                               and r["_gap"] > pc.spare_min_player_gap_d)
     rows.sort(key=lambda r: (r["first_frame"], r["hypothesis"]))
     for n, r in enumerate(rows, 1):
         r["stretch"] = f"S{n:06d}"
@@ -130,16 +194,16 @@ def _gap_end(row: dict) -> dict:
 
 
 def ball_path(ball_doc: dict, pc: BallPathConfig) -> Tuple[List[dict], List[dict], List[dict]]:
-    """(frames, stretches, gaps) of a validated spana.ball 1.4.0 document."""
+    """(frames, stretches, gaps) of a validated spana.ball 1.5.0 document."""
     if ball_doc.get("schema_version") != BALL_VERSION_NEEDED:
-        raise ValueError(f"the ball path needs a spana.ball {BALL_VERSION_NEEDED} document (sightings with on_grass, camera_affine)")
+        raise ValueError(f"the ball path needs a spana.ball {BALL_VERSION_NEEDED} document (sightings with on_grass and player_gap, camera_affine)")
     frames = ball_doc["frames"]
     bc = ball_doc["ball_config"]
     missing = [k for k in BALL_CONFIG_KEYS if not isinstance(bc, dict) or not isinstance(bc.get(k), (int, float))]
     if missing:
         raise ValueError(f"the ball document's ball_config lacks {missing}")
     rows = stretches(frames, pc, bc["reacquire_max_d"], bc["min_diameter_px"])
-    confident = [r for r in rows if r["confident"] and not r["off_pitch_static"]]
+    confident = [r for r in rows if r["confident"] and not r["off_pitch_static"] and not r["spare_ball"]]
     cover: List[List[dict]] = [[] for _ in frames]
     for r in confident:
         for k in range(r["_first"], r["_last"] + 1):
@@ -224,4 +288,5 @@ def summary(path_doc: dict) -> dict:
             "stretches": len(path_doc["stretches"]),
             "confident_stretches": sum(s["confident"] for s in path_doc["stretches"]),
             "off_pitch_static": sum(s["confident"] and s["off_pitch_static"] for s in path_doc["stretches"]),
+            "spare_ball": sum(s["spare_ball"] for s in path_doc["stretches"]),
             "gaps": {k: sum(g["kind"] == k for g in path_doc["gaps"]) for k in GAP_KINDS}}

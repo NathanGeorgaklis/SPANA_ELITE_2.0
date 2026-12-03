@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.23.0"
+schema_version: "2.24.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -340,6 +340,16 @@ ball_path:
   # motion removed, is below static_max_extent_d ball diameters. Unmeasured grass blocks the rule.
   off_pitch_static: false   # OFF until the pass bar of the design record is met, incl. an unseen clip
   static_max_extent_d: 1.0  # STATED PRIOR ("did not move by its own size"), not fitted (FRESH_08: 0.1-0.2 vs 20+)
+  # "Spare ball" (DECISIONS 2026-12-03, records/ball_spare_ball_v1_2026-12-03/DESIGN.md): a confident stretch is a
+  # spare ball, not the ball, when it is still AND is not linked (directly or through still stretches) to a stretch
+  # that moved AND no observed player box is near any of its sightings. Needs a ball pass run with --tracks; an
+  # unmeasured player distance blocks the rule. PRIORS stated after exploring the six labelled clips (design clips).
+  spare_ball: false            # OFF until the pass bar of the design record is met, incl. the unseen clip
+  still_window_s: 0.25         # still = moves less than still_max_move_d ball diameters within this time
+  still_max_move_d: 1.5        # ~walking pace (6 d/s); the camera estimate's own drift reaches 1.15 on the design clips
+  link_max_wait_s: 0.5         # linked = starts at most this long after the other stretch ends ...
+  link_max_d: 3.0              # ... at most this many ball diameters from where it ended (deliberately tight)
+  spare_min_player_gap_d: 10.0 # ~2 m, a player's reach: a player box this near on any sighting keeps the stretch
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

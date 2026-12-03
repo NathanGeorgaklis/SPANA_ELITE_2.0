@@ -218,6 +218,35 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
      own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
      fast-forwarded there, Nathan's approval); outputs `~/spana-ball-run/ops/`.
+   - BALL PATH RULE "SPARE BALL" v1: BUILT 2026-12-03, NOT MEASURED, OFF BY DEFAULT (branch `ball/spare-ball-v1`, on
+     top of `ball/off-pitch-static-v1`; DECISIONS 2026-12-03; exploration, design, settings and pass bar written
+     first in `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`). This is parked follow-up (1). A confident stretch
+     is a spare ball, not the ball, when ALL hold: STILL (moves less than `ball_path.still_max_move_d` 1.5 ball
+     diameters within `still_window_s` 0.25 s, camera motion removed), NEVER SEEN MOVING (not linked, directly or
+     through still stretches, to a stretch that moved: `link_max_wait_s` 0.5, `link_max_d` 3.0) and NO PLAYER NEAR
+     (no observed player box within `spare_min_player_gap_d` 10 diameters on any sighting). Nathan chose this form
+     ("Add player guard") over his rule as stated: explored on the six labelled clips, stillness alone deletes real
+     ball at a player's feet (49 correct SEEN, v1 untiled), and the link test alone keeps all real ball only at a
+     setting 0.4 diameters from linking the spare ball to the match ball. The whole-stretch extent of rule 2b is
+     not used: under FRESH_09's pan the camera estimate drifts (spare ball extent 6.4-10.5 diameters).
+     Built: nearest observed player box measured in the ball pass, only with `--tracks` (`spana.ball` 1.5.0,
+     `player_gap` per sighting, `spana/ball/players.py`); rule in the path (`spana.ball_path` 1.2.0: stretch keys
+     `move_d`, `player_gap_d`, `moved`, `spare_ball`); config 2.24.0. Evidence for the offline path only, the
+     tracker is unchanged. A ball pass without player tracks blocks the rule; it only removes answers.
+     `tools/diagnostics/ball_tiling_fp.py` counts such a stretch as rejected. Tests: 25 new (rule 20, player
+     distance 4, ball document / command 2 extended), 22 of 22 mutations caught (one only after a test was
+     tightened); full suite 916 passed, 2 known failures (`supervision` not installed). The three older measurement
+     configs under `records/` were brought to schema 2.24.0 (still default + their stated changes).
+     The settings are priors stated AFTER the exploration: the six labelled clips are DESIGN clips. Simulated there
+     (saved runs, not this code): every FRESH_09 spare-ball stretch removed in all four runs (v1 untiled 109 of 110
+     wrong labelled sightings), no correct one lost.
+     DOES NOT COVER: a false still object next to a player (FRESH_02's jersey object under tiling, FRESH_08's foot
+     object), a spare ball someone carries or rolls. KNOWN COST: a match ball lying still with no player within
+     the guard distance for a whole stretch and never linked to movement is removed until it is played.
+     Saved `spana.ball` 1.4.0 / `spana.ball_path` 1.1.0 files must be re-made (`ball --tracks`, then `ball-path`).
+     NEXT: measure pass bar a-c on the Mac (six clips x four runs; protocol into the record first; the Mac checkout
+     must be brought to this commit, Nathan's approval); then FRESH_10 (unseen; Nathan labels it): no correct SEEN
+     lost, before it is switched on by a decision of its own.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
@@ -232,13 +261,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      2026-12-03: the grass part of (2) and the stillness part of (1) are built together for OFF-grass objects only
      (bullet above; the plain form of (2), "not on grass = never the match ball", was found to delete real ball in
      the air and is NOT built). Still parked: a movement rule for objects ON the grass (spare ball), and (3).
+     2026-12-03, later: the movement rule (1) is built with a player guard (`ball/spare-ball-v1`, bullet above),
+     not measured. Still parked: (3).
      AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
      against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
      re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
      permission for TRAIN or DEV (`records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md`): Game 2 again, which
      stays DEV, and a NEW match, Macarthur Rams v Western Rangers (held unassigned until 2026-11-29, see below). Nothing labelled or trained.
      Next lever for coverage: tiling for the football detector. Touches v1 (unmerged) reads `spana.ball` OBSERVED: it must be switched to the path's SEEN frames, and
-     its `possession` section becomes config 2.22.0 on merge (2026-12-03: 2.22.0 and 2.23.0 are taken; the next
+     its `possession` section becomes config 2.22.0 on merge (2026-12-03: 2.22.0, 2.23.0 and 2.24.0 are taken; the next
      free number at merge time).
    - CORRECTION 2026-11-23: FRESH_08 re-scored on Nathan's every-frame labels (ball labels v2, 391 frames; on his
      Mac, not yet pushed): 2 wrong OBSERVED of 59 (frames 361-362, ball out of the picture), not 0; coverage 0.352;

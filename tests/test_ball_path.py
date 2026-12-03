@@ -1,5 +1,5 @@
-"""Ball path v1 (spana/ball/path.py, spana.ball_path 1.1.0): the ball decided offline over all sightings.
-Every scene runs the real ball tracker on scripted candidates and builds the spana.ball 1.4.0 document the way
+"""Ball path v1 (spana/ball/path.py, spana.ball_path 1.2.0): the ball decided offline over all sightings.
+Every scene runs the real ball tracker on scripted candidates and builds the spana.ball 1.5.0 document the way
 `spana.cli ball` does. The error patterns are those found on DEV (records/ball_*_2026-11-23)."""
 from __future__ import annotations
 
@@ -29,20 +29,23 @@ FPS, W, H = 25.0, 1280, 720
 SHA = "a" * 64
 
 
-def ball_doc(frames, cams=None, players=None, fps=FPS, ball_cfg=None, grass=None) -> dict:
-    """spana.ball 1.4.0 of scripted candidate lists (one list per frame), built like `spana.cli ball`.
-    grass: None = grass not measured; else a function (frame index, x, y) -> is that point on the grass."""
+def ball_doc(frames, cams=None, players=None, fps=FPS, ball_cfg=None, grass=None, gap=None) -> dict:
+    """spana.ball 1.5.0 of scripted candidate lists (one list per frame), built like `spana.cli ball`.
+    grass: None = grass not measured; else a function (frame index, x, y) -> is that point on the grass.
+    gap: None = no player tracks; else a function (frame index, x, y) -> pixels to the nearest player box."""
     bc = ball_cfg or CFG.ball
     trk = BallTracker(bc, W, H)
     rows = []
     for i, cands in enumerate(frames):
         c = cams[i] if cams else (cam(CameraStatus.FIRST) if i == 0 else cam())
         bf = trk.update(i, i / fps, cands, c, players)
-        rows.append(ball_frame(bf, CFG.output, None if grass is None else [grass(i, s[1], s[2]) for s in bf.sightings]))
+        rows.append(ball_frame(bf, CFG.output, None if grass is None else [grass(i, s[1], s[2]) for s in bf.sightings],
+                               None if gap is None else [gap(i, s[1], s[2]) for s in bf.sightings]))
     doc = {"schema": BALL_SCHEMA[0], "schema_version": BALL_SCHEMA[1], "provenance": {},
            "video": {"path": "synthetic", "sha256": SHA, "fps": fps, "width": W, "height": H,
                      "frame_count_reported": len(frames), "timestamp_source": "synthetic"},
-           "detections_sha256": "0" * 64, "tracks_sha256": None, "ball_config": dataclasses.asdict(bc),
+           "detections_sha256": "0" * 64, "tracks_sha256": None if gap is None else "1" * 64,
+           "ball_config": dataclasses.asdict(bc),
            "grass_config": None if grass is None else json.loads(json.dumps(dataclasses.asdict(CFG.ball_grass))),
            "frames": rows, "hypotheses": ball_hypothesis_rows(trk.summaries())}
     validate_ball(doc)
@@ -242,7 +245,7 @@ class Boundaries(unittest.TestCase):
         return [{"frame": i, "t": round(i / 30.0, 6), "camera_status": "OK",
                  "camera_affine": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
                  "sightings": [{"hypothesis": "B000001", "rejoin_d": (rejoin or {}).get(i), "center": [9.0 * i, 50.0],
-                                "diameter": 10.0, "on_grass": None}] if i in sighted else []}
+                                "diameter": 10.0, "on_grass": None, "player_gap": None}] if i in sighted else []}
                 for i in range(n)]
 
     def rows(self, sighted, n, rejoin=None):
@@ -282,7 +285,7 @@ class Safeguards(unittest.TestCase):
         frames = [{"frame": i, "t": i / FPS, "camera_status": "CUT" if i == 20 else "OK",
                    "camera_affine": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
                    "sightings": [{"hypothesis": "B000001", "rejoin_d": None, "center": [50.0, 50.0], "diameter": 10.0,
-                                  "on_grass": None}]} for i in range(40)]
+                                  "on_grass": None, "player_gap": None}]} for i in range(40)]
         rows = stretches(frames, PC, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
         self.assertEqual([(r["first_frame"], r["last_frame"]) for r in rows], [(0, 19), (20, 39)])
         frames[20]["camera_status"] = "OK"
@@ -452,7 +455,10 @@ class OffPitchStatic(unittest.TestCase):
         for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True}),
                            (f"{mine}/rule_on_tiled", {("ball_path", "off_pitch_static"): True,
                                                       ("ball", "tile_size_frac"): 1.0}),
-                           ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0})):   # rule off
+                           ("ball_spare_ball_v1_2026-12-03/rule_on", {("ball_path", "spare_ball"): True}),
+                           ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball_path", "spare_ball"): True,
+                                                                            ("ball", "tile_size_frac"): 1.0}),
+                           ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0})):   # rules off
             got = load_config(records / f"{name}.config.yaml").to_dict()
             diff = {(sec, k): v for sec, body in got.items() if isinstance(body, dict)
                     for k, v in body.items() if base[sec][k] != v}
@@ -461,12 +467,209 @@ class OffPitchStatic(unittest.TestCase):
     def test_bad_setting_refused(self):
         raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
         from spana.config import ConfigError, config_from_dict
-        for bad in ({"static_max_extent_d": 0}, {"off_pitch_static": 1}):
+        for bad in ({"static_max_extent_d": 0}, {"off_pitch_static": 1}, {"spare_ball": 1}, {"still_window_s": 0},
+                    {"still_max_move_d": 0}, {"link_max_wait_s": -1}, {"link_max_d": 0}, {"spare_min_player_gap_d": 0}):
             with self.subTest(bad), self.assertRaises(ConfigError):
                 config_from_dict({**raw, "ball_path": {**raw["ball_path"], **bad}})
         for bad in ({"hsv_lower": [30, 40]}, {"hsv_upper": [20, 255, 255]}, {"dilate_frac": 1.5}, {"convex_hull": 1}):
             with self.subTest(bad), self.assertRaises(ConfigError):
                 config_from_dict({**raw, "ball_grass": {**raw["ball_grass"], **bad}})
+
+
+class SpareBall(unittest.TestCase):
+    """Rule 2c (records/ball_spare_ball_v1_2026-12-03/DESIGN.md): a confident stretch that is still, never linked to
+    a stretch that moved, with no player near on any sighting, is a spare ball and not the ball."""
+    ON = dataclasses.replace(PC, spare_ball=True)
+    FAR = staticmethod(lambda i, x, y: 400.0)       # 40 ball diameters to the nearest player, everywhere
+    N = 40
+
+    def one(self, frames, pc=None, gap=FAR, **kw):
+        doc, bdoc = path_of(frames, pc=pc or self.ON, gap=gap, **kw)
+        return doc, doc["stretches"]
+
+    # ------------------------------------------------------------------ the three conditions, through the tracker
+    def test_still_ball_away_from_every_player_is_a_spare_ball(self):
+        frames = [[ball(900 + (i % 2), 400)] for i in range(self.N)]             # 1 px of detector jitter
+        doc, (st,) = self.one(frames)
+        self.assertEqual((st["confident"], st["moved"], st["player_gap_d"], st["spare_ball"]), (True, False, 40.0, True))
+        self.assertEqual(st["move_d"], 0.1)
+        self.assertEqual(set(states(doc)), {("UNKNOWN", "NO_BALL")})             # no answer, no position, no stretch
+        self.assertTrue(all(f["stretch"] is None and f["center"] is None for f in doc["frames"]))
+        self.assertEqual((summary(doc)["seen"], summary(doc)["spare_ball"]), (0, 1))
+
+    def test_default_config_keeps_the_rule_off_but_writes_the_evidence(self):
+        self.assertFalse(PC.spare_ball)
+        doc, (st,) = self.one([[ball(900, 400)] for _ in range(self.N)], pc=PC)
+        self.assertEqual((st["move_d"], st["player_gap_d"], st["moved"], st["spare_ball"]), (0.0, 40.0, False, False))
+        self.assertEqual(set(states(doc)), {SEEN})
+        self.assertEqual(summary(doc)["spare_ball"], 0)
+
+    def test_a_ball_that_moves_is_never_a_spare_ball(self):
+        doc, (st,) = self.one([[moving(i)] for i in range(self.N)])
+        self.assertEqual((st["move_d"], st["moved"], st["spare_ball"]), (3.6, True, False))   # 6 px x 6 frames / 10
+        self.assertEqual(set(states(doc)), {SEEN})
+
+    def test_a_player_near_on_one_sighting_keeps_the_stretch(self):
+        doc, (st,) = self.one([[ball(900, 400)] for _ in range(self.N)], gap=lambda i, x, y: 30.0 if i == 7 else 400.0)
+        self.assertEqual((st["player_gap_d"], st["moved"], st["spare_ball"]), (3.0, False, False))
+        self.assertEqual(set(states(doc)), {SEEN})
+
+    def test_without_player_tracks_the_rule_removes_nothing(self):
+        doc, (st,) = self.one([[ball(900, 400)] for _ in range(self.N)], gap=None)
+        self.assertEqual((st["player_gap_d"], st["moved"], st["spare_ball"]), (None, False, False))
+        self.assertEqual(set(states(doc)), {SEEN})
+
+    def test_of_two_balls_the_one_that_moved_wins(self):
+        frames = [[moving(i), ball(900, 400)] for i in range(self.N)]
+        off, _ = self.one(frames, pc=PC)
+        self.assertEqual(set(states(off)), {("UNKNOWN", "CONFLICT")})            # two confident stretches at once
+        on, rows = self.one(frames)
+        self.assertEqual(set(states(on)), {SEEN})
+        self.assertEqual([f["center"] for f in on["frames"]], [[100.0 + 6 * i, 300.0] for i in range(self.N)])
+        self.assertEqual(sorted(r["spare_ball"] for r in rows), [False, True])
+
+    def test_camera_motion_is_removed_before_stillness_is_judged(self):
+        pan = 12.0
+        cams = [cam(CameraStatus.FIRST)] + [cam(dx=pan) for _ in range(1, self.N)]
+        fixed_in_the_world = [[ball(300 + pan * i, 400)] for i in range(self.N)]  # the picture slides, it does not
+        _, (st,) = self.one(fixed_in_the_world, cams=cams)
+        self.assertEqual((st["move_d"], st["spare_ball"]), (0.0, True))
+        fixed_in_the_picture = [[ball(300, 400)] for _ in range(self.N)]         # it travels with the camera
+        doc, (st,) = self.one(fixed_in_the_picture, cams=cams)
+        self.assertEqual((st["move_d"], st["moved"], st["spare_ball"]), (7.2, True, False))    # 12 px x 6 frames / 10
+        self.assertEqual(set(states(doc)), {SEEN})
+
+    def test_slow_drift_over_a_long_stretch_is_still(self):
+        # what the whole-stretch extent got wrong on FRESH_09: 0.5 px a frame adds up, but not within the window
+        _, (st,) = self.one([[ball(900 + 0.5 * i, 400)] for i in range(self.N)])
+        self.assertEqual((st["extent_d"], st["move_d"], st["spare_ball"]), (1.95, 0.3, True))
+
+    def test_stillness_is_in_ball_diameters_and_the_settings_come_from_config(self):
+        step = lambda d: [[ball(900 + 3.0 * i, 400, d=d)] for i in range(self.N)]    # noqa: E731  18 px in 0.24 s
+        _, (small,) = self.one(step(10.0))
+        _, (large,) = self.one(step(30.0), gap=lambda i, x, y: 1200.0)
+        self.assertEqual((small["move_d"], small["spare_ball"]), (1.8, False))
+        self.assertEqual((large["move_d"], large["player_gap_d"], large["spare_ball"]), (0.6, 40.0, True))
+        _, (st,) = self.one(step(10.0), pc=dataclasses.replace(self.ON, still_max_move_d=2.0))
+        self.assertTrue(st["spare_ball"])
+        _, (st,) = self.one(step(10.0), pc=dataclasses.replace(self.ON, still_max_move_d=1.8))
+        self.assertEqual((st["moved"], st["spare_ball"]), (True, False))         # below, not at
+        _, (st,) = self.one(step(10.0), pc=dataclasses.replace(self.ON, still_window_s=0.12))   # 3 frames: 9 px
+        self.assertEqual((st["move_d"], st["spare_ball"]), (0.9, True))
+
+    def test_player_distance_is_in_ball_diameters_above_not_at_the_setting(self):
+        still = lambda d=10.0: [[ball(900, 400, d=d)] for _ in range(self.N)]    # noqa: E731
+        _, (st,) = self.one(still(), gap=lambda i, x, y: 100.0)
+        self.assertEqual((st["player_gap_d"], st["spare_ball"]), (10.0, False))  # at the setting: a player is near
+        _, (st,) = self.one(still(), gap=lambda i, x, y: 101.0)
+        self.assertEqual((st["player_gap_d"], st["spare_ball"]), (10.1, True))
+        _, (st,) = self.one(still(), gap=lambda i, x, y: 101.0, pc=dataclasses.replace(self.ON, spare_min_player_gap_d=12.0))
+        self.assertFalse(st["spare_ball"])
+        _, (st,) = self.one(still(30.0), gap=lambda i, x, y: 150.0)              # a big ball: 5 diameters
+        self.assertEqual((st["player_gap_d"], st["spare_ball"]), (5.0, False))
+        d = CFG.ball.min_diameter_px / 2                                         # a tiny detection: the diameter floor
+        _, (st,) = self.one(still(d), gap=lambda i, x, y: 20.0)
+        self.assertEqual((st["player_gap_d"], st["spare_ball"]), (20.0 / CFG.ball.min_diameter_px, False))
+
+    # ------------------------------------------------------------------ links, on hand-built sightings at 30 fps
+    @staticmethod
+    def scene(parts, n, cuts=()):
+        """parts: (hypothesis, first frame, last frame, x at first, px per frame, player gap px). y = 400."""
+        frames = [{"frame": i, "t": round(i / 30.0, 6), "camera_status": "CUT" if i in cuts else "OK",
+                   "camera_affine": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], "sightings": []} for i in range(n)]
+        for hid, a, b, x, step, gap in parts:
+            for i in range(a, b + 1):
+                frames[i]["sightings"].append({"hypothesis": hid, "rejoin_d": None, "center": [x + step * (i - a), 400.0],
+                                               "diameter": 10.0, "on_grass": True, "player_gap": gap})
+        return frames
+
+    def marks(self, parts, n, pc=None, cuts=()):
+        from spana.ball.path import stretches
+        rows = stretches(self.scene(parts, n, cuts), pc or self.ON, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
+        return [(r["first_frame"], r["moved"], r["spare_ball"]) for r in rows]
+
+    def test_a_ball_seen_moving_that_comes_to_rest_is_still_the_match_ball(self):
+        # moves to x = 290, is lost for 0.5 s (15 frames > max_hole_s), found at rest 30 px = 3.0 diameters on
+        rest = lambda x: [("B000001", 0, 19, 100.0, 10.0, 400.0), ("B000002", 34, 60, x, 0.0, 400.0)]   # noqa: E731
+        self.assertEqual(self.marks(rest(320.0), 61), [(0, True, False), (34, True, False)])
+        self.assertEqual(self.marks(rest(320.5), 61), [(0, True, False), (34, False, True)])     # beyond link_max_d
+        self.assertEqual(self.marks(rest(320.5), 61, dataclasses.replace(self.ON, link_max_d=3.1))[1], (34, True, False))
+
+    def test_the_wait_between_linked_stretches_is_bounded(self):
+        rest = lambda a: [("B000001", 0, 19, 100.0, 10.0, 400.0), ("B000002", a, a + 30, 300.0, 0.0, 400.0)]  # noqa: E731
+        self.assertEqual(self.marks(rest(34), 70)[1], (34, True, False))         # 15 frames = 0.5 s: at the setting
+        self.assertEqual(self.marks(rest(35), 70)[1], (35, False, True))
+        self.assertEqual(self.marks(rest(35), 70, dataclasses.replace(self.ON, link_max_wait_s=0.6))[1], (35, True, False))
+
+    def test_a_ball_at_rest_that_is_then_played_is_the_match_ball(self):
+        parts = [("B000001", 0, 30, 300.0, 0.0, 400.0), ("B000002", 44, 70, 310.0, 10.0, 400.0)]
+        self.assertEqual(self.marks(parts, 71), [(0, True, False), (44, True, False)])
+
+    def test_movement_is_passed_on_through_still_stretches_only_as_far_as_they_link(self):
+        parts = [("B000001", 0, 19, 100.0, 10.0, 400.0),                         # moves, ends at 290
+                 ("B000002", 30, 50, 300.0, 0.0, 400.0),                         # at rest 1 diameter on
+                 ("B000003", 62, 90, 310.0, 0.0, 400.0),                         # still there after another hole
+                 ("B000004", 62, 90, 900.0, 0.0, 400.0)]                         # another still ball, far away
+        self.assertEqual(self.marks(parts, 91),
+                         [(0, True, False), (30, True, False), (62, True, False), (62, False, True)])
+
+    def test_two_still_stretches_linked_to_each_other_are_both_spare(self):
+        parts = [("B000001", 0, 30, 900.0, 0.0, 400.0), ("B000002", 44, 70, 902.0, 0.0, 400.0)]
+        self.assertEqual(self.marks(parts, 71), [(0, False, True), (44, False, True)])
+
+    def test_a_camera_break_between_two_stretches_is_no_link(self):
+        parts = [("B000001", 0, 19, 100.0, 10.0, 400.0), ("B000002", 30, 60, 300.0, 0.0, 400.0)]
+        self.assertEqual(self.marks(parts, 61)[1], (30, True, False))
+        self.assertEqual(self.marks(parts, 61, cuts=(25,))[1], (30, False, True))
+
+    def test_stretches_seen_at_the_same_time_are_never_linked(self):
+        parts = [("B000001", 0, 40, 100.0, 10.0, 400.0), ("B000002", 20, 60, 500.0, 0.0, 400.0)]   # where the other one ends
+        self.assertEqual(self.marks(parts, 61), [(0, True, False), (20, False, True)])
+
+    def test_only_confident_stretches_link_or_are_marked(self):
+        short = [("B000001", 0, 9, 100.0, 10.0, 400.0), ("B000002", 20, 60, 200.0, 0.0, 400.0)]    # 0.3 s of movement
+        self.assertEqual(self.marks(short, 61), [(0, True, False), (20, False, True)])
+        flicker = [("B000001", 0, 5, 900.0, 0.0, 400.0)]                         # still, far from players, too short
+        self.assertEqual(self.marks(flicker, 10), [(0, False, False)])
+
+    def test_the_link_distance_is_measured_after_camera_motion_is_removed(self):
+        parts = [("B000001", 0, 19, 100.0, 10.0, 400.0), ("B000002", 30, 60, 300.0, 0.0, 400.0)]
+        frames = self.scene(parts, 61)
+        for i in range(20, 31):                                                  # the picture slides 10 px a frame
+            frames[i]["camera_affine"] = [[1.0, 0.0, 10.0], [0.0, 1.0, 0.0]]     # while the ball is not seen
+        from spana.ball.path import stretches
+        rows = stretches(frames, self.ON, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
+        self.assertEqual([(r["moved"], r["spare_ball"]) for r in rows], [(True, False), (False, True)])   # 12 d away
+
+    # ------------------------------------------------------------------ the document
+    def test_validator_refuses_a_stretch_marked_against_the_rule(self):
+        frames = [[moving(i), ball(900, 400)] for i in range(self.N)]
+        doc, bdoc = path_of(frames, pc=self.ON, gap=self.FAR)
+        flip = lambda d, want: [{**r, "spare_ball": not r["spare_ball"]}         # noqa: E731
+                                if r["spare_ball"] is want else r for r in d["stretches"]]
+        with self.assertRaises(ArtifactError):                                   # the moving ball, marked
+            validate_ball_path({**doc, "stretches": flip(doc, False)})
+        with self.assertRaises(ArtifactError):                                   # unmarked: now two cover the frames
+            validate_ball_path({**doc, "stretches": flip(doc, True)})
+        off = {**doc, "ball_path_config": {**doc["ball_path_config"], "spare_ball": False}}
+        with self.assertRaises(ArtifactError):                                   # marked, with the rule switched off
+            validate_ball_path(off)
+        for key, value in (("move_d", -1.0), ("player_gap_d", -1.0), ("moved", 1), ("player_gap_d", 3.0),
+                           ("player_gap_d", None)):
+            bad = copy.deepcopy(doc)
+            spare = next(r for r in bad["stretches"] if r["spare_ball"])
+            spare[key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ArtifactError):
+                validate_ball_path(bad)
+        unmoved = copy.deepcopy(doc)
+        next(r for r in unmoved["stretches"] if r["moved"])["moved"] = False     # it moved 3.6 diameters
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(unmoved)
+        fudged = copy.deepcopy(doc)                                              # a number changed: recomputation
+        fudged["stretches"][0]["move_d"] += 0.001
+        validate_ball_path(doc, bdoc)
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(fudged, bdoc)
 
 
 class Validation(unittest.TestCase):
@@ -557,9 +760,12 @@ class Validation(unittest.TestCase):
                "frames": [{k: v for k, v in f.items() if k not in ("sightings", "camera_affine")}
                           for f in self.bdoc["frames"]]}
         v13 = {**base, "schema_version": "1.3.0",                      # sightings, but no grass under them
-               "frames": [{**f, "sightings": [{k: v for k, v in x.items() if k != "on_grass"} for x in f["sightings"]]}
+               "frames": [{**f, "sightings": [{k: v for k, v in x.items() if k not in ("on_grass", "player_gap")}
+                                              for x in f["sightings"]]} for f in self.bdoc["frames"]]}
+        v14 = {**self.bdoc, "schema_version": "1.4.0",                # grass, but no player distance
+               "frames": [{**f, "sightings": [{k: v for k, v in x.items() if k != "player_gap"} for x in f["sightings"]]}
                           for f in self.bdoc["frames"]]}
-        for doc in (old, v13):
+        for doc in (old, v13, v14):
             validate_ball(doc)
             with self.assertRaises(ValueError):
                 ball_path(doc, PC)

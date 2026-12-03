@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.23.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.24.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -43,6 +43,8 @@ CONFIG_SCHEMA_VERSION = "2.23.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.22.0: + ball.tile_size_frac / tile_overlap_frac / tile_edge_margin_frac (ball-only tiled detector pass)
 #   2.23.0: + ball_grass section (grass mask of the ball pass: on_grass per sighting), ball_path.off_pitch_static /
 #   static_max_extent_d (a stretch off the grass that does not move is not the ball)
+#   2.24.0: + ball_path.spare_ball / still_window_s / still_max_move_d / link_max_wait_s / link_max_d /
+#   spare_min_player_gap_d (a still stretch never linked to movement with no player near is a spare ball)
 
 
 class ConfigError(ValueError):
@@ -479,12 +481,20 @@ class BallPathConfig:
     min_density: float             # ... and was sighted on at least this share of its frames
     off_pitch_static: bool         # a stretch with every sighting measured off the grass mask that moves less than ...
     static_max_extent_d: float     # ... this many ball diameters (camera motion removed) is not the ball
+    spare_ball: bool               # a confident stretch that is still, never linked to movement, with no player near
+    still_window_s: float          # still: moves less than still_max_move_d ball diameters between any two sightings
+    still_max_move_d: float        # ... at most still_window_s apart (camera motion removed)
+    link_max_wait_s: float         # two confident stretches are linked when one starts at most this long after the
+    link_max_d: float              # ... other ends, at most this many ball diameters from where it ended
+    spare_min_player_gap_d: float  # a player box within this many ball diameters of any sighting: not a spare ball
 
     def validate(self) -> None:
         _pos("ball_path.max_hole_s", self.max_hole_s)
         _pos("ball_path.min_stretch_s", self.min_stretch_s)
         _unit("ball_path.min_density", self.min_density)
         _pos("ball_path.static_max_extent_d", self.static_max_extent_d)
+        for n in ("still_window_s", "still_max_move_d", "link_max_wait_s", "link_max_d", "spare_min_player_gap_d"):
+            _pos(f"ball_path.{n}", getattr(self, n))
 
 
 @dataclass(frozen=True)

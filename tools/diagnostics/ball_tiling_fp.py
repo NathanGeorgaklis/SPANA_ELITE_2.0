@@ -114,9 +114,10 @@ def judge_stretches(path: dict, ball: dict, labels: Dict[int, BallLabel], radius
         cls = "UNLABELLED" if hits + wrong == 0 else "REAL" if wrong == 0 else "FALSE" if hits == 0 else "MIXED"
         why = [n for n, bad in (("too short", st["duration_s"] < pc["min_stretch_s"]),
                                 ("too sparse", st["density"] < pc["min_density"]),
-                                ("off the grass and still", st["off_pitch_static"])) if bad]
-        # below, "confident" = the path took the stretch as the ball (a confident stretch that is not off_pitch_static)
-        rows.append({**st, "confident": st["confident"] and not st["off_pitch_static"], "class": cls, "labelled_hits": hits, "labelled_wrong": wrong,
+                                ("off the grass and still", st["off_pitch_static"]),
+                                ("spare ball", st["spare_ball"])) if bad]
+        # below, "confident" = the path took the stretch as the ball (confident, not off_pitch_static, not spare_ball)
+        rows.append({**st, "confident": st["confident"] and not st["off_pitch_static"] and not st["spare_ball"], "class": cls, "labelled_hits": hits, "labelled_wrong": wrong,
                      "longest_run": longest_run([index[f] for f in frames]), "rejected_because": why,
                      "scores": sorted(sight[(st["hypothesis"], f)]["score"] for f in frames)})
     return rows
