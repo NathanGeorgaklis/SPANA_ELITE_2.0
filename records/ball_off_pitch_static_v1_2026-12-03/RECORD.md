@@ -70,3 +70,22 @@ v2a untiled still has 13 wrong SEEN. v2a stays not adopted, tiling stays off.
 ## Still open
 The unseen clip (FRESH_09 or FRESH_10, labelled by Nathan): no correct SEEN lost with the rule on. Only then is
 `ball_path.off_pitch_static` switched on in config/default.yaml (a decision row of its own).
+
+## Unseen clip FRESH_09 — protocol (written 2026-12-03 BEFORE any detector or tracker ran on the clip)
+Clip `FRESH_09_G3_2705_attack_box_keeper_action` (DEV, Game 3; video sha256 1416b2fd...cfe9; 391 frames, 30 fps).
+Labels: pack `~/spana-ball-run/pack_F09` (every frame, raw pictures only), labelled by Nathan, frozen as v1 on the
+Mac with `tools.freeze_ball_labels --pack --record --video` before any inference on the clip: 391 frames, VISIBLE
+265, OUT 125, HIDDEN 1, UNSURE 0; record sha256 4bc3754c093df6553891f52cc8769833061c3be8eb4d87ae79bb1384fa10d39e.
+Runs, same four as on the design clips, output `~/spana-ball-run/ops_f09/<run>/`, script
+`runs/off_pitch_static/run_f09.sh` (Mac):
+- v1 untiled: `detect --backend local` (models/rfdetr_v1.json, torch / mps, config/default.yaml, person view +
+  `--ball-out`), `track` (player tracks, used by every run's `ball --tracks`), `ball`, `ball-path` off / on;
+- v1 tiled, v2a untiled, v2a tiled: `detect --ball-out` with the run's config and model record, `ball`,
+  `ball-path` off / on. Configs as in the protocol above. One setting, nothing changed after seeing a result.
+BAR (from DESIGN.md): with the rule on, no frame scored HIT with the rule off is lost, in any of the four runs.
+Reported with it: wrong SEEN off / on, every removed stretch with its class by the labels, coverage.
+What this spends: FRESH_09 is no longer an unseen clip afterwards, for this rule or for any later detector or
+ball rule; FRESH_10 is the one unused clip left. v2a's numbers on FRESH_09 are what check I of the 2026-11-24
+rule would read; they are reported, and v2a stays not adopted whatever they are (it failed check A).
+If the rule removes nothing on this clip, the bar is met trivially and that is said: it then shows only that
+the rule does no harm here, not that it helps.
