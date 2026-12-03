@@ -192,10 +192,19 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      DOES NOT COVER: false objects ON the grass (v2a's object at a player's foot on FRESH_08, FRESH_02's jersey)
      and false objects that move. Saved `spana.ball` 1.3.0 / `spana.ball_path` 1.0.0 files must be re-made
      (`ball`, then `ball-path`; the ball detections are reused).
-     NEXT (Mac): the pass bar of the design record on the five labelled clips, four runs, with
-     `rule_on.config.yaml` / `rule_on_tiled.config.yaml`: both FRESH_08 background objects gone (17 and 18 wrong
-     SEEN), zero correct SEEN lost, rule off = the saved paths. THEN an unseen clip Nathan labels (FRESH_09 or
-     FRESH_10) before the rule is switched on. v2a and tiling decisions are unchanged.
+     PASS BAR 1-3 MEASURED 2026-12-03 ON THE MAC, MET (design clips: a regression result, not independent
+     evidence; `records/ball_off_pitch_static_v1_2026-12-03/RECORD.md`; protocol written before the runs): five
+     labelled clips x four runs (v1 / v2a, untiled / tiled). Both FRESH_08 background objects removed (v1 tiled 17
+     wrong SEEN -> 0, v2a tiled 18 -> 0; extent 0.16 and 0.06 diameters, no sighting on the grass); correct SEEN
+     lost: 0 in all 20 run x clip pairs; rule off = the saved paths in all 20; nothing else was removed. The real
+     ball in the air on FRESH_08 (0 sightings on the grass, extent 25-26 diameters) is kept. v1 untiled had to be
+     re-detected (saved detections pre-date config 2.22.0 and are refused by `ball`); it reproduced the saved paths
+     exactly. Still wrong with the rule on, as designed: FRESH_02 v1 tiled 42 (six still objects ON the grass,
+     extent 0.25-0.81), FRESH_08 v2a untiled 10 (at a player's foot), FRESH_03 1-3.
+     THE RULE IS STILL OFF in config/default.yaml. NEXT, NATHAN: label an unseen clip (FRESH_09 or FRESH_10) with
+     the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
+     own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
+     fast-forwarded there, Nathan's approval); outputs `~/spana-ball-run/ops/`.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
