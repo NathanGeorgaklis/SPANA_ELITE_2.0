@@ -20,6 +20,14 @@ Taken from the code as of 2026-11-14. Records: `spana/records.py`. Artifacts: `s
   the match must be an allow-listed DEV match with third-party processing confirmed; EVAL refused); `--backend local
   --model-record models/rfdetr_v1.json --dataset-config --runtime {torch,onnx} --device {mps,cpu}` (the same football
   detector run on this machine, `spana/detection/rfdetr_local.py`; weights / ONNX sha256-checked; frames stay local).
+- Local model record of a retrained detector (2026-12-03, `tools/local_model_record.py`): `write --like RECORD --out NEW
+  --weights W --onnx O --name --source --version --validation` takes variant, classes, resolution, output order and
+  licence from an existing record and the sha256 from the files (never overwrites; refuses the old model's files).
+  `agree --model-record R --pred predictions.json --runtime --device --out REPORT.json` compares the local model with
+  the hosted predictions cached by `tools.detector_eval` on the cached project images: `spana.local_model_agreement`
+  `{model_record, local, hosted_request, frames_of, result {frames, confidence, match_iou, hosted_found_by_local,
+  local_found_by_hosted: {boxes, matched, share, median_iou, median_score_difference, by_class}}}`. A report, not a
+  gate; thresholds are `detector.confidence` and `detector_eval.match_iou`.
 
 ## Detection -> tracking (defined 2026-11-14; wired 2026-11-16)
 What the tracking layer receives from any detector, the football detector included:

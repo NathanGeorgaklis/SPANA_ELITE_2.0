@@ -81,3 +81,101 @@ Reading:
 - v2b (scale copies, plan 3c) is the planned variant that trains at tile scale; not built (the scale-copy generator
   is on the unmerged branch `detection/dataset-v3-builder`). About 5 to 6 credits a run.
 - Parked tracker-side work (STATUS): the movement rule for spare balls, the grass check.
+
+## Checks F, G and H for v2a: protocol (2026-12-03, recorded BEFORE any run; nothing measured yet)
+
+Nathan's decision, 2026-12-03 (DECISIONS): run checks G / H next. v2a WITH tiling was what the hard negatives were
+for. This is EVIDENCE ONLY: v2a failed check A and stays not adopted whatever these runs show; `detector.model_id`,
+`detector.dataset_version` and `ball.tile_size_frac` (0) do not change. Nothing is tuned: ONE setting, the one of
+`records/ball_tiling_v1_2026-11-23` (`tiling_on.config.yaml` = config/default.yaml with `ball.tile_size_frac` 1.0).
+DEV clips, local backend only, on Nathan's Mac (no footage in the cloud session). No EVAL.
+
+### What is read from the result (rules of DECISIONS 2026-11-23 / 2026-11-24, unchanged)
+Same five labelled clips and labels as before: FRESH_02 / 05 / 07 v1, FRESH_08 v2, FRESH_03 v2. None is unseen, so
+all three are regression checks.
+
+| check | v1 today | rule for v2a |
+|---|---|---|
+| F. ball path, untiled | pooled coverage 0.687 (631 / 918); wrong SEEN 0, 0, 0, 0, 1 | pooled coverage >= 0.737; no clip with more wrong SEEN |
+| G. ball path, tiled | pooled coverage 0.706; wrong SEEN 42, 0, 0, 17, 1 (60) | the tiling rule: pooled coverage >= 0.737 AND no clip with more wrong SEEN than untiled v1 (0, 0, 0, 0, 1) |
+| H. the diagnosed objects, tiled, FRESH_02 / 08 | 7 accepted false stretches (6 with SEEN frames), 129 + 17 accepted false detections | none accepted |
+
+v1's figures are the saved runs (`~/spana-ball-run/`, `~/spana-ball-run/tile/`); v1 is not re-run. The ball tracker,
+the ball path, the scorer and the player tracks are the same as in those runs: only the ball detections change.
+The player tracks are the EXISTING ones (made from detector v1's person view): persons are out of scope here, and
+reusing them keeps the body rule's input identical.
+
+Reading, fixed now: H with false objects still accepted on FRESH_02 / 08 means the hard negatives, shown at
+full-frame scale in training, did not carry over to tile scale; v2b (scale copies) is then the variant that trains
+at that scale. H clean and G within its rule would mean the new data does work at tile scale. Either way the next
+step is Nathan's decision, and only an unseen clip (check I) is independent evidence.
+
+### Step 0: detector v2a as a local model (`tools/local_model_record.py`, new; tests/test_local_model_record.py)
+The local backend loads a detector from a model record with pinned sha256 (`models/rfdetr_v1.json`). For v2a:
+
+    # a. download v2a's checkpoint from Roboflow (as for v1, records/local_inference_2026-11-16) to
+    #    models/rfdetr_v2a/weights.pt   (never committed)
+    # b. export, same settings as v1's 1280 export
+    python tools/export_rfdetr_onnx.py --weights models/rfdetr_v2a/weights.pt --variant medium --num-classes 4 \
+        --resolution 1280 --out models/rfdetr_v2a/rfdetr-medium-1280.onnx
+    # c. the record (architecture, class order and licence taken from v1's record; hashes from the files)
+    python -m tools.local_model_record write --like models/rfdetr_v1.json --out models/rfdetr_v2a.json \
+        --weights models/rfdetr_v2a/weights.pt --onnx models/rfdetr_v2a/rfdetr-medium-1280.onnx \
+        --name "SPANA detector v2a (RF-DETR medium, football: ball / goalkeeper / player / referee); NOT ADOPTED, measurement only" \
+        --source "roboflow:nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1 (training 065c8d9b3382f94f9bfa, dataset version 3); weights via the Roboflow model weights download" \
+        --version spana-elite-3-rfdetr-medium-t1 \
+        --validation "records/detector_retrain_task5_2026-12-02/RECORD.md: agreement with the hosted model on version 3's valid split"
+    # d. local v2a against hosted v2a on the 405 valid frames (cached hosted predictions and cached images of the
+    #    task-5 scoring run; TRAIN_M001; nothing is sent anywhere)
+    python -m tools.local_model_record agree --model-record models/rfdetr_v2a.json --runtime torch --device mps \
+        --pred runs/detector_v1/nathans-workspace-9brdc_spana-elite-3-rfdetr-medium-t1/predictions.json \
+        --out runs/detector_v1/v2a_local_agreement.json
+
+`agree` reports, at `detector.confidence` 0.50 and `detector_eval.match_iou` 0.50, how many hosted boxes the local
+model also gives (same class), the median IoU and score difference, and the reverse. Reference: local v1 gave 820 of
+823 hosted boxes at IoU >= 0.7, median IoU 0.953, median score difference 0.014. The figures are pasted here BEFORE
+any F / G / H run. A clearly lower agreement means the export or the record is wrong: F / G / H are then not run
+until it is explained. `models/rfdetr_v2a.json` is committed with the result (weights and ONNX are not).
+
+### Runs (per clip: CLIP = the label folder's name, VIDEO = the clip, TRACKS = its existing player tracks)
+
+    OUT=~/spana-ball-run/v2a; TILE=records/ball_tiling_v1_2026-11-23/tiling_on.config.yaml; mkdir -p $OUT/tile
+    LOCAL="--backend local --dataset-config config/roboflow.yaml --model-record models/rfdetr_v2a.json --runtime torch --device mps"
+    # untiled (check F; also the baseline of the diagnostic)
+    python -m spana.cli detect $LOCAL --video $VIDEO --config config/default.yaml \
+        --out $OUT/$CLIP.det.json --ball-out $OUT/$CLIP.balldet.json
+    python -m spana.cli ball --video $VIDEO --config config/default.yaml --detections $OUT/$CLIP.balldet.json \
+        --tracks $TRACKS --out $OUT/$CLIP.ball.json
+    python -m spana.cli ball-path --ball $OUT/$CLIP.ball.json --config config/default.yaml --out $OUT/$CLIP.path.json
+    # tiled (checks G and H)
+    python -m spana.cli detect $LOCAL --video $VIDEO --config $TILE \
+        --out $OUT/tile/$CLIP.det.json --ball-out $OUT/tile/$CLIP.balldet.json
+    python -m spana.cli ball --video $VIDEO --config $TILE --detections $OUT/tile/$CLIP.balldet.json \
+        --tracks $TRACKS --out $OUT/tile/$CLIP.ball.json
+    python -m spana.cli ball-path --ball $OUT/tile/$CLIP.ball.json --config config/default.yaml \
+        --out $OUT/tile/$CLIP.path.json
+
+The person detections (`*.det.json`) are a by-product and are not used. Order: FRESH_02 and FRESH_08 first (checks G
+and H are about them), then FRESH_05 / 07 / 03. About 0.44 s a frame untiled and 1.2 s tiled: about 75 min for the
+five clips (2735 frames).
+
+Scoring, once, all five clips in one call each (labels: FRESH_02 / 05 / 07 `v1`, FRESH_08 / 03 `v2`):
+
+    python -m tools.ball_score --clip data/ball_labels/<clip>/<v> $OUT/<clip>.path.json $OUT/<clip>.ball.json \
+        [--clip ... x5] --out $OUT/score_untiled.json                                   # check F
+    python -m tools.ball_score --clip data/ball_labels/<clip>/<v> $OUT/tile/<clip>.path.json \
+        $OUT/tile/<clip>.ball.json [--clip ... x5] --out $OUT/score_tiled.json          # check G
+
+Check H, FRESH_02 (labels v1) and FRESH_08 (labels v2):
+
+    python -m tools.diagnostics.ball_tiling_fp inspect --labels data/ball_labels/<clip>/<v> --video $VIDEO \
+        --tiled-dir $OUT/tile --baseline-balldet $OUT/<clip>.balldet.json --config $TILE \
+        --dataset-config config/roboflow.yaml --model-record models/rfdetr_v2a.json --runtime torch --device mps \
+        --out $OUT/tile_fp
+    python -m tools.diagnostics.ball_tiling_fp summarise --out $OUT/tile_fp
+
+If any false object is accepted, its contact sheet (`$OUT/tile_fp/<clip>_fp_sheet_*.jpg`) is looked at by Nathan
+and given a category, as on 2026-11-24, and compared with the objects of `docs/BALL_TILING_FP_FINDINGS.md`.
+
+### Result
+Not run yet.

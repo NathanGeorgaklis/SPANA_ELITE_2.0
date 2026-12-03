@@ -150,6 +150,14 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      OPEN, NATHAN TO DECIDE (nothing started): (1) checks G / H, v2a with TILING on FRESH_02 / 08 on the local
      backend (needs v2a's weights as a local model record): what the hard negatives were for; (2) v2b with scale
      copies (not built); (3) the parked tracker-side rules. Dataset version 3 stands whatever is chosen.
+     DECIDED 2026-12-03 (Nathan): (1), checks G / H, as EVIDENCE ONLY (v2a stays not adopted; DECISIONS). Protocol
+     recorded before any run (`records/detector_retrain_task5_2026-12-02/RECORD.md`): checks F / G / H for v2a on the
+     five labelled DEV clips, untiled and tiled, existing player tracks, v1's saved runs as the comparison. BUILT:
+     `tools/local_model_record.py` (`write`: a pinned local model record for a retrained detector; `agree`: local
+     against the cached hosted predictions of the same model; 10 tests, 9 of 9 mutations caught). NOTHING MEASURED:
+     footage and v2a's weights are on Nathan's Mac only. NEXT (Mac): step 0 of the record (download v2a's weights,
+     export, `write`, `agree`; paste the agreement), then the runs, FRESH_02 / 08 first, and paste the scorer and
+     diagnostic output. (2) v2b and (3) the parked tracker-side rules wait for that result.
      Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
