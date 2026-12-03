@@ -160,7 +160,16 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      diagnostic output. (2) v2b and (3) the parked tracker-side rules wait for that result.
      STEP 0 DONE 2026-12-03 (cloud session attached to the Mac): `models/rfdetr_v2a.json` (pinned); local v2a gives
      4082 of 4084 hosted boxes on the 405 valid frames (median IoU 0.956), as good as v1's local check. F / G / H
-     runs STARTED on the Mac (`~/spana-ball-run/v2a/`), not finished, nothing scored.
+     runs on the Mac (`~/spana-ball-run/v2a/`).
+     CHECKS F / G / H MEASURED 2026-12-03, ALL THREE FAIL (record as above; labels as frozen): F untiled pooled coverage
+     0.687 -> 0.723 (needs 0.737), wrong SEEN 1 -> 13 (FRESH_08 10, FRESH_03 3); G tiled pooled coverage 0.706 ->
+     0.764 (holds), wrong SEEN 60 -> 20 (FRESH_02 42 -> 0, FRESH_08 17 -> 18, FRESH_03 1 -> 2: fails); H: FRESH_02 no
+     accepted false object (was 5), FRESH_08 one, a NEW background object v1 did not accept (v1's own is gone).
+     Tiling stays OFF, v2a stays not adopted. The hard negatives worked at tile scale on the failure they matched
+     (body/kit, FRESH_02). OPEN: (a) Nathan says FRESH_08 frames 277-296 are labelled incorrectly (v2a's 10 untiled
+     wrong SEEN); he relabels FRESH_08, then freeze as v3 and re-score check F (cannot change G / H); (b) category of
+     the new FRESH_08 object from its sheet; (c) FRESH_03's wrong frames 288 / 348 not looked at; (d) NATHAN TO
+     DECIDE the next step: v2b, more background hard negatives, or the parked tracker-side rules.
      Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the

@@ -197,7 +197,67 @@ and given a category, as on 2026-11-24, and compared with the objects of `docs/B
   hosted twin, so their hosted score is just under 0.50: a small score offset, not other detections. Agreement is as
   good as v1's, so the F / G / H runs go ahead.
 
-### Result of checks F, G and H
-Runs started 2026-12-03 16:50 (Mac time), `runs/v2a_fgh/run.sh` on the Mac (the commands above, one clip after
-another; videos `~/Downloads/SPANA_fresh_clips/`, player tracks `~/spana-ball-run/<clip>.tracks.json`, FRESH_03's in
-`~/spana-ball-run/unseen/`). Not finished, nothing scored yet.
+### Result of checks F, G and H (Nathan's Mac, 2026-12-03 16:50 to 18:03; code 51fcb24; scored once)
+Run by `runs/v2a_fgh/run.sh` on the Mac (the commands above, one clip after another; videos
+`~/Downloads/SPANA_fresh_clips/`, player tracks `~/spana-ball-run/<clip>.tracks.json`, FRESH_03's in
+`~/spana-ball-run/unseen/`). Outputs in `~/spana-ball-run/v2a/` (`score_untiled.json`, `score_tiled.json`,
+`tile_fp/`), not committed. Numbers pasted from the tools' output. Labels as frozen: FRESH_02 / 05 / 07 v1,
+FRESH_08 v2, FRESH_03 v2. v1's columns are its saved runs.
+
+Check F, untiled (coverage; wrong SEEN / SEEN answers):
+
+| clip | v1 | v2a |
+|---|---|---|
+| FRESH_02 | 0.279; 0 / 36 | 0.279; 0 / 36 |
+| FRESH_05 | 0.946; 0 / 123 | 0.915; 0 / 119 |
+| FRESH_07 | 0.798; 0 / 99 | 0.790; 0 / 98 |
+| FRESH_08 (v2) | 0.370; 0 / 60 | 0.500; 10 / 91 |
+| FRESH_03 (v2) | 0.839; 1 / 314 | 0.885; 3 / 333 |
+| pooled | 0.687; 1 / 632 | 0.723; 13 / 677 (bound 3.0 %) |
+
+Check G, tiled:
+
+| clip | v1 | v2a |
+|---|---|---|
+| FRESH_02 | 0.155; 42 / 62 | 0.364; 0 / 47 |
+| FRESH_05 | 0.962; 0 / 125 | 0.977; 0 / 127 |
+| FRESH_07 | 0.855; 0 / 106 | 0.774; 0 / 96 |
+| FRESH_08 (v2) | 0.407; 17 / 83 | 0.531; 18 / 104 |
+| FRESH_03 (v2) | 0.887; 1 / 332 | 0.925; 2 / 347 |
+| pooled | 0.706; 60 / 708 | 0.764; 20 / 721 (bound 4.0 %) |
+
+Check H (`ball_tiling_fp`, tiled v2a): FRESH_02: NO accepted false object (v1: 6 accepted false stretches, 5 with
+SEEN frames, 129 accepted false detections); 20 false stretches rejected by the path (17 too short, 3 too short and
+too sparse; longest 0.33 s). FRESH_08: 1 accepted false object, frames 287-320, 18 accepted detections, 1.1 s,
+density 0.53, scores 0.31-0.53 (v1: 1 object, frames 313-331, 17 detections); 68 false stretches rejected. Bug
+checks on the 18: all reproduced, no merge boost, no seam copy.
+
+Verdicts by the rules recorded before the runs:
+- **F FAILS.** Pooled coverage 0.723 < 0.737, and more wrong SEEN on FRESH_08 (0 -> 10) and FRESH_03 (1 -> 3).
+- **G FAILS.** Pooled coverage 0.764 >= 0.737 holds, but wrong SEEN is above untiled v1 on FRESH_08 (18 against 0)
+  and FRESH_03 (2 against 1).
+- **H FAILS** on FRESH_08 (1 accepted false object); it holds on FRESH_02.
+- Tiling stays OFF; v2a stays not adopted (check A, and now F to H).
+
+What was looked at:
+1. FRESH_02, tiled: the diagnosed body/kit object (42 wrong SEEN with v1) is no longer accepted, and the real ball's
+   coverage is 0.364 (v1 tiled 0.155, v1 untiled 0.279). The hard negatives did carry over to tile scale here.
+2. FRESH_08, tiled: v2a's accepted false object is NOT v1's. v1's (about x 710, y 407) is detected by v2a on 16
+   frames and no longer forms an accepted stretch. The new one (about x 1306, y 422; contact sheet
+   `tile_fp/..._fp_sheet_01.jpg`) is a small light spot in the structure behind the advertising boards; all 18 are
+   also in v2a's untiled detections (several come from the full-frame pass alone); v1 detected it once in the clip,
+   untiled and tiled. Category not assigned yet (Nathan, from the sheet).
+3. FRESH_08, untiled, the 10 wrong SEEN (frames 277, 281, 283, 290-296, all WRONG_PHANTOM: the label says OUT): a
+   different, moving object at the feet of a player beside the goalpost (about x 600 -> 510, y 520). NATHAN,
+   2026-12-03, from the crops: these frames are labelled incorrectly. NOT VERIFIED and not applied: the frozen
+   labels v2 are untouched and the scores above stand as measured. Nathan will relabel FRESH_08; the new labels are
+   frozen as v3 with the reason and check F is re-scored on them (weaker evidence: a correction prompted by the
+   disagreement, as with FRESH_03 v2). It cannot change G or H: their failure on FRESH_08 is the object of point 2.
+4. FRESH_03: wrong SEEN at frames 288, 348, 768 untiled and 348, 768 tiled (all WRONG_POSITION; v1: 780 untiled,
+   768 tiled). Not looked at.
+5. Not diagnosed: FRESH_07 tiled coverage falls (0.855 -> 0.774), FRESH_05 untiled falls (0.946 -> 0.915).
+
+Reading, by the rule fixed before the runs: H is clean where the mined hard negatives matched the failure type
+(body/kit, FRESH_02) and G's coverage rule is met for the first time, so the new data does work at tile scale; but
+v2a accepts a new background object on FRESH_08 that v1 did not, at full-frame scale too. None of this is
+independent evidence (all five clips have been looked at). Next step: Nathan's decision.
