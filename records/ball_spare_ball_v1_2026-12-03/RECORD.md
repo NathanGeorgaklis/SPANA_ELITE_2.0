@@ -26,3 +26,45 @@ c. Rule off: `frames` and `gaps` equal those of the saved 1.1.0 path.
 Also reported, not part of the bar: every `spare_ball` stretch of every run with its class by the labels (REAL /
 FALSE / MIXED / UNLABELLED), frames gained (a real ball no longer in CONFLICT with the spare ball), and coverage /
 wrong SEEN with the rule on. All six clips are DESIGN clips: whatever the result, it is a regression result.
+
+## Result (measured 2026-12-03 on the Mac, checkout 730b344; frozen labels; 1566 scored frames per run)
+Outputs `~/spana-ball-run/spare/<run>/` (`<clip>.ball.json` 1.5.0, `path_off.json`, `path_on.json`, `score_off.json`,
+`score_on.json`); log `runs/spare_ball/run.log`; comparison `runs/spare_ball/analyse.py` (Mac, not in git). The
+protocol was followed without deviation.
+
+| run | wrong SEEN, rule off -> on (clips 02 / 05 / 07 / 08 / 03 / 09) | correct SEEN lost | correct SEEN gained | pooled coverage off -> on | rule off = saved path |
+|---|---|---|---|---|---|
+| v1 untiled (adopted) | 0 / 0 / 0 / 0 / 1 / 107 -> 0 / 0 / 0 / 0 / 1 / **0** | 0 | 1 | 0.616 -> 0.617 | yes, all 6 |
+| v1 tiled | 42 / 0 / 0 / 17 / 1 / 185 -> **31** / 0 / 0 / 17 / 1 / **0** | 0 | 108 | 0.582 -> 0.674 | yes, all 6 |
+| v2a untiled | 0 / 0 / 0 / 10 / 3 / 18 -> 0 / 0 / 0 / 10 / 3 / **0** | 0 | 3 | 0.679 -> 0.681 | yes, all 6 |
+| v2a tiled | 0 / 0 / 0 / 18 / 2 / 122 -> 0 / 0 / 0 / 18 / 2 / **45** | 0 | 16 | 0.688 -> 0.702 | yes, all 6 |
+
+b. MET: correct SEEN lost 0 in all 24 run x clip pairs.
+c. MET: rule off, frames and gaps equal the saved 1.1.0 paths in all 24 pairs.
+a. MET in v1 untiled, v1 tiled and v2a untiled: every still stretch on the spare ball is `spare_ball` and FRESH_09
+   has no wrong SEEN left (107 -> 0, 185 -> 0, 18 -> 0).
+   v2a tiled: MET AS WRITTEN, BUT THE SPARE BALL IS NOT GONE. The still stretch (frames 71-208, 83 sightings) is
+   removed and no wrong SEEN is left on it; 45 wrong SEEN remain (frames 235, 272-321) on ANOTHER stretch, frames
+   193-321: one hypothesis that is the match ball (42 labelled hits) and then sits on the spare ball (72 labelled
+   wrong sightings) without a break. The stretch as a whole moved (move_d 8.6), so the rule keeps it. This is the
+   ball tracker handing one hypothesis from the match ball to the spare ball inside the re-acquisition distance;
+   the stretch rule cannot split a stretch. v2a and tiling are not adopted.
+Read plainly: in the adopted configuration (v1 untiled) the six labelled clips now have 1 wrong SEEN of 731 answers
+(FRESH_03), from 108 of 837. This is a REGRESSION result on the clips the rule was designed on, not a test.
+
+Removed stretches, all runs (all class FALSE by the labels, none REAL or MIXED):
+- FRESH_09 spare ball: v1 untiled 63-195 (move_d 1.09, player 33.9 d) and 256-308 (0.24, 29.6); v1 tiled 63-322
+  (1.15, 28.8) and 364-390 (0.15, 46.2); v2a untiled 268-294 (0.22, 30.0); v2a tiled 71-208 (1.01, 34.4).
+- FRESH_02 v1 tiled, the still object at x 1494-1635: 1-85 (0.25, 14.7), 104-128 (0.22, 11.4), 149-178 (0.19, 11.7).
+  Removing them took the real ball out of CONFLICT: 24 correct SEEN gained, wrong 42 -> 31.
+Kept because a player is near (still, never linked to movement): the real ball at a player's feet on FRESH_02
+(move_d 0.16-1.12, player 0.0-2.4 d) and FRESH_05 (0.40, 0.81; player 0.0); and, as designed, the false objects next
+to a player: FRESH_02 v1 tiled 203-385 (player 0.5-6.0 d; 31 wrong), FRESH_08 v1 tiled 313-331 (6.3 d; 17), v2a
+tiled 287-320 (3.0 d; 18), FRESH_07 v2a tiled 55-84 (3.6 d; no SEEN wrong). FRESH_08 v2a untiled 277-296 moves
+(5.1): 10 wrong, untouched.
+Margins on these clips (not fitted after the fact, settings unchanged): still 1.15 at most among removed vs 1.5;
+player distance of removed 11.4 at least vs 10.0, of kept real ball 2.4 at most. The 11.4 / 11.7 of FRESH_02's
+tiled object are close to the setting.
+
+NOT DECIDED: `ball_path.spare_ball` stays false. Next by the bar: FRESH_10 (unseen; Nathan labels it), no correct
+SEEN lost there.

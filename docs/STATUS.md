@@ -244,9 +244,19 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      object), a spare ball someone carries or rolls. KNOWN COST: a match ball lying still with no player within
      the guard distance for a whole stretch and never linked to movement is removed until it is played.
      Saved `spana.ball` 1.4.0 / `spana.ball_path` 1.1.0 files must be re-made (`ball --tracks`, then `ball-path`).
-     NEXT: measure pass bar a-c on the Mac (six clips x four runs; protocol into the record first; the Mac checkout
-     must be brought to this commit, Nathan's approval); then FRESH_10 (unseen; Nathan labels it): no correct SEEN
-     lost, before it is switched on by a decision of its own.
+     PASS BAR a-c MEASURED 2026-12-03 ON THE MAC (checkout fast-forwarded to 730b344 on Nathan's approval; protocol
+     written first; `records/ball_spare_ball_v1_2026-12-03/RECORD.md`; six DESIGN clips x four runs: a regression
+     result, not a test). b MET: 0 correct SEEN lost in all 24 run x clip pairs. c MET: rule off = the saved paths
+     in all 24. a MET in three runs: FRESH_09 wrong SEEN v1 untiled 107 -> 0, v1 tiled 185 -> 0, v2a untiled
+     18 -> 0. v2a tiled 122 -> 45: the still spare-ball stretch is removed, but 45 wrong SEEN remain on a stretch
+     where ONE hypothesis is the match ball and then sits on the spare ball (it moved, so the rule keeps it; a
+     tracker hand-over, not a stretch-rule matter; v2a and tiling are not adopted). Adopted configuration (v1
+     untiled), six clips: wrong SEEN 108 of 837 answers -> 1 of 731. Also removed: FRESH_02's still object under v1
+     tiling where no player is near (wrong 42 -> 31, 24 correct SEEN gained from CONFLICT). Every removed stretch is
+     FALSE by the labels. Outputs `~/spana-ball-run/spare/`.
+     NEXT, NATHAN: label FRESH_10 (the only unseen clip) with the ball labeller; then the rule is run on it (no
+     correct SEEN lost) and switched on by a decision of its own. OPEN: the match-ball-to-spare-ball hand-over
+     inside one hypothesis (seen in v2a tiled only).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
