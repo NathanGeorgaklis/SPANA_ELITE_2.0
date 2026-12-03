@@ -1,0 +1,21 @@
+{
+  "name": "SPANA detector v2a (RF-DETR medium, football: ball / goalkeeper / player / referee); NOT ADOPTED, measurement only",
+  "source": "roboflow:nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1 (training 065c8d9b3382f94f9bfa, dataset version 3); weights via the Roboflow model weights download",
+  "version": "spana-elite-3-rfdetr-medium-t1",
+  "licence": "RF-DETR architecture Apache-2.0 (rfdetr 1.12.1); weights trained by SPANA on SPANA-licensed TRAIN matches",
+  "variant": "medium",
+  "num_classes": 4,
+  "resolution": 1280,
+  "output_classes": [
+    "",
+    "ball",
+    "goalkeeper",
+    "player",
+    "referee"
+  ],
+  "weights_path": "rfdetr_v2a/weights.pt",
+  "weights_sha256": "ffbee96dde1f986d376dd87db2598d99769ec8dd268fa55d88ecc3c927eb4cd7",
+  "onnx_path": "rfdetr_v2a/rfdetr-medium-1280.onnx",
+  "onnx_sha256": "eaeecf9b32e03c3eb6bfb731441f6fd0e5b93b35f8ec0f38d7558a16c5a2160f",
+  "validation": "records/detector_retrain_task5_2026-12-02/RECORD.md: agreement with the hosted model on version 3's valid split"
+}

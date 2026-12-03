@@ -158,6 +158,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      footage and v2a's weights are on Nathan's Mac only. NEXT (Mac): step 0 of the record (download v2a's weights,
      export, `write`, `agree`; paste the agreement), then the runs, FRESH_02 / 08 first, and paste the scorer and
      diagnostic output. (2) v2b and (3) the parked tracker-side rules wait for that result.
+     STEP 0 DONE 2026-12-03 (cloud session attached to the Mac): `models/rfdetr_v2a.json` (pinned); local v2a gives
+     4082 of 4084 hosted boxes on the 405 valid frames (median IoU 0.956), as good as v1's local check. F / G / H
+     runs STARTED on the Mac (`~/spana-ball-run/v2a/`), not finished, nothing scored.
      Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the

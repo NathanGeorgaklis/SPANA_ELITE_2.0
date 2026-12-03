@@ -177,5 +177,27 @@ Check H, FRESH_02 (labels v1) and FRESH_08 (labels v2):
 If any false object is accepted, its contact sheet (`$OUT/tile_fp/<clip>_fp_sheet_*.jpg`) is looked at by Nathan
 and given a category, as on 2026-11-24, and compared with the objects of `docs/BALL_TILING_FP_FINDINGS.md`.
 
-### Result
-Not run yet.
+### Result of step 0 (Nathan's Mac, 2026-12-03, run from the cloud session attached to the Mac; code 51fcb24)
+- Weights: `models/rfdetr_v2a/weights.pt`, sha256 ffbee96d... (Roboflow model weights download for
+  `spana-elite-3-rfdetr-medium-t1`). ONNX export at 1280 with `tools/export_rfdetr_onnx.py`: sha256 eaeecf9b...,
+  input (1, 3, 1280, 1280), outputs `dets` (1, 300, 4) and `labels` (1, 300, 5), as for v1.
+- `models/rfdetr_v2a.json` written by `tools.local_model_record write` (committed; weights and ONNX are not).
+- Agreement, local v2a (torch, MPS) against hosted v2a, the 405 valid frames, confidence 0.50, IoU 0.50
+  (`runs/detector_v1/v2a_local_agreement.json` on the Mac; pasted from the tool's output):
+
+| | v2a local | v1 local, for reference (2026-11-16, IoU 0.7) |
+|---|---|---|
+| hosted boxes also given by the local model | 4082 / 4084 = 0.9995 | 820 / 823 = 0.996 |
+| median IoU | 0.9557 | 0.953 |
+| median score difference | 0.0134 | 0.014 |
+| player / goalkeeper / referee / ball | 3323 / 3323, 175 / 175, 344 / 344, 240 / 242 | |
+| local boxes >= 0.50 with a hosted box (any score) | 4199 / 4203 = 0.999 | |
+
+  The local model has 119 more boxes at 0.50 or above than the hosted one (4203 against 4084); all but 4 have a
+  hosted twin, so their hosted score is just under 0.50: a small score offset, not other detections. Agreement is as
+  good as v1's, so the F / G / H runs go ahead.
+
+### Result of checks F, G and H
+Runs started 2026-12-03 16:50 (Mac time), `runs/v2a_fgh/run.sh` on the Mac (the commands above, one clip after
+another; videos `~/Downloads/SPANA_fresh_clips/`, player tracks `~/spana-ball-run/<clip>.tracks.json`, FRESH_03's in
+`~/spana-ball-run/unseen/`). Not finished, nothing scored yet.
