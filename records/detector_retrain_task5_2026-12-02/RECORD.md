@@ -248,11 +248,14 @@ What was looked at:
    also in v2a's untiled detections (several come from the full-frame pass alone); v1 detected it once in the clip,
    untiled and tiled. Category not assigned yet (Nathan, from the sheet).
 3. FRESH_08, untiled, the 10 wrong SEEN (frames 277, 281, 283, 290-296, all WRONG_PHANTOM: the label says OUT): a
-   different, moving object at the feet of a player beside the goalpost (about x 600 -> 510, y 520). NATHAN,
-   2026-12-03, from the crops: these frames are labelled incorrectly. NOT VERIFIED and not applied: the frozen
-   labels v2 are untouched and the scores above stand as measured. Nathan will relabel FRESH_08; the new labels are
-   frozen as v3 with the reason and check F is re-scored on them (weaker evidence: a correction prompted by the
-   disagreement, as with FRESH_03 v2). It cannot change G or H: their failure on FRESH_08 is the object of point 2.
+   different, moving object at the feet of a player beside the goalpost (about x 600 -> 510, y 520). Nathan first
+   said of the crops that the frames were "labelled incorrectly"; this was read as the labels being wrong and a
+   relabel was prepared (`tools/ball_labels_progress.py`, v2 answers preloaded as v3). CLARIFIED by Nathan the same
+   day after going through the frames: there is nothing to correct, the labels v2 are right (his v3 export was
+   identical to v2 on all 391 frames and was NOT frozen; there is no FRESH_08 v3). So the 10 are REAL wrong answers
+   of untiled v2a: it reports a ball at a player's foot while the ball is out of the picture, steadily enough for
+   the path to accept it. Untiled v1 has no wrong SEEN on this clip. Check F stands as scored. Category of the
+   object not assigned yet.
 4. FRESH_03: wrong SEEN at frames 288, 348, 768 untiled and 348, 768 tiled (all WRONG_POSITION; v1: 780 untiled,
    768 tiled). Not looked at.
 5. Not diagnosed: FRESH_07 tiled coverage falls (0.855 -> 0.774), FRESH_05 untiled falls (0.946 -> 0.915).
