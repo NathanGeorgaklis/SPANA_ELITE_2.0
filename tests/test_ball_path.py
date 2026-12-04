@@ -452,13 +452,13 @@ class OffPitchStatic(unittest.TestCase):
         base = load_config(CONFIG_PATH).to_dict()
         records = Path(__file__).resolve().parents[1] / "records"
         mine = "ball_off_pitch_static_v1_2026-12-03"
-        for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True}),
+        spare_off = {("ball_path", "spare_ball"): False}       # measured before the spare-ball rule was switched on
+        for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True, **spare_off}),
                            (f"{mine}/rule_on_tiled", {("ball_path", "off_pitch_static"): True,
-                                                      ("ball", "tile_size_frac"): 1.0}),
-                           ("ball_spare_ball_v1_2026-12-03/rule_on", {("ball_path", "spare_ball"): True}),
-                           ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball_path", "spare_ball"): True,
-                                                                            ("ball", "tile_size_frac"): 1.0}),
-                           ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0})):   # rules off
+                                                      ("ball", "tile_size_frac"): 1.0, **spare_off}),
+                           ("ball_spare_ball_v1_2026-12-03/rule_on", {}),     # what was measured is now the default
+                           ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0}),
+                           ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
             diff = {(sec, k): v for sec, body in got.items() if isinstance(body, dict)
                     for k, v in body.items() if base[sec][k] != v}
@@ -480,6 +480,7 @@ class SpareBall(unittest.TestCase):
     """Rule 2c (records/ball_spare_ball_v1_2026-12-03/DESIGN.md): a confident stretch that is still, never linked to
     a stretch that moved, with no player near on any sighting, is a spare ball and not the ball."""
     ON = dataclasses.replace(PC, spare_ball=True)
+    OFF = dataclasses.replace(PC, spare_ball=False)
     FAR = staticmethod(lambda i, x, y: 400.0)       # 40 ball diameters to the nearest player, everywhere
     N = 40
 
@@ -497,9 +498,11 @@ class SpareBall(unittest.TestCase):
         self.assertTrue(all(f["stretch"] is None and f["center"] is None for f in doc["frames"]))
         self.assertEqual((summary(doc)["seen"], summary(doc)["spare_ball"]), (0, 1))
 
-    def test_default_config_keeps_the_rule_off_but_writes_the_evidence(self):
-        self.assertFalse(PC.spare_ball)
+    def test_the_rule_is_on_by_default_and_switched_off_still_writes_the_evidence(self):
+        self.assertTrue(PC.spare_ball)                                           # DECISIONS 2026-12-04
         doc, (st,) = self.one([[ball(900, 400)] for _ in range(self.N)], pc=PC)
+        self.assertTrue(st["spare_ball"])
+        doc, (st,) = self.one([[ball(900, 400)] for _ in range(self.N)], pc=self.OFF)
         self.assertEqual((st["move_d"], st["player_gap_d"], st["moved"], st["spare_ball"]), (0.0, 40.0, False, False))
         self.assertEqual(set(states(doc)), {SEEN})
         self.assertEqual(summary(doc)["spare_ball"], 0)
@@ -521,7 +524,7 @@ class SpareBall(unittest.TestCase):
 
     def test_of_two_balls_the_one_that_moved_wins(self):
         frames = [[moving(i), ball(900, 400)] for i in range(self.N)]
-        off, _ = self.one(frames, pc=PC)
+        off, _ = self.one(frames, pc=self.OFF)
         self.assertEqual(set(states(off)), {("UNKNOWN", "CONFLICT")})            # two confident stretches at once
         on, rows = self.one(frames)
         self.assertEqual(set(states(on)), {SEEN})

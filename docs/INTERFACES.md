@@ -199,7 +199,7 @@ What the tracking layer receives from any detector, the football detector includ
       - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
-    - 1.2.0, rule "spare ball" (config 2.24.0, `ball_path.spare_ball`, OFF by default;
+    - 1.2.0, rule "spare ball" (config 2.24.0, `ball_path.spare_ball`, ON by default since 2026-12-04;
       `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`):
       - `move_d`: the largest distance between two of its sightings at most `ball_path.still_window_s` apart, the
         earlier carried through `camera_affine` into the later one's picture, in ball diameters (as `extent_d`).

@@ -218,7 +218,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
      own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
      fast-forwarded there, Nathan's approval); outputs `~/spana-ball-run/ops/`.
-   - BALL PATH RULE "SPARE BALL" v1: BUILT 2026-12-03, NOT MEASURED, OFF BY DEFAULT (branch `ball/spare-ball-v1`, on
+   - BALL PATH RULE "SPARE BALL" v1: BUILT 2026-12-03, MEASURED, ON BY DEFAULT SINCE 2026-12-04 (Nathan: "yes,
+     switch it on"; DECISIONS 2026-12-04; needs `ball --tracks`, without player tracks it removes nothing) (branch `ball/spare-ball-v1`, on
      top of `ball/off-pitch-static-v1`; DECISIONS 2026-12-03; exploration, design, settings and pass bar written
      first in `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`). This is parked follow-up (1). A confident stretch
      is a spare ball, not the ball, when ALL hold: STILL (moves less than `ball_path.still_max_move_d` 1.5 ball
@@ -261,8 +262,10 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      and is kept ONLY by the player guard; the rule without the guard would have removed all 55 / 119 correct SEEN.
      Evidence of benefit is still FRESH_09 (and FRESH_02 tiled), design clips. Adopted configuration on FRESH_10:
      56 answers on 391 frames (coverage 0.146), 1 wrong (bound 8.2 %: the clip cannot show the 2 % ball bar).
-     The whole recorded pass bar is now met. NEXT, NATHAN: decide whether `ball_path.spare_ball` is switched on
-     (still false). No unused labelled clip is left: any further test needs new clips. OPEN: the match-ball-to-spare-ball hand-over
+     The whole recorded pass bar is met. SWITCHED ON 2026-12-04 (`ball_path.spare_ball: true` in
+     config/default.yaml). No unused labelled clip is left: any further test needs new clips. The Mac checkout
+     (730b344) still has the old default. OPEN: branches `ball/spare-ball-v1` / `ball/off-pitch-static-v1` /
+     `detection/ball-retraining-plan` unmerged; low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
      inside one hypothesis (seen in v2a tiled only).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
