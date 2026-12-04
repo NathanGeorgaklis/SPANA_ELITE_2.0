@@ -68,3 +68,25 @@ tiled object are close to the setting.
 
 NOT DECIDED: `ball_path.spare_ball` stays false. Next by the bar: FRESH_10 (unseen; Nathan labels it), no correct
 SEEN lost there.
+
+## Unseen clip FRESH_10 — protocol (written 2026-12-04 BEFORE any run on the clip)
+FRESH_10_G3_5103_crowded_setpiece_cluster: never run through the detector, the ball pass or the path before.
+Ball labels v1 by Nathan, every frame (391 frames: VISIBLE 376, HIDDEN 15, OUT 0, UNSURE 0, no other ball boxed),
+frozen on the Mac 2026-12-04 before any inference; sha256 bff5efa7...03b3d9; in git (Mac commit 230655e, picked
+onto this branch). Nathan's description of the clip: a dead-ball situation, a player with the ball at his feet
+waiting to take a free kick.
+What this clip can and cannot test, stated before running: it has no spare ball (none boxed), so it cannot show the
+rule REMOVING a spare ball; it tests the other side, the one the bar asks for: a real ball lying still next to a
+player must be KEPT. If the rule removes nothing here the bar is met, and that is evidence of "does no harm on a
+still match ball", not of benefit.
+Mac, checkout 730b344. Output `~/spana-ball-run/spare_f10/<run>/`, script `runs/spare_ball/run_f10.sh` (not in git).
+Per run (v1 untiled, v1 tiled, v2a untiled, v2a tiled; settings and configs as in the protocol above):
+1. `spana.cli detect --backend local` (model record `models/rfdetr_v1.json` / `models/rfdetr_v2a.json`, torch / mps,
+   config `rule_on.config.yaml` / `rule_on_tiled.config.yaml`), person view + ball view;
+2. player tracks once, from the v1 untiled person view, `config/default.yaml`; used by all four runs;
+3. `ball --tracks`, `ball-path` rule off and rule on, `tools.ball_score` on both, labels v1.
+ONE setting, no sweep; no setting is changed after seeing the result.
+How it is read: BAR = no frame scored HIT with the rule off is not HIT with the rule on, in the adopted
+configuration (v1 untiled) and reported for all four runs. Also reported: every `spare_ball` stretch with its class
+by the labels, wrong SEEN and coverage off / on, and the 95 % upper bound on wrong SEEN of this one clip next to
+the ball bar of 2026-11-23 (<= 2 %; one clip does not decide that bar).
