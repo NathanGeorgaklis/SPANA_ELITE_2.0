@@ -173,7 +173,7 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      background spot; untiled: at a player's foot); (c) FRESH_03's wrong frames 288 / 348 not looked at; (d) NATHAN TO
      DECIDE the next step: v2b, more background hard negatives, or the parked tracker-side rules.
      (d) DECIDED 2026-12-03 (Nathan): the grass check, as the rule "off the grass AND still" (next bullet).
-     Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5, unmerged. The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+     Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5 (merged to main 2026-12-04). The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
    - BALL PATH RULE "OFF THE GRASS AND STILL" v1: BUILT 2026-12-03, NOT MEASURED, OFF BY DEFAULT (branch
      `ball/off-pitch-static-v1`, on top of `detection/ball-retraining-plan`; DECISIONS 2026-12-03; design, settings
      and pass bar written first in `records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md`). A stretch is not the
@@ -264,8 +264,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      56 answers on 391 frames (coverage 0.146), 1 wrong (bound 8.2 %: the clip cannot show the 2 % ball bar).
      The whole recorded pass bar is met. SWITCHED ON 2026-12-04 (`ball_path.spare_ball: true` in
      config/default.yaml). No unused labelled clip is left: any further test needs new clips. The Mac checkout
-     (730b344) still has the old default. OPEN: branches `ball/spare-ball-v1` / `ball/off-pitch-static-v1` /
-     `detection/ball-retraining-plan` unmerged; low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
+     (730b344) still has the old default. MERGED TO MAIN 2026-12-04 together with `ball/off-pitch-static-v1` and
+     `detection/ball-retraining-plan` (DECISIONS; main had not moved; full suite 916 passed, 2 known failures).
+     OPEN: low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
      inside one hypothesis (seen in v2a tiled only).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
