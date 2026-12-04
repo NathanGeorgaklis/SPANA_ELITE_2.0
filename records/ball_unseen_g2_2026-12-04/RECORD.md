@@ -76,3 +76,34 @@ progress log and the unlabelled summary counts below.
    real uncertainty; one match, one venue, one broadcast; Game 2 was used in design (FRESH_03 / 04 / 05 / 06), the
    same match but other minutes. If any result here leads to a rule or setting change, these clips and windows
    become design material and stop counting as unseen.
+
+## Cuts and draw, as made (2026-12-04 UTC, on the Mac; BEFORE any run)
+
+Cut script `runs/unseen_g2/cut.sh` (Mac, not in git); files under `~/spana-ball-run/unseen_g2/`. No deviation
+from the protocol. Six clips, each 1920x1080, 30 fps, 390 frames:
+
+| clip | sha256 |
+|---|---|
+| FRESH_11_G2_0195_goal_kick | 3086df25bdc8abad5c746bd83a4f72d53e47b3c3cc06167d88d1939d4a036c02 |
+| FRESH_12_G2_0247_free_kick_delivery | b45d31db8ad50a92710d30fb5fc8513c247113a26348bf5c05b09005c5e811da |
+| FRESH_13_G2_0526_throw_in | 6a5ea19bc791e919872a83ff8cdc3973e20e1ea32c11ad8c42ff644333ea83c2 |
+| FRESH_14_G2_1497_corner_flag_view | 4bb48bf485f2b18c2927779d1c0a008e2666ad6edc5a4c688be17f9e41779ee1 |
+| FRESH_15_G2_2062_corner_crowded_goalmouth | 6ed414148115ec407eb22cbf4c58230484a28610210ecfee94799cecee12eba1 |
+| FRESH_16_G2_2248_free_kick_restart | f72d950e0c77f53a6f1cda985ff85ee6f788ee152472d03401acf98cc9559e69 |
+
+Second half: ffmpeg made four files as expected (60 fps, stream copy). Stream start of each = source duration
+(7181.703 s) minus the durations of the files from there to the end.
+
+| file | frames | duration s | starts at stream s | sha256 | windows drawn (file frames, STOP excluded) | stream s |
+|---|---|---|---|---|---|---|
+| G2H2_S0 | 47462 | 791.03 | 4029.62 | cdd03ff80b3b90b5fffc5606d30335d9a7ec3aa437e84a8bafe251bfd4a153fa | 512:812, 23112:23412, 32128:32428 | 4038, 4415, 4565 |
+| G2H2_S1 | 47640 | 794.00 | 4820.65 | 0d2d4c95256927d3ab6fd65b7bb67324744f4c96348858face9d8d5838195359 | 5428:5728, 11296:11596, 13376:13676 | 4911, 5009, 5044 |
+| G2H2_S2 | 47280 | 788.00 | 5614.65 | 742dfb2c6ac5eeb37e8bf94dea45e4e2be3dae7c90469a2b9896bffa744fb338 | 6560:6860, 34600:34900, 36716:37016 | 5724, 6191, 6227 |
+| G2H2_S3 | 46743 | 779.05 | 6402.65 | b4f98a2f69c752c30c1cc6b13549dc5967cf23dbc60af7e9aac074236c004f58 | 11526:11826, 13350:13650, 24382:24682 | 6595, 6625, 6809 |
+
+Draw: `draw_windows.py --seed 20261204 --per-segment 3 --window-frames 300 --stride 2 --segment
+G2H2_S0:47462:4029.62:60 --segment G2H2_S1:47640:4820.65:60 --segment G2H2_S2:47280:5614.65:60 --segment
+G2H2_S3:46743:6402.65:60 --exclude 5103:5126 --exclude 5700:5723 --exclude 6295:6318`; output `windows.json` in
+this folder; no draw was thrown away. The draw is as it fell: nobody looked at the windows before recording it
+(the first, 4038 s, is three seconds after the second-half kick-off; the S2 window at 5724 s starts one second
+after the excluded FRESH_05 span).
