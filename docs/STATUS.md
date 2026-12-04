@@ -268,6 +268,16 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      `detection/ball-retraining-plan` (DECISIONS; main had not moved; full suite 916 passed, 2 known failures).
      OPEN: low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
      inside one hypothesis (seen in v2a tiled only).
+   - UNSEEN FOOTAGE OF GAME 2, IN PROGRESS (Nathan 2026-12-04: "Start step 4 and then step 2"; branch
+     `evaluation/ball-unseen-g2-v1`; protocol, picks and how results are read written BEFORE cutting or running:
+     `records/ball_unseen_g2_2026-12-04/RECORD.md`). Part A: six new 13 s clips of restarts from the first half
+     (FRESH_11 ... FRESH_16: goal kick, free-kick delivery, throw-in, two corners, free-kick restart), picked from
+     contact sheets only, cut at 30 fps, labelled every frame by Nathan, frozen before inference. Part B: the second
+     half (stream 4030 s to the end, ~52 min) in the adopted configuration at 30 frames a second, as consecutive
+     ~13 min files run one by one on the Mac (8 GB, `detect` cannot resume); 12 windows of 5 s (3 per file, seed
+     20261204) drawn before the run and labelled by Nathan; nothing of the run is scored or shown until the labels
+     are frozen. Deciding pool for the ball bar: FRESH_10 + the six clips + the twelve windows. Tool:
+     `tools.label_pack --window START:STOP` (packs of windows inside a longer video, frame indices unchanged).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

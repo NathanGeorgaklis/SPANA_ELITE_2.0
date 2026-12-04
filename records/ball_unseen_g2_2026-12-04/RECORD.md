@@ -1,0 +1,78 @@
+# Ball path on unseen footage of DEV Game 2 — six new clips and a full half
+
+Asked by Nathan 2026-12-04 ("Start step 4 and then step 2"), with his choices: six 13-second clips from Game 2,
+the second half of Game 2 at 30 frames a second, 12 labelled windows of 5 s drawn at random before the run.
+Why: the ball bar (2026-11-23: 95 % upper bound on wrong SEEN <= 2 %, unseen clips only, pooled) has never been
+shown; all ten FRESH clips are used; nothing longer than 3 minutes has been run.
+
+Configuration measured, both parts, unchanged throughout: main at b97f5fc + this branch (tools only),
+`config/default.yaml` (schema 2.24.0: detector v1 `models/rfdetr_v1.json`, local backend torch / mps, tiling OFF,
+`off_pitch_static` OFF, `spare_ball` ON), `detect --ball-out` -> `track` -> `ball --tracks` -> `ball-path` ->
+`tools.ball_score`. No setting is changed between writing this and the result.
+
+Source: `DEV_G2_NWS_SPIRIT_SD_RAIDERS_full_copy2.mp4` on the Mac (1920x1080, 60 fps, AV1, 7181.7 s). Stream times
+below are seconds in that file. Read from the broadcast clock on contact sheets: first half kick-off ~91 s, first
+half ends ~3090 s, second half kick-off ~4035 s (clock 50:45 at 4380 s, 90:00 at ~6735 s), the file ends at
+7181.7 s with play still on (clock 90:00 + 7:03 at 7160 s).
+
+## Part A — six new clips (protocol written 2026-12-04 BEFORE any clip is cut)
+
+How they were picked: by the assistant from contact sheets only (`runs/ball_demo/sheets.py` on the Mac: raw frames,
+320 px thumbnails, one every 5 s over 90-2700 s, then one every 1-2 s around candidates). No detector, tracker or
+ball pass has been run on any of this footage (the only Game 2 spans ever run are FRESH_03 2712-2725, the demo
+2730-2910, FRESH_04 / 05 / 06 at 5108 / 5705 / 6300 and the UT_G2 player clips at 1140 / 1440 / 2280). Aim, as
+Nathan chose: restarts, which the ten FRESH clips barely cover. All six are in the first half, so none overlaps
+part B. They are CHOSEN, not random: they say how the path does on these situations, not how often they occur.
+
+| clip | stream s | what the contact sheet shows |
+|---|---|---|
+| FRESH_11_G2_0195_goal_kick | 195-208 | ball placed in the goal area, keeper's goal kick (~205), long ball |
+| FRESH_12_G2_0247_free_kick_delivery | 247-260 | wide free kick waiting, delivery (~255), crowded goalmouth |
+| FRESH_13_G2_0526_throw_in | 526-539 | ball out, player holds it over his head on the line, throw (~537), play |
+| FRESH_14_G2_1497_corner_flag_view | 1497-1510 | corner seen from behind the stand, delivery (~1503), goalmouth |
+| FRESH_15_G2_2062_corner_crowded_goalmouth | 2062-2075 | corner, crowded goalmouth, clearance, on-screen graphic |
+| FRESH_16_G2_2248_free_kick_restart | 2248-2261 | free kick taken among a crowd of players, play goes wide |
+
+Cut: `ffmpeg -ss <start> -i SOURCE -t 13 -an -vf fps=30 -c:v libx264 -crf 12 -preset medium -pix_fmt yuv420p`
+(30 fps like the ten FRESH clips; a re-encode, since the source is 60 fps). Label packs: `tools.label_pack --kind
+ball --step-s 0.01` (every frame, ~390 per clip). Nathan labels; `tools.freeze_ball_labels`; the frozen labels go
+into git BEFORE any inference on a clip. Then per clip the pipeline above (stride 1) and `tools.ball_score`.
+
+## Part B — second half of Game 2 (protocol written 2026-12-04 BEFORE cutting, drawing or running)
+
+Footage: the source from 4030 s to its end, cut without re-encoding into consecutive files:
+`ffmpeg -ss 4030 -i SOURCE -an -c copy -f segment -segment_time 790 -reset_timestamps 1 G2H2_S%d.mp4`
+(expected: four files of ~13 minutes; cuts fall on keyframes). Each file is run on its own, whole, with
+`detect --stride 2` (every second frame = 30 a second). Why separate files and not one run: the Mac has 8 GB and
+`detect` cannot resume; a failure then costs one file, not the day. Cost, stated: the ball and player trackers
+start fresh at each seam (three seams). This is the first run of this length; the task allows it (CLAUDE.md: no
+full-match runs unless the task says so — Nathan asked for this one).
+
+Labelled windows: 3 per file, 12 in all (if ffmpeg makes another number of files, this is amended before the
+draw), each 300 source frames = 5 s = 150 labelled frames on the run's own frame grid, 1800 frames in all. Drawn by
+`draw_windows.py` in this folder, seed 20261204, before the run starts: uniform over the file, a draw thrown away
+only when it overlaps a kept window or footage already used (stream 5103-5126, 5700-5723, 6295-6318: FRESH_04 / 05
+/ 06 with 5 s either side). Stoppages, replays or graphics that a window lands on are kept: that is what a half
+contains. The draw is recorded below before the run. Packs: `tools.label_pack --kind ball --step-s 0.03 --window
+...` on each file (raw frames only). Nathan labels each pack; frozen; in git.
+Order: the run starts as soon as the windows are drawn and recorded (it takes about half a day); it is not held
+for the labels. DECISIONS 2026-11-08 asks that labels are frozen before inference is SCORED against them: until
+all four packs are frozen nothing of the run is scored, rendered or shown, and no answer position is read; only the
+progress log and the unlabelled summary counts below.
+
+## How the results are read (written 2026-12-04 before any result)
+
+1. Per clip / per file and pooled, from `tools.ball_score`: labelled frames by state, SEEN answers, coverage
+   (correct SEEN / VISIBLE), wrong SEEN by kind, the exact one-sided 95 % upper bound, every wrong frame.
+2. THE BAR. Deciding pool = every unseen frame measured in the adopted configuration since its last change:
+   FRESH_10 (already measured: 56 answers, 1 wrong), the six clips of part A and the twelve windows of part B.
+   Bound <= 2 % = bar met; otherwise not met. Nothing is dropped from the pool after seeing results.
+3. Also reported, not deciding: the twelve windows alone (random, so the only number that speaks for a whole
+   half), and the six clips alone (chosen hard moments).
+4. Whole half, unlabelled, per file and overall: share of frames SEEN, gaps per minute, gap lengths (median, p90,
+   longest), gaps by kind, `spare_ball` / `off_pitch_static` stretches, processing speed. These say how often the
+   path answers and for how long it goes quiet; they say NOTHING about whether answers are right.
+5. Limits, stated now: frames inside one clip or window are not independent, so the bound is narrower than the
+   real uncertainty; one match, one venue, one broadcast; Game 2 was used in design (FRESH_03 / 04 / 05 / 06), the
+   same match but other minutes. If any result here leads to a rule or setting change, these clips and windows
+   become design material and stop counting as unseen.
