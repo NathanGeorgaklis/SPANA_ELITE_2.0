@@ -278,6 +278,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      20261204) drawn before the run and labelled by Nathan; nothing of the run is scored or shown until the labels
      are frozen. Deciding pool for the ball bar: FRESH_10 + the six clips + the twelve windows. Tool:
      `tools.label_pack --window START:STOP` (packs of windows inside a longer video, frame indices unchanged).
+     DONE SO FAR (Mac, main b97f5fc): the six clips cut (390 frames each) and their label packs built
+     (`~/spana-ball-run/unseen_g2/packs/<clip>/index.html`); the half cut into four files G2H2_S0 ... S3
+     (stream 4029.62 s to the end); the twelve windows drawn and recorded (`windows.json`); the half run STARTED
+     2026-12-05 08:43 Mac time, detached and kept awake (`runs/unseen_g2/run_half.sh`, log `run_half.log`, restart
+     skips finished steps), about half a day. NOT DONE: no clip labelled or run; the window packs wait for this
+     branch on the Mac (commit 05a55f3 fetched and shown to Nathan, not merged); nothing scored.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
