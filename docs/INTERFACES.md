@@ -494,7 +494,8 @@ Follow the user's chosen player through a clip, and say so when unsure.
 - `spana.ball_labels` 1.0.0, DEV only, one answer per labelled frame for the match ball: VISIBLE (`box` [x1,y1,x2,y2]),
   HIDDEN (in the picture, not seen; optional best-guess `point` [x,y], never scored as a position), OUT (not in the
   picture), UNSURE (not scored); `other_balls` boxes non-match balls on any frame.
-- Pack: `tools.label_pack --kind ball` (raw frames only, before inference). Frozen at
+- Pack: `tools.label_pack --kind ball` (raw frames only, before inference); `--window START:STOP` (repeatable, video
+  frame indices) packs only windows of a longer video, frame indices unchanged, `windows` in the manifest (2026-12-04). Frozen at
   `data/ball_labels/<clip>/v<N>/{ball_labels_frozen.json, FROZEN.json}`; `load_frozen` refuses a record whose sha256
   changed after freezing; versions are never overwritten.
 
