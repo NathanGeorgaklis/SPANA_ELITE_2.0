@@ -53,8 +53,245 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      the disagreements). All 55 misses on the clip are detector misses. "0 wrong" is not met on unseen footage; a
      replacement bar (error budget on unseen clips; strict bar at event level) is NOT set yet (Nathan). MERGED to
      main 2026-11-23 as an improvement, not as meeting its bar (DECISIONS).
+   - BALL BAR from 2026-11-23 (Nathan): 95 % upper bound on wrong SEEN <= 2 %, on unseen clips only, pooled. The path
+     is on the edge of it (FRESH_03: 2.9 % on labels v1, 1.5 % on v2); more unseen clips needed.
+   - BALL TILING built 2026-11-23 on `detection/ball-tiling-v1` (config 2.22.0, OFF by default): ball-only tiled
+     detector pass, two frame-height tiles on 16:9, ~3x detection time. MEASURED 2026-11-23: FAILS the adoption
+     rule, stays OFF. Pooled coverage 0.687 -> 0.706 (needed 0.737); FRESH_05 / 07 / 03 gain 0.02-0.06 with no new
+     wrong answer, but FRESH_02 gets 42 wrong SEEN of 62 (coverage 0.279 -> 0.155) and FRESH_08 17 of 83. It also
+     shows the ball path does not stop a steadily detected false object: its 0 wrong on the design clips depended on
+     the untiled detector's false positives being sparse (`records/ball_tiling_v1_2026-11-23`). Not merged. Next
+     lever: detector data (small balls, hard negatives), not resolution.
+   - TILING FALSE-POSITIVE DIAGNOSIS (CODE TASK 2026-11-23, branch `ball/tiling-fp-diagnostic`, analysis only):
+     `tools/diagnostics/ball_tiling_fp.py` + `config/ball_fp_diag.yaml` built and tested (what the tiled detector
+     mistook for the ball on FRESH_02 / FRESH_08: source pass, tile overlap, new vs untiled, persistence, contact
+     sheets, generic categories). RUN 2026-11-24 (`docs/BALL_TILING_FP_FINDINGS.md`): NOT a tiling / merge bug (146
+     accepted false detections, all from one tile pass, none merged, none in the overlap, none at a seam, all
+     reproduced); all 146 are NEW with tiling; 5 false objects on FRESH_02 and 1 on FRESH_08 lasting 0.6-2.8 s at
+     density 0.63-0.97, not separable from the real ball by duration, density, size or score. The path's "brief
+     false alarm" assumption fails for them. Categories (Nathan, from the contact sheets): equipment/cone, ONE physical
+     object in 5 stretches / 129 frames across nearly all of FRESH_02 (a persistent false object), and
+     crowd/background, 1 object / 17 frames (FRESH_08). Hard negatives to mine from TRAIN
+     footage only: cones first, then crowd/background. No pipeline change; tiling stays off; not merged.
+   - DETECTOR RETRAINING PLAN written 2026-11-24 (`docs/DETECTOR_BALL_RETRAINING_PLAN.md`, branch
+     `detection/ball-retraining-plan`): a PROPOSAL, nothing built or decided. TRAIN footage only: more small-ball
+     examples (mined from the path's holes / gaps), hard negatives (the tiled detector's own false ball detections on
+     TRAIN footage; look-alikes left unboxed), and training at the scales used at inference; same recipe, runs v2a /
+     v2b; checks on valid, DEV bench, the 5 DEV ball clips (untiled and tiled), the diagnosed objects, and an unseen
+     clip against the 2 % ball bar. APPROVED 2026-11-24 with one change: ONLY THE MATCH BALL is boxed (spare balls
+     get no box; `has-spare-ball` tag; version 2 audited for boxed spare balls first). Adoption rule recorded in
+     DECISIONS before any work. Budget ~520 frames; a further TRAIN match is available if needed.
+   - RETRAINING TASK 1 DONE 2026-11-24 (`records/detector_retrain_task1_2026-11-24`): `tools/detector_mine.py`
+     (TRAIN-only miner: missed balls and tiled-only objects from video windows; spare-ball audit; scale report).
+     Scale check: training is 1280 x 720 at 1.0x, ball 9 / 13 / 23 px; FRESH_02's ball reaches the detector at ~8 px
+     (below the trained range), FRESH_08's at ~11.5 px (inside it: size does not explain FRESH_08). Spare-ball audit:
+     31 ball boxes in 30 frames of version 2 reviewed by Nathan 2026-11-25: 30 match ball, 1 spare ball (TRAIN_M001
+     f0020508, valid, second box; to be removed in task 3; the match ball in that frame is already boxed). NEXT: task 2 on Nathan's Mac (audit sheets, mining run on the
+     three TRAIN videos, yield report). Nothing labelled or trained.
+   - RETRAINING TASK 2 MINED AND REVIEWED 2026-11-28 (`records/detector_retrain_task2_2026-11-25`): the three TRAIN
+     videos are 10-minute clips (3000-3600 s); the full broadcasts are no longer on Nathan's Mac. Mined every 30 s
+     (`config/detector_mine.yaml`): 232 objects, 493 pictures, all reviewed by Nathan per picture. Match ball 348,
+     nothing there 49, crowd/background 43, shin/sock 19, equipment/cone 14, boot/foot 11, spare ball 6, head 2,
+     unclear 1. Only crowd/background reaches `min_per_category` 40; equipment/cone (the FRESH_02 failure) is THIN.
+     CORRECTION 2026-11-29 (Nathan): every "equipment" answer, in these reviews and in the FRESH_02 diagnostic, was a
+     player's JERSEY marked as the ball. New look-alike category `body/kit`; clip totals are equipment/cone 0,
+     body/kit 14; the FRESH_02 failure type is body/kit (`docs/BALL_TILING_FP_FINDINGS.md` carries the correction).
+     Full broadcasts mined 2026-11-29 (1288 objects); `tiled_only` (193 objects, 1149 pictures) reviewed by Nathan and
+     checked against the mined pictures. YIELD BY SPLIT (clips + full tiled_only): train (M002 + M003) match ball 445,
+     look-alikes 120 (crowd/background 50, body/kit 20, head 13, shin/sock 13, boot/foot 12, glove/hand 6,
+     equipment/cone 6), spare ball 125; valid (M001) match ball 167, look-alikes 262, spare ball 83. Positives and
+     valid meet the plan; TRAIN hard negatives do not (about 200 wanted, 40 per category; only crowd/background has
+     40). DECIDED 2026-11-29 (Nathan): the Macarthur Rams v Western Rangers match becomes TRAIN_M004_MACARTHUR_RAMS
+     (train); mined and its `tiled_only` reviewed the same day. FINAL TASK-2 YIELD (reviewed pictures): train match
+     ball 535, look-alikes 300 (crowd/background 176, boot/foot 30, body/kit 20, shin/sock 19, glove/hand 18,
+     equipment/cone 18, head 13, pitch marking 6), spare ball 527; valid match ball 167, look-alikes 262, spare ball
+     83. Totals meet the plan; per category only crowd/background reaches 40 in train; body/kit stays at 20. The
+     commonest non-match-ball object the tiled detector finds is a SPARE BALL.
+   - RETRAINING TASK 3 STARTED 2026-11-29. Selection rules recorded in DECISIONS before selecting;
+     `tools/detector_select.py` + `config/detector_select.yaml` (9 tests) turn the reviewed mining runs into
+     `selection.json` (one entry per frame to export; caps per object and per split / bucket). Selection run on
+     Nathan's Mac: at most 538 frames (train 410, valid 128; `records/detector_retrain_task3_2026-11-29`).
+     `tools/detector_frames.py` (10 tests): `export` writes the selected frames as JPEGs from the source videos
+     (sha256-checked) with proposed boxes from detector v1 (persons; at most one ball, never on a spare-ball or
+     look-alike mark; the match-ball mark itself when the detector has nothing there); `upload` sends them to the
+     project unreviewed, not added to the dataset, tagged `dataset:v3-new` + `mined:<bucket>`, resumable. Not yet
+     run.
+   - RETRAINING TASK 3, LABELS SETTLED 2026-12-02 (`records/detector_retrain_task3_2026-11-29/RECORD.md`): 527 frames
+     exported, 518 new in the project (9 were version-2 frames), all in the Dataset in their match's split, all
+     `reviewed` (sign-off on Nathan's statement, DECISIONS 2026-11-30). Nathan had run Roboflow AUTO LABEL on the
+     batches, which replaced the mark-based ball boxes with detector v1's predictions (81 of 249 match-ball frames
+     did not box the marked ball; boxes on marked look-alikes). Found by `detector_frames check`; ball labels
+     rebuilt from the mining-review marks (`repair`), then 121 crops on 101 frames judged by Nathan on contact sheets
+     (`fix-sheet` / `fix-apply`, two rounds). Final: preflight PASSED (`labels_20261201T181005Z.json`, on Nathan's
+     Mac until pushed), `check` OK, no mined object boxed on some frames and not on others. Person boxes on the new
+     frames are Auto Label's, looked over but not checked box by box. The version-2 spare-ball box (f0020508) is
+     removed.
+   - RETRAINING TASK 3 DONE 2026-12-02: DATASET VERSION 3 (`records/roboflow_version/version_3.json`,
+     `nathans-workspace-9brdc/spana-elite/3`): 1345 images, train 938 (TRAIN_M002 / M003 / M004), valid 405
+     (TRAIN_M001), test 2; same settings as version 2 (Fit 1280, no augmentation). After the first label check, three
+     more contact-sheet rounds (172 crops in all) settled frames next to rejected marks and near-duplicate pairs with
+     a ball box on one frame only; 15 mining-review "match ball" answers were overturned (mostly one spare ball
+     rolling along the touchline in the TRAIN_M002 clip). 48 near-duplicates redundant for the ball set aside, 50
+     moved-ball pairs kept (DECISIONS 2026-12-02). Final: preflight PASSED, `detector_frames check` OK, no frame with
+     two ball boxes, no mined object boxed on some frames and not on others. `detector.dataset_version` still 2.
+     NEXT: task 4, train v2a on version 3 with detector v1's recipe (rfdetr-medium, COCO, input 1280, 100 epochs,
+     horizontal flip 0.5): Roboflow's default recipe for version 3 is exactly that.
+   - RETRAINING TASK 4 STARTED 2026-12-02 (`records/detector_retrain_task4_2026-12-02`): Nathan's go-ahead; training
+     `065c8d9b3382f94f9bfa` (v2a) running on version 3 with that recipe. `detector.model_id` unchanged (v1). NEXT:
+     when it finishes, task 5: score v1 AND v2a on version 3's valid split (checks A to H), nothing tuned.
+   - RETRAINING TASK 4 DONE, TASK 5 CHECKS A TO D DONE 2026-12-03 (`records/detector_retrain_task5_2026-12-02`): v2a =
+     `nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1` (102 min). Both detectors on version 3's 405 valid
+     frames, confidence 0.50: ball recall 0.737 (v1) / 0.714 (v2a); 8-12 px 55 / 50 of 93; 12-16 px 101 / 99 of 120;
+     background called ball 33 / 25; goalkeeper recall 0.640 / 0.820; player and referee recall level; referee
+     precision 0.981 / 0.892. CHECK A FAILS: V2A IS NOT ADOPTED, `detector.model_id` stays v1. Breakdown: on the
+     mined valid frames both find 25 of 79 balls; the loss is 7 balls on version-2 frames that now score just under
+     0.50; at `ball.score_min` 0.30 the two are level (234 / 235 of 304). For the ball, v2a at full-frame scale is
+     about the same detector as v1: the small-ball misses look like a limit of scale, not of data.
+     OPEN, NATHAN TO DECIDE (nothing started): (1) checks G / H, v2a with TILING on FRESH_02 / 08 on the local
+     backend (needs v2a's weights as a local model record): what the hard negatives were for; (2) v2b with scale
+     copies (not built); (3) the parked tracker-side rules. Dataset version 3 stands whatever is chosen.
+     DECIDED 2026-12-03 (Nathan): (1), checks G / H, as EVIDENCE ONLY (v2a stays not adopted; DECISIONS). Protocol
+     recorded before any run (`records/detector_retrain_task5_2026-12-02/RECORD.md`): checks F / G / H for v2a on the
+     five labelled DEV clips, untiled and tiled, existing player tracks, v1's saved runs as the comparison. BUILT:
+     `tools/local_model_record.py` (`write`: a pinned local model record for a retrained detector; `agree`: local
+     against the cached hosted predictions of the same model; 10 tests, 9 of 9 mutations caught). NOTHING MEASURED:
+     footage and v2a's weights are on Nathan's Mac only. NEXT (Mac): step 0 of the record (download v2a's weights,
+     export, `write`, `agree`; paste the agreement), then the runs, FRESH_02 / 08 first, and paste the scorer and
+     diagnostic output. (2) v2b and (3) the parked tracker-side rules wait for that result.
+     STEP 0 DONE 2026-12-03 (cloud session attached to the Mac): `models/rfdetr_v2a.json` (pinned); local v2a gives
+     4082 of 4084 hosted boxes on the 405 valid frames (median IoU 0.956), as good as v1's local check. F / G / H
+     runs on the Mac (`~/spana-ball-run/v2a/`).
+     CHECKS F / G / H MEASURED 2026-12-03, ALL THREE FAIL (record as above; labels as frozen): F untiled pooled coverage
+     0.687 -> 0.723 (needs 0.737), wrong SEEN 1 -> 13 (FRESH_08 10, FRESH_03 3); G tiled pooled coverage 0.706 ->
+     0.764 (holds), wrong SEEN 60 -> 20 (FRESH_02 42 -> 0, FRESH_08 17 -> 18, FRESH_03 1 -> 2: fails); H: FRESH_02 no
+     accepted false object (was 5), FRESH_08 one, a NEW background object v1 did not accept (v1's own is gone).
+     Tiling stays OFF, v2a stays not adopted. The hard negatives worked at tile scale on the failure they matched
+     (body/kit, FRESH_02). OPEN: (a) CLOSED 2026-12-03: FRESH_08 labels v2 are right (Nathan, after going through the frames; no v3);
+     v2a's 10 untiled wrong SEEN on frames 277-296 are real errors (a ball reported at a player's foot while the
+     ball is out of the picture; v1 untiled: 0); check F stands;
+     (b) categories of the two FRESH_08 false objects (tiled:
+     background spot; untiled: at a player's foot); (c) FRESH_03's wrong frames 288 / 348 not looked at; (d) NATHAN TO
+     DECIDE the next step: v2b, more background hard negatives, or the parked tracker-side rules.
+     (d) DECIDED 2026-12-03 (Nathan): the grass check, as the rule "off the grass AND still" (next bullet).
+     Branch `detection/ball-retraining-plan` holds all of tasks 1 to 5 (merged to main 2026-12-04). The one spare-ball box of version 2 (TRAIN_M001 f0020508) is still to be removed.
+   - BALL PATH RULE "OFF THE GRASS AND STILL" v1: BUILT 2026-12-03, NOT MEASURED, OFF BY DEFAULT (branch
+     `ball/off-pitch-static-v1`, on top of `detection/ball-retraining-plan`; DECISIONS 2026-12-03; design, settings
+     and pass bar written first in `records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md`). A stretch is not the
+     ball when every sighting was measured and none is on the grass mask AND it moves less than
+     `ball_path.static_max_extent_d` 1.0 ball diameters after camera motion is removed. Why not the plain grass
+     check: on FRESH_08 the real ball in the air is off the mask (92 of 162 labelled visible frames on it), so "off
+     the grass" alone deletes real ball; exploration on the Mac (design clips, not a test) is in the design record.
+     Built: grass measured in the ball pass (`spana.ball` 1.4.0, `on_grass` per sighting, `spana/ball/grass.py`,
+     config section `ball_grass` = the `prelabel.grass` values copied as priors); rule in the path (`spana.ball_path`
+     1.1.0: stretch keys `on_grass`, `extent_d`, `off_pitch_static`); config 2.23.0. Evidence for the offline path
+     only, the tracker is unchanged. Unmeasured grass blocks the rule; it only removes answers.
+     `tools/diagnostics/ball_tiling_fp.py` counts such a stretch as rejected. Tests: 22 new (rule 14, grass 7, ball
+     document 1 extended), 15 of 15 mutations caught; full suite 892 passed, 2 known failures (`supervision` not
+     installed). `records/ball_tiling_v1_2026-11-23/tiling_on.config.yaml` was brought to schema 2.23.0 (still
+     default + ONE change; it could no longer load).
+     DOES NOT COVER: false objects ON the grass (v2a's object at a player's foot on FRESH_08, FRESH_02's jersey)
+     and false objects that move. Saved `spana.ball` 1.3.0 / `spana.ball_path` 1.0.0 files must be re-made
+     (`ball`, then `ball-path`; the ball detections are reused).
+     PASS BAR 1-3 MEASURED 2026-12-03 ON THE MAC, MET (design clips: a regression result, not independent
+     evidence; `records/ball_off_pitch_static_v1_2026-12-03/RECORD.md`; protocol written before the runs): five
+     labelled clips x four runs (v1 / v2a, untiled / tiled). Both FRESH_08 background objects removed (v1 tiled 17
+     wrong SEEN -> 0, v2a tiled 18 -> 0; extent 0.16 and 0.06 diameters, no sighting on the grass); correct SEEN
+     lost: 0 in all 20 run x clip pairs; rule off = the saved paths in all 20; nothing else was removed. The real
+     ball in the air on FRESH_08 (0 sightings on the grass, extent 25-26 diameters) is kept. v1 untiled had to be
+     re-detected (saved detections pre-date config 2.22.0 and are refused by `ball`); it reproduced the saved paths
+     exactly. Still wrong with the rule on, as designed: FRESH_02 v1 tiled 42 (six still objects ON the grass,
+     extent 0.25-0.81), FRESH_08 v2a untiled 10 (at a player's foot), FRESH_03 1-3.
+     UNSEEN CLIP FRESH_09 MEASURED 2026-12-03 (labels v1 by Nathan, every frame, 391 frames, frozen on the Mac before
+     any inference; protocol written first; record as above): BAR MET, TRIVIALLY: no correct SEEN lost in any of the
+     four runs because the rule removes NOTHING on this clip. It does no harm here; its only evidence of helping is
+     FRESH_08 tiled (design clip). In the default configuration (v1 untiled) it changes no answer on any of the six
+     labelled clips. DECIDED 2026-12-03 (Nathan): IT STAYS OFF (DECISIONS); next is the spare-ball rule.
+     WHAT FRESH_09 SHOWS INSTEAD, THE LARGEST KNOWN BALL ERROR: a SPARE BALL lying still ON THE GRASS beside the goal
+     is taken as the ball while the match ball is out of the picture. Wrong SEEN on FRESH_09: v1 untiled 107 of 205
+     answers (coverage 0.370), v1 tiled 185, v2a untiled 18 of 157 (coverage 0.525), v2a tiled 122. The adopted
+     configuration is far outside the ball bar (<= 2 %) on this clip. This is parked follow-up (1), the movement rule
+     for objects on the grass; the spare-ball stretches' extent is 0.4-10.5 diameters, so stillness as measured
+     here would not catch them all (cause of the large values not examined). FRESH_09 is no longer unseen;
+     FRESH_10 is the one unused clip left. FRESH_09 labels v1 are in git (pushed from the Mac, 7da6ce5, then picked
+     onto this branch; sha256 checked).
+     (Earlier note, done:) NEXT, NATHAN: label an unseen clip (FRESH_09 or FRESH_10) with
+     the ball labeller; then the rule is run on it (no correct SEEN lost) and switched on by a decision of its
+     own. v2a and tiling decisions are unchanged. Mac checkout: 061bfab (`detection/ball-retraining-plan`
+     fast-forwarded there, Nathan's approval); outputs `~/spana-ball-run/ops/`.
+   - BALL PATH RULE "SPARE BALL" v1: BUILT 2026-12-03, MEASURED, ON BY DEFAULT SINCE 2026-12-04 (Nathan: "yes,
+     switch it on"; DECISIONS 2026-12-04; needs `ball --tracks`, without player tracks it removes nothing) (branch `ball/spare-ball-v1`, on
+     top of `ball/off-pitch-static-v1`; DECISIONS 2026-12-03; exploration, design, settings and pass bar written
+     first in `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`). This is parked follow-up (1). A confident stretch
+     is a spare ball, not the ball, when ALL hold: STILL (moves less than `ball_path.still_max_move_d` 1.5 ball
+     diameters within `still_window_s` 0.25 s, camera motion removed), NEVER SEEN MOVING (not linked, directly or
+     through still stretches, to a stretch that moved: `link_max_wait_s` 0.5, `link_max_d` 3.0) and NO PLAYER NEAR
+     (no observed player box within `spare_min_player_gap_d` 10 diameters on any sighting). Nathan chose this form
+     ("Add player guard") over his rule as stated: explored on the six labelled clips, stillness alone deletes real
+     ball at a player's feet (49 correct SEEN, v1 untiled), and the link test alone keeps all real ball only at a
+     setting 0.4 diameters from linking the spare ball to the match ball. The whole-stretch extent of rule 2b is
+     not used: under FRESH_09's pan the camera estimate drifts (spare ball extent 6.4-10.5 diameters).
+     Built: nearest observed player box measured in the ball pass, only with `--tracks` (`spana.ball` 1.5.0,
+     `player_gap` per sighting, `spana/ball/players.py`); rule in the path (`spana.ball_path` 1.2.0: stretch keys
+     `move_d`, `player_gap_d`, `moved`, `spare_ball`); config 2.24.0. Evidence for the offline path only, the
+     tracker is unchanged. A ball pass without player tracks blocks the rule; it only removes answers.
+     `tools/diagnostics/ball_tiling_fp.py` counts such a stretch as rejected. Tests: 25 new (rule 20, player
+     distance 4, ball document / command 2 extended), 22 of 22 mutations caught (one only after a test was
+     tightened); full suite 916 passed, 2 known failures (`supervision` not installed). The three older measurement
+     configs under `records/` were brought to schema 2.24.0 (still default + their stated changes).
+     The settings are priors stated AFTER the exploration: the six labelled clips are DESIGN clips. Simulated there
+     (saved runs, not this code): every FRESH_09 spare-ball stretch removed in all four runs (v1 untiled 109 of 110
+     wrong labelled sightings), no correct one lost.
+     DOES NOT COVER: a false still object next to a player (FRESH_02's jersey object under tiling, FRESH_08's foot
+     object), a spare ball someone carries or rolls. KNOWN COST: a match ball lying still with no player within
+     the guard distance for a whole stretch and never linked to movement is removed until it is played.
+     Saved `spana.ball` 1.4.0 / `spana.ball_path` 1.1.0 files must be re-made (`ball --tracks`, then `ball-path`).
+     PASS BAR a-c MEASURED 2026-12-03 ON THE MAC (checkout fast-forwarded to 730b344 on Nathan's approval; protocol
+     written first; `records/ball_spare_ball_v1_2026-12-03/RECORD.md`; six DESIGN clips x four runs: a regression
+     result, not a test). b MET: 0 correct SEEN lost in all 24 run x clip pairs. c MET: rule off = the saved paths
+     in all 24. a MET in three runs: FRESH_09 wrong SEEN v1 untiled 107 -> 0, v1 tiled 185 -> 0, v2a untiled
+     18 -> 0. v2a tiled 122 -> 45: the still spare-ball stretch is removed, but 45 wrong SEEN remain on a stretch
+     where ONE hypothesis is the match ball and then sits on the spare ball (it moved, so the rule keeps it; a
+     tracker hand-over, not a stretch-rule matter; v2a and tiling are not adopted). Adopted configuration (v1
+     untiled), six clips: wrong SEEN 108 of 837 answers -> 1 of 731. Also removed: FRESH_02's still object under v1
+     tiling where no player is near (wrong 42 -> 31, 24 correct SEEN gained from CONFLICT). Every removed stretch is
+     FALSE by the labels. Outputs `~/spana-ball-run/spare/`.
+     UNSEEN CLIP FRESH_10 MEASURED 2026-12-04 (labels v1 by Nathan, every frame, 391 frames: VISIBLE 376, HIDDEN 15;
+     frozen before any inference, in git; protocol written first; record as above): BAR MET, no correct SEEN lost
+     in any of the four runs; the rule removed nothing (the clip is a dead ball at a player's feet, no spare ball).
+     Not a trivial pass: in v1 untiled / tiled every stretch on the real ball is still and never linked to movement
+     and is kept ONLY by the player guard; the rule without the guard would have removed all 55 / 119 correct SEEN.
+     Evidence of benefit is still FRESH_09 (and FRESH_02 tiled), design clips. Adopted configuration on FRESH_10:
+     56 answers on 391 frames (coverage 0.146), 1 wrong (bound 8.2 %: the clip cannot show the 2 % ball bar).
+     The whole recorded pass bar is met. SWITCHED ON 2026-12-04 (`ball_path.spare_ball: true` in
+     config/default.yaml). No unused labelled clip is left: any further test needs new clips. The Mac checkout
+     (730b344) still has the old default. MERGED TO MAIN 2026-12-04 together with `ball/off-pitch-static-v1` and
+     `detection/ball-retraining-plan` (DECISIONS; main had not moved; full suite 916 passed, 2 known failures).
+     OPEN: low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
+     inside one hypothesis (seen in v2a tiled only).
+   - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
+     afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
+     detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
+     (1) BALL TRACKER / PATH, MOVEMENT RULE: a ball first seen standing still and never seen moving (camera-compensated)
+     is a spare ball and ignored; a ball seen moving that comes to rest is still the match ball; of two balls the one
+     that has moved wins. (2) GRASS CHECK as a second signal in the ball layer: reuse the dataset tools' grass mask
+     (`spana/dataset/review_flags.py` ball_offpitch, `prelabel.grass` settings); a ball not on grass is never the match
+     ball. Does not separate balls on grass just outside the touchline. (3) PITCH-LINES LAYER (INTERFACES: pitch
+     context NOT DEFINED): find the lines, fit the pitch per frame, "inside the lines" rule; needs pitch-line labels on
+     DEV frames; a project of its own, also the basis for positions / heat maps. For (1) and (2): rule, settings and
+     pass bar recorded BEFORE building, judged only on unseen clips. Nothing built.
+     2026-12-03: the grass part of (2) and the stillness part of (1) are built together for OFF-grass objects only
+     (bullet above; the plain form of (2), "not on grass = never the match ball", was found to delete real ball in
+     the air and is NOT built). Still parked: a movement rule for objects ON the grass (spare ball), and (3).
+     2026-12-03, later: the movement rule (1) is built with a player guard (`ball/spare-ball-v1`, bullet above),
+     not measured. Still parked: (3).
+     AT THE PLAN'S STOP POINT: Nathan decides about more TRAIN footage. The answers were checked
+     against the mined pictures (`detector_mine review-apply`; M001 uses `review_M001_v2.txt`). Nathan
+     re-downloaded the three full TRAIN broadcasts (next: mine them) and offered two more matches, both with
+     permission for TRAIN or DEV (`records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md`): Game 2 again, which
+     stays DEV, and a NEW match, Macarthur Rams v Western Rangers (held unassigned until 2026-11-29, see below). Nothing labelled or trained.
      Next lever for coverage: tiling for the football detector. Touches v1 (unmerged) reads `spana.ball` OBSERVED: it must be switched to the path's SEEN frames, and
-     its `possession` section becomes config 2.22.0 on merge.
+     its `possession` section becomes config 2.22.0 on merge (2026-12-03: 2.22.0, 2.23.0 and 2.24.0 are taken; the next
+     free number at merge time).
    - CORRECTION 2026-11-23: FRESH_08 re-scored on Nathan's every-frame labels (ball labels v2, 391 frames; on his
      Mac, not yet pushed): 2 wrong OBSERVED of 59 (frames 361-362, ball out of the picture), not 0; coverage 0.352;
      77 of 162 visible frames have no answer. The every-3rd-frame labels missed the 2 errors, so FRESH_05 / 07's

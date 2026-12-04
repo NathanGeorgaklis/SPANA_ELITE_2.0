@@ -1,0 +1,286 @@
+# MEASUREMENT CONFIG (v2a_on_v3): config/roboflow.yaml of 2026-12-02 with detector.dataset_version 3 and
+# detector.model_id nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1. Nothing else differs. Not a default.
+# SPANA detection dataset + Roboflow connection (loader: spana/dataset/config.py; fails closed like default.yaml).
+# CALIBRATION STATUS: sampling and baseline values are initial engineering priors, NOT tuned. Any change must be
+# derived on DEV data only (never EVAL) and recorded with evidence.
+# Secrets: the API key is NEVER in this file. It is read from the environment variable named in roboflow.api_key_env
+# (or the gitignored .env; template .env.example).
+schema_version: "1.8.0"
+
+roboflow:
+  workspace: nathans-workspace-9brdc
+  project: spana-elite
+  api_key_env: ROBOFLOW_API_KEY
+  api_url: https://api.roboflow.com   # REST API for project checks and uploads
+  project_type: object-detection   # uploads refuse a project of any other type
+  train_split_name: train    # Roboflow split receiving SPANA TRAIN matches
+  dev_split_name: valid      # Roboflow split receiving SPANA DEV matches. EVAL has no Roboflow split: never uploaded
+  upload_retries: 2
+  upload_timeout_s: 120.0
+  rate_limit_retries: 6           # HTTP 429 seen 2026-11-13 with two parallel pre-label runs
+  rate_limit_wait_s: 10.0         # used when the server sends no Retry-After (x attempt number)
+  rate_limit_max_wait_s: 3600.0   # cap on one wait. Tag writes returned Retry-After 1956 s on 2026-11-13; the old
+                                  # fixed 300 s cap re-sent inside the window and was refused every time
+
+# Detection classes. Team, identity and shirt number belong to other modules.
+classes: [player, goalkeeper, referee, ball]
+
+# Split the inference / baseline tools operate on. Only "dev" is accepted by the loader.
+split: dev
+
+sampling:
+  interval_s: 2.0              # one regular frame every 2 s
+  max_frames_per_video: 300    # cap per video; excess thinned evenly (deterministic, no randomness)
+  analysis_step_s: 0.2         # motion / cut signals computed at 5 Hz
+  analysis_width_px: 320       # compute-only downscale for the signals
+  motion_threshold: 0.06       # mean |grey change| (0..1) between analysis frames counted as heavy motion
+  cut_hist_distance: 0.55      # same prior as camera.cut_hist_distance in default.yaml
+  event_min_gap_s: 1.0         # extra motion / cut frames at least 1 s apart
+  jpeg_quality: 95
+
+# Pretrained detector for a BASELINE MEASUREMENT ON DEV ONLY (test use; not shipped, not trained on).
+# Roboflow Universe: roboflow-jvuqo/football-players-detection-3zvbc, version 11 (YOLOv8x, 1280 px input),
+# dataset licence CC BY 4.0, classes ball/goalkeeper/player/referee. See records/roboflow_2026-11-12/RECORD.md.
+baseline:
+  model_id: football-players-detection-3zvbc/11
+  api_url: https://serverless.roboflow.com   # hosted = third-party processing; a local inference server keeps frames here
+  confidence: 0.25             # untuned prior; not to be tuned until the baseline has been reviewed
+  iou: 0.50                    # untuned prior (NMS IoU)
+  timeout_s: 60.0
+  class_map: ["player:player", "goalkeeper:goalkeeper", "referee:referee", "ball:ball"]
+  render_samples: 6
+  histogram_bins: 10
+
+# Inference servers on these hosts keep frames on this machine (no third-party processing).
+local_api_hosts: [localhost, 127.0.0.1]
+
+# Allow-list of licensed matches. A match belongs to exactly ONE split; DEV and EVAL come from different matches.
+# Upload / hosted inference also needs third_party_processing_confirmed: true (Nathan confirms per licence).
+licensed_matches:
+  # Third-party processing (Roboflow upload + hosted inference) confirmed by Nathan on 2026-11-12.
+  - match_id: TRAIN_M001_MORETON_CITY
+    split: train
+    permission: "written permission dated 2026-11-03 (records/reid_train/TRAIN_M001_STATUS.md)"
+    third_party_processing_confirmed: true
+  - match_id: TRAIN_M002_EASTERN_SUBURBS
+    split: train
+    permission: "written permission dated 2026-11-04 (records/reid_train/TRAIN_M002_STATUS.md)"
+    third_party_processing_confirmed: true
+  - match_id: TRAIN_M003_SYDNEY_OLYMPIC
+    split: train
+    permission: "written permission dated 2026-11-04 (records/reid_train/TRAIN_M003_STATUS.md)"
+    third_party_processing_confirmed: true
+  # DEV matches, added at Nathan's instruction on 2026-11-14; third-party processing confirmed by Nathan the same day.
+  - match_id: DEV_G1_SYDNEY_UNITED_APIA
+    split: dev
+    permission: "written permission dated 2026-10-31 (records/dev_permissions/DEV_PERMISSIONS_2026-11-14.md)"
+    third_party_processing_confirmed: true
+  - match_id: DEV_G2_NWS_SPIRIT_SD_RAIDERS
+    split: dev
+    permission: "written permission dated 2026-10-31 (records/dev_permissions/DEV_PERMISSIONS_2026-11-14.md)"
+    third_party_processing_confirmed: true
+  # Assigned to TRAIN by Nathan on 2026-11-29 (was held unassigned as DEV_G4_... since 2026-11-28; nothing was run on
+  # it). One-way: it can no longer serve as an unseen DEV match. Never EVAL.
+  - match_id: TRAIN_M004_MACARTHUR_RAMS
+    split: train
+    permission: "written permission dated 2026-11-22 (records/dev_permissions/DEV_PERMISSIONS_2026-11-28.md)"
+    third_party_processing_confirmed: true
+
+# --- dataset preparation for detector v1 (tools/roboflow_audit.py, roboflow_split.py, roboflow_prelabel.py,
+#     roboflow_progress.py, roboflow_version.py). Every tool applies the licensed_matches allow-list to every frame.
+audit:
+  phash_hamming_max: 2         # 64-bit DCT pHash; <= 2 differing bits = near-duplicate. Was 4: too loose (Nathan, 2026-11-13)
+  page_size: 250
+  fetch_timeout_s: 60.0
+  search_attempts: 4           # Roboflow's search index lags writes (899 of 900 seen right after a move)
+  search_wait_s: 10.0
+
+splits:
+  assignable: [train, valid]   # a TRAIN-licensed match goes wholly to train or wholly to valid; never test
+  excluded_tag: "excluded:near-duplicate"
+  move_method: delete_reupload # no split-change API; plain re-upload does NOT move splits; delete + re-upload
+                               # probed OK on M001 f0000000 2026-11-13 (RECORD)
+  probe_max: 1                 # --probe moves at most this many frames, then verifies
+  verify_attempts: 6           # post-move checks retried (search lags writes)
+  verify_wait_s: 10.0
+  batch_timeout_s: 600.0       # batch create / delete act on hundreds of images in one call; making a 299-frame
+                               # batch ran past the 60 s audit.fetch_timeout_s on 2026-11-13 (nothing was changed)
+
+# Pre-labelling: pretrained general COCO detector, commercial-use licence. NOT a Universe dataset / model.
+# coco/36 is what Roboflow's own inference server resolves the alias "rfdetr-base" to
+# (inference 1.8.4, inference/models/aliases.py): RF-DETR base, COCO-pretrained, Apache-2.0.
+prelabel:
+  model_id: coco/36
+  model_licence: "RF-DETR base COCO-pretrained (Apache-2.0); hosted by Roboflow (alias rfdetr-base)"
+  api_url: https://serverless.roboflow.com
+  request_confidence: 0.30     # server-side floor; per-class thresholds below decide what is kept
+  iou: 0.50
+  timeout_s: 90.0
+  class_map: ["person:player", "sports ball:ball"]   # goalkeeper / referee come from human review only
+  class_thresholds: ["player:0.50", "ball:0.50"]     # player: untuned prior (unchanged since v1). ball 0.85 -> 0.50
+                               # (Nathan, 2026-11-13): true balls score 0.32-0.79 on the 20 v1 sample frames (RECORD)
+  tag: "prelabel:v2"
+  superseded_tags: ["prelabel:v1"]   # v1 frames are only touched by --migrate (annotation backed up first)
+  ball_class: ball
+  ball_max_size_frac: 0.04     # true balls 10-16 px at 720 p; the 44 px broadcast logo was the only false positive
+  sample_size: 20              # hard cap without --confirm-full-run; a full run also needs --approved-sample <log>
+                               # of a sample run made with this exact prelabel section (config sha256 must match)
+  min_interval_s: 1.0          # pause between frames; run one pre-label process at a time
+  add_to_dataset: false        # pre-labels stay in their batch until reviewed
+  blur:                        # variance of Laplacian on a grey copy resized to analysis_width_px
+    analysis_width_px: 640
+    laplacian_var_min: 200.0   # untuned prior from 900 TRAIN frames (RECORD 2026-11-13): catches only strong
+                               # blur; low-texture sharp frames score ~220-260, so a higher value excludes sharp frames
+    excluded_tag: "excluded:blur"
+  grass:                       # PRE-LABELS ONLY: drop boxes whose bottom-centre is outside the frame's grass mask
+    enabled: true
+    hsv_lower: [30, 40, 30]    # untuned prior (OpenCV HSV: H 0..179)
+    hsv_upper: [90, 255, 255]
+    close_frac: 0.03           # fraction of frame height: closes over pitch lines, players and shadows
+    min_component_frac: 0.02   # fraction of frame area: ignores small green patches (signs, shirts, hedges)
+    convex_hull: true          # without it, 4 of 10 drops on the v2 sample were occluded on-pitch players (RECORD)
+    dilate_frac: 0.01          # fraction of frame height: feet on the grass edge stay inside
+    frame_edge_margin_frac: 0.005   # fraction of frame height (3.6 px at 720 p). A box whose bottom edge is this close
+                               # to the frame's bottom border is cut by the frame: foot point not observed, so it is
+                               # kept and logged, never dropped on grass evidence (a real player was dropped, RECORD
+                               # 2026-11-14). Untuned prior: detector boxes are clipped to the frame, so a cut box
+                               # ends on the border itself
+    apply_to: [player, ball]
+  ball_tiling:                 # ball class only; player inference is never tiled
+    enabled: true              # --diagnose-ball 2026-11-13: tiles raise true-ball scores (M002 ball is 5-8 px)
+    tile_px: 640
+    overlap_frac: 0.25
+    merge_iou: 0.30
+  ball_diagnostic:             # --diagnose-ball: read-only, nothing written to Roboflow
+    request_confidence: 0.01
+    top_k: 3
+    tile_px_candidates: [640, 320]
+
+review:
+  reviewed_tag: reviewed
+
+# Review-priority tags on pre-labelled frames (tools/roboflow_review_flags.py). Tags only: annotations are never
+# changed. A flag means "look here first", not "this box is wrong". All values are untuned priors read off the
+# M002 / M003 v2 pre-labels (RECORD 2026-11-14); sizes are fractions of the frame height.
+review_flags:
+  ball_static:                 # ball fixed in the scene across consecutive sampled frames while the camera moves
+    tag: "review:ball-static"
+    max_gap_s: 2.5             # regular frames are 2 s apart (sampling.interval_s)
+    max_shift_frac: 0.007      # 5 px at 720 p. Scene-fixed balls: residual 0.3-3.2 px; balls in play: > 6 px
+    min_camera_shift_frac: 0.02   # 14 px at 720 p. Below it a still ball cannot be told from a still camera
+    max_features: 2000
+    min_inliers: 30            # consistent background matches needed for a camera estimate (seen: 380-920)
+    ransac_reproj_frac: 0.004  # 3 px at 720 p
+    box_pad_frac: 0.006        # annotated boxes (players, balls) are masked out of the background, padded by this
+  ball_offpitch:
+    tag: "review:ball-offpitch"
+  ball_tiny:
+    tag: "review:ball-tiny"
+    min_size_frac: 0.008       # 5.8 px at 720 p. M002 true balls are 5-8 px; the smallest false box was 4 x 5 px
+  player_edge:
+    tag: "review:player-edge"
+    band_frac: 0.02            # 14 px at 720 p inside the grass mask's outer boundary, or outside the mask
+  dense:
+    tag: "review:dense"
+    pair_iou_min: 0.30
+    min_pairs: 2
+  write_batch_size: 25         # the run log is saved after every batch of tag writes (resume point)
+  min_interval_s: 1.0          # pause between tag writes; the tag endpoint is rate limited (RECORD 2026-11-13)
+
+# Dataset version (tools/roboflow_version.py). No colour-changing augmentation: kit colour matters later.
+version:
+  auto_orient: true
+  resize_width: 1280
+  resize_height: 1280
+  resize_format: "Fit (black edges) in"   # keeps aspect ratio; small players / ball are not squashed
+  augmentations: []
+  platform_test_frames: 2      # Roboflow refuses to train a version with fewer than 2 test images
+                               # (insufficient_split_images, 2026-11-14). Exactly this many frames of the valid
+                               # match sit in "test" (Nathan, 2026-11-14). They are never scored: held-out testing
+                               # stays EVAL's job. 0 = nothing may be in test
+
+# Read-only checks before a version is generated (tools/roboflow_preflight.py). Nothing is written to Roboflow.
+preflight:
+  # The only matches each Roboflow split may hold (Nathan, 2026-11-14; a fourth added 2026-11-29). All are TRAIN-licensed matches; the
+  # "valid" split is a held-out TRAIN match used for model selection. It is not SPANA DEV and not EVAL.
+  split_matches:
+    - "train:TRAIN_M002_EASTERN_SUBURBS"
+    - "train:TRAIN_M003_SYDNEY_OLYMPIC"
+    - "train:TRAIN_M004_MACARTHUR_RAMS"   # added 2026-11-29 for dataset version 3 (hard negatives); not in version 2
+    - "valid:TRAIN_M001_MORETON_CITY"
+  ball_small_px: 16.0          # report the share of ball boxes with a short side below this (source pixels)
+  ball_size_buckets_px: [8.0, 12.0, 16.0, 24.0]   # short-side bucket edges for size reports (source pixels)
+  ball_quantile: 0.05          # the 5th-percentile ball short side, scaled to the version size ...
+  ball_min_version_px: 4.0     # ... must stay at least this wide ("several pixels"), else the version is refused
+
+# Detector training on Roboflow. One model per dataset version; changing anything here means a new training run.
+detector:
+  dataset_version: 3           # records/roboflow_version/version_2.json (version 1: no test frames, untrainable)
+  model_type: rfdetr-medium    # the named RF-DETR model Roboflow's training tool defaults to for detection (Apache-2.0)
+  checkpoint: COCO             # COCO-pretrained starting weights
+  epochs: 100                  # Roboflow's default for this model (early stopping on, patience 15)
+  input_resolution: 1280       # = version resize: frames are 1280 px wide, so the ball keeps its source size
+                               # (median 13 px, 5th percentile 9 px; preflight 2026-11-14)
+  online_augmentations: [flip_horizontal]   # Roboflow's default for this model; no colour-changing step
+  flip_probability: 0.5
+  model_id: nathans-workspace-9brdc/spana-elite-3-rfdetr-medium-t1   # detector v1: training 9b0b72177c37bc0cd3aa, 2026-11-14
+  api_url: https://serverless.roboflow.com   # hosted = third-party processing; a local inference server keeps frames here
+  confidence: 0.50             # untuned prior; not to be tuned until Nathan has reviewed the v1 results
+  iou: 0.50                    # untuned prior (overlap sent with each request)
+  timeout_s: 90.0
+  # Tracking input (spana/detection/person_view.py, `spana.cli detect --backend roboflow`): boxes of these classes go
+  # to the tracker as one "person" view; their own class is kept as a hint only. Decision (Nathan, 2026-11-16): the
+  # DEV benchmark shows kit-colour role confusion (91 of 708 players boxed as referee) while 94 % of players are found
+  # under some person class, so roles are left to a later layer. For tracking the request confidence is
+  # detection.score_low (default.yaml), not `confidence` above, and duplicates across classes are merged with
+  # detection.nms_iou: at 0.10, 155 cross-class pairs with IoU >= 0.6 in 48 of 66 DEV frames.
+  person_classes: [player, goalkeeper, referee]
+  # Ball tracking input (spana/detection/ball_view.py, `spana.cli detect --view ball`): boxes of these classes are ball
+  # candidates, requested down to ball.score_min (default.yaml). Which candidate is the ball is the tracker's decision.
+  ball_classes: [ball]
+
+# Scoring the detector against the frozen labels of the valid split (tools/detector_eval.py). The valid split is a
+# held-out TRAIN match: it is not SPANA DEV and not EVAL. Nothing here is tuned.
+detector_eval:
+  split: valid
+  request_confidence: 0.01     # low floor so mAP sees the whole precision / recall curve
+  match_iou: 0.50
+  size_recall_class: ball
+  size_recall_ious: [0.50, 0.25]   # 0.25 as well: one pixel of offset costs a 9 px box a lot of IoU
+  render_frames: 20
+  worst_classes: [ball, player]
+  worst_per_class: 5
+  min_interval_s: 0.0
+
+# DEV generalisation benchmark (tools/dev_bench.py). Evaluation only: nothing here trains or tunes a model.
+# Frames come from DEV matches on the allow-list only (split dev; EVAL and unlisted matches are refused), sampled with
+# the `sampling` rules, then prelabel.blur and audit.phash_hamming_max applied, then frames_per_match spread evenly over
+# the match. They live in their own project: no version is generated from it, and the training version gate refuses any
+# frame carrying bench_tag. Pre-labels are detector.model_id at detector.confidence / detector.iou, unfiltered.
+dev_bench:
+  project: spana-elite-dev-bench   # created 2026-11-14, private, own annotation group (no shared labels)
+  roboflow_split: valid
+  frames_per_match: 40             # Nathan, 2026-11-14
+  bench_tag: "bench:v1"
+  prelabel_tag: "prelabel:detector-v1"
+  add_to_dataset: false
+  min_interval_s: 1.0
+
+paths:
+  manifest_dir: records/roboflow_uploads   # upload manifests (committed; no footage, no secrets)
+  frames_dir: runs/roboflow_frames         # extracted frames + dry-run manifests (gitignored)
+  baseline_dir: runs/roboflow_baseline     # baseline outputs (gitignored)
+  audit_dir: records/roboflow_audit        # dataset audits (committed; no pixels)
+  split_dir: records/roboflow_splits       # split-assignment manifests (committed)
+  prelabel_dir: records/roboflow_prelabel  # pre-label logs (committed; no pixels)
+  render_dir: runs/roboflow_prelabel       # annotated pre-label renders (gitignored)
+  image_cache_dir: runs/roboflow_cache     # verified copies of project images (gitignored)
+  prelabel_backup_dir: records/roboflow_prelabel/backups   # annotations saved before replacement (committed)
+  review_dir: records/roboflow_review      # review-flag run logs (committed; no pixels)
+  detector_record_dir: records/detector_v1 # detector evaluation records (committed; no pixels)
+  detector_render_dir: runs/detector_v1    # annotated evaluation frames, cached predictions (gitignored)
+  version_dir: records/roboflow_version    # preflight records, label snapshots, version manifests (committed; no pixels)
+  dev_bench_dir: records/dev_bench         # DEV benchmark manifests (committed; no pixels)
+  dev_bench_frames_dir: runs/dev_bench     # DEV benchmark candidate frames (gitignored)
+  dev_bench_labels_dir: data/labels/dev_bench   # frozen DEV benchmark labels (committed; never edited)
+  dev_bench_score_dir: runs/dev_bench_score     # DEV benchmark predictions cache + annotated frames (gitignored)

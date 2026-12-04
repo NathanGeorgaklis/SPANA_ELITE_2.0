@@ -1,0 +1,77 @@
+# tools/detector_select.py: which reviewed mined pictures become frames of detector dataset version 3
+# (docs/DETECTOR_BALL_RETRAINING_PLAN.md, task 3; DECISIONS 2026-11-29). Read by the selection tool only.
+# A "bucket" is what the reviewer said the marked object is: match ball, spare ball, or a look-alike category of
+# config/ball_fp_diag.yaml. The split of a match comes from preflight.split_matches in config/roboflow.yaml.
+schema_version: "1.6.0"
+
+# Never selected, whatever the caps: no usable label can come from these.
+excluded_choices: [nothing there, not live play, unclear, other ball]
+
+# Pictures of one object are near-duplicates (the same thing within 6 s). At most this many per object and bucket,
+# spread evenly over the object's pictures. "bucket = n"; `default` covers every bucket not named.
+per_object_max:
+  - default = 4            # thin look-alike categories: keep more of the little there is
+  - match ball = 2
+  - crowd/background = 2
+  - spare ball = 1         # a spare ball looks exactly like the match ball: many copies of one risk match-ball recall
+
+# Most frames per split and bucket. "split:bucket = n"; `split:default` covers every bucket not named.
+# Plan section 3d: about 200 / 60 small-ball positives and about 200 / 60 hard negatives (train / valid).
+caps:
+  - train:match ball = 200
+  - train:spare ball = 60
+  - train:crowd/background = 60
+  - train:default = 60
+  - valid:match ball = 60
+  - valid:spare ball = 20
+  - valid:default = 15
+
+# Within a bucket, objects are taken smallest first where the size is a real detection (the plan wants small balls),
+# otherwise in a fixed order that alternates between matches.
+smallest_first: [match ball]
+
+# --- tools/detector_frames.py: export the selected frames, pre-label them, upload them unreviewed ---------------
+# Pre-labels are a starting point for the human review in the project, never a label. Persons and balls come from
+# detector v1 on the full frame at detector.confidence (config/roboflow.yaml); the ball is then corrected by the
+# reviewer's marks:
+mark_radius_factor: 1.0     # a ball detection is "on" a mark when its centre is within this many mark diameters of
+mark_radius_min_px: 8.0     # the mark's centre, and at least this many pixels
+                            # - on a spare-ball / look-alike mark: the detection is dropped (never pre-boxed);
+                            # - on a match-ball mark: kept as the ball; if there is none, a square box of the mark's
+                            #   diameter is proposed at the mark (tag_hint_ball when the mark was interpolated);
+                            # - at most one ball box is proposed per frame: the match-ball mark's, else the
+                            #   highest-scoring detection that is on no mark.
+tag_version: "dataset:v3-new"             # every frame uploaded by this tool
+tag_mark_prefix: "mined:"                 # + the bucket of each mark on the frame, e.g. mined:crowd-background
+tag_hint_ball: "mined:hint-ball"          # the proposed ball box is an interpolated position, not a detection
+tag_no_ball_box: "mined:no-ball-proposed" # no ball box proposed: the reviewer boxes the match ball if it is visible
+tag_prelabel: "prelabel:detector-v1-mined"
+tag_spare_ball: "has-spare-ball"          # DECISIONS 2026-11-24: every frame with a visible spare ball. Set by
+                                          # `sign-off` on the frames whose reviewed marks include a spare ball
+signoff_phrase: "I checked every frame"   # `sign-off --confirm` must repeat this exactly
+batch_prefix: "spana_v3_mined"            # upload batch: <prefix>_<match_id>
+
+# --- `repair`: rebuild the BALL labels of the mined frames from the reviewer's marks (2026-12-01: Auto Label in the
+# project replaced the uploaded boxes with detector v1's own predictions). Person boxes are never touched.
+# Frames that need a person again are tagged:
+tag_fix_position: "fix:ball-position"     # the restored ball box is an interpolated position: move it onto the ball
+tag_fix_ambiguous: "fix:ball-ambiguous"   # a match-ball mark and another mark coincide, or two match-ball marks disagree
+tag_fix_check: "fix:ball-check"           # no match-ball mark: the detector's ball at export and the labels disagree
+
+# --- `fix-sheet` / `fix-apply`: the frames `repair` leaves for a person are settled on contact sheets, one crop per
+# candidate ball position, instead of in the project's editor. Answers, one per numbered crop:
+fix_choices: ["match ball", "spare ball", "not a ball", "off", "unsure"]
+#   match ball: the ring is on the ball in play -> that box is the frame's ball label
+#   spare ball / not a ball: no ball box there
+#   off: the match ball is in the crop but the ring is not on it; unsure: cannot tell
+#        -> the frame keeps its label, is tagged tag_fix_position and listed with a link for a fix by hand
+# A second round of sheets (`fix-sheet --siblings-of ROUND`): frames whose match-ball mark is the same mined object
+# as a mark the reviewer rejected on a sheet, or lies within this many seconds of one in the same video. The same
+# physical ball must not be boxed on one frame and unboxed on the next.
+sibling_window_s: 2.0
+
+# --- near-duplicates before a version (tools.roboflow_audit groups; whole-picture pHash). A near-duplicate is set
+# aside only when it is redundant FOR THE BALL: neither frame has a ball box, or both have it within this many pixels.
+# Frames where the ball has moved further are kept: same background, different ball position is what the detector
+# learns from. Pairs where only one frame has a ball box are judged on a sheet first (`fix-sheet --pairs`).
+duplicate_same_ball_px: 3.0

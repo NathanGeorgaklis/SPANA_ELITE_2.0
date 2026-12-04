@@ -1,0 +1,11 @@
+tiled_only_sheet_01: #1 match ball, #2 water bottle, #17 match ball, #31 match ball, #32 match ball
+tiled_only_sheet_02: #38 match ball, #39 match ball, #45 match ball, #53 head, #54 match ball
+tiled_only_sheet_03: #92 match ball, #103 match ball, #104 match ball, #105 match ball, #107 match ball
+tiled_only_sheet_04: #115 match ball, #117 match ball, #118 match ball, #126 match ball, #131 match ball
+tiled_only_sheet_05: #132 match ball, #133 match ball, #142 match ball, #172 match ball, #195 match ball
+tiled_only_sheet_06: rest not live play
+tiled_only_sheet_13: #240 head, #241 match ball, #242 match ball, #243 leg, #251 background/crowd
+tiled_only_sheet_14: #252 spare ball, #253 spare ball, #256 crowd/background, #258 back, #314 background/crowd, #319 match ball
+tiled_only_sheet_15: #323 glove, #354 crowd/background, #367 spare ball, #382 boot, #395 match ball
+tiled_only_sheet_16: #410 crowd/background, #413 unclear, #443 crowd/background, #444 spare ball, #445 spare ball
+tiled_only_sheet_17: #447 match ball

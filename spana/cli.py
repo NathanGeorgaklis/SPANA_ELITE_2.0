@@ -70,11 +70,16 @@ def _request_confidence(a: argparse.Namespace, cfg) -> float:
     return min(cfg.detection.score_low, cfg.ball.score_min) if a.ball_out else cfg.detection.score_low
 
 
-def _ball_view(a: argparse.Namespace, raw, dcfg, cfg):
+def _ball_view(a: argparse.Namespace, raw, dcfg, cfg, tile_detector=None):
+    """tile_detector: the uncached detector for ball tiles (local backend); None for hosted inference, where tiling
+    would multiply third-party requests (ball.tile_size_frac > 0 is then refused by the view)."""
     if not a.ball_out:
         return None
-    from .detection.ball_view import BallView
-    return BallView(raw, dcfg.detector.ball_classes, cfg.ball)
+    from .detection.ball_view import BallView, BallViewError
+    try:
+        return BallView(raw, dcfg.detector.ball_classes, cfg.ball, tile_detector)
+    except BallViewError as e:
+        raise ArtifactError(str(e)) from e
 
 
 def _onnx_detector(a: argparse.Namespace, cfg):
@@ -118,13 +123,13 @@ def _local_detector(a: argparse.Namespace, cfg):
         raise ArtifactError("--backend local needs --model-record, --dataset-config, --runtime and --device")
     dcfg = load_dataset_config(a.dataset_config)
     rec = LocalModelRecord.load(a.model_record)
-    raw = _FrameCache(LocalRFDETRDetector(rec, make_runner(rec, a.runtime, a.device), dcfg.classes,
-                                          _request_confidence(a, cfg)))
+    local = LocalRFDETRDetector(rec, make_runner(rec, a.runtime, a.device), dcfg.classes, _request_confidence(a, cfg))
+    raw = _FrameCache(local)
     det = PersonView(raw, dcfg.detector.person_classes, cfg.detection)
     return det, list(det.class_names), {"model_record": sha256_file(a.model_record),
                                         "weights": rec.weights_sha256 if a.runtime == "torch" else rec.onnx_sha256,
                                         "dataset_config_detector": dcfg.section_sha256("detector")}, \
-        _ball_view(a, raw, dcfg, cfg)
+        _ball_view(a, raw, dcfg, cfg, tile_detector=local)
 
 
 _BACKENDS = {"onnx": _onnx_detector, "roboflow": _roboflow_detector, "local": _local_detector}
@@ -217,6 +222,8 @@ def cmd_track(a: argparse.Namespace) -> int:
 def cmd_ball(a: argparse.Namespace) -> int:
     """Ball tracker over a ball-view detections artifact. Camera motion is estimated on the video here, so the ball
     layer does not depend on the player tracks."""
+    from .ball.grass import centers_on_grass
+    from .ball.players import player_gaps
     from .ball.tracker import BallTracker
     cfg = load_config(a.config)
     decisions_path = Path(a.out).with_suffix(".decisions.jsonl")
@@ -255,7 +262,12 @@ def cmd_ball(a: argparse.Namespace) -> int:
         dets = detections_from_frame(det_frames[i])
         bf = trk.update(i, t, dets, cam.observe(img, [d.box for d in dets]),
                         None if player_boxes is None else player_boxes[i])
-        frames.append(ball_frame(bf, cfg.output))
+        # grass under every sighting: evidence for the offline ball path only, the tracker never sees it
+        # ... and the nearest observed player box (only with --tracks): the same, evidence for the path only
+        centers = [s[1:3] for s in bf.sightings]
+        frames.append(ball_frame(bf, cfg.output, centers_on_grass(img, centers, cfg.ball_grass),
+                                 None if player_boxes is None else
+                                 player_gaps(centers, player_boxes[i], video.meta.width, video.meta.height)))
         log.extend({"frame": i, **d} for d in bf.decisions)
     if not frames or frames[-1]["frame"] != last:
         raise ArtifactError("video ended before the last detection frame")
@@ -266,7 +278,8 @@ def cmd_ball(a: argparse.Namespace) -> int:
                                                **({"tracks": sha256_doc(tdoc)} if tdoc else {})}),
         "video": video.meta.to_dict(), "detections_sha256": sha256_doc(ddoc),
         "tracks_sha256": sha256_doc(tdoc) if tdoc else None,
-        "ball_config": dataclasses.asdict(cfg.ball), "frames": frames,
+        "ball_config": dataclasses.asdict(cfg.ball),
+        "grass_config": json.loads(json.dumps(dataclasses.asdict(cfg.ball_grass))), "frames": frames,
         "hypotheses": ball_hypothesis_rows(trk.summaries()),
     }
     validate_ball(doc, ddoc)
@@ -427,7 +440,7 @@ def cmd_teams(a: argparse.Namespace) -> int:
 
 
 def cmd_ball_path(a: argparse.Namespace) -> int:
-    """Offline ball path (spana.ball_path) from one spana.ball 1.3.0 document: the ball decided over the whole clip."""
+    """Offline ball path (spana.ball_path) from one spana.ball 1.5.0 document: the ball decided over the whole clip."""
     from .artifacts import validate_ball, validate_ball_path
     from .ball.path import ball_path_document, summary
     cfg = load_config(a.config)
@@ -522,7 +535,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     k.add_argument("--linking-config", required=True, help="e.g. config/tracking/linking.yaml")
     k.add_argument("--out", required=True)
     bp = sub.add_parser("ball-path", help="the ball decided offline over the whole clip (spana.ball_path)")
-    bp.add_argument("--ball", required=True, help="spana.ball 1.3.0 document (spana.cli ball)")
+    bp.add_argument("--ball", required=True, help="spana.ball 1.5.0 document (spana.cli ball)")
     bp.add_argument("--config", required=True)
     bp.add_argument("--out", required=True)
     a = p.parse_args(argv)

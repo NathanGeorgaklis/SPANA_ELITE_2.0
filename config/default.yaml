@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.21.0"
+schema_version: "2.24.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -310,6 +310,24 @@ ball:
   reacquire_max_d: 3.0       # after an unseen frame, how far (diameters) from the prediction counts as FAR. Used twice:
                              # the tracker does not rejoin a candidate ON A BODY beyond it, and the ball path starts a
                              # new stretch at ANY rejoin beyond it (records/ball_path_v1_2026-11-23/DESIGN.md, amendment 1)
+  # Ball-only tiled detector pass (spana/detection/ball_view.py; local backend only). The football detector sees a
+  # 1920 px frame at 1280, so a 12 px ball is ~8 px; on tiles of the frame height it is ~14 px. OFF (0) until the
+  # adoption rule of DECISIONS 2026-11-23 is met; measured with records/ball_tiling_v1_2026-11-23/tiling_on.config.yaml.
+  tile_size_frac: 0.0        # 0 = full frame only; 1.0 = square tiles of the frame height (two on a 16:9 frame)
+  tile_overlap_frac: 0.20    # minimum overlap of neighbouring tiles, share of the tile side
+  tile_edge_margin_frac: 0.02  # 22 px at 1080p: a tile box this close to an internal tile edge is dropped
+
+ball_grass:
+  # Grass mask of the ball pass (spana/ball/grass.py): `on_grass` of every ball sighting in spana.ball 1.4.0. Evidence
+  # for the offline ball path only (ball_path.off_pitch_static); never an online gate: a ball in the air is off the
+  # mask. STATED PRIORS = the prelabel.grass values of config/roboflow.yaml (2026-12-03), copied so that the
+  # pre-label filter can change without moving the ball path. Fractions of the frame; nothing venue-specific.
+  hsv_lower: [30, 40, 30]    # OpenCV HSV (H 0..179)
+  hsv_upper: [90, 255, 255]
+  close_frac: 0.03           # of frame height: closes over pitch lines, players and shadows
+  min_component_frac: 0.02   # of frame area: ignores small green patches (signs, shirts, hedges)
+  convex_hull: true
+  dilate_frac: 0.01          # of frame height
 
 ball_path:
   # Offline ball path (spana/ball/path.py): which sightings are the ball, decided afterwards over the whole clip.
@@ -317,6 +335,22 @@ ball_path:
   max_hole_s: 0.4        # = ball.predict_max_s: sightings of one hypothesis farther apart are separate stretches
   min_stretch_s: 0.5     # ~2x the longest dense false stretch seen on DEV (0.23 s)
   min_density: 0.5       # sighted on >= this share of the stretch's frames (DEV: false 0.25-0.37, real 0.63-0.94)
+  # "Off the grass AND still" (DECISIONS 2026-12-03, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md): a stretch
+  # is not the ball when every sighting was measured and none is on the grass mask (ball_grass) and its extent, camera
+  # motion removed, is below static_max_extent_d ball diameters. Unmeasured grass blocks the rule.
+  off_pitch_static: false   # OFF until the pass bar of the design record is met, incl. an unseen clip
+  static_max_extent_d: 1.0  # STATED PRIOR ("did not move by its own size"), not fitted (FRESH_08: 0.1-0.2 vs 20+)
+  # "Spare ball" (DECISIONS 2026-12-03, records/ball_spare_ball_v1_2026-12-03/DESIGN.md): a confident stretch is a
+  # spare ball, not the ball, when it is still AND is not linked (directly or through still stretches) to a stretch
+  # that moved AND no observed player box is near any of its sightings. Needs a ball pass run with --tracks; an
+  # unmeasured player distance blocks the rule. PRIORS stated after exploring the six labelled clips (design clips).
+  # Measured: records/ball_spare_ball_v1_2026-12-03/RECORD.md.
+  spare_ball: true             # ON since 2026-12-04 (DECISIONS; pass bar met incl. the unseen clip FRESH_10)
+  still_window_s: 0.25         # still = moves less than still_max_move_d ball diameters within this time
+  still_max_move_d: 1.5        # ~walking pace (6 d/s); the camera estimate's own drift reaches 1.15 on the design clips
+  link_max_wait_s: 0.5         # linked = starts at most this long after the other stretch ends ...
+  link_max_d: 3.0              # ... at most this many ball diameters from where it ended (deliberately tight)
+  spare_min_player_gap_d: 10.0 # ~2 m, a player's reach: a player box this near on any sighting keeps the stretch
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

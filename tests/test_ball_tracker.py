@@ -389,12 +389,43 @@ class BallCli(unittest.TestCase):
         with self.assertRaises(ArtifactError):                                  # reason not allowed with LOST
             validate_ball(bad)
 
-        self.assertEqual((doc["schema_version"], doc["tracks_sha256"]), ("1.3.0", None))
+        self.assertEqual((doc["schema_version"], doc["tracks_sha256"]), ("1.5.0", None))
         self.assertTrue(all(len(f["sightings"]) == 1 for f in doc["frames"]))     # the still ball, every frame
-        strip = lambda d: {**d, "frames": [{k: v for k, v in f.items() if k not in ("sightings", "camera_affine")}
-                                           for f in d["frames"]]}             # noqa: E731
+        self.assertEqual(doc["grass_config"], json.loads(json.dumps(dataclasses.asdict(load_config(CONFIG_PATH).ball_grass))))
+        self.assertTrue(all(isinstance(s["on_grass"], bool) for f in doc["frames"] for s in f["sightings"]))
+        unmeasured = {**doc, "frames": [{**f, "sightings": [{**s, "on_grass": None} for s in f["sightings"]]}
+                                        for f in doc["frames"]]}
+        with self.assertRaises(ArtifactError):                                  # a grass_config, but nothing measured
+            validate_ball(unmeasured)
+        validate_ball({**unmeasured, "grass_config": None})                     # written without the pictures
+        with self.assertRaises(ArtifactError):                                  # measured, but with which settings
+            validate_ball({**doc, "grass_config": None})
+        with self.assertRaises(ArtifactError):
+            validate_ball({**doc, "grass_config": {**doc["grass_config"], "hsv_lower": [200, 0, 0]}})
+        self.assertTrue(all(s["player_gap"] is None for f in doc["frames"] for s in f["sightings"]))   # no --tracks
+        near = {**doc, "frames": [{**f, "sightings": [{**s, "player_gap": 3.0} for s in f["sightings"]]}
+                                  for f in doc["frames"]]}
+        with self.assertRaises(ArtifactError):                                  # a distance, but to which tracks
+            validate_ball(near)
+        validate_ball({**near, "tracks_sha256": "1" * 64})
+        with self.assertRaises(ArtifactError):                                  # tracks named, nothing measured
+            validate_ball({**doc, "tracks_sha256": "1" * 64})
+        v14 = {**doc, "schema_version": "1.4.0",
+               "frames": [{**f, "sightings": [{k: v for k, v in s.items() if k != "player_gap"} for s in f["sightings"]]}
+                          for f in doc["frames"]]}
+        validate_ball(v14)                                                      # 1.4.0 documents still validate
+        with self.assertRaises(ArtifactError):                                  # 1.5.0 needs the key
+            validate_ball({**v14, "schema_version": "1.5.0"})
+        v13 = {**{k: v for k, v in doc.items() if k != "grass_config"}, "schema_version": "1.3.0",
+               "frames": [{**f, "sightings": [{k: v for k, v in s.items() if k not in ("on_grass", "player_gap")}
+                                              for s in f["sightings"]]}
+                          for f in doc["frames"]]}
+        validate_ball(v13)                                                      # 1.3.0 documents still validate
+        strip = lambda d: {**{k: v for k, v in d.items() if k != "grass_config"},        # noqa: E731
+                           "frames": [{k: v for k, v in f.items() if k not in ("sightings", "camera_affine")}
+                                      for f in d["frames"]]}
         with self.assertRaises(ArtifactError):                                  # 1.3.0 needs the sightings
-            validate_ball(strip(doc))
+            validate_ball({**strip(doc), "schema_version": "1.3.0"})
         validate_ball({**strip(doc), "schema_version": "1.2.0"})
         moved = {**doc, "frames": [dict(f) for f in doc["frames"]]}
         moved["frames"][-1] = {**moved["frames"][-1], "sightings": []}
@@ -423,6 +454,14 @@ class BallCli(unittest.TestCase):
         validate_ball(doc, read_json(bd))
         self.assertEqual(doc["tracks_sha256"], sha256_doc(tdoc))
         self.assertEqual(doc["provenance"]["inputs"]["tracks"], sha256_doc(tdoc))
+        from spana.ball.players import player_gaps                              # player_gap: from these tracks' boxes
+        boxes = {f["frame"]: [t["box"] for t in f["tracks"] if t["source"] == "OBSERVED"] for f in tdoc["frames"]}
+        sightings = [(f["frame"], x) for f in doc["frames"] for x in f["sightings"]]
+        self.assertTrue(sightings)
+        for frame, x in sightings:
+            want = player_gaps([tuple(x["center"])], boxes[frame], doc["video"]["width"], doc["video"]["height"])[0]
+            self.assertAlmostEqual(x["player_gap"], want, places=1)
+        self.assertTrue(any(boxes[frame] for frame, _ in sightings))            # a real distance, not "no player"
         short = {**tdoc, "frames": tdoc["frames"][:-1],                         # tracks not covering every frame
                  "tracklets": tdoc["tracklets"]}
         (self.td / "short.json").write_text(json.dumps(short))
@@ -438,7 +477,8 @@ class BallCli(unittest.TestCase):
         self.detect("--ball-out", str(bd))
         raw = yaml.safe_load(Path(CONFIG_PATH).read_text())
         for key, value, ok in (("min_seen_share", 0.3, True), ("predict_max_s", 0.3, True),
-                               ("score_min", 0.45, False), ("nms_iou", 0.5, False)):
+                               ("score_min", 0.45, False), ("nms_iou", 0.5, False),
+                               ("tile_size_frac", 1.0, False)):       # tiled detections are another view
             with self.subTest(key=key):
                 r = {**raw, "ball": {**raw["ball"], key: value}}
                 cfgp = self.td / f"c_{key}.yaml"

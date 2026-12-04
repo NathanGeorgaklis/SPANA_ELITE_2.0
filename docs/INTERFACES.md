@@ -20,6 +20,14 @@ Taken from the code as of 2026-11-14. Records: `spana/records.py`. Artifacts: `s
   the match must be an allow-listed DEV match with third-party processing confirmed; EVAL refused); `--backend local
   --model-record models/rfdetr_v1.json --dataset-config --runtime {torch,onnx} --device {mps,cpu}` (the same football
   detector run on this machine, `spana/detection/rfdetr_local.py`; weights / ONNX sha256-checked; frames stay local).
+- Local model record of a retrained detector (2026-12-03, `tools/local_model_record.py`): `write --like RECORD --out NEW
+  --weights W --onnx O --name --source --version --validation` takes variant, classes, resolution, output order and
+  licence from an existing record and the sha256 from the files (never overwrites; refuses the old model's files).
+  `agree --model-record R --pred predictions.json --runtime --device --out REPORT.json` compares the local model with
+  the hosted predictions cached by `tools.detector_eval` on the cached project images: `spana.local_model_agreement`
+  `{model_record, local, hosted_request, frames_of, result {frames, confidence, match_iou, hosted_found_by_local,
+  local_found_by_hosted: {boxes, matched, share, median_iou, median_score_difference, by_class}}}`. A report, not a
+  gate; thresholds are `detector.confidence` and `detector_eval.match_iou`.
 
 ## Detection -> tracking (defined 2026-11-14; wired 2026-11-16)
 What the tracking layer receives from any detector, the football detector included:
@@ -153,8 +161,19 @@ What the tracking layer receives from any detector, the football detector includ
   it from the same detector pass as the person view (one request per frame; the detector is asked down to
   min(detection.score_low, ball.score_min)). It is a `spana.detections` 1.4.0 document with `model.ball_view` and
   `detection_config` = the `ball` config section. `track` refuses it; `ball` refuses anything else.
-- **Ball path, `spana.ball_path` 1.0.0** (2026-11-23; `spana/ball/path.py`, `validate_ball_path`): the ball decided
-  OFFLINE over one whole `spana.ball` 1.3.0 document. `spana.cli ball-path --ball B --config C --out P`.
+- Ball tiling (2026-11-23, config 2.22.0, OFF by default): with `ball.tile_size_frac` > 0 the ball view also runs
+  the detector on square tiles of side `tile_size_frac` x frame height (`spana.detection.ball_view.tile_grid`: the
+  fewest evenly spaced tiles with at least `ball.tile_overlap_frac` overlap; two on 1920 x 1080 at 1.0).
+  - Only the ball class is kept from tiles.
+  - A tile box within `ball.tile_edge_margin_frac` of the side of an internal tile edge is dropped.
+  - Everything is merged by the view's NMS.
+  - Persons are never tiled.
+  - Local backend only: hosted inference refuses it.
+  - The three tile keys are part of `VIEW_KEYS`: `spana.cli ball` refuses ball detections made under another tile
+    setting (and ball-view detections made before 2.22.0, which lack the keys).
+- **Ball path, `spana.ball_path` 1.2.0** (2026-12-03; 1.0.0 and 1.1.0 are no longer written or accepted;
+  `spana/ball/path.py`, `validate_ball_path`): the ball decided
+  OFFLINE over one whole `spana.ball` 1.5.0 document. `spana.cli ball-path --ball B --config C --out P`.
   - Consumers of ball positions (possession / touches, events) should read the path's SEEN frames, not the
     tracker's per-frame state.
   - Top level: `schema, schema_version, provenance, video, ball_sha256, ball_path_config, frames, stretches, gaps`.
@@ -163,11 +182,39 @@ What the tracking layer receives from any detector, the football detector includ
       carries the position.
     - UNKNOWN / HOLE (inside the one covering stretch, not sighted), CONFLICT (two or more confident stretches),
       GAP (between path segments), NO_BALL (before the first or after the last): never a position.
-  - Stretch: `{stretch, hypothesis, first_frame, last_frame, sightings, frames, duration_s, density, confident}`.
+  - Stretch: `{stretch, hypothesis, first_frame, last_frame, sightings, frames, duration_s, density, confident,
+    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, spare_ball}`.
     - It is the sightings of one hypothesis, split at holes > `ball_path.max_hole_s`, at CUT / UNKNOWN camera frames,
       and before a sighting with `rejoin_d` > the ball document's `ball_config.reacquire_max_d`.
     - Confident = `duration_s >= ball_path.min_stretch_s` and `density >= ball_path.min_density`.
     - Every stretch is listed, confident or not.
+    - 1.1.0, rule "off the grass AND still" (config 2.23.0, `ball_path.off_pitch_static`, OFF by default;
+      `records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md`):
+      - `on_grass`: how many of its sightings lie on the ball pass's grass mask; null when any was not measured.
+      - `extent_d`: its sighting centres carried through `camera_affine` into the picture of its last sighting, the
+        largest distance between two of them, in ball diameters (max of `ball.min_diameter_px` and its median
+        sighting diameter).
+      - `off_pitch_static`: the rule is on, `on_grass` is 0 and `extent_d` < `ball_path.static_max_extent_d`. Such
+        a stretch is NOT the ball: it covers no frame (NO_BALL / GAP, never CONFLICT with another stretch).
+      - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
+        `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
+      - `on_grass` and `extent_d` are written for every stretch, rule on or off.
+    - 1.2.0, rule "spare ball" (config 2.24.0, `ball_path.spare_ball`, ON by default since 2026-12-04;
+      `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`):
+      - `move_d`: the largest distance between two of its sightings at most `ball_path.still_window_s` apart, the
+        earlier carried through `camera_affine` into the later one's picture, in ball diameters (as `extent_d`).
+        Still = `move_d` < `ball_path.still_max_move_d`.
+      - `player_gap_d`: the smallest, over its sightings, of the sighting's `player_gap` / max(`ball.min_diameter_px`,
+        that sighting's diameter); null when any was not measured (ball pass without `--tracks`).
+      - `moved`: not still, or (confident stretches only) linked directly or through still confident stretches to a
+        confident stretch that is not still. Linked = one's last sighting is before the other's first, no CUT /
+        UNKNOWN camera frame between, wait <= `ball_path.link_max_wait_s`, and the earlier one's last position
+        carried into the later one's first picture is <= `ball_path.link_max_d` diameters away.
+      - `spare_ball`: the rule is on, the stretch is confident, `moved` is false, `player_gap_d` is not null and
+        > `ball_path.spare_min_player_gap_d`. Such a stretch is NOT the ball: it covers no frame, like
+        `off_pitch_static`. Wherever this section says "confident stretch" for frames and gaps, read "confident,
+        not `off_pitch_static` and not `spare_ball`". A consumer that lists accepted stretches must test all three.
+      - `move_d`, `player_gap_d` and `moved` are written for every stretch, rule on or off.
   - Gap: `{from, to, frames, duration_s, kind, distance_d, allowed_d}`. `from` / `to` =
     `{frame, t, center, diameter, stretch}` of the last SEEN frame before and the first SEEN frame after.
     - `kind`: CAMERA_BREAK, CONFLICT, IMPLAUSIBLE (beyond `gate_base_d + max_speed_d_per_s x duration` diameters
@@ -176,7 +223,21 @@ What the tracking layer receives from any detector, the football detector includ
   - Names no player (possession does that). No PREDICTED answers.
   - Validation with the ball document recomputes everything.
   - `tools/ball_score.py` scores a path document: SEEN = OBSERVED.
-- `spana.ball` 1.3.0 (2026-11-23; 1.0.0 - 1.2.0 still validate): + per-frame `sightings` and `camera_affine`.
+- `spana.ball` 1.5.0 (2026-12-03; 1.0.0 - 1.4.0 still validate): + `player_gap` per sighting.
+  - `player_gap`: pixels from the sighting's centre to the nearest OBSERVED player box of the frame's tracks (0 inside
+    a box), capped at the picture diagonal, which is also the value on a frame with no player box
+    (`spana/ball/players.py`); null = the pass ran without `--tracks` (then every `player_gap` is null, and it is a
+    number on every sighting when `tracks_sha256` is set).
+  - Evidence for the offline ball path only (`spare_ball`); the tracker never sees it and no answer depends on it.
+- `spana.ball` 1.4.0 (2026-12-03): + `on_grass` per sighting, top-level `grass_config`.
+  - `on_grass`: true / false = the sighting's centre on the grass mask of its frame (`spana/ball/grass.py`: the HSV
+    grass mask of `spana.dataset.prefilter.grass_mask` with the `ball_grass` config section, copied priors); null =
+    not measured.
+  - `grass_config`: the `ball_grass` settings used, or null when nothing was measured (then every `on_grass` is
+    null; `tools/detector_mine.py` writes such documents). `spana.cli ball` always measures.
+  - Evidence for the offline ball path only. The tracker never sees it and no answer of the ball document depends
+    on it: a ball in the air is off the mask.
+- `spana.ball` 1.3.0 (2026-11-23): + per-frame `sightings` and `camera_affine`.
   - `sightings`: `[{hypothesis, center, diameter, score, rejoin_d}]`, every hypothesis observed on the frame,
     confirmed or not, selected or not.
     - `rejoin_d`: null when observed on the previous processed frame or starting; else diameters from its predicted

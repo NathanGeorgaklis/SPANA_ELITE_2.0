@@ -1,0 +1,1 @@
+#1 match ball, #2 spare ball, #3 spare ball, #4 spare ball, #5 spare ball, #6 spare ball, #7 spare ball, #8 spare ball, #9 match ball, #10 spare ball, #11 match ball, #12 spare ball, #13 not a ball, #14 not a ball, #15 not a ball
