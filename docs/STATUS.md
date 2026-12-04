@@ -254,8 +254,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      untiled), six clips: wrong SEEN 108 of 837 answers -> 1 of 731. Also removed: FRESH_02's still object under v1
      tiling where no player is near (wrong 42 -> 31, 24 correct SEEN gained from CONFLICT). Every removed stretch is
      FALSE by the labels. Outputs `~/spana-ball-run/spare/`.
-     NEXT, NATHAN: label FRESH_10 (the only unseen clip) with the ball labeller; then the rule is run on it (no
-     correct SEEN lost) and switched on by a decision of its own. OPEN: the match-ball-to-spare-ball hand-over
+     UNSEEN CLIP FRESH_10 MEASURED 2026-12-04 (labels v1 by Nathan, every frame, 391 frames: VISIBLE 376, HIDDEN 15;
+     frozen before any inference, in git; protocol written first; record as above): BAR MET, no correct SEEN lost
+     in any of the four runs; the rule removed nothing (the clip is a dead ball at a player's feet, no spare ball).
+     Not a trivial pass: in v1 untiled / tiled every stretch on the real ball is still and never linked to movement
+     and is kept ONLY by the player guard; the rule without the guard would have removed all 55 / 119 correct SEEN.
+     Evidence of benefit is still FRESH_09 (and FRESH_02 tiled), design clips. Adopted configuration on FRESH_10:
+     56 answers on 391 frames (coverage 0.146), 1 wrong (bound 8.2 %: the clip cannot show the 2 % ball bar).
+     The whole recorded pass bar is now met. NEXT, NATHAN: decide whether `ball_path.spare_ball` is switched on
+     (still false). No unused labelled clip is left: any further test needs new clips. OPEN: the match-ball-to-spare-ball hand-over
      inside one hypothesis (seen in v2a tiled only).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the

@@ -90,3 +90,35 @@ How it is read: BAR = no frame scored HIT with the rule off is not HIT with the 
 configuration (v1 untiled) and reported for all four runs. Also reported: every `spare_ball` stretch with its class
 by the labels, wrong SEEN and coverage off / on, and the 95 % upper bound on wrong SEEN of this one clip next to
 the ball bar of 2026-11-23 (<= 2 %; one clip does not decide that bar).
+
+## Unseen clip FRESH_10 — result (measured 2026-12-04 on the Mac, checkout 730b344; labels v1; 391 scored frames)
+Outputs `~/spana-ball-run/spare_f10/<run>/`; log `runs/spare_ball/run_f10.log`; comparison
+`runs/spare_ball/analyse_f10.py` (Mac, not in git). Protocol followed without deviation; no setting changed.
+
+| run | correct SEEN off -> on | lost | wrong SEEN off -> on | coverage off = on | 95 % upper bound on wrong SEEN (this clip) | `spare_ball` stretches |
+|---|---|---|---|---|---|---|
+| v1 untiled (adopted) | 55 -> 55 | 0 | 1 -> 1 | 0.146 | 8.2 % (1 of 56) | 0 |
+| v1 tiled | 119 -> 119 | 0 | 0 -> 0 | 0.316 | 2.5 % (0 of 119) | 0 |
+| v2a untiled | 50 -> 50 | 0 | 1 -> 1 | 0.133 | 9.0 % (1 of 51) | 0 |
+| v2a tiled | 76 -> 76 | 0 | 21 -> 21 | 0.202 | 29.7 % (21 of 97) | 0 |
+
+BAR MET: no correct SEEN lost in any run. The rule removed nothing; the paths with the rule on and off are the same.
+What that is evidence of, as stated before the run: no harm on a still match ball next to a player, NOT benefit
+(the clip has no spare ball). It is not a trivial pass, though: in v1 untiled and v1 tiled EVERY confident stretch
+on the real ball is still and never linked to movement (`move_d` 0.15-0.46, `moved` false; v1 untiled frames
+90-117, 163-189, 196-212; v1 tiled 90-117, 157-243, 281-304). They are kept only because a player box is at the
+ball (`player_gap_d` 0.0). Nathan's rule as stated (still + never seen moving, no player guard) would have removed
+all of them: 55 of 55 correct SEEN in v1 untiled, 119 of 119 in v1 tiled. The guard chosen on 2026-12-03 is what
+kept the match ball on the one unseen clip.
+Evidence of BENEFIT remains FRESH_09 and FRESH_02 (tiled) only, both design clips.
+
+Other things this clip shows (not about the rule):
+- coverage is low on a dead ball at a player's feet in a crowd: the adopted configuration answers 56 of 391 frames
+  (ball labelled VISIBLE on 376); tiling doubles it (119) with no wrong answer here;
+- v2a tiled: 20 wrong SEEN on two false stretches that move (frames 265-281, 298-317; `move_d` 5.6 and 1.8, at a
+  player); not a spare ball, not this rule's ground;
+- the ball bar (<= 2 % at the 95 % bound, unseen clips) is not shown by this clip in any run: 1 wrong of 56 gives a
+  bound of 8.2 %; the clip is too short to decide it.
+
+NOT DECIDED: `ball_path.spare_ball` is still false. The recorded pass bar is met in full (a-c on the design clips;
+FRESH_10 unseen); switching it on is Nathan's decision. No unused labelled clip is left.
