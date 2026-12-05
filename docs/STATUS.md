@@ -304,6 +304,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      of the half), longest 33 s; the run took 12 h 48 min on the Mac without failure. Mac checkout is on branch
      `evaluation/ball-unseen-g2-labels-v1` (994a72b: main + tool + labels). NEXT (Nathan to choose): examine the
      four episodes (this makes the material design material).
+     EXAMINED 2026-12-06 (Nathan: "yes, examine the four episodes"; record, section Diagnosis; the clips and
+     windows are now design material): all four are one failure. A still object that is not the match ball (a
+     spare ball by a spectator, a ball behind the fence, twice a white object at the foot of a goalpost) is kept
+     ONLY by the player guard of the spare-ball rule (a person within 10 diameters on any one sighting: nearest
+     0.0 / 1.1 / 7.8 / 8.1 d). In three of the four the real ball is tracked and moving at the same time. Labels
+     right in all four. OPEN, for Nathan: (1) a still stretch overlapping a moved one is spare regardless of the
+     guard; (2) a tighter guard; (3) both. Not built. Any change needs new unseen footage.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

@@ -242,3 +242,43 @@ whole half 12 h 48 min on the Mac, no failure.
 Limits as written in the protocol; in addition the errors are clustered, so the per-frame bound understates the
 uncertainty in both directions: four episodes decide the number. All of this material is now used: any rule
 change made from it turns it into design material.
+
+## Diagnosis of the four episodes (2026-12-06 Mac time; Nathan: "yes, examine the four episodes")
+
+From here on the six clips and twelve windows are DESIGN material, no longer unseen. Method: sheets of chosen
+frames with the label (green) and the path's answer (red) plus 2x crops, and the stretch evidence of the path
+(`runs/unseen_g2/episode.py`, Mac; sheets `~/spana-ball-run/unseen_g2/episodes/e1..e4*.jpg`). No rerun.
+
+All four are the same failure: a STILL object that is not the match ball, kept as the answer ONLY by the player
+guard of the spare-ball rule (`spare_min_player_gap_d` 10.0: a still, never-moved stretch is kept when a person is
+within 10 ball diameters on any one sighting). In every case the stretch is still (`move_d` far under 1.5) and
+not linked to movement; without the guard the rule would have removed it.
+
+| episode | wrong | what the path followed | stretch | move_d | nearest person over the stretch (d) | typical distance to a person |
+|---|---|---|---|---|---|---|
+| FRESH_13 67-90 | 24 | a spare ball lying at the bottom edge of the picture, beside a spectator | S000001, frames 5-314 | 0.28 | 0.0 | ~45 px = 1.2 d throughout |
+| FRESH_14 170-179 | 10 | a yellow ball lying behind the fence beyond the corner | S000002, 0-179 | 0.19 | 1.1 | 100-280 px = 4-12 d |
+| G2H2_S0 740-810 | 28 | a small white object on the grass at the foot of the goalpost | S000002, 740-858 | 0.95 | 7.8 | 150-200 px = 12-16 d |
+| G2H2_S2 6678-6802 | 38 | the same kind of white object at the foot of the goalpost | S000111, 6678-6802 | 0.34 | 8.1 | 140-300 px = 9-19 d |
+
+Further facts:
+- FRESH_13, G2H2_S0 and G2H2_S2: while the still object is answered, the real ball is tracked too and MOVES
+  (a confident stretch with `moved` true overlaps the still one: S000005, S000005, S000114). Where both are
+  confident the path says CONFLICT (no answer), so the still object also costs coverage (FRESH_13: 224 frames).
+- FRESH_14: the real ball is also lying still (at the corner flag, S000001, nearest person 2.3 d) while the
+  spare ball is answered; the two still stretches conflict until the corner is taken, then the spare ball is the
+  only confident stretch for ten frames.
+- Nathan's labels were right in all four, including the 24 OUT frames of G2H2_S0 (the match ball had left the
+  picture; the path answered the object at the post).
+- FRESH_13: the first 66 frames are UNSURE in the labels (not scored); the path answers the spare ball there too.
+- The eight remaining wrong answers: five within 50 px of the label (near misses of the 10.8 px radius), three
+  on G2H2_S3 11544-11546 550-650 px away (not examined).
+What this means: the guard was added so a real dead ball at a player's feet is kept (FRESH_10). As built it
+keeps ANY still object that a person comes within 10 diameters of once, and spectators, ball kids and a
+goalkeeper near his post all count. Options, not decided, not built:
+(1) a still, never-moved stretch that overlaps in time a confident stretch that moved is a spare ball whatever
+    the guard says (would cover FRESH_13, S0, S2; not FRESH_14);
+(2) a tighter guard: near a person on most sightings and much closer than 10 d (would cover FRESH_14, S0, S2;
+    not FRESH_13, where a spectator stands over the ball);
+(3) both. Either must still keep FRESH_10's real ball, and is a change made FROM this material, so it needs
+    new unseen footage to count.
