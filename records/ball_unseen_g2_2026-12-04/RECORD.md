@@ -107,3 +107,23 @@ G2H2_S3:46743:6402.65:60 --exclude 5103:5126 --exclude 5700:5723 --exclude 6295:
 this folder; no draw was thrown away. The draw is as it fell: nobody looked at the windows before recording it
 (the first, 4038 s, is three seconds after the second-half kick-off; the S2 window at 5724 s starts one second
 after the excluded FRESH_05 span).
+
+## Amendment 1 (2026-12-05, BEFORE any inference on a clip is scored and before any result exists)
+
+Nathan, while labelling (FRESH_11 / 12 / 13 exported by hand), told why test labels should not come from a model:
+"just create the pre-draw boxes for Fresh 15 and Fresh 16 labels please". Done as asked, and recorded as a
+deviation from part A ("labels frozen BEFORE any inference on a clip") for these two clips only:
+- Pre-drawn boxes: detector v2a with tiling (`models/rfdetr_v2a.json`, `records/ball_spare_ball_v1_2026-12-03/
+  rule_on_tiled.config.yaml`; `detect --ball-out` only, no tracker, no ball pass, no path). Chosen because it is NOT
+  the configuration under test (v1, untiled) and finds the most balls; it is still the same model family trained
+  on mostly the same data, so its mistakes are not independent of v1's. Per frame the highest-scoring ball box
+  becomes a VISIBLE answer in a labeller progress file; a frame with no ball box is left unanswered. Nathan checks
+  and corrects every frame, exports, and the export is frozen as v1 like the others.
+- How these two clips are read: their labels are MODEL-ASSISTED. A person tends to accept a box that is roughly
+  right, so wrong answers on them can be under-counted. The deciding pool of "How the results are read", item 2,
+  is therefore the hand-labelled material only: FRESH_10, FRESH_11 / 12 / 13 / 14 and the twelve windows.
+  FRESH_15 / 16 are scored and reported separately, marked model-assisted, and the pooled number with them is
+  given next to the deciding one. (Assistant's reading, set before any result; Nathan may change it before results.)
+- Everything else in the protocol stands. FRESH_14 and the twelve windows are labelled by hand from raw frames.
+The half run finished on the Mac 2026-12-05 21:31 (all four files, no failure); nothing of it has been read
+beyond the log lines.
