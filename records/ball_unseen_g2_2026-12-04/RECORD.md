@@ -127,3 +127,10 @@ deviation from part A ("labels frozen BEFORE any inference on a clip") for these
 - Everything else in the protocol stands. FRESH_14 and the twelve windows are labelled by hand from raw frames.
 The half run finished on the Mac 2026-12-05 21:31 (all four files, no failure); nothing of it has been read
 beyond the log lines.
+
+## Amendment 1 WITHDRAWN (2026-12-05, minutes later; Nathan: "disregard")
+
+No pre-drawn boxes were made. The detector had been started on FRESH_15 and was stopped before it wrote
+anything: no detections file, no progress file, nothing read, FRESH_16 not started. The original protocol stands
+unchanged: all six clips are labelled by hand from raw frames, and the deciding pool is FRESH_10, the six clips
+and the twelve windows.

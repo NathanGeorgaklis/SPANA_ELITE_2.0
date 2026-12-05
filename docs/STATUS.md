@@ -287,6 +287,7 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      2026-12-05: the half run FINISHED (all four files, 21:31 Mac time, no failure; not read). Nathan exported
      hand labels for FRESH_11 / 12 / 13. At his request FRESH_15 / 16 get boxes pre-drawn by detector v2a tiled
      (amendment 1 of the record, DECISIONS 2026-12-05): model-assisted, reported separately, out of the deciding pool.
+     WITHDRAWN the same day (Nathan: "disregard"): no boxes made, nothing written or read; original protocol stands.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
