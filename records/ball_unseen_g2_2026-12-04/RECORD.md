@@ -134,3 +134,25 @@ No pre-drawn boxes were made. The detector had been started on FRESH_15 and was 
 anything: no detections file, no progress file, nothing read, FRESH_16 not started. The original protocol stands
 unchanged: all six clips are labelled by hand from raw frames, and the deciding pool is FRESH_10, the six clips
 and the twelve windows.
+
+## Amendment 2 (2026-12-06 Mac time, BEFORE anything of the half run is read or scored and before any result)
+
+Nathan, after the four window packs were built: "pre-draw the labels for the new packs you just built". Done as
+asked, for the four window packs (G2H2_S0 ... S3) only; the six clips stay hand-labelled from raw frames.
+- Source of the boxes: detector v2a with tiling (`models/rfdetr_v2a.json`, `records/ball_spare_ball_v1_2026-12-03/
+  rule_on_tiled.config.yaml`), `detect --ball-out --stride 2` on the twelve windows only. Detector only: no tracker,
+  no ball pass, no path. NOT the half run's own output and not the configuration under test (v1, untiled); still
+  the same model family on mostly the same data, so its mistakes are not independent of v1's.
+- Per frame the highest-scoring ball box becomes a VISIBLE answer in a labeller progress file marked
+  MODEL-ASSISTED in its version notes (the mark is carried into the frozen record); a frame with no ball box is
+  left unanswered. Nathan checks and corrects every frame, exports, and the export is frozen as v1.
+- The saved pre-drawn file is kept, so after freezing it is reported how many pre-drawn answers Nathan kept
+  unchanged, moved, or replaced by HIDDEN / OUT, and how many empty frames he filled.
+- Consequence for reading the results (assistant's reading, set before any result; Nathan may change it before
+  results): a person tends to accept a box that is roughly right, so wrong answers on the windows can be
+  under-counted. The bar of item 2 is DECIDED on the hand-labelled material only: FRESH_10 and the six clips.
+  The twelve windows are scored and reported as a MODEL-ASSISTED estimate for a whole half, and the pooled
+  number with them is given next to the deciding one. Stated plainly: there is then no hand-labelled random
+  sample of the half; the deciding material is chosen clips only.
+- The rest of the protocol stands: nothing of the half run is read, scored, rendered or shown before the four
+  window records are frozen.

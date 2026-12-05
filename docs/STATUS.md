@@ -292,6 +292,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      window packs are built (`~/spana-ball-run/unseen_g2/packs/G2H2_S0 ... S3`, 450 frames each, 3 windows per
      pack). WAITING ON NATHAN: labels for FRESH_14 / 15 / 16 and the four window packs. Then freeze all, run the
      six clips, score, record.
+     Same day, at Nathan's request the four WINDOW packs get boxes pre-drawn by detector v2a tiled (amendment 2,
+     DECISIONS 2026-12-06): the windows become a model-assisted estimate; the bar is decided on FRESH_10 + the six
+     hand-labelled clips.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
