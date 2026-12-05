@@ -32,6 +32,12 @@ records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
    smallest). A ball that moved and came to rest, a ball at rest that is then played, and a ball at a player's feet
    are kept; an unmeasured player distance blocks the rule. Like 2b it covers no frame. `move_d`, `player_gap_d`
    and `moved` are written for every stretch, rule on or off (a stretch that is not confident has no links).
+   MOVING RIVAL (only with ball_path.spare_moving_rival, which needs spare_ball; records/ball_spare_ball_v2_2026-12-06/
+   DESIGN.md): a confident stretch that meets (i) and (ii) is also a spare ball, whatever (iii) says and with or
+   without player distances, when another confident stretch that is `moved` (and not off_pitch_static) shares at
+   least one frame with it (first-to-last frame ranges intersect): one match ball, and of a still thing never seen
+   moving and a moving one tracked at the same time, the ball is the moving one. `moving_rival` is written for
+   every stretch, rule on or off.
    Below, "confident stretch" means a confident stretch that is neither off_pitch_static nor spare_ball.
 3. One ball: frames covered by two or more confident stretches are UNKNOWN / CONFLICT for all of them.
 4. Per frame: SEEN (exactly one confident stretch covers the frame and sighted the ball on it; carries the position)
@@ -57,13 +63,14 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallPathConfig
 
-PATH_SCHEMA = ("spana.ball_path", "1.2.0")
+PATH_SCHEMA = ("spana.ball_path", "1.3.0")
 BALL_VERSION_NEEDED = "1.5.0"                     # sightings (with on_grass, player_gap) + camera_affine
 BALL_CONFIG_KEYS = ("reacquire_max_d", "gate_base_d", "max_speed_d_per_s", "min_diameter_px")   # read from the ball doc
 STATES_REASONS = {"SEEN": ("CONFIDENT_STRETCH",), "UNKNOWN": ("HOLE", "CONFLICT", "GAP", "NO_BALL")}
 GAP_KINDS = ("CAMERA_BREAK", "CONFLICT", "IMPLAUSIBLE", "OPEN")
 STRETCH_KEYS = ("stretch", "hypothesis", "first_frame", "last_frame", "sightings", "frames", "duration_s", "density",
-                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "spare_ball")
+                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "moving_rival",
+                "spare_ball")
 FRAME_KEYS = ("frame", "t", "state", "reason", "stretch", "center", "diameter", "score")
 GAP_KEYS = ("from", "to", "frames", "duration_s", "kind", "distance_d", "allowed_d")
 GAP_END_KEYS = ("frame", "t", "center", "diameter", "stretch")
@@ -180,9 +187,14 @@ def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, m
                          "_first": first, "_last": last, "_seen": set(run)})
             start = j
     _mark_moved(frames, rows, pc, broken)
+    movers = [(r["first_frame"], r["last_frame"]) for r in rows
+              if r["confident"] and r["moved"] and not r["off_pitch_static"]]
     for r in rows:
-        r["spare_ball"] = bool(pc.spare_ball and r["confident"] and not r["moved"] and r["_gap"] is not None
-                               and r["_gap"] > pc.spare_min_player_gap_d)
+        r["moving_rival"] = bool(r["confident"] and not r["moved"]
+                                 and any(a <= r["last_frame"] and r["first_frame"] <= b for a, b in movers))
+        r["spare_ball"] = bool(pc.spare_ball and r["confident"] and not r["moved"]
+                               and ((r["_gap"] is not None and r["_gap"] > pc.spare_min_player_gap_d)
+                                    or (pc.spare_moving_rival and r["moving_rival"])))
     rows.sort(key=lambda r: (r["first_frame"], r["hypothesis"]))
     for n, r in enumerate(rows, 1):
         r["stretch"] = f"S{n:06d}"

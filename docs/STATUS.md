@@ -311,6 +311,16 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      0.0 / 1.1 / 7.8 / 8.1 d). In three of the four the real ball is tracked and moving at the same time. Labels
      right in all four. OPEN, for Nathan: (1) a still stretch overlapping a moved one is spare regardless of the
      guard; (2) a tighter guard; (3) both. Not built. Any change needs new unseen footage.
+   - SPARE BALL, "MOVING RIVAL" BUILT 2026-12-06 (branch `ball/spare-ball-v2`, stacked on the evaluation branch;
+     Nathan chose "Movement rule only" after the evidence contradicted the tighter guard: waiting match balls have
+     people FARTHER away than the spare balls, it would remove 522 correct answers). Design and pass bar recorded
+     before code (`records/ball_spare_ball_v2_2026-12-06/DESIGN.md`, DECISIONS 2026-12-06): a confident, still,
+     never-moved stretch that shares a frame with a confident stretch that moved is a spare ball whatever the
+     player guard says. Config 2.25.0 `ball_path.spare_moving_rival` (OFF in default), `spana.ball_path` 1.3.0
+     (+ `moving_rival`), no new threshold. Tests: `tests/test_ball_path.py` class MovingRival (10), full suite 925
+     passed; six mutations of the rule all caught. NOT MEASURED yet: needs this branch on the Mac (saved ball
+     documents of the 13 labelled clips and four half files; measurement config `rule_on.config.yaml` there).
+     Known to remain: FRESH_14's ball behind the fence (no moving rival).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

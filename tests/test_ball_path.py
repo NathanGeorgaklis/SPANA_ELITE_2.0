@@ -468,7 +468,8 @@ class OffPitchStatic(unittest.TestCase):
         raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
         from spana.config import ConfigError, config_from_dict
         for bad in ({"static_max_extent_d": 0}, {"off_pitch_static": 1}, {"spare_ball": 1}, {"still_window_s": 0},
-                    {"still_max_move_d": 0}, {"link_max_wait_s": -1}, {"link_max_d": 0}, {"spare_min_player_gap_d": 0}):
+                    {"still_max_move_d": 0}, {"link_max_wait_s": -1}, {"link_max_d": 0}, {"spare_min_player_gap_d": 0},
+                    {"spare_moving_rival": 1}, {"spare_ball": False, "spare_moving_rival": True}):
             with self.subTest(bad), self.assertRaises(ConfigError):
                 config_from_dict({**raw, "ball_path": {**raw["ball_path"], **bad}})
         for bad in ({"hsv_lower": [30, 40]}, {"hsv_upper": [20, 255, 255]}, {"dilate_frac": 1.5}, {"convex_hull": 1}):
@@ -673,6 +674,95 @@ class SpareBall(unittest.TestCase):
         validate_ball_path(doc, bdoc)
         with self.assertRaises(ArtifactError):
             validate_ball_path(fudged, bdoc)
+
+
+class MovingRival(unittest.TestCase):
+    """records/ball_spare_ball_v2_2026-12-06/DESIGN.md: a confident, still, never-moved stretch that shares a frame
+    with a confident stretch that moved is a spare ball, whatever the player guard says."""
+    GUARD = dataclasses.replace(PC, spare_ball=True, spare_moving_rival=False)
+    ON = dataclasses.replace(PC, spare_ball=True, spare_moving_rival=True)
+    NEAR = 0.0                                       # a person's box touches the ball: the guard keeps it
+
+    def marks(self, parts, n, pc=None, cuts=()):
+        from spana.ball.path import stretches
+        rows = stretches(SpareBall.scene(parts, n, cuts), pc or self.ON, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
+        return [(r["first_frame"], r["moved"], r["moving_rival"], r["spare_ball"]) for r in rows]
+
+    def test_built_off_and_needs_the_spare_ball_rule(self):
+        self.assertFalse(PC.spare_moving_rival)                                  # until Nathan switches it on
+        raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
+        from spana.config import ConfigError, config_from_dict
+        with self.assertRaises(ConfigError):
+            config_from_dict({**raw, "ball_path": {**raw["ball_path"], "spare_ball": False, "spare_moving_rival": True}})
+
+    def test_a_still_thing_beside_a_person_loses_to_a_ball_that_moves_at_the_same_time(self):
+        frames = [[moving(i), ball(900, 400)] for i in range(40)]
+        near = lambda i, x, y: 0.0 if x > 800 else 400.0                         # noqa: E731  a spectator on the still one
+        guard, rows = path_of(frames, pc=self.GUARD, gap=near)[0], None
+        self.assertEqual(set(states(guard)), {("UNKNOWN", "CONFLICT")})          # today: kept by the guard, so silence
+        self.assertEqual(sorted((r["moving_rival"], r["spare_ball"]) for r in guard["stretches"]),
+                         [(False, False), (True, False)])                        # the evidence is written, rule off
+        on = path_of(frames, pc=self.ON, gap=near)[0]
+        self.assertEqual(set(states(on)), {SEEN})
+        self.assertEqual([f["center"] for f in on["frames"]], [[100.0 + 6 * i, 300.0] for i in range(40)])
+        self.assertEqual(sorted((r["moved"], r["moving_rival"], r["spare_ball"]) for r in on["stretches"]),
+                         [(False, True, True), (True, False, False)])
+        self.assertEqual(summary(on)["spare_ball"], 1)
+
+    def test_it_works_without_player_tracks(self):
+        on = path_of([[moving(i), ball(900, 400)] for i in range(40)], pc=self.ON)[0]     # gap None: never measured
+        self.assertEqual(set(states(on)), {SEEN})
+        self.assertEqual(sorted(r["spare_ball"] for r in on["stretches"]), [False, True])
+        self.assertEqual({r["player_gap_d"] for r in on["stretches"]}, {None})
+
+    def test_one_shared_frame_is_enough_and_none_is_not(self):
+        parts = lambda a: [("B000001", 0, 40, 100.0, 10.0, 400.0), ("B000002", a, a + 30, 900.0, 0.0, self.NEAR)]  # noqa: E731
+        self.assertEqual(self.marks(parts(40), 80), [(0, True, False, False), (40, False, True, True)])
+        self.assertEqual(self.marks(parts(41), 80), [(0, True, False, False), (41, False, False, False)])
+        self.assertEqual(self.marks(parts(40), 80, self.GUARD)[1], (40, False, True, False))   # switch off: kept
+
+    def test_a_still_ball_alone_beside_a_person_is_kept(self):
+        self.assertEqual(self.marks([("B000001", 0, 40, 900.0, 0.0, self.NEAR)], 41), [(0, False, False, False)])
+
+    def test_two_still_balls_at_once_are_both_kept(self):
+        # FRESH_14: the match ball waits at the corner while a spare ball lies behind the fence; neither has moved
+        parts = [("B000001", 0, 40, 300.0, 0.0, self.NEAR), ("B000002", 0, 40, 900.0, 0.0, self.NEAR)]
+        self.assertEqual(self.marks(parts, 41), [(0, False, False, False), (0, False, False, False)])
+
+    def test_a_ball_that_moved_and_came_to_rest_is_a_rival_not_a_victim(self):
+        parts = [("B000001", 0, 19, 100.0, 10.0, 400.0),                         # moves, ends at 290
+                 ("B000002", 30, 70, 300.0, 0.0, self.NEAR),                     # the same ball at rest (linked: moved)
+                 ("B000003", 40, 70, 900.0, 0.0, self.NEAR)]                     # a spare ball lying still meanwhile
+        self.assertEqual(self.marks(parts, 71),
+                         [(0, True, False, False), (30, True, False, False), (40, False, True, True)])
+
+    def test_only_a_confident_mover_is_a_rival_and_only_a_confident_stretch_is_marked(self):
+        blip = [("B000001", 0, 9, 100.0, 10.0, 400.0), ("B000002", 0, 40, 900.0, 0.0, self.NEAR)]   # 0.3 s of movement
+        self.assertEqual(self.marks(blip, 41), [(0, True, False, False), (0, False, False, False)])
+        flicker = [("B000001", 0, 40, 100.0, 10.0, 400.0), ("B000002", 3, 8, 900.0, 0.0, self.NEAR)]
+        self.assertEqual(self.marks(flicker, 41)[1], (3, False, False, False))
+
+    def test_the_far_from_players_case_is_unchanged(self):
+        self.assertEqual(self.marks([("B000001", 0, 40, 900.0, 0.0, 400.0)], 41), [(0, False, False, True)])
+        self.assertEqual(self.marks([("B000001", 0, 40, 900.0, 0.0, 400.0)], 41, self.GUARD), [(0, False, False, True)])
+
+    def test_validator_refuses_marks_against_the_rule(self):
+        frames = [[moving(i), ball(900, 400)] for i in range(40)]
+        near = lambda i, x, y: 0.0 if x > 800 else 400.0                         # noqa: E731
+        doc, bdoc = path_of(frames, pc=self.GUARD, gap=near)
+        still = next(r for r in doc["stretches"] if r["moving_rival"])
+        bad = copy.deepcopy(doc)
+        next(r for r in bad["stretches"] if r["stretch"] == still["stretch"])["spare_ball"] = True   # switch is off
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
+        bad = copy.deepcopy(doc)
+        next(r for r in bad["stretches"] if r["moved"])["moving_rival"] = True                       # a mover has none
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
+        bad = copy.deepcopy(doc)
+        del bad["stretches"][0]["moving_rival"]
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
 
 
 class Validation(unittest.TestCase):
