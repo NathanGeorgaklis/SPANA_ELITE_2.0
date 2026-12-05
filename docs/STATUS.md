@@ -321,6 +321,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      passed; six mutations of the rule all caught. NOT MEASURED yet: needs this branch on the Mac (saved ball
      documents of the 13 labelled clips and four half files; measurement config `rule_on.config.yaml` there).
      Known to remain: FRESH_14's ball behind the fence (no moving rival).
+     MEASURED 2026-12-06 (`records/ball_spare_ball_v2_2026-12-06/RECORD.md`; Mac checkout a74e5e3; saved ball
+     documents, 13 clips + 4 half files): b / c / d MET (no correct SEEN lost, wrong not higher anywhere, rule off =
+     saved paths). a NOT MET AS WRITTEN on FRESH_13 only: the spare-ball stretch is removed with its 24 wrong
+     answers, but 8 answers on the REAL ball (in the thrower's hands, 31-40 px wide) are 10.9-14.8 px from the label
+     centre and counted wrong by the fixed 10.8 px radius; they were CONFLICT before. Pooled wrong 109 / 3343 ->
+     25 / 3507, correct SEEN +248. 2026-12-04 material: hand-labelled pool 38 / 1197 -> 22 / 1396; windows
+     70 / 1415 -> 2 / 1380 (REGRESSION on design material, not the 2 % bar). Half: 64 still stretches removed,
+     SEEN 62.3 % -> 64.1 %. Switch still OFF: Nathan decides. OPEN: the scorer's fixed hit radius is smaller than
+     a close-up ball; FRESH_14's fence ball.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
