@@ -295,6 +295,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      Same day, at Nathan's request the four WINDOW packs get boxes pre-drawn by detector v2a tiled (amendment 2,
      DECISIONS 2026-12-06): the windows become a model-assisted estimate; the bar is decided on FRESH_10 + the six
      hand-labelled clips.
+     RESULT 2026-12-05 (record as above): THE BALL BAR IS NOT MET. Hand-labelled deciding pool (FRESH_10 + six
+     clips): 38 wrong of 1197 SEEN = 3.2 %, bound 4.1 % (bar 2 %). Twelve random windows (model-assisted labels):
+     70 of 1415 = 4.9 %, bound 6.0 %, coverage 0.84. Four episodes carry 100 of the 108 wrong answers (FRESH_13
+     throw-in 24, FRESH_14 corner 10, window after the second-half kick-off 28, window at stream 5724 s 38); the
+     other clips / windows are at 0-3 wrong. NOT EXAMINED yet: what the path followed in those episodes. Whole
+     half, unlabelled: SEEN on 62.3 % of 94,563 frames; quiet spells median 0.07 s, p90 1.1 s, 42 over 5 s (14 %
+     of the half), longest 33 s; the run took 12 h 48 min on the Mac without failure. Mac checkout is on branch
+     `evaluation/ball-unseen-g2-labels-v1` (994a72b: main + tool + labels). NEXT (Nathan to choose): examine the
+     four episodes (this makes the material design material).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

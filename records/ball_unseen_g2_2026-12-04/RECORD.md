@@ -185,3 +185,60 @@ pre-drawn answers (`runs/unseen_g2/prelabel_diff.py`, Mac; "moved" = any box edg
 Read: on S0 Nathan changed 62 of 325 pre-drawn answers (19 %; the largest moves are 660-1250 px, i.e. the box was
 on another object), on S1 10 of 434 (2 %). Both packs were loaded at 09:22 Mac time and exported at 09:33 and
 09:35: about 13 minutes for 900 frames. G2H2_S2 / S3 are pre-drawn (421 and 430 of 450 frames) and not labelled yet.
+
+G2H2_S2 / S3 frozen 2026-12-05 UTC (Mac commit 994a72b), before anything of the half run was read:
+
+| pack | frames | VISIBLE / HIDDEN / OUT | pre-drawn | kept as drawn | moved | changed to HIDDEN | changed to OUT | empty frames -> VISIBLE / HIDDEN / OUT | record sha256 |
+|---|---|---|---|---|---|---|---|---|---|
+| G2H2_S2 | 450 | 420 / 30 / 0 | 421 | 364 | 43 | 14 | 0 | 13 / 16 / 0 | 123c993c01265a2deb2cdf2ffc5c6b6ed20a7f74eece7930a801b3a78fa6e848 |
+| G2H2_S3 | 450 | 440 / 10 / 0 | 430 | 418 | 9 | 3 | 0 | 13 / 7 / 0 | 5c7cca16c00bc01f6e1e3a6376d065ba210ab9a0d37d16e3d231a2a07818a1b8 |
+
+Over the four packs Nathan changed 141 of 1610 pre-drawn answers (8.8 %) and answered all 190 empty frames.
+
+## RESULT (measured 2026-12-05 UTC on the Mac; code 05a55f3 = main b97f5fc for the pipeline; `config/default.yaml`)
+
+Protocol followed; deviations are amendment 2 (window labels model-assisted) only. Scripts on the Mac, not in
+git: `runs/unseen_g2/{run_half.sh, run_clips.sh, freeze.sh, analyse.py}`; scores `~/spana-ball-run/unseen_g2/
+clips_run/score_clips.json` and `half2/score_windows.json`.
+
+THE BAR IS NOT MET. Deciding pool (hand-labelled: FRESH_10 + the six clips): 38 wrong of 1197 SEEN answers
+= 3.2 %, 95 % upper bound 4.1 % (bar: <= 2 %).
+
+| material | scored frames | SEEN answers | wrong | upper bound | coverage (correct SEEN / VISIBLE) |
+|---|---|---|---|---|---|
+| FRESH_11 goal kick | 390 | 316 | 0 | 0.9 % | 0.943 |
+| FRESH_12 free-kick delivery | 390 | 297 | 1 | 1.6 % | 0.873 |
+| FRESH_13 throw-in | 324 (66 UNSURE) | 94 | 24 | 34.0 % | 0.219 |
+| FRESH_14 corner, flag view | 390 | 192 | 11 | 9.3 % | 0.473 |
+| FRESH_15 corner, crowded goalmouth | 390 | 180 | 0 | 1.7 % | 0.619 |
+| FRESH_16 free-kick restart | 390 | 62 | 1 | 7.4 % | 0.473 |
+| six clips pooled | 2274 | 1141 | 37 | 4.2 % | 0.614 |
+| G2H2_S0 windows (model-assisted) | 450 | 278 | 29 | 14.0 % | 0.814 |
+| G2H2_S1 windows (model-assisted) | 450 | 413 | 0 | 0.7 % | 0.956 |
+| G2H2_S2 windows (model-assisted) | 450 | 331 | 38 | 14.8 % | 0.698 |
+| G2H2_S3 windows (model-assisted) | 450 | 393 | 3 | 2.0 % | 0.886 |
+| twelve windows pooled (model-assisted) | 1800 | 1415 | 70 | 6.0 % | 0.842 |
+| everything incl. FRESH_10 | | 2612 | 108 | 4.8 % | |
+
+The wrong answers come in runs, not as scattered frames (frame numbers of the clip / file):
+- FRESH_13 frames 67-90: 24 answers ~350-400 px from the labelled ball.
+- FRESH_14 frames 170-179: 10 answers 300-650 px away; one near miss at 291.
+- G2H2_S0 frames 744-810 (window at stream 4038 s, just after the second-half kick-off): 24 answers where Nathan
+  says no match ball is in the picture (WRONG_PHANTOM), 4 answers ~1200 px from the labelled ball at 740-768.
+- G2H2_S2 frames 6678-6740 (window at stream 5724 s): 30 answers 700-950 px from the labelled ball; 6790-6798:
+  8 answers where the label says HIDDEN.
+- Single frames: FRESH_12 117, FRESH_16 5, G2H2_S0 32298, G2H2_S3 13374 (within 50 px: near misses of the
+  10.8 px radius) and G2H2_S3 11544-11546 (550-650 px).
+So four episodes carry 100 of the 108 wrong answers. They have NOT been examined (no frame looked at): what
+object the path followed there is not known. On both S0 and S2 the wrong runs lie where Nathan moved or removed
+pre-drawn boxes, i.e. the model-assisted labels disagreed with the detector there, they did not hide the error.
+
+Whole half, unlabelled (says nothing about correctness): 94,563 analysed frames (3,152 s), SEEN on 58,905 = 62.3 %
+(per file 59.7 / 63.0 / 70.5 / 55.9 %). 2,498 quiet spells (~48 a minute), median 0.07 s (two frames), p90 1.1 s;
+42 longer than 5 s (438 s together, 14 % of the half), 15 longer than 10 s, longest 33 s. `spare_ball` stretches
+10, `off_pitch_static` 0. Speed: detection 2.57 analysed frames a second (2 h 34 min per 13-minute file), the
+whole half 12 h 48 min on the Mac, no failure.
+
+Limits as written in the protocol; in addition the errors are clustered, so the per-frame bound understates the
+uncertainty in both directions: four episodes decide the number. All of this material is now used: any rule
+change made from it turns it into design material.
