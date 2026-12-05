@@ -288,6 +288,10 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      hand labels for FRESH_11 / 12 / 13. At his request FRESH_15 / 16 get boxes pre-drawn by detector v2a tiled
      (amendment 1 of the record, DECISIONS 2026-12-05): model-assisted, reported separately, out of the deciding pool.
      WITHDRAWN the same day (Nathan: "disregard"): no boxes made, nothing written or read; original protocol stands.
+     2026-12-06 (Mac time): Nathan approved merging 05a55f3 on the Mac (main there fast-forwarded to it); the four
+     window packs are built (`~/spana-ball-run/unseen_g2/packs/G2H2_S0 ... S3`, 450 frames each, 3 windows per
+     pack). WAITING ON NATHAN: labels for FRESH_14 / 15 / 16 and the four window packs. Then freeze all, run the
+     six clips, score, record.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
