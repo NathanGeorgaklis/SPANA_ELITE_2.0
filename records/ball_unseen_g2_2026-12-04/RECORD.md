@@ -282,3 +282,38 @@ goalkeeper near his post all count. Options, not decided, not built:
     not FRESH_13, where a spectator stands over the ball);
 (3) both. Either must still keep FRESH_10's real ball, and is a change made FROM this material, so it needs
     new unseen footage to count.
+
+## Evidence gathered before designing "option 3" (2026-12-06; Nathan: "build option 3") — STOPPED on part 2
+
+Before writing any design: every confident, still, never-moved stretch that the guard keeps today, on all 13
+labelled clips and the four half files, adopted configuration, with its class by the labels and its distance to
+people over the stretch (`runs/unseen_g2/explore_guard.py`, Mac; saved runs, nothing rerun). Distances in ball
+diameters; "med" = median over the stretch's sightings.
+
+| stretch | class | correct / wrong sightings | nearest person: min / med | overlaps a moved confident stretch |
+|---|---|---|---|---|
+| FRESH_12 S000001 (free kick waiting, 9 s) | REAL | 269 / 1 | 0.0 / 9.0 | no |
+| FRESH_14 S000001 (ball at the corner flag) | REAL | 169 / 0 | 2.0 / 7.2 | no |
+| FRESH_15 S000001 (corner waiting) | REAL | 84 / 0 | 0.0 / 5.5 | no |
+| G2H2_S0 S000403 | REAL | 144 / 0 | 0.0 / 0.0 | no |
+| FRESH_10 three stretches | REAL | 55 / 1 | 0.0 / 0.0 | no |
+| FRESH_02 three, FRESH_05 two stretches | REAL | 49 / 0 | 0.0-2.5 / 0.0-3.8 | no |
+| FRESH_13 S000001 (spare ball by spectator) | FALSE | 0 / 222 | 0.0 / 1.1 | yes, 223 frames |
+| FRESH_14 S000002 (ball behind the fence) | FALSE | 0 / 178 | 1.2 / 2.4 | no |
+| G2H2_S0 S000002 (object at the goalpost) | FALSE | 0 / 28 | 9.8 / 12.9 | yes, 4 frames |
+| G2H2_S2 S000111 (object at the goalpost) | FALSE | 0 / 50 | 8.6 / 14.5 | yes, 44 frames |
+| G2H2_S3 S000191 (the 3 unexamined wrong answers) | FALSE | 0 / 17 | 0.8 / 3.7 | yes, 46 frames |
+
+Part 1 (a still, never-moved stretch that overlaps a moved confident stretch is a spare ball, whatever the
+guard says) separates cleanly on this material: it takes four of the five FALSE stretches and none of the REAL
+ones. It would not take the ball behind the fence on FRESH_14.
+Part 2 (a tighter guard) is CONTRADICTED by the evidence and is not built: a real ball waiting for a free kick
+or a corner has people FARTHER away (median 9.0 / 7.2 / 5.5 d) than the spare ball behind the fence (2.4 d) or
+the spare ball by the spectator (1.1 d). Any guard tight enough to drop the fence ball drops those real balls
+first: 522 correct answers on FRESH_12 / 14 / 15. Distance to people does not tell a waiting match ball from a
+spare ball. (The assistant's option 2 of the diagnosis was wrong on this.)
+Unlabelled half, for scale: 113 guard-kept still stretches, 352 s together; 61 of them overlap a moved stretch
+and would be removed by part 1; their class is not known.
+Risk of part 1, stated: where a real dead ball and another confidently moving object overlap, today's answer is
+CONFLICT (silence); with part 1 the dead ball is removed and the moving object answered. Not seen on any
+labelled clip; cannot be ruled out.
