@@ -156,3 +156,32 @@ asked, for the four window packs (G2H2_S0 ... S3) only; the six clips stay hand-
   sample of the half; the deciding material is chosen clips only.
 - The rest of the protocol stands: nothing of the half run is read, scored, rendered or shown before the four
   window records are frozen.
+
+## Labels as frozen (2026-12-05 UTC, on the Mac; Mac commit f6b450b, merged into this branch)
+
+Six clips, by hand from raw frames, every frame, frozen BEFORE any inference on them:
+
+| clip | frames | VISIBLE | HIDDEN | OUT | UNSURE | record sha256 |
+|---|---|---|---|---|---|---|
+| FRESH_11_G2_0195_goal_kick | 390 | 335 | 4 | 51 | 0 | 1a51456024b232ecfbb8bc4832c484817b424b8a28989947fd9c9b1d1be8ed3c |
+| FRESH_12_G2_0247_free_kick_delivery | 390 | 339 | 0 | 51 | 0 | ee6a964ae9378f21195e6593ec905ac4fae919c4e47bc6b903e4322c51eae629 |
+| FRESH_13_G2_0526_throw_in | 390 | 320 | 3 | 1 | 66 | 5eb88f59d273d274038890254827718c2b0ad14573ff2a327a5b118e86595be5 |
+| FRESH_14_G2_1497_corner_flag_view | 390 | 383 | 7 | 0 | 0 | 3d0b8521455956d6e1aa20301e296db8736ddc065ce6672eb4dc30cf1687d6aa |
+| FRESH_15_G2_2062_corner_crowded_goalmouth | 390 | 291 | 23 | 76 | 0 | 7a985a896340533fc696de389371e322668c4fb07910d6a8894cab6aef095fa3 |
+| FRESH_16_G2_2248_free_kick_restart | 390 | 129 | 96 | 165 | 0 | 7c7ddda01b3c30bd05a240f84612f31845a4b1b53458e9d9bffc720432e66b10 |
+
+No other ball boxed on any clip. FRESH_13 has 66 UNSURE frames (not scored). FRESH_15 / 16 were labelled by hand
+(amendment 1 was withdrawn before any box was made).
+
+Window packs, MODEL-ASSISTED (amendment 2), frozen before anything of the half run is read. Pre-drawn files:
+`~/spana-ball-run/unseen_g2/prelabel/<file>_PREDRAWN_ball_progress.json` (kept). What Nathan did with the
+pre-drawn answers (`runs/unseen_g2/prelabel_diff.py`, Mac; "moved" = any box edge changed by 0.5 px or more):
+
+| pack | frames | VISIBLE / HIDDEN / OUT | pre-drawn | kept as drawn | moved | changed to HIDDEN | changed to OUT | empty frames -> VISIBLE / HIDDEN / OUT | record sha256 |
+|---|---|---|---|---|---|---|---|---|---|
+| G2H2_S0 | 450 | 306 / 10 / 134 | 325 | 263 | 25 | 7 | 30 | 18 / 3 / 104 | f112371f8b4299d538ba507f701ac71d2b9156e0671bc5474e9e51eeb5e4678e |
+| G2H2_S1 | 450 | 432 / 16 / 2 | 434 | 424 | 3 | 6 | 1 | 5 / 10 / 1 | 10302f7b843ac102a80abad5dcf964fc5cc16f52b42fa0adf08361b31fbee32f |
+
+Read: on S0 Nathan changed 62 of 325 pre-drawn answers (19 %; the largest moves are 660-1250 px, i.e. the box was
+on another object), on S1 10 of 434 (2 %). Both packs were loaded at 09:22 Mac time and exported at 09:33 and
+09:35: about 13 minutes for 900 frames. G2H2_S2 / S3 are pre-drawn (421 and 430 of 450 frames) and not labelled yet.
