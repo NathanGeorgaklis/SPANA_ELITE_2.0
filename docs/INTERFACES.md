@@ -183,7 +183,7 @@ What the tracking layer receives from any detector, the football detector includ
     - UNKNOWN / HOLE (inside the one covering stretch, not sighted), CONFLICT (two or more confident stretches),
       GAP (between path segments), NO_BALL (before the first or after the last): never a position.
   - Stretch: `{stretch, hypothesis, first_frame, last_frame, sightings, frames, duration_s, density, confident,
-    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, hypothesis_link, moving_rival, spare_ball}`.
+    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, hypothesis_link, moving_rival, still_rival, spare_ball}`.
     - It is the sightings of one hypothesis, split at holes > `ball_path.max_hole_s`, at CUT / UNKNOWN camera frames,
       and before a sighting with `rejoin_d` > the ball document's `ball_config.reacquire_max_d`.
     - Confident = `duration_s >= ball_path.min_stretch_s` and `density >= ball_path.min_density`.
@@ -199,7 +199,12 @@ What the tracking layer receives from any detector, the football detector includ
       - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
-    - 1.4.0 (2026-12-06; 1.3.0 is no longer written or accepted: re-run `ball-path`), "hypothesis link" (config
+    - 1.5.0 (2026-12-06; 1.4.0 is no longer written or accepted: re-run `ball-path`), "still rivals" (config
+      2.27.0, `ball_path.still_rivals_silent`, built OFF; `records/ball_still_rivals_2026-12-06/DESIGN.md`): stretch
+      key `still_rival`, written rule on or off: a ball-answer stretch that is not `moved` and shares a frame with
+      another such stretch. With the switch on it answers on none of its frames: a frame it alone covers is
+      UNKNOWN / CONFLICT (no position) and a gap across it is of kind CONFLICT. `summary` counts `still_rivals`.
+    - 1.4.0 (2026-12-06), "hypothesis link" (config
       2.26.0, `ball_path.link_same_hypothesis`, built OFF, `link_hypothesis_max_wait_s` 1.0;
       `records/ball_hypothesis_link_2026-12-06/DESIGN.md`): stretch key `hypothesis_link`, written rule on or off:
       the stretch is confident and another confident stretch of the same tracker hypothesis starts / ended within

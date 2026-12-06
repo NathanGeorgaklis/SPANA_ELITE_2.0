@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.26.0"
+schema_version: "2.27.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -358,6 +358,9 @@ ball_path:
   # of the same tracker hypothesis are linked whatever the distance (a ball at rest that is kicked hard).
   link_same_hypothesis: true    # measurement config of records/ball_hypothesis_link_2026-12-06
   link_hypothesis_max_wait_s: 1.0   # = ball.lost_max_s: after that the tracker itself gives the identity up
+  # Still rivals (DECISIONS 2026-12-06, records/ball_still_rivals_2026-12-06/DESIGN.md): two still balls at once,
+  # neither seen played: neither answers on any of its frames (silence also while one is alone in the picture).
+  still_rivals_silent: false
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

@@ -461,6 +461,7 @@ class OffPitchStatic(unittest.TestCase):
                            ("ball_spare_ball_v1_2026-12-03/rule_on", rival_off),
                            ("ball_spare_ball_v2_2026-12-06/rule_on", {}),     # what was measured is now the default
                            ("ball_hypothesis_link_2026-12-06/rule_on", {("ball_path", "link_same_hypothesis"): True}),
+                           ("ball_still_rivals_2026-12-06/rule_on", {("ball_path", "still_rivals_silent"): True}),
                            ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0, **rival_off}),
                            ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
@@ -779,7 +780,116 @@ class HypothesisLink(unittest.TestCase):
         with self.assertRaises(ArtifactError):
             validate_ball_path(weak)
         with self.assertRaises(ArtifactError):
-            validate_ball_path({**doc, "schema_version": "1.3.0"})
+            validate_ball_path({**doc, "schema_version": "1.4.0"})
+
+
+class StillRivals(unittest.TestCase):
+    """records/ball_still_rivals_2026-12-06/DESIGN.md: a ball-answer stretch that never moved and shares a frame with
+    another such stretch answers on none of its frames."""
+    OFF = dataclasses.replace(PC, still_rivals_silent=False)
+    ON = dataclasses.replace(PC, still_rivals_silent=True)
+    REST, FENCE = (600, 400), (1200, 700)
+    near = staticmethod(lambda i, x, y: 0.0)         # a person at every ball: the player guard keeps them all
+
+    @classmethod
+    def covered(cls):
+        """Two still balls for 30 frames; one is covered for 28 frames (longer than the tracker keeps an identity),
+        then flies off as a new hypothesis."""
+        return ([[ball(*cls.REST), ball(*cls.FENCE)] for _ in range(30)] + [[ball(*cls.FENCE)] for _ in range(28)]
+                + [[ball(850 + 14 * i, 400 - 3 * i)] for i in range(30)])
+
+    @staticmethod
+    def runs(doc):
+        import itertools
+        out = []
+        for key, g in itertools.groupby(doc["frames"], key=lambda f: (f["state"], f["reason"], f["stretch"])):
+            g = list(g)
+            out.append((g[0]["frame"], g[-1]["frame"]) + key)
+        return out
+
+    @staticmethod
+    def rivals(doc):
+        return [(s["first_frame"], s["last_frame"], s["moved"], s["still_rival"]) for s in doc["stretches"] if s["confident"]]
+
+    def test_built_off(self):
+        self.assertFalse(PC.still_rivals_silent)                                 # until Nathan switches it on
+
+    def test_today_the_ball_left_in_view_is_the_answer(self):
+        doc, _ = path_of(self.covered(), pc=self.OFF, gap=self.near)
+        self.assertEqual(self.rivals(doc), [(0, 29, False, True), (0, 57, False, True), (58, 87, True, False)])
+        self.assertEqual(self.runs(doc), [(0, 29, "UNKNOWN", "CONFLICT", None), (30, 57, *SEEN, "S000002"),
+                                          (58, 87, *SEEN, "S000003")])           # 28 answers with the wrong ball
+        self.assertEqual(summary(doc)["still_rivals"], 2)                        # the evidence is written, rule off
+
+    def test_neither_still_ball_answers_while_the_other_is_out_of_sight(self):
+        doc, _ = path_of(self.covered(), pc=self.ON, gap=self.near)
+        self.assertEqual(self.runs(doc), [(0, 57, "UNKNOWN", "CONFLICT", None), (58, 87, *SEEN, "S000003")])
+        self.assertTrue(all(f["center"] is None for f in doc["frames"][:58]))    # never a position
+        self.assertEqual(doc["gaps"], [])
+
+    def test_a_single_still_ball_answers_as_before(self):
+        frames = [[ball(*self.REST)] for _ in range(40)]
+        for pc in (self.OFF, self.ON):
+            doc, _ = path_of(frames, pc=pc, gap=self.near)
+            self.assertEqual((self.rivals(doc), set(states(doc))), ([(0, 39, False, False)], {SEEN}))
+
+    def test_a_ball_at_rest_that_is_then_played_is_not_a_still_rival(self):
+        frames = ([[ball(*self.REST), ball(*self.FENCE)] for _ in range(30)] + [[ball(*self.REST)] for _ in range(20)]
+                  + [[ball(600 + 14 * i, 400)] for i in range(1, 30)])
+        for pc in (self.OFF, self.ON):
+            doc, _ = path_of(frames, pc=pc, gap=self.near)
+            self.assertEqual(self.rivals(doc), [(0, 78, True, False), (0, 29, False, False)])   # the other: spare ball
+            self.assertEqual(set(states(doc)), {SEEN})
+
+    def test_a_moving_ball_and_a_kept_still_one_are_not_still_rivals(self):
+        guard = dataclasses.replace(self.ON, spare_moving_rival=False)           # the still one is kept by the guard
+        frames = [[moving(i), ball(900, 400)] for i in range(40)] + [[ball(900, 400)] for _ in range(20)]
+        doc, _ = path_of(frames, pc=guard, gap=self.near)
+        self.assertEqual(self.rivals(doc), [(0, 39, True, False), (0, 59, False, False)])
+        self.assertEqual(self.runs(doc), [(0, 39, "UNKNOWN", "CONFLICT", None), (40, 59, *SEEN, "S000002")])
+
+    def test_rivals_through_a_chain_of_overlaps_are_all_silent(self):
+        a, b, c = (600, 400), (900, 500), (1200, 700)
+        frames = ([[ball(*a)] for _ in range(30)] + [[ball(*a), ball(*b)] for _ in range(30)] + [[ball(*b)] for _ in range(20)]
+                  + [[ball(*b), ball(*c)] for _ in range(30)] + [[ball(*c)] for _ in range(30)])
+        off, _ = path_of(frames, pc=self.OFF, gap=self.near)
+        self.assertEqual(sum(s == SEEN for s in states(off)), 80)
+        on, _ = path_of(frames, pc=self.ON, gap=self.near)
+        self.assertEqual(self.runs(on), [(0, 139, "UNKNOWN", "CONFLICT", None)])
+
+    def test_a_gap_across_a_silent_still_rival_is_a_conflict_gap(self):
+        frames = ([[moving(i)] for i in range(30)] + [[] for _ in range(30)]
+                  + [[ball(*self.REST), ball(*self.FENCE)] for _ in range(20)] + [[ball(*self.FENCE)] for _ in range(30)]
+                  + [[] for _ in range(30)] + [[moving(i, x0=300, y=200)] for i in range(30)])
+        off, _ = path_of(frames, pc=self.OFF, gap=self.near)
+        self.assertEqual([g["kind"] for g in off["gaps"]], ["CONFLICT", "OPEN"])
+        on, _ = path_of(frames, pc=self.ON, gap=self.near)
+        self.assertEqual(self.runs(on)[2], (60, 109, "UNKNOWN", "CONFLICT", None))
+        self.assertEqual([(g["from"]["frame"], g["to"]["frame"], g["kind"]) for g in on["gaps"]], [(29, 140, "CONFLICT")])
+
+    def test_it_only_ever_turns_an_answer_into_silence(self):
+        for frames in (self.covered(), [[moving(i), ball(900, 400)] for i in range(40)]):
+            off, _ = path_of(frames, pc=self.OFF, gap=self.near)
+            on, _ = path_of(frames, pc=self.ON, gap=self.near)
+            for a, b in zip(off["frames"], on["frames"]):
+                self.assertTrue(b["state"] == "UNKNOWN" or (b["state"], b["center"]) == (a["state"], a["center"]))
+
+    def test_validator_refuses_a_wrong_mark_or_an_answer_from_a_silent_stretch(self):
+        doc, bdoc = path_of(self.covered(), pc=self.ON, gap=self.near)
+        for i in range(3):                                                       # each mark flipped, document alone
+            bad = copy.deepcopy(doc)
+            bad["stretches"][i]["still_rival"] = not bad["stretches"][i]["still_rival"]
+            with self.subTest(i), self.assertRaises(ArtifactError):
+                validate_ball_path(bad)
+        off, _ = path_of(self.covered(), pc=self.OFF, gap=self.near)
+        answered = {**doc, "frames": off["frames"], "gaps": off["gaps"]}         # the rule on, yet S000002 answers
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(answered)
+        silent = {**off, "frames": doc["frames"], "gaps": doc["gaps"]}           # the rule off, yet it is silent
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(silent)
+        with self.assertRaises(ArtifactError):
+            validate_ball_path({**doc, "schema_version": "1.4.0"})
 
 
 class MovingRival(unittest.TestCase):
