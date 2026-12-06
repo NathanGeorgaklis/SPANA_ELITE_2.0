@@ -339,7 +339,8 @@ class OneBall(unittest.TestCase):
 class OffPitchStatic(unittest.TestCase):
     """Rule 2b (records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md): a stretch with every sighting off the grass
     that does not move is not the ball. The grass is everything below y = 200 px in these scenes."""
-    ON = dataclasses.replace(PC, off_pitch_static=True)
+    BASE = dataclasses.replace(PC, spare_moving_rival=False)                 # this rule alone (default: on since 2026-12-06)
+    ON = dataclasses.replace(BASE, off_pitch_static=True)
     GRASS = staticmethod(lambda i, x, y: y > 200)
     N = 40
 
@@ -386,7 +387,7 @@ class OffPitchStatic(unittest.TestCase):
 
     def test_it_no_longer_blocks_the_real_ball_seen_at_the_same_time(self):
         frames = [[moving(i), ball(900, 80)] for i in range(self.N)]
-        off, _ = self.one(frames, pc=PC)
+        off, _ = self.one(frames, pc=self.BASE)
         self.assertEqual(set(states(off)), {("UNKNOWN", "CONFLICT")})            # two confident stretches at once
         on, rows = self.one(frames)
         self.assertEqual(set(states(on)), {SEEN})
@@ -452,12 +453,14 @@ class OffPitchStatic(unittest.TestCase):
         base = load_config(CONFIG_PATH).to_dict()
         records = Path(__file__).resolve().parents[1] / "records"
         mine = "ball_off_pitch_static_v1_2026-12-03"
-        spare_off = {("ball_path", "spare_ball"): False}       # measured before the spare-ball rule was switched on
+        rival_off = {("ball_path", "spare_moving_rival"): False}     # all measured before that rule was switched on
+        spare_off = {("ball_path", "spare_ball"): False, **rival_off}  # ... and these before the spare-ball rule
         for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True, **spare_off}),
                            (f"{mine}/rule_on_tiled", {("ball_path", "off_pitch_static"): True,
                                                       ("ball", "tile_size_frac"): 1.0, **spare_off}),
-                           ("ball_spare_ball_v1_2026-12-03/rule_on", {}),     # what was measured is now the default
-                           ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0}),
+                           ("ball_spare_ball_v1_2026-12-03/rule_on", rival_off),
+                           ("ball_spare_ball_v2_2026-12-06/rule_on", {}),     # what was measured is now the default
+                           ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0, **rival_off}),
                            ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
             diff = {(sec, k): v for sec, body in got.items() if isinstance(body, dict)
@@ -480,8 +483,8 @@ class OffPitchStatic(unittest.TestCase):
 class SpareBall(unittest.TestCase):
     """Rule 2c (records/ball_spare_ball_v1_2026-12-03/DESIGN.md): a confident stretch that is still, never linked to
     a stretch that moved, with no player near on any sighting, is a spare ball and not the ball."""
-    ON = dataclasses.replace(PC, spare_ball=True)
-    OFF = dataclasses.replace(PC, spare_ball=False)
+    ON = dataclasses.replace(PC, spare_ball=True, spare_moving_rival=False)  # the guard rule alone (rival: MovingRival)
+    OFF = dataclasses.replace(PC, spare_ball=False, spare_moving_rival=False)
     FAR = staticmethod(lambda i, x, y: 400.0)       # 40 ball diameters to the nearest player, everywhere
     N = 40
 
@@ -688,8 +691,8 @@ class MovingRival(unittest.TestCase):
         rows = stretches(SpareBall.scene(parts, n, cuts), pc or self.ON, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
         return [(r["first_frame"], r["moved"], r["moving_rival"], r["spare_ball"]) for r in rows]
 
-    def test_built_off_and_needs_the_spare_ball_rule(self):
-        self.assertFalse(PC.spare_moving_rival)                                  # until Nathan switches it on
+    def test_on_by_default_and_needs_the_spare_ball_rule(self):
+        self.assertTrue(PC.spare_moving_rival)                                   # DECISIONS 2026-12-06
         raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
         from spana.config import ConfigError, config_from_dict
         with self.assertRaises(ConfigError):

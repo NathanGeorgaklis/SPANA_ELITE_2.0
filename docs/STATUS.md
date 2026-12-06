@@ -336,7 +336,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      reproduces the old scores exactly; 1457 / 4954 labels raised; 0 regressions (changes: FRESH_16 frame 5 and
      the 8 of FRESH_13, all wrong -> hit on balls of radius > 22 px). Pooled rule off 109 -> 108 / 3343, rule on
      25 -> 16 / 3507. Pass-bar item a is MET as written with the new scorer (b, c, d unchanged: met).
-     Switch still OFF: Nathan decides. OPEN: FRESH_14's fence ball; the 2 % bar needs new unseen footage.
+     SWITCHED ON 2026-12-06 (Nathan, DECISIONS; `ball/spare-moving-rival-on`): `ball_path.spare_moving_rival: true`
+     in config/default.yaml. OPEN: FRESH_14's fence ball; the 2 % bar needs new unseen footage.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

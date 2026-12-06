@@ -353,7 +353,7 @@ ball_path:
   spare_min_player_gap_d: 10.0 # ~2 m, a player's reach: a player box this near on any sighting keeps the stretch
   # Moving rival (DECISIONS 2026-12-06, records/ball_spare_ball_v2_2026-12-06/DESIGN.md): a still, never-moved
   # stretch that shares a frame with a confident stretch that moved is a spare ball whatever the player guard says.
-  spare_moving_rival: false    # OFF until the pass bar of the design record is measured and Nathan switches it on
+  spare_moving_rival: true     # ON since 2026-12-06 (DECISIONS; measured: records/ball_spare_ball_v2_2026-12-06/RECORD.md)
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

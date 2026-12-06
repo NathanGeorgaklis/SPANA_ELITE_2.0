@@ -94,7 +94,10 @@ class Candidates(unittest.TestCase):
 
     def test_look_alike_in_conflict_with_the_real_ball_is_still_mined(self):
         _, t, _ = paths()
-        self.assertIn("CONFLICT", {f["reason"] for f in t["frames"]})           # the path itself hides it
+        cone = [float(CONE[0]), float(CONE[1])]                                  # the path itself hides it: a still
+        self.assertTrue(all(f["center"] != cone for f in t["frames"]))          # rival of a moving ball is a spare
+        self.assertEqual([(s["first_frame"], s["spare_ball"]) for s in t["stretches"] if s["moving_rival"]],
+                         [(10, True)])                                           # ball since 2026-12-06 (was CONFLICT)
         (o,) = self.by["tiled_only"]
         self.assertEqual((o["first_frame"], o["last_frame"], o["frames_available"]), (10, 50, 41))
         self.assertEqual(len(o["frames"]), CFG.frames_per_object)

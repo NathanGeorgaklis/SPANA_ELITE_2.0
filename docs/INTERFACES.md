@@ -200,7 +200,7 @@ What the tracking layer receives from any detector, the football detector includ
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
     - 1.3.0 (2026-12-06; 1.2.0 is no longer written or accepted: re-run `ball-path`), "moving rival" (config 2.25.0,
-      `ball_path.spare_moving_rival`, built OFF; `records/ball_spare_ball_v2_2026-12-06/DESIGN.md`): stretch key
+      `ball_path.spare_moving_rival`, ON by default since 2026-12-06; `records/ball_spare_ball_v2_2026-12-06/DESIGN.md`): stretch key
       `moving_rival` (written rule on or off) = confident, not `moved`, and a confident stretch that `moved` and is
       not `off_pitch_static` shares at least one frame with it. With the switch on such a stretch is `spare_ball`
       whatever its `player_gap_d`, also without player tracks. The switch needs `spare_ball`.
