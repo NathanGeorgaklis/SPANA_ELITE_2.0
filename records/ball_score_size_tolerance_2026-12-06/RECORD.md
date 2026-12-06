@@ -69,3 +69,59 @@ Labelled radius per clip (VISIBLE labels; px at 1080p; min / median / p90 / max;
   a label whose radius is <= 15.43 px (which includes every label <= 10.8 px, the task's wording), or any change
   other than wrong -> hit.
 - Pass-bar item a of `records/ball_spare_ball_v2_2026-12-06/DESIGN.md` is then read again, as written.
+
+## Result (2026-12-06, Mac; scorer of commit 8acca2f exported next to the data, checkout untouched at a74e5e3)
+
+Script `runs/unseen_g2/rescore_v2.py` (Mac, not in git). Saved paths and ball documents only. New files in
+`~/spana-ball-run/spare_v2/`: `score_off_v2.json`, `score_on_v2.json` (new scorer), `score_off_v2_fixed.json`,
+`score_on_v2_fixed.json` (new code, scale 0). The originals are untouched. Protocol followed without deviation.
+
+- The new code with scale 0 reproduces the saved `score_off.json` / `score_on.json` exactly (every frame's outcome
+  and distance, all 17).
+- Tolerance above the floor: 1457 of 4954 VISIBLE labels (29 %).
+
+wrong SEEN / SEEN answers, correct SEEN; "old" = fixed 10.8 px, "new" = max(10.8, 0.7 x labelled radius):
+
+| clip / file | rule off, old | rule off, new | rule on, old | rule on, new | labels raised / VISIBLE |
+|---|---|---|---|---|---|
+| FRESH_02 | 0 / 36, 36 | 0 / 36, 36 | 0 / 36, 36 | 0 / 36, 36 | 0 / 129 |
+| FRESH_05 | 0 / 123, 123 | 0 / 123, 123 | 0 / 123, 123 | 0 / 123, 123 | 77 / 130 |
+| FRESH_07 | 0 / 99, 99 | 0 / 99, 99 | 0 / 99, 99 | 0 / 99, 99 | 44 / 124 |
+| FRESH_08 (v2) | 0 / 60, 60 | 0 / 60, 60 | 0 / 60, 60 | 0 / 60, 60 | 5 / 162 |
+| FRESH_03 (v2) | 1 / 314, 313 | 1 / 314, 313 | 1 / 314, 313 | 1 / 314, 313 | 14 / 373 |
+| FRESH_09 | 0 / 99, 99 | 0 / 99, 99 | 0 / 99, 99 | 0 / 99, 99 | 0 / 265 |
+| FRESH_10 | 1 / 56, 55 | 1 / 56, 55 | 1 / 56, 55 | 1 / 56, 55 | 0 / 376 |
+| FRESH_11 | 0 / 316, 316 | 0 / 316, 316 | 0 / 316, 316 | 0 / 316, 316 | 17 / 335 |
+| FRESH_12 | 1 / 297, 296 | 1 / 297, 296 | 1 / 297, 296 | 1 / 297, 296 | 215 / 339 |
+| FRESH_13 | 24 / 94, 70 | 24 / 94, 70 | 8 / 293, 285 | 0 / 293, 293 | 312 / 320 |
+| FRESH_14 | 11 / 192, 181 | 11 / 192, 181 | 11 / 192, 181 | 11 / 192, 181 | 184 / 383 |
+| FRESH_15 | 0 / 180, 180 | 0 / 180, 180 | 0 / 180, 180 | 0 / 180, 180 | 106 / 291 |
+| FRESH_16 | 1 / 62, 61 | 0 / 62, 62 | 1 / 62, 61 | 0 / 62, 62 | 128 / 129 |
+| G2H2_S0 windows | 29 / 278, 249 | 29 / 278, 249 | 1 / 250, 249 | 1 / 250, 249 | 40 / 306 |
+| G2H2_S1 windows | 0 / 413, 413 | 0 / 413, 413 | 0 / 413, 413 | 0 / 413, 413 | 111 / 432 |
+| G2H2_S2 windows | 38 / 331, 293 | 38 / 331, 293 | 0 / 313, 313 | 0 / 313, 313 | 178 / 420 |
+| G2H2_S3 windows | 3 / 393, 390 | 3 / 393, 390 | 1 / 404, 403 | 1 / 404, 403 | 26 / 440 |
+| pooled | 109 / 3343, 3234 | 108 / 3343, 3235 | 25 / 3507, 3482 | 16 / 3507, 3491 | 1457 / 4954 |
+| hand pool (FRESH_10 + six) | 38 / 1197 | 37 / 1197 | 22 / 1396 | 13 / 1396 | |
+| twelve windows | 70 / 1415 | 70 / 1415 | 2 / 1380 | 2 / 1380 | |
+
+Every result that changes between old and new scorer (all wrong position -> correct SEEN):
+
+| rule | clip | frame | distance px | labelled radius px | tolerance px |
+|---|---|---|---|---|---|
+| off and on | FRESH_16 | 5 | 10.91 | 22.45 | 15.72 |
+| on | FRESH_13 | 151, 155, 168, 172, 178, 196, 284, 285 | 10.85-14.79 | 25.65 | 17.95 |
+
+- ADJACENT CHECK: REGRESSIONS 0. With the rule off one result changes (FRESH_16 frame 5), on a ball of labelled
+  radius 22.45 px. Nothing changes on a label of radius <= 15.43 px, so nothing on one <= 10.8 px.
+- PASS-BAR ITEM a of `records/ball_spare_ball_v2_2026-12-06/DESIGN.md`, AS WRITTEN: MET with the new scorer. All
+  four named stretches are `spare_ball` and no wrong SEEN is left on their frames. Items b and c also hold with the
+  new scorer (0 correct SEEN lost, no clip with more wrong); d does not depend on the scorer. With the scorer of
+  that day (fixed radius) item a stays not met; that record is not rewritten.
+- Wrong SEEN left, rule on, new scorer (16): FRESH_14 170-179 (ball behind the fence) and 291, and single frames
+  FRESH_03 780, FRESH_10 212, FRESH_12 117, G2H2_S0 32298, G2H2_S3 13374.
+- Not a test of the 2 % ball bar: all of this is design material. `ball_path.spare_moving_rival` is OFF.
+- Tests: full suite 938 passed in the cloud container (2 failures in `tests/test_botsort_compare.py`, package
+  `supervision` not installed there, same before the change); on the Mac, from the export, 937 passed (1 failure,
+  a git-ignore check that needs a git checkout, which an export is not). Six mutations of the rule each caught.
+- Not changed: `tools/detector_mine.py` uses the floor alone for "the same ball".
