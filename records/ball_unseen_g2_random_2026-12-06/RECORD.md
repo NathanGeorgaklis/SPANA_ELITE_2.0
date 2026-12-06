@@ -56,3 +56,18 @@ Draw (`clips.json`): drawn in order 2531, 381, 1206, 1522, 1685, 1956; thrown aw
   VISIBLE labels), every wrong frame. With fewer than 149 SEEN answers the bound cannot reach 2 % even with no
   wrong answer; that would be reported as "not shown", not as met.
 - Whatever the result, these six clips are design material afterwards.
+
+## Cuts and packs (2026-12-06, Mac, `runs/unseen_g2/cut_random.sh`; no model run)
+
+Each clip 390 frames at 30 fps; packs of 390 raw frames each in `~/spana-ball-run/unseen_g2_random/packs/`.
+
+| clip | sha256 of the cut |
+|---|---|
+| FRESH_17_G2_0381_random | f25eebd0fc2025567db7af198c9f4f17d74bb805feffdb89ed3caf5194aed832 |
+| FRESH_18_G2_1206_random | d0fa62cffe62623eb27675ef14903004994997565a2341b9e11dae487a08986c |
+| FRESH_19_G2_1522_random | 2a1674ff6d2674a62b8cf52aa4bd820a322b796c04c171f67ad2df38e075b01f |
+| FRESH_20_G2_1685_random | 8c6ce70f72164e92df1e2e4ba237af1cd2ff1a5d74e9f0800cb74119ecaeabf9 |
+| FRESH_21_G2_1956_random | 7509673f8514623506adbe1e98e1547780a90200c2f22e9733f875bebc5ce773 |
+| FRESH_22_G2_2531_random | 692338564be47175365f8d46e4bd849ac20732cde48d296728b5a9dfa314ecef |
+
+Waiting for: Nathan's labels (by hand), then his decision on `still_rivals_silent`, then the configuration line.
