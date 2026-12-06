@@ -11,7 +11,7 @@ from spana.ball_labels import BallLabelError, load_frozen, summary, validate_rec
 from tests.test_cli_e2e import write_video
 from tests.test_labelling import _playwright
 from tools.freeze_ball_labels import freeze
-from tools.label_pack import make_pack
+from tools.label_pack import make_pack, parse_windows
 
 CLIP = {"name": "DEVCLIP", "sha256": "x" * 64, "fps": 25.0, "width": 320, "height": 180}
 
@@ -79,6 +79,31 @@ class PackAndFreeze(unittest.TestCase):
         self.assertIn("SPANA_BALL_LABELLER", (self.pack / "index.html").read_text())
         with self.assertRaises(SystemExit):
             make_pack(str(self.video), "DEV", 0.2, str(self.td / "p2"), kind="goals")
+
+    def test_window_pack_keeps_video_frame_indices(self):
+        pack = self.td / "wpack"
+        m = make_pack(str(self.video), "DEV", 0.08, str(pack), kind="ball", windows=[(3, 8), (12, 17)])  # step 2
+        self.assertEqual([f["index"] for f in m["frames"]], [4, 6, 12, 14, 16])
+        self.assertEqual((m["frame_step"], m["windows"]), (2, [[3, 8], [12, 17]]))
+        self.assertEqual(sorted(x.name for x in (pack / "frames").iterdir()),
+                         [f"{i:06d}.jpg" for i in (4, 6, 12, 14, 16)])
+        rec = record([fr(4, "OUT"), fr(16, "OUT")], clip=m["clip"])
+        freeze(str(pack), str(self._write(rec)), str(self.video), root=self.td / "repo")
+        with self.assertRaises(BallLabelError):                       # frame 8 is outside the windows
+            freeze(str(pack), str(self._write(record([fr(8, "OUT")], clip=m["clip"], label_version=2))),
+                   None, root=self.td / "repo")
+
+    def test_window_rules(self):
+        self.assertIsNone(parse_windows(None))
+        self.assertEqual(parse_windows(["3:8", "8:12"]), [(3, 8), (8, 12)])
+        for bad in (["8:3"], ["3:8", "7:12"], ["a:b"], ["3"], ["-1:4"]):
+            with self.assertRaises(SystemExit):
+                parse_windows(bad)
+        with self.assertRaises(SystemExit):                           # a window past the end of the video
+            make_pack(str(self.video), "DEV", 0.08, str(self.td / "w2"), kind="ball", windows=[(2, 6), (40, 50)])
+        self.assertFalse((self.td / "w2").exists() or (self.td / "w2.partial").exists())
+        with self.assertRaises(SystemExit):                           # a window with no frame on the step grid
+            make_pack(str(self.video), "DEV", 0.2, str(self.td / "w3"), kind="ball", windows=[(1, 4)])
 
     def test_freeze_and_load(self):
         rec = record([fr(0, "VISIBLE", [10, 10, 16, 16]), fr(5, "OUT")], clip=self.m["clip"])

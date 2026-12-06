@@ -62,6 +62,9 @@ Change log:
         (ball_path.spare_ball: confident, not moved, player distance measured and above
         ball_path.spare_min_player_gap_d). Such a stretch is not the ball: it covers no frame. 1.1.0 is not written
         or accepted any more (re-run `spana.cli ball` and `ball-path`).
+  1.3.0 ball_path: + stretch key moving_rival (confident, not moved, and a confident stretch that moved and is not
+        off_pitch_static shares a frame with it). With ball_path.spare_moving_rival such a stretch is spare_ball
+        whatever its player distance. 1.2.0 is not written or accepted any more (re-run `ball-path`).
   1.5.0 ball: + sighting key player_gap (pixels from the sighting's centre to the nearest OBSERVED player box of the
         frame, 0 inside one, capped at the picture diagonal = the value with no player box; null: the pass ran
         without --tracks). Evidence for the offline ball path only. 1.4.0 documents keep their meaning.
@@ -1398,7 +1401,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
 
 # ----------------------------------------------------------------------------- ball path
 def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
-    """spana.ball_path 1.2.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
+    """spana.ball_path 1.3.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
     With the source ball document: same hash, and every frame, stretch and gap recomputed."""
     import dataclasses as _dc
     from .ball.path import (FRAME_KEYS, GAP_END_KEYS, GAP_KEYS, GAP_KINDS, PATH_SCHEMA, STATES_REASONS, STRETCH_KEYS,
@@ -1438,11 +1441,14 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
             raise ArtifactError(f"stretch {s['stretch']}: bad move_d / player_gap_d / moved / spare_ball")
         if s["move_d"] >= pc.still_max_move_d + 1e-3 and not s["moved"]:
             raise ArtifactError(f"stretch {s['stretch']}: move_d is not below still_max_move_d but moved is false")
-        if s["spare_ball"] and not (pc.spare_ball and s["confident"] and not s["moved"] and pg is not None
-                                    and pg > pc.spare_min_player_gap_d - 1e-3):
+        if not isinstance(s["moving_rival"], bool) or (s["moving_rival"] and (s["moved"] or not s["confident"])):
+            raise ArtifactError(f"stretch {s['stretch']}: bad moving_rival (only a confident stretch that did not move)")
+        if s["spare_ball"] and not (pc.spare_ball and s["confident"] and not s["moved"]
+                                    and ((pg is not None and pg > pc.spare_min_player_gap_d - 1e-3)
+                                         or (pc.spare_moving_rival and s["moving_rival"]))):
             raise ArtifactError(f"stretch {s['stretch']} is marked spare_ball against the rule (switched on, "
-                                f"confident, not moved, every player distance measured and above "
-                                f"spare_min_player_gap_d)")
+                                f"confident, not moved, and either every player distance measured and above "
+                                f"spare_min_player_gap_d or, with spare_moving_rival, a moving rival)")
         answer = s["confident"] and not s["off_pitch_static"] and not s["spare_ball"]
         confident[s["stretch"]] = answer
         if answer:

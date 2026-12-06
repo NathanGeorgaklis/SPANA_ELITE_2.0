@@ -1,0 +1,153 @@
+{
+ "seed": 20261204,
+ "window_frames": 300,
+ "stride": 2,
+ "exclude_source_s": [
+  [
+   5103.0,
+   5126.0
+  ],
+  [
+   5700.0,
+   5723.0
+  ],
+  [
+   6295.0,
+   6318.0
+  ]
+ ],
+ "segments": [
+  {
+   "name": "G2H2_S0",
+   "frames": 47462,
+   "source_start_s": 4029.62,
+   "fps": 60.0,
+   "thrown_away": 0,
+   "windows": [
+    {
+     "start": 512,
+     "stop": 812,
+     "source_s": [
+      4038.15,
+      4043.15
+     ]
+    },
+    {
+     "start": 23112,
+     "stop": 23412,
+     "source_s": [
+      4414.82,
+      4419.82
+     ]
+    },
+    {
+     "start": 32128,
+     "stop": 32428,
+     "source_s": [
+      4565.09,
+      4570.09
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G2H2_S1",
+   "frames": 47640,
+   "source_start_s": 4820.65,
+   "fps": 60.0,
+   "thrown_away": 0,
+   "windows": [
+    {
+     "start": 5428,
+     "stop": 5728,
+     "source_s": [
+      4911.12,
+      4916.12
+     ]
+    },
+    {
+     "start": 11296,
+     "stop": 11596,
+     "source_s": [
+      5008.92,
+      5013.92
+     ]
+    },
+    {
+     "start": 13376,
+     "stop": 13676,
+     "source_s": [
+      5043.58,
+      5048.58
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G2H2_S2",
+   "frames": 47280,
+   "source_start_s": 5614.65,
+   "fps": 60.0,
+   "thrown_away": 0,
+   "windows": [
+    {
+     "start": 6560,
+     "stop": 6860,
+     "source_s": [
+      5723.98,
+      5728.98
+     ]
+    },
+    {
+     "start": 34600,
+     "stop": 34900,
+     "source_s": [
+      6191.32,
+      6196.32
+     ]
+    },
+    {
+     "start": 36716,
+     "stop": 37016,
+     "source_s": [
+      6226.58,
+      6231.58
+     ]
+    }
+   ]
+  },
+  {
+   "name": "G2H2_S3",
+   "frames": 46743,
+   "source_start_s": 6402.65,
+   "fps": 60.0,
+   "thrown_away": 0,
+   "windows": [
+    {
+     "start": 11526,
+     "stop": 11826,
+     "source_s": [
+      6594.75,
+      6599.75
+     ]
+    },
+    {
+     "start": 13350,
+     "stop": 13650,
+     "source_s": [
+      6625.15,
+      6630.15
+     ]
+    },
+    {
+     "start": 24382,
+     "stop": 24682,
+     "source_s": [
+      6809.02,
+      6814.02
+     ]
+    }
+   ]
+  }
+ ]
+}

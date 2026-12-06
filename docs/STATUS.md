@@ -268,6 +268,79 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      `detection/ball-retraining-plan` (DECISIONS; main had not moved; full suite 916 passed, 2 known failures).
      OPEN: low coverage on a dead ball in a crowd (FRESH_10: 56 of 391). OPEN: the match-ball-to-spare-ball hand-over
      inside one hypothesis (seen in v2a tiled only).
+   - UNSEEN FOOTAGE OF GAME 2, IN PROGRESS (Nathan 2026-12-04: "Start step 4 and then step 2"; branch
+     `evaluation/ball-unseen-g2-v1`; protocol, picks and how results are read written BEFORE cutting or running:
+     `records/ball_unseen_g2_2026-12-04/RECORD.md`). Part A: six new 13 s clips of restarts from the first half
+     (FRESH_11 ... FRESH_16: goal kick, free-kick delivery, throw-in, two corners, free-kick restart), picked from
+     contact sheets only, cut at 30 fps, labelled every frame by Nathan, frozen before inference. Part B: the second
+     half (stream 4030 s to the end, ~52 min) in the adopted configuration at 30 frames a second, as consecutive
+     ~13 min files run one by one on the Mac (8 GB, `detect` cannot resume); 12 windows of 5 s (3 per file, seed
+     20261204) drawn before the run and labelled by Nathan; nothing of the run is scored or shown until the labels
+     are frozen. Deciding pool for the ball bar: FRESH_10 + the six clips + the twelve windows. Tool:
+     `tools.label_pack --window START:STOP` (packs of windows inside a longer video, frame indices unchanged).
+     DONE SO FAR (Mac, main b97f5fc): the six clips cut (390 frames each) and their label packs built
+     (`~/spana-ball-run/unseen_g2/packs/<clip>/index.html`); the half cut into four files G2H2_S0 ... S3
+     (stream 4029.62 s to the end); the twelve windows drawn and recorded (`windows.json`); the half run STARTED
+     2026-12-05 08:43 Mac time, detached and kept awake (`runs/unseen_g2/run_half.sh`, log `run_half.log`, restart
+     skips finished steps), about half a day. NOT DONE: no clip labelled or run; the window packs wait for this
+     branch on the Mac (commit 05a55f3 fetched and shown to Nathan, not merged); nothing scored.
+     2026-12-05: the half run FINISHED (all four files, 21:31 Mac time, no failure; not read). Nathan exported
+     hand labels for FRESH_11 / 12 / 13. At his request FRESH_15 / 16 get boxes pre-drawn by detector v2a tiled
+     (amendment 1 of the record, DECISIONS 2026-12-05): model-assisted, reported separately, out of the deciding pool.
+     WITHDRAWN the same day (Nathan: "disregard"): no boxes made, nothing written or read; original protocol stands.
+     2026-12-06 (Mac time): Nathan approved merging 05a55f3 on the Mac (main there fast-forwarded to it); the four
+     window packs are built (`~/spana-ball-run/unseen_g2/packs/G2H2_S0 ... S3`, 450 frames each, 3 windows per
+     pack). WAITING ON NATHAN: labels for FRESH_14 / 15 / 16 and the four window packs. Then freeze all, run the
+     six clips, score, record.
+     Same day, at Nathan's request the four WINDOW packs get boxes pre-drawn by detector v2a tiled (amendment 2,
+     DECISIONS 2026-12-06): the windows become a model-assisted estimate; the bar is decided on FRESH_10 + the six
+     hand-labelled clips.
+     RESULT 2026-12-05 (record as above): THE BALL BAR IS NOT MET. Hand-labelled deciding pool (FRESH_10 + six
+     clips): 38 wrong of 1197 SEEN = 3.2 %, bound 4.1 % (bar 2 %). Twelve random windows (model-assisted labels):
+     70 of 1415 = 4.9 %, bound 6.0 %, coverage 0.84. Four episodes carry 100 of the 108 wrong answers (FRESH_13
+     throw-in 24, FRESH_14 corner 10, window after the second-half kick-off 28, window at stream 5724 s 38); the
+     other clips / windows are at 0-3 wrong. NOT EXAMINED yet: what the path followed in those episodes. Whole
+     half, unlabelled: SEEN on 62.3 % of 94,563 frames; quiet spells median 0.07 s, p90 1.1 s, 42 over 5 s (14 %
+     of the half), longest 33 s; the run took 12 h 48 min on the Mac without failure. Mac checkout is on branch
+     `evaluation/ball-unseen-g2-labels-v1` (994a72b: main + tool + labels). NEXT (Nathan to choose): examine the
+     four episodes (this makes the material design material).
+     EXAMINED 2026-12-06 (Nathan: "yes, examine the four episodes"; record, section Diagnosis; the clips and
+     windows are now design material): all four are one failure. A still object that is not the match ball (a
+     spare ball by a spectator, a ball behind the fence, twice a white object at the foot of a goalpost) is kept
+     ONLY by the player guard of the spare-ball rule (a person within 10 diameters on any one sighting: nearest
+     0.0 / 1.1 / 7.8 / 8.1 d). In three of the four the real ball is tracked and moving at the same time. Labels
+     right in all four. OPEN, for Nathan: (1) a still stretch overlapping a moved one is spare regardless of the
+     guard; (2) a tighter guard; (3) both. Not built. Any change needs new unseen footage.
+   - SPARE BALL, "MOVING RIVAL" BUILT 2026-12-06 (branch `ball/spare-ball-v2`, stacked on the evaluation branch;
+     Nathan chose "Movement rule only" after the evidence contradicted the tighter guard: waiting match balls have
+     people FARTHER away than the spare balls, it would remove 522 correct answers). Design and pass bar recorded
+     before code (`records/ball_spare_ball_v2_2026-12-06/DESIGN.md`, DECISIONS 2026-12-06): a confident, still,
+     never-moved stretch that shares a frame with a confident stretch that moved is a spare ball whatever the
+     player guard says. Config 2.25.0 `ball_path.spare_moving_rival` (OFF in default), `spana.ball_path` 1.3.0
+     (+ `moving_rival`), no new threshold. Tests: `tests/test_ball_path.py` class MovingRival (10), full suite 925
+     passed; six mutations of the rule all caught. NOT MEASURED yet: needs this branch on the Mac (saved ball
+     documents of the 13 labelled clips and four half files; measurement config `rule_on.config.yaml` there).
+     Known to remain: FRESH_14's ball behind the fence (no moving rival).
+     MEASURED 2026-12-06 (`records/ball_spare_ball_v2_2026-12-06/RECORD.md`; Mac checkout a74e5e3; saved ball
+     documents, 13 clips + 4 half files): b / c / d MET (no correct SEEN lost, wrong not higher anywhere, rule off =
+     saved paths). a NOT MET AS WRITTEN on FRESH_13 only: the spare-ball stretch is removed with its 24 wrong
+     answers, but 8 answers on the REAL ball (in the thrower's hands, 31-40 px wide) are 10.9-14.8 px from the label
+     centre and counted wrong by the fixed 10.8 px radius; they were CONFLICT before. Pooled wrong 109 / 3343 ->
+     25 / 3507, correct SEEN +248. 2026-12-04 material: hand-labelled pool 38 / 1197 -> 22 / 1396; windows
+     70 / 1415 -> 2 / 1380 (REGRESSION on design material, not the 2 % bar). Half: 64 still stretches removed,
+     SEEN 62.3 % -> 64.1 %. Switch still OFF: Nathan decides. OPEN: the scorer's fixed hit radius is smaller than
+     a close-up ball; FRESH_14's fence ball.
+     SCORER 2026-12-06 (`qa/ball-score-size-tolerance`, DECISIONS; `records/ball_score_size_tolerance_2026-12-06/
+     RECORD.md`): hit tolerance = max(0.01 x frame height, 0.7 x labelled radius), labelled radius = max(w, h) / 2;
+     k = 0.7 chosen by Nathan (hand-drawn boxes are 1.2-1.8x the ball). Rescored on the saved paths: scale 0
+     reproduces the old scores exactly; 1457 / 4954 labels raised; 0 regressions (changes: FRESH_16 frame 5 and
+     the 8 of FRESH_13, all wrong -> hit on balls of radius > 22 px). Pooled rule off 109 -> 108 / 3343, rule on
+     25 -> 16 / 3507. Pass-bar item a is MET as written with the new scorer (b, c, d unchanged: met).
+     SWITCHED ON 2026-12-06 (Nathan, DECISIONS; `ball/spare-moving-rival-on`): `ball_path.spare_moving_rival: true`
+     in config/default.yaml. OPEN: FRESH_14's fence ball; the 2 % bar needs new unseen footage.
+     MERGED TO MAIN 2026-12-06 (Nathan, DECISIONS): `ball/spare-moving-rival-on`, which holds
+     `evaluation/ball-unseen-g2-v1` + its labels branch, `ball/spare-ball-v2` and `qa/ball-score-size-tolerance`
+     (main had not moved; full suite 938 passed, 2 known failures for a missing package in the cloud container).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

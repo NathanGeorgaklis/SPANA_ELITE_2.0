@@ -199,6 +199,11 @@ What the tracking layer receives from any detector, the football detector includ
       - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
+    - 1.3.0 (2026-12-06; 1.2.0 is no longer written or accepted: re-run `ball-path`), "moving rival" (config 2.25.0,
+      `ball_path.spare_moving_rival`, ON by default since 2026-12-06; `records/ball_spare_ball_v2_2026-12-06/DESIGN.md`): stretch key
+      `moving_rival` (written rule on or off) = confident, not `moved`, and a confident stretch that `moved` and is
+      not `off_pitch_static` shares at least one frame with it. With the switch on such a stretch is `spare_ball`
+      whatever its `player_gap_d`, also without player tracks. The switch needs `spare_ball`.
     - 1.2.0, rule "spare ball" (config 2.24.0, `ball_path.spare_ball`, ON by default since 2026-12-04;
       `records/ball_spare_ball_v1_2026-12-03/DESIGN.md`):
       - `move_d`: the largest distance between two of its sightings at most `ball_path.still_window_s` apart, the
@@ -473,8 +478,11 @@ Follow the user's chosen player through a clip, and say so when unsure.
 
 ## Evaluation (supporting) — `spana/evaluation.py`, `spana/labels.py`, `tools/benchmark.py`
 - Ball scorer (2026-11-22): `tools/ball_score.py --clip LABEL_DIR BALL_JSON [--clip ...] --out R.json
-  [--config config/ball_score.yaml]`. `spana.ball` vs frozen DEV `spana.ball_labels` by centre distance (radius =
-  `hit_radius_frac_height` x frame height); outcome table in the tool's docstring (VISIBLE hit / wrong position /
+  [--config config/ball_score.yaml]`. `spana.ball` vs frozen DEV `spana.ball_labels` by centre distance. Since
+  2026-12-06 (config/ball_score.yaml 1.1.0, DECISIONS) the radius of a labelled box is max(`hit_radius_frac_height` x
+  frame height, `hit_radius_box_scale` x max(box w, box h) / 2): floor 10.8 px at 1080p, scale 0.7, floor alone
+  without a usable box; scale 0 = the fixed radius used until then. Report rows carry `label_radius_px` and
+  `tolerance_px`, clips `tolerance_raised`. `tools/detector_mine.py` still uses the floor only; outcome table in the tool's docstring (VISIBLE hit / wrong position /
   wrong spare ball / miss; HIDDEN: OBSERVED wrong, PREDICTED fine; OUT: any answer wrong; UNSURE not scored). Refuses
   another video / frame size, uncovered labelled frames, the same video twice, non-DEV labels. Report only.
 - In: tracks + detections artifacts, frozen MOT labels (`data/labels/<clip>/v1`). Out: `Report` metrics JSON.
@@ -494,7 +502,8 @@ Follow the user's chosen player through a clip, and say so when unsure.
 - `spana.ball_labels` 1.0.0, DEV only, one answer per labelled frame for the match ball: VISIBLE (`box` [x1,y1,x2,y2]),
   HIDDEN (in the picture, not seen; optional best-guess `point` [x,y], never scored as a position), OUT (not in the
   picture), UNSURE (not scored); `other_balls` boxes non-match balls on any frame.
-- Pack: `tools.label_pack --kind ball` (raw frames only, before inference). Frozen at
+- Pack: `tools.label_pack --kind ball` (raw frames only, before inference); `--window START:STOP` (repeatable, video
+  frame indices) packs only windows of a longer video, frame indices unchanged, `windows` in the manifest (2026-12-04). Frozen at
   `data/ball_labels/<clip>/v<N>/{ball_labels_frozen.json, FROZEN.json}`; `load_frozen` refuses a record whose sha256
   changed after freezing; versions are never overwritten.
 
