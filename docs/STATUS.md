@@ -338,6 +338,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      25 -> 16 / 3507. Pass-bar item a is MET as written with the new scorer (b, c, d unchanged: met).
      SWITCHED ON 2026-12-06 (Nathan, DECISIONS; `ball/spare-moving-rival-on`): `ball_path.spare_moving_rival: true`
      in config/default.yaml. OPEN: FRESH_14's fence ball; the 2 % bar needs new unseen footage.
+     MERGED TO MAIN 2026-12-06 (Nathan, DECISIONS): `ball/spare-moving-rival-on`, which holds
+     `evaluation/ball-unseen-g2-v1` + its labels branch, `ball/spare-ball-v2` and `qa/ball-score-size-tolerance`
+     (main had not moved; full suite 938 passed, 2 known failures for a missing package in the cloud container).
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
