@@ -9,8 +9,10 @@ offline ball path: its SEEN frames are scored as OBSERVED answers; it has no PRE
 only together with the ball document it was made from: it is recomputed from it, and must have been made with the
 recorded `ball_path` settings (--spana-config, default config/default.yaml).
 
-Each labelled frame is judged by CENTRE distance (label box centre; box size is not truth) with the radius
-`hit_radius_frac_height` x frame height (config/ball_score.yaml). UNSURE frames are not scored.
+Each labelled frame is judged by CENTRE distance to the label box centre (never IoU). The radius ("tolerance") of a
+labelled box is max(`hit_radius_frac_height` x frame height, `hit_radius_box_scale` x max(box w, box h) / 2)
+(config/ball_score.yaml; DECISIONS 2026-12-06): the first term is the floor, the only radius until 2026-12-06, and a
+label without a usable box gets the floor. UNSURE frames are not scored.
 
   label \\ ball    OBSERVED                         PREDICTED                        LOST / AMBIGUOUS
   VISIBLE         HIT_OBSERVED within the radius;  HIT_PREDICTED / WRONG_POSITION    MISS (no answer)
@@ -49,7 +51,7 @@ from tools.reid_cluster import upper_bound
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "ball_score.yaml"
 DEFAULT_SPANA_CONFIG = Path(__file__).resolve().parents[1] / "config" / "default.yaml"
-CONFIG_VERSION = "1.0.0"
+CONFIG_VERSION = "1.1.0"
 WRONG = ("WRONG_POSITION", "WRONG_OTHER_BALL", "WRONG_CLAIMED_SEEN", "WRONG_PHANTOM")
 OUTCOMES = ("HIT_OBSERVED", "HIT_PREDICTED", "MISS", "PREDICTED_HIDDEN", "ABSTAIN_OK") + WRONG
 ANSWERS = ("OBSERVED", "PREDICTED")
@@ -59,6 +61,7 @@ ANSWERS = ("OBSERVED", "PREDICTED")
 class BallScoreConfig:
     schema_version: str
     hit_radius_frac_height: float
+    hit_radius_box_scale: float
     bound_confidence: float
 
 
@@ -68,6 +71,8 @@ def load_config(path=DEFAULT_CONFIG) -> BallScoreConfig:
         raise ConfigError(f"ball_score schema_version {cfg.schema_version!r} != {CONFIG_VERSION!r}")
     if not 0 < cfg.hit_radius_frac_height < 1:
         raise ConfigError("ball_score.hit_radius_frac_height must be in (0, 1)")
+    if not 0 <= cfg.hit_radius_box_scale <= 1:
+        raise ConfigError("ball_score.hit_radius_box_scale must be in [0, 1] (0 = the fixed radius only)")
     if not 0 < cfg.bound_confidence < 1:
         raise ConfigError("ball_score.bound_confidence must be in (0, 1)")
     return cfg
@@ -81,16 +86,35 @@ def _dist(p: Sequence[float], q: Sequence[float]) -> float:
     return math.hypot(p[0] - q[0], p[1] - q[1])
 
 
-def judge(label: BallLabel, bf: dict, radius_px: float) -> Tuple[str, Optional[float]]:
-    """(outcome, distance in px to the labelled centre / HIDDEN point, or None) for one scored labelled frame."""
+def label_radius(box: Optional[Sequence[float]]) -> Optional[float]:
+    """max(width, height) / 2 of a labelled box in px (the long side: a blurred ball is drawn elongated); None when
+    there is no usable box."""
+    if box is None or len(box) != 4:
+        return None
+    w, h = box[2] - box[0], box[3] - box[1]
+    if not (math.isfinite(w) and math.isfinite(h) and w > 0 and h > 0):
+        return None
+    return 0.5 * max(w, h)
+
+
+def tolerance_px(box: Optional[Sequence[float]], floor_px: float, box_scale: float) -> float:
+    """Hit radius of one labelled box: max(floor, scale x labelled radius). Never below the floor; the floor alone
+    without a usable box."""
+    r = label_radius(box)
+    return floor_px if r is None else max(floor_px, box_scale * r)
+
+
+def judge(label: BallLabel, bf: dict, radius_px: float, box_scale: float = 0.0) -> Tuple[str, Optional[float]]:
+    """(outcome, distance in px to the labelled centre / HIDDEN point, or None) for one scored labelled frame.
+    `radius_px` is the floor; each labelled box has its own tolerance (`tolerance_px`)."""
     answered = bf["state"] in ANSWERS
     if label.state == "VISIBLE":
         if not answered:
             return "MISS", None
         d = _dist(bf["center"], _centre(label.box))
-        if d <= radius_px:
+        if d <= tolerance_px(label.box, radius_px, box_scale):
             return ("HIT_OBSERVED" if bf["state"] == "OBSERVED" else "HIT_PREDICTED"), d
-        if any(_dist(bf["center"], _centre(o)) <= radius_px for o in label.other_balls):
+        if any(_dist(bf["center"], _centre(o)) <= tolerance_px(o, radius_px, box_scale) for o in label.other_balls):
             return "WRONG_OTHER_BALL", d
         return "WRONG_POSITION", d
     if label.state == "HIDDEN":
@@ -173,12 +197,20 @@ def score_clip(rec: dict, labels: Dict[int, BallLabel], ball: dict, cfg: BallSco
     rows = []
     for lab in scored:
         bf = frames[lab.frame]
-        outcome, d = judge(lab, bf, radius)
+        outcome, d = judge(lab, bf, radius, cfg.hit_radius_box_scale)
+        visible = lab.state == "VISIBLE"
+        lr = label_radius(lab.box) if visible else None
         rows.append({"frame": lab.frame, "label": lab.state, "ball_state": bf["state"], "outcome": outcome,
+                     "label_radius_px": None if lr is None else round(lr, 2),
+                     "tolerance_px": round(tolerance_px(lab.box, radius, cfg.hit_radius_box_scale), 2) if visible
+                     else None,
                      "distance_px": None if d is None else round(d, 2),
                      "distance_frac": None if d is None else round(d / clip["height"], 6)})
     return {"clip": clip["name"], "video_sha256": clip["sha256"], "height": clip["height"],
-            "radius_px": round(radius, 2), "unsure_frames": sum(lab.state == "UNSURE" for lab in labels.values()),
+            "radius_px": round(radius, 2),
+            "tolerance_raised": sum(r["tolerance_px"] is not None and r["tolerance_px"] > round(radius, 2)
+                                    for r in rows),
+            "unsure_frames": sum(lab.state == "UNSURE" for lab in labels.values()),
             "summary": summarise(rows, cfg),
             "wrong_frames": [r for r in rows if r["outcome"] in WRONG], "frames": rows}
 

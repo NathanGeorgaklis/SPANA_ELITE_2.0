@@ -1,0 +1,5 @@
+# The scorer as it was until 2026-12-06 (fixed radius only): config/ball_score.yaml with hit_radius_box_scale 0.
+schema_version: "1.1.0"
+hit_radius_frac_height: 0.01
+hit_radius_box_scale: 0.0
+bound_confidence: 0.95

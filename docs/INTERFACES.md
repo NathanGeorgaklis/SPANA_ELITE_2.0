@@ -478,8 +478,11 @@ Follow the user's chosen player through a clip, and say so when unsure.
 
 ## Evaluation (supporting) — `spana/evaluation.py`, `spana/labels.py`, `tools/benchmark.py`
 - Ball scorer (2026-11-22): `tools/ball_score.py --clip LABEL_DIR BALL_JSON [--clip ...] --out R.json
-  [--config config/ball_score.yaml]`. `spana.ball` vs frozen DEV `spana.ball_labels` by centre distance (radius =
-  `hit_radius_frac_height` x frame height); outcome table in the tool's docstring (VISIBLE hit / wrong position /
+  [--config config/ball_score.yaml]`. `spana.ball` vs frozen DEV `spana.ball_labels` by centre distance. Since
+  2026-12-06 (config/ball_score.yaml 1.1.0, DECISIONS) the radius of a labelled box is max(`hit_radius_frac_height` x
+  frame height, `hit_radius_box_scale` x max(box w, box h) / 2): floor 10.8 px at 1080p, scale 0.7, floor alone
+  without a usable box; scale 0 = the fixed radius used until then. Report rows carry `label_radius_px` and
+  `tolerance_px`, clips `tolerance_raised`. `tools/detector_mine.py` still uses the floor only; outcome table in the tool's docstring (VISIBLE hit / wrong position /
   wrong spare ball / miss; HIDDEN: OBSERVED wrong, PREDICTED fine; OUT: any answer wrong; UNSURE not scored). Refuses
   another video / frame size, uncovered labelled frames, the same video twice, non-DEV labels. Report only.
 - In: tracks + detections artifacts, frozen MOT labels (`data/labels/<clip>/v1`). Out: `Report` metrics JSON.
