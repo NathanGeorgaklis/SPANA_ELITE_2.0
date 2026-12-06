@@ -460,6 +460,7 @@ class OffPitchStatic(unittest.TestCase):
                                                       ("ball", "tile_size_frac"): 1.0, **spare_off}),
                            ("ball_spare_ball_v1_2026-12-03/rule_on", rival_off),
                            ("ball_spare_ball_v2_2026-12-06/rule_on", {}),     # what was measured is now the default
+                           ("ball_hypothesis_link_2026-12-06/rule_on", {("ball_path", "link_same_hypothesis"): True}),
                            ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0, **rival_off}),
                            ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
@@ -677,6 +678,108 @@ class SpareBall(unittest.TestCase):
         validate_ball_path(doc, bdoc)
         with self.assertRaises(ArtifactError):
             validate_ball_path(fudged, bdoc)
+
+
+class HypothesisLink(unittest.TestCase):
+    """records/ball_hypothesis_link_2026-12-06/DESIGN.md: two confident stretches of the same tracker hypothesis are
+    linked for `moved`, whatever the distance, when the wait is at most link_hypothesis_max_wait_s."""
+    OFF = dataclasses.replace(PC, link_same_hypothesis=False)
+    ON = dataclasses.replace(PC, link_same_hypothesis=True)
+    REST, FENCE = (600.0, 400.0), (1200.0, 700.0)
+
+    @classmethod
+    def kick(cls, hide=12):
+        """A ball at rest beside a second still ball; it is covered for `hide` frames, then found again 250 px away
+        in flight (a far rejoin). 25 fps: hide 12 = a wait of 0.52 s, beyond link_max_wait_s."""
+        return ([[ball(*cls.REST), ball(*cls.FENCE)] for _ in range(30)] + [[ball(*cls.FENCE)] for _ in range(hide)]
+                + [[ball(850 + 14 * i, 400 - 3 * i)] for i in range(30)])
+
+    @staticmethod
+    def rows(doc):
+        return [(s["hypothesis"], s["first_frame"], s["moved"], s["hypothesis_link"], s["spare_ball"])
+                for s in doc["stretches"]]
+
+    def marks(self, parts, n, pc=None, cuts=()):
+        from spana.ball.path import stretches
+        rows = stretches(SpareBall.scene(parts, n, cuts), pc or self.ON, CFG.ball.reacquire_max_d, CFG.ball.min_diameter_px)
+        return [(r["first_frame"], r["moved"], r["hypothesis_link"]) for r in rows]
+
+    def test_built_off_with_the_trackers_own_patience_as_the_wait(self):
+        self.assertFalse(PC.link_same_hypothesis)                                # until Nathan switches it on
+        self.assertEqual(PC.link_hypothesis_max_wait_s, CFG.ball.lost_max_s)
+        raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
+        from spana.config import ConfigError, config_from_dict
+        with self.assertRaises(ConfigError):
+            config_from_dict({**raw, "ball_path": {**raw["ball_path"], "link_hypothesis_max_wait_s": 0.0}})
+
+    def test_today_the_other_still_ball_is_the_answer_while_the_ball_is_covered(self):
+        doc, _ = path_of(self.kick(), pc=self.OFF, gap=lambda i, x, y: 0.0)
+        self.assertEqual(self.rows(doc), [("B000001", 0, False, True, False), ("B000002", 0, False, False, False),
+                                          ("B000001", 42, True, True, False)])   # the evidence is written, rule off
+        self.assertEqual(set(states(doc)[:30]), {("UNKNOWN", "CONFLICT")})       # two still balls: silence
+        self.assertEqual({tuple(f["center"]) for f in doc["frames"][30:42]}, {self.FENCE})   # 12 wrong answers
+
+    def test_the_ball_at_rest_that_is_then_kicked_is_the_ball(self):
+        doc, _ = path_of(self.kick(), pc=self.ON, gap=lambda i, x, y: 0.0)
+        self.assertEqual(self.rows(doc), [("B000001", 0, True, True, False), ("B000002", 0, False, False, True),
+                                          ("B000001", 42, True, True, False)])   # the other one: a moving rival's spare
+        self.assertEqual({tuple(f["center"]) for f in doc["frames"][:30]}, {self.REST})      # was silence
+        self.assertEqual(set(states(doc)[30:42]), {("UNKNOWN", "GAP")})          # covered: no answer, never the fence
+        self.assertEqual(set(states(doc)[42:]), {SEEN})
+        self.assertTrue(all(f["center"] != list(self.FENCE) for f in doc["frames"]))
+
+    def test_no_link_once_the_tracker_gave_the_identity_up(self):
+        for pc in (self.OFF, self.ON):                                           # 28 frames > ball.lost_max_s
+            doc, _ = path_of(self.kick(hide=28), pc=pc, gap=lambda i, x, y: 0.0)
+            self.assertEqual(self.rows(doc), [("B000001", 0, False, False, False), ("B000002", 0, False, False, False),
+                                              ("B000003", 58, True, False, False)])
+
+    def test_the_wait_comes_from_config(self):
+        short = dataclasses.replace(self.ON, link_hypothesis_max_wait_s=0.5)     # the wait is 13 frames = 0.52 s
+        doc, _ = path_of(self.kick(), pc=short, gap=lambda i, x, y: 0.0)
+        self.assertEqual(self.rows(doc)[0], ("B000001", 0, False, False, False))
+        exact = dataclasses.replace(self.ON, link_hypothesis_max_wait_s=0.52)
+        self.assertEqual(self.rows(path_of(self.kick(), pc=exact, gap=lambda i, x, y: 0.0)[0])[0],
+                         ("B000001", 0, True, True, False))
+
+    def test_played_then_at_rest_far_away_is_linked_too(self):
+        frames = ([[ball(100 + 14 * i, 300)] for i in range(30)] + [[] for _ in range(10)]
+                  + [[ball(800, 500)] for _ in range(30)])
+        for pc, moved in ((self.OFF, False), (self.ON, True)):
+            doc, _ = path_of(frames, pc=pc, gap=lambda i, x, y: 400.0)
+            self.assertEqual(self.rows(doc), [("B000001", 0, True, True, False),
+                                              ("B000001", 40, moved, True, not moved)])
+
+    def test_another_hypothesis_is_never_linked_by_it(self):                     # 30 fps, hand-built sightings
+        parts = [("B1", 0, 29, 300, 0, 400.0), ("B2", 45, 80, 700, 6, 400.0)]    # 0.53 s later, 40 diameters away
+        self.assertEqual(self.marks(parts, 81), [(0, False, False), (45, True, False)])
+        same = [("B1", 0, 29, 300, 0, 400.0), ("B1", 45, 80, 700, 6, 400.0)]
+        self.assertEqual(self.marks(same, 81), [(0, True, True), (45, True, True)])
+
+    def test_a_camera_break_between_blocks_it(self):
+        same = [("B1", 0, 29, 300, 0, 400.0), ("B1", 45, 80, 700, 6, 400.0)]
+        self.assertEqual(self.marks(same, 81, cuts=(35,)), [(0, False, False), (45, True, False)])
+
+    def test_overlapping_or_unconfident_stretches_are_not_linked(self):
+        weak = [("B1", 0, 29, 300, 0, 400.0), ("B1", 45, 50, 700, 6, 400.0)]     # 0.17 s: not confident
+        self.assertEqual(self.marks(weak, 81), [(0, False, False), (45, True, False)])
+
+    def test_a_chain_through_a_still_stretch_reaches_the_movement(self):
+        chain = [("B1", 0, 29, 300, 0, 400.0), ("B1", 45, 70, 600, 0, 400.0), ("B1", 85, 120, 900, 6, 400.0)]
+        self.assertEqual(self.marks(chain, 121), [(0, True, True), (45, True, True), (85, True, True)])
+        self.assertEqual(self.marks(chain, 121, pc=self.OFF), [(0, False, True), (45, False, True), (85, True, True)])
+
+    def test_validator_refuses_a_wrong_hypothesis_link(self):
+        doc, bdoc = path_of(self.kick(), pc=self.ON, gap=lambda i, x, y: 0.0)
+        flipped = {**doc, "stretches": [{**s, "hypothesis_link": not s["hypothesis_link"]} for s in doc["stretches"]]}
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(flipped, bdoc)
+        weak = copy.deepcopy(doc)
+        weak["stretches"][0].update(confident=False, moved=False, hypothesis_link=True)
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(weak)
+        with self.assertRaises(ArtifactError):
+            validate_ball_path({**doc, "schema_version": "1.3.0"})
 
 
 class MovingRival(unittest.TestCase):

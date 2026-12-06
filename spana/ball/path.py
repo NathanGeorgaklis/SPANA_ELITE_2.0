@@ -1,7 +1,7 @@
 """Ball path v1: which sightings are the ball, decided afterwards over the whole clip. Never a guessed position.
 
 In: one validated `spana.ball` 1.5.0 document (per-frame `sightings` of every hypothesis, each with `on_grass` and
-`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.2.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
+`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.4.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
 function of the ball document and the `ball_path` config section. Design: records/ball_path_v1_2026-11-23/DESIGN.md
 and, for 2b / 2c, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md and
 records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
@@ -32,6 +32,12 @@ records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
    smallest). A ball that moved and came to rest, a ball at rest that is then played, and a ball at a player's feet
    are kept; an unmeasured player distance blocks the rule. Like 2b it covers no frame. `move_d`, `player_gap_d`
    and `moved` are written for every stretch, rule on or off (a stretch that is not confident has no links).
+   HYPOTHESIS LINK (only with ball_path.link_same_hypothesis; records/ball_hypothesis_link_2026-12-06/DESIGN.md): two
+   confident stretches of the SAME tracker hypothesis are also linked when one's last sighting is before the
+   other's first, no CUT / UNKNOWN camera frame lies between and the wait is at most link_hypothesis_max_wait_s,
+   whatever the distance: the tracker kept the identity through its own gates, and a ball at rest that is kicked
+   hard is far from where it lay. The far-rejoin split of 1 stays (confidence is still earned alone).
+   `hypothesis_link` (confident, and such a partner exists) is written for every stretch, rule on or off.
    MOVING RIVAL (only with ball_path.spare_moving_rival, which needs spare_ball; records/ball_spare_ball_v2_2026-12-06/
    DESIGN.md): a confident stretch that meets (i) and (ii) is also a spare ball, whatever (iii) says and with or
    without player distances, when another confident stretch that is `moved` (and not off_pitch_static) shares at
@@ -63,13 +69,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallPathConfig
 
-PATH_SCHEMA = ("spana.ball_path", "1.3.0")
+PATH_SCHEMA = ("spana.ball_path", "1.4.0")
 BALL_VERSION_NEEDED = "1.5.0"                     # sightings (with on_grass, player_gap) + camera_affine
 BALL_CONFIG_KEYS = ("reacquire_max_d", "gate_base_d", "max_speed_d_per_s", "min_diameter_px")   # read from the ball doc
 STATES_REASONS = {"SEEN": ("CONFIDENT_STRETCH",), "UNKNOWN": ("HOLE", "CONFLICT", "GAP", "NO_BALL")}
 GAP_KINDS = ("CAMERA_BREAK", "CONFLICT", "IMPLAUSIBLE", "OPEN")
 STRETCH_KEYS = ("stretch", "hypothesis", "first_frame", "last_frame", "sightings", "frames", "duration_s", "density",
-                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "moving_rival",
+                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "hypothesis_link", "moving_rival",
                 "spare_ball")
 FRAME_KEYS = ("frame", "t", "state", "reason", "stretch", "center", "diameter", "score")
 GAP_KEYS = ("from", "to", "frames", "duration_s", "kind", "distance_d", "allowed_d")
@@ -120,9 +126,10 @@ def _evidence(frames: Sequence[dict], run: Sequence[int], hid: str, min_diameter
 
 def _mark_moved(frames: Sequence[dict], rows: Sequence[dict], pc: BallPathConfig, broken) -> None:
     """Sets `moved` on every row: not still, or (confident stretches only) linked directly or through still
-    confident stretches to a confident stretch that is not still."""
+    confident stretches to a confident stretch that is not still. Also sets `hypothesis_link`."""
     for r in rows:
         r["moved"] = r["_move"] >= pc.still_max_move_d
+        r["hypothesis_link"] = False
     conf = [r for r in rows if r["confident"]]
     group = list(range(len(conf)))                 # union-find over linked confident stretches
 
@@ -134,8 +141,15 @@ def _mark_moved(frames: Sequence[dict], rows: Sequence[dict], pc: BallPathConfig
 
     for i, a in enumerate(conf):
         for j, b in enumerate(conf):
-            if a["_last"] >= b["_first"] or broken(a["_last"], b["_first"]) or \
-                    frames[b["_first"]]["t"] - frames[a["_last"]]["t"] > pc.link_max_wait_s + _EPS:
+            if a["_last"] >= b["_first"] or broken(a["_last"], b["_first"]):
+                continue
+            wait = frames[b["_first"]]["t"] - frames[a["_last"]]["t"]
+            if a["hypothesis"] == b["hypothesis"] and wait <= pc.link_hypothesis_max_wait_s + _EPS:
+                a["hypothesis_link"] = b["hypothesis_link"] = True            # evidence, rule on or off
+                if pc.link_same_hypothesis:
+                    group[root(i)] = root(j)
+                    continue
+            if wait > pc.link_max_wait_s + _EPS:
                 continue
             p = next(tuple(x["center"]) for x in frames[a["_last"]]["sightings"] if x["hypothesis"] == a["hypothesis"])
             for k in range(a["_last"] + 1, b["_first"] + 1):

@@ -341,6 +341,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      MERGED TO MAIN 2026-12-06 (Nathan, DECISIONS): `ball/spare-moving-rival-on`, which holds
      `evaluation/ball-unseen-g2-v1` + its labels branch, `ball/spare-ball-v2` and `qa/ball-score-size-tolerance`
      (main had not moved; full suite 938 passed, 2 known failures for a missing package in the cloud container).
+   - FENCE BALL (FRESH_14), `ball/hypothesis-link`, 2026-12-06: diagnosed as NOT a pitch-boundary case. The corner
+     ball and its own flight are the same tracker hypothesis but were not linked (wait 0.533 s vs 0.5, 11 diameters
+     vs 3.0), so the corner ball was never `moved` and the fence ball had no moving rival. Nathan chose option A:
+     "hypothesis link" (`ball_path.link_same_hypothesis`, wait `link_hypothesis_max_wait_s` 1.0 = ball.lost_max_s).
+     BUILT, OFF (spana.ball_path 1.4.0 with `hypothesis_link`, config 2.26.0). Rule and pass bar:
+     `records/ball_hypothesis_link_2026-12-06/DESIGN.md`. NEXT: measure on the saved ball documents.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
