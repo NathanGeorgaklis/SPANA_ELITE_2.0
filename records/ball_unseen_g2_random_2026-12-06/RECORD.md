@@ -115,3 +115,35 @@ OFF, `spare_ball` ON, `spare_moving_rival` ON, `link_same_hypothesis` OFF, `stil
 2026-12-07, before this line). Scorer `config/ball_score.yaml` 1.1.0 (floor 0.01 x height, box scale 0.7).
 Run on the Mac from an export of this commit next to the data (the Mac checkout stays where it is); model weights
 from the checkout's `models/` folder.
+
+## RESULT (2026-12-07, Mac, export of commit 5da476f, `runs/unseen_g2/run_random.sh`; run 16:55-17:15)
+
+Output `~/spana-ball-run/unseen_g2_random/run/` (`score.json`). Protocol followed without deviation after
+amendment 1; no setting changed after the configuration line.
+
+THE BALL BAR IS NOT MET: pooled 29 wrong SEEN of 1,504 SEEN answers = 1.93 %, 95 % upper bound 2.62 % (bar: <= 2 %).
+
+| clip | labels | wrong / SEEN answers | upper bound | correct SEEN / VISIBLE (coverage) |
+|---|---|---|---|---|
+| FRESH_17 (by hand) | 390 | 19 / 200 | 13.6 % | 0.52 |
+| FRESH_18 (assisted) | 390 | 2 / 259 | 2.4 % | 0.69 |
+| FRESH_19 (assisted) | 390 | 0 / 372 | 0.8 % | 0.95 |
+| FRESH_20 (assisted) | 390 | 8 / 301 | 4.7 % | 0.79 |
+| FRESH_21 (assisted) | 390 | 0 / 325 | 0.9 % | 0.85 |
+| FRESH_22 (assisted) | 390 | 0 / 47 | 6.2 % | 0.23 |
+| pooled | 2340 (2071 VISIBLE, 93 HIDDEN, 176 OUT) | 29 / 1504 | 2.62 % | 0.71 (1475 / 2071) |
+
+Outcomes pooled: 1475 correct SEEN, 570 VISIBLE without an answer, 266 correct silences on HIDDEN / OUT, 26 wrong
+position, 3 SEEN on a HIDDEN ball, 0 on an OUT label. Five of the six clips carry model-assisted labels; the one
+hand-labelled clip carries 19 of the 29 wrong answers.
+
+The wrong answers (read from the saved path, no re-run):
+- FRESH_17 frames 35-60, 16 wrong: ONE still stretch (26 frames, 16 sightings, `move_d` 0.49, a player box
+  touching it), more than 1,100 px from the ball, with no other stretch at the same time. Kept by the player
+  guard; it has no rival, so neither the moving-rival nor the still-rivals rule applies.
+- The other 13, on stretches that moved (the tracked ball itself): FRESH_17 118, 121 (90 and 117 px) and 231
+  (20 px); FRESH_18 208 (405 px) and 336 (106 px); FRESH_20 217 (672 px), 224, 243, 307, 322 (14-35 px) and
+  254-256 (SEEN while the ball is labelled HIDDEN). Single frames or short runs where the followed hypothesis
+  is on something else for a moment or lags the ball.
+
+Not examined further here: these clips are design material from now on, and what to do next is Nathan's choice.
