@@ -387,6 +387,20 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      if errors were independent (they cluster: 10-12 clips would be safer).
      NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
      HIDDEN judgement; detector items as a detector task.
+   - BALL OCCLUSION INFERENCE v1, 2026-12-07 (branch `ball/occlusion-inference`, on top of the error-class branch,
+     not merged; `records/ball_occlusion_inference_2026-12-07/{DESIGN,RECORD}.md`). New SEPARATE stage
+     `spana.cli ball-state --path --tracks` -> `spana.ball_state` 1.0.0 (SEEN = the path's / OCCLUDED_ANCHORED /
+     OCCLUDED_FREE / LOST / UNKNOWN, radius, occlusion log). Config 2.30.0 `ball_occlusion`, `enabled` OFF, priors
+     not fitted. Path, tracker, detector, scorer unchanged. NO CONSUMER.
+     MEASURED on 23 DEV files (design material): SEEN identical off / on everywhere (35 / 5,001, 4,966 correct).
+     2,607 occlusions: anchored 959, free 922, unknown 726. Reacquired inside the radius 1,366 of 1,654 = 82.6 %
+     (anchored 72.8 %, free 93.0 %; mostly 1-3 frame gaps). Wrong anchor 50 of 954. HIDDEN-label frames given a
+     position 74 of 346. On VISIBLE frames the path misses (the only position truth) the label is inside the
+     radius on 393 of 644 = 61 % (anchored 51 %), median error 37.5 px; 34 inferred positions on OUT frames.
+     NOT GOOD ENOUGH TO CONSUME. First thing to look at: an anchored ball that really leaves the player (a kick
+     the detector misses) is followed for up to 4 s (FRESH_11, 15, 17).
+     LABEL GAP: HIDDEN labels carry no position (1 of 346), so hidden positions cannot be scored.
+     NEXT (Nathan): keep OFF; decide whether to diagnose the anchored failure; hidden-ball labels.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
