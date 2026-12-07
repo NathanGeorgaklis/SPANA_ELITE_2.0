@@ -994,7 +994,155 @@ class StillJump(unittest.TestCase):
         with self.assertRaises(ArtifactError):                                   # the rule off, yet it is silent
             validate_ball_path({**off, "frames": doc["frames"], "gaps": doc["gaps"]})
         with self.assertRaises(ArtifactError):
-            validate_ball_path({**doc, "schema_version": "1.5.0"})
+            validate_ball_path({**doc, "schema_version": "1.6.0"})
+
+
+class OutlierSighting(unittest.TestCase):
+    """records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md, class B1: one sighting off the line that the two
+    sightings before it and the two after it agree on is not answered."""
+    OFF = dataclasses.replace(PC, outlier_silent=False)
+    ON = dataclasses.replace(PC, outlier_silent=True)
+    D = 10.0
+
+    @classmethod
+    def doc(cls, pts, fps=30.0, shifts=None):
+        """A hand-built ball document: one hypothesis sighted at pts[i] on frame i (None = not sighted).
+        shifts: per frame, the camera's (dx, dy) from the frame before."""
+        frames = []
+        for i, p in enumerate(pts):
+            dx, dy = shifts[i] if shifts else (0.0, 0.0)
+            frames.append({"frame": i, "t": round(i / fps, 6), "camera_status": "OK",
+                           "camera_affine": [[1.0, 0.0, dx], [0.0, 1.0, dy]],
+                           "sightings": [] if p is None else [{"hypothesis": "B000001", "rejoin_d": None, "score": 0.8,
+                                                               "center": [float(p[0]), float(p[1])], "diameter": cls.D,
+                                                               "on_grass": True, "player_gap": 0.0}]})
+        return {"schema_version": "1.5.0", "ball_config": dataclasses.asdict(CFG.ball), "frames": frames}
+
+    def run_(self, pts, pc=None, **kw):
+        frames, rows, _ = ball_path(self.doc(pts, **kw), pc or self.ON)
+        return [f["frame"] for f in frames if f["reason"] == "OUTLIER"], rows, frames
+
+    @staticmethod
+    def line(n=40, step=8.0, y=300.0):
+        return [(100.0 + step * i, y) for i in range(n)]
+
+    def swapped(self, at=20, by=(-90.0, -25.0)):
+        pts = self.line()
+        pts[at] = (pts[at][0] + by[0], pts[at][1] + by[1])                       # one frame on something else
+        return pts
+
+    def test_off_by_default(self):
+        self.assertFalse(PC.outlier_silent)                                      # Nathan decides after the numbers
+
+    def test_today_the_one_frame_on_something_else_is_answered(self):
+        out, rows, frames = self.run_(self.swapped(), pc=self.OFF)
+        self.assertEqual((out, rows[0]["outliers"]), ([], 1))                    # the evidence is written, rule off
+        self.assertEqual((frames[20]["state"], frames[20]["center"]), ("SEEN", [170.0, 275.0]))
+
+    def test_one_frame_off_the_line_of_its_neighbours_is_not_answered(self):
+        out, rows, frames = self.run_(self.swapped())
+        self.assertEqual((out, rows[0]["outliers"]), ([20], 1))
+        f = frames[20]
+        self.assertEqual((f["state"], f["reason"], f["stretch"], f["center"], f["diameter"], f["score"]),
+                         ("UNKNOWN", "OUTLIER", "S000001", None, None, None))    # never a position
+        self.assertEqual(sum(x["state"] == "SEEN" for x in frames), 39)          # every other frame as before
+
+    def test_two_swaps_three_frames_apart_are_both_found(self):                  # FRESH_17 118 and 121
+        pts = self.line()
+        pts[20], pts[23] = (170.0, 275.0), (170.0, 276.0)
+        self.assertEqual(self.run_(pts)[0], [20, 23])
+
+    def test_a_real_ball_changing_its_motion_is_never_an_outlier(self):
+        rest = [(300.0, 300.0)] * 20
+        kick = rest + [(300.0 + 40.0 * i, 300.0 - 10.0 * i) for i in range(1, 20)]            # at rest, then struck
+        stop = [(100.0 + 30.0 * i, 300.0) for i in range(20)] + [(670.0, 300.0)] * 20        # trapped dead
+        back = [(100.0 + 30.0 * i, 300.0) for i in range(20)] + [(670.0 - 30.0 * i, 300.0) for i in range(1, 20)]
+        turn = [(100.0 + 30.0 * i, 300.0) for i in range(20)] + [(670.0, 300.0 + 30.0 * i) for i in range(1, 20)]
+        bounce = [(100.0 + 6.0 * i, 300.0 + 25.0 * i) for i in range(10)] + [(160.0 + 6.0 * i, 525.0 - 25.0 * i) for i in range(1, 12)] \
+            + [(226.0 + 6.0 * i, 250.0 + 25.0 * i) for i in range(1, 12)]
+        slow = [(300.0 + 1.0 * i, 300.0) for i in range(40)]                     # rolling slowly beside a player
+        jitter = [(300.0 + (i % 3) - 1, 300.0 + (i % 2)) for i in range(40)]     # at rest, the box trembles
+        slowing = [(100.0 + 40.0 * i - 0.9 * i * i, 300.0) for i in range(22)]   # friction
+        for name, pts in (("kick", kick), ("stop", stop), ("back", back), ("turn", turn), ("bounce", bounce),
+                          ("slow", slow), ("jitter", jitter), ("slowing", slowing)):
+            out, rows, frames = self.run_(pts)
+            with self.subTest(name):
+                self.assertEqual((out, rows[0]["outliers"]), ([], 0))
+                self.assertTrue(all(f["state"] == "SEEN" for f in frames))
+
+    def test_a_touch_then_a_second_touch_two_frames_later_is_kept(self):
+        """Two changes of motion close together: the sides do not agree with each other, so nothing is said."""
+        pts = [(100.0 + 30.0 * i, 300.0) for i in range(20)] + [(700.0, 330.0)] + [(700.0 + 5.0 * i, 360.0 + 30.0 * i) for i in range(20)]
+        self.assertEqual(self.run_(pts)[0], [])
+
+    def test_it_needs_two_sightings_on_each_side_within_the_window(self):
+        for at in (0, 1, 38, 39):                                                # the ends of the stretch
+            self.assertEqual(self.run_(self.swapped(at=at))[0], [], at)
+        self.assertEqual(self.run_(self.swapped(at=2))[0], [2])
+        holes = self.swapped()
+        for i in (14, 15, 16, 17, 18):                                             # 19 is its only close neighbour before
+            holes[i] = None
+        self.assertEqual(self.run_(holes)[0], [])
+        one_hole = self.swapped()
+        one_hole[19] = None                                                      # 17, 18 | 20 | 21, 22: within 0.2 s
+        self.assertEqual(self.run_(one_hole)[0], [20])
+        self.assertEqual(self.run_(self.swapped(), fps=8.0)[0], [])              # 2 frames = 0.25 s > the window
+
+    def test_the_distance_and_agreement_limits(self):
+        d = self.D
+        for by, want in (((0.0, -(PC.outlier_min_d * d - 0.5)), []), ((0.0, -(PC.outlier_min_d * d + 0.5)), [20])):
+            self.assertEqual(self.run_(self.swapped(by=by))[0], want, by)
+        for lift, want in ((PC.outlier_agree_d * d - 0.5, [20]), (PC.outlier_agree_d * d + 0.5, [])):
+            pts = self.swapped()                                                 # the line after it lies `lift` lower
+            pts[21:] = [(x, y + lift) for x, y in pts[21:]]
+            self.assertEqual(self.run_(pts)[0], want, lift)
+
+    def test_camera_motion_is_removed(self):
+        pan = [(0.0, 0.0)] + [(-25.0, 0.0)] * 39                                 # the picture slides 25 px a frame
+        still = [(900.0 - 25.0 * i, 300.0) for i in range(40)]                   # a ball at rest on the pitch
+        self.assertEqual(self.run_(still, shifts=pan)[0], [])
+        jerk = [(0.0, 0.0)] * 20 + [(-60.0, 0.0)] + [(0.0, 0.0)] * 19            # one camera jerk, measured
+        self.assertEqual(self.run_([(300.0, 300.0)] * 20 + [(240.0, 300.0)] * 20, shifts=jerk)[0], [])
+        self.assertEqual(self.run_([(300.0, 300.0)] * 20 + [(240.0, 240.0)] + [(240.0, 300.0)] * 19, shifts=jerk)[0], [20])
+
+    def test_it_only_ever_turns_an_answer_into_silence_and_changes_no_stretch(self):
+        for pts in (self.swapped(), self.line()):
+            f_off, r_off, _ = ball_path(self.doc(pts), self.OFF)
+            f_on, r_on, _ = ball_path(self.doc(pts), self.ON)
+            self.assertEqual(r_off, r_on)
+            for a, b in zip(f_off, f_on):
+                self.assertTrue(b["state"] == "UNKNOWN" or b == a)
+
+    def test_through_the_tracker_and_the_validator(self):
+        frames = [[moving(i)] for i in range(40)]
+        frames[20] = [ball(100 + 6 * 20, 300 - 26)]                              # one frame 2.6 diameters off the line
+        off, _ = path_of(frames, pc=self.OFF)
+        on, bdoc = path_of(frames, pc=self.ON)                                   # path_of validates with recomputation
+        self.assertEqual([f["frame"] for f in on["frames"] if f["reason"] == "OUTLIER"], [20])
+        self.assertEqual((summary(off)["outlier_sightings"], summary(off)["outlier"], summary(on)["outlier"]), (1, 0, 1))
+        with self.assertRaises(ArtifactError):                                   # the rule off, yet an OUTLIER frame
+            validate_ball_path({**off, "frames": on["frames"]})
+        bad = copy.deepcopy(on)
+        bad["frames"][20].update(center=[1.0, 1.0], diameter=10.0, score=0.5)    # a position on an UNKNOWN frame
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
+        bad = copy.deepcopy(on)
+        bad["stretches"][0]["outliers"] = 0                                      # more OUTLIER frames than marked
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
+        bad = copy.deepcopy(on)
+        bad["frames"][20]["stretch"] = None
+        with self.assertRaises(ArtifactError):
+            validate_ball_path(bad)
+        with self.assertRaises(ArtifactError):
+            validate_ball_path({**on, "schema_version": "1.6.0"})
+
+    def test_bad_settings_refused(self):
+        raw = __import__("yaml").safe_load(Path(CONFIG_PATH).read_text())
+        from spana.config import ConfigError, config_from_dict
+        for bad in ({"outlier_silent": 1}, {"outlier_window_s": 0}, {"outlier_min_d": 0}, {"outlier_agree_d": -1}):
+            with self.subTest(bad), self.assertRaises(ConfigError):
+                config_from_dict({**raw, "ball_path": {**raw["ball_path"], **bad}})
 
 
 class MovingRival(unittest.TestCase):
