@@ -254,6 +254,30 @@ What the tracking layer receives from any detector, the football detector includ
   - Names no player (possession does that). No PREDICTED answers.
   - Validation with the ball document recomputes everything.
   - `tools/ball_score.py` scores a path document: SEEN = OBSERVED.
+- **Ball state (occlusion inference), `spana.ball_state` 1.0.0** (2026-12-07; `spana/ball/occlusion.py`,
+  `validate_ball_state`; config 2.30.0 section `ball_occlusion`, `enabled` OFF by default;
+  `records/ball_occlusion_inference_2026-12-07/DESIGN.md`). A SEPARATE stage after the ball path:
+  `spana.cli ball-state --path P --tracks T --config C --out S`. Reads the ball path and the player tracks of the
+  same video (read only); the detector, the ball tracker and the ball path never read it.
+  - NO CONSUMER YET (possession, touches, events, stats, clips): a follow-up task. An inferred position is an
+    inference, never an observation: no consumer may count OCCLUDED_* as SEEN.
+  - Top level: `schema, schema_version, provenance, video, ball_path_sha256, tracks_sha256, ball_occlusion_config,
+    frames, occlusions`.
+  - Frame, one per path frame: `{frame, t, state, reason, center, radius, anchor_track, since_seen_frames, stretch}`.
+    - SEEN / PATH_SEEN: exactly the path's SEEN frames, position and stretch copied. No radius.
+    - OCCLUDED_ANCHORED / AT_FEET | HIGH_ON_PLAYER: inferred at an anchor point of the box of `anchor_track`;
+      `center`, `radius` (uncertainty, pixels).
+    - OCCLUDED_FREE / BALL_ALONE | LEAVING_PLAYER: inferred along the ball's own constant-velocity line.
+    - LOST / MAX_DURATION | MAX_RADIUS | ANCHOR_LOST | ANCHOR_UNCERTAIN | CAMERA_BREAK | OUT_OF_PICTURE: an
+      inference was given up; no position until the next SEEN frame.
+    - UNKNOWN / DISABLED | NO_BALL_YET | NO_HISTORY | NO_PLAYER_HISTORY | PLAYERS_EQUALLY_CLOSE | PATH_CONFLICT:
+      no inference; no position.
+    - `since_seen_frames`: path frames since the last SEEN frame (0 on SEEN, null before the first).
+  - Occlusion, one per disappearance (switch on): `{from_frame, from_stretch, last_seen_center, first_frame, case
+    ANCHORED|FREE|UNKNOWN, reason, anchor_track, inferred_frames, end REACQUIRED|REACQUISITION_MISS|LOST|UNKNOWN|
+    END_OF_CLIP, end_reason, end_frame, reappear_frame, reappear_stretch, reappear_distance, reappear_radius,
+    joined, wrong_anchor}`. `joined` (the stretches before and after are the same ball) only when the ball was
+    SEEN again inside the radius of a still-running inference.
 - `spana.ball` 1.5.0 (2026-12-03; 1.0.0 - 1.4.0 still validate): + `player_gap` per sighting.
   - `player_gap`: pixels from the sighting's centre to the nearest OBSERVED player box of the frame's tracks (0 inside
     a box), capped at the picture diagonal, which is also the value on a frame with no player box

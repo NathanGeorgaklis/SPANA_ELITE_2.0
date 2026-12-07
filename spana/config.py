@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.29.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.30.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -51,6 +51,7 @@ CONFIG_SCHEMA_VERSION = "2.29.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.28.0: + ball_path.still_jump_silent (a never-moved stretch born where the moving ball cannot have got to is silent)
 #   2.29.0: + ball_path.outlier_silent / outlier_window_s / outlier_min_d / outlier_agree_d (a sighting off the line
 #   that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER)
+#   2.30.0: + ball_occlusion section (occlusion inference, spana.ball.occlusion: where the unseen ball most likely is)
 
 
 class ConfigError(ValueError):
@@ -516,6 +517,43 @@ class BallPathConfig:
 
 
 @dataclass(frozen=True)
+class BallOcclusionConfig:
+    """Ball occlusion inference (spana.ball.occlusion): a position for the ball while the path does not see it.
+    _h = player box heights, _d = ball diameters (of the last SEEN frame), _s = seconds."""
+    enabled: bool                         # false: nothing is inferred (every unseen frame UNKNOWN / DISABLED)
+    evidence_window_s: float              # the SEEN frames this long before the ball vanished decide the case
+    min_evidence_frames: int              # ... at least this many of them, else UNKNOWN
+    anchor_max_gap_h: float               # a player is close when the ball is within this of his box (0 inside)
+    anchor_margin_h: float                # two close players whose distances differ by at most this: UNKNOWN
+    anchor_max_rel_speed_h_per_s: float   # ball and close player move alike below this: anchored to him
+    anchor_high_min_h: float              # ball last seen higher above the box bottom than this: upper anchor
+    anchor_feet_y_h: float                # the feet anchor point, above the box bottom
+    anchor_upper_y_h: float               # the upper anchor point, above the box bottom
+    anchored_radius0_h: float             # uncertainty radius of an anchored ball at once ...
+    anchored_growth_h_per_s: float        # ... and its growth
+    anchored_max_radius_h: float          # beyond this radius: LOST
+    anchored_max_s: float                 # unseen longer than this: LOST
+    free_radius0_d: float                 # the same four for a ball on its own line
+    free_growth_d_per_s: float
+    free_max_radius_d: float
+    free_max_s: float
+
+    def validate(self) -> None:
+        for n in ("evidence_window_s", "anchor_max_gap_h", "anchor_max_rel_speed_h_per_s", "anchored_radius0_h",
+                  "anchored_max_radius_h", "anchored_max_s", "free_radius0_d", "free_max_radius_d", "free_max_s"):
+            _pos(f"ball_occlusion.{n}", getattr(self, n))
+        for n in ("anchor_margin_h", "anchored_growth_h_per_s", "free_growth_d_per_s"):
+            if getattr(self, n) < 0:
+                raise ConfigError(f"ball_occlusion.{n} must be >= 0")
+        for n in ("anchor_high_min_h", "anchor_feet_y_h", "anchor_upper_y_h"):
+            _unit(f"ball_occlusion.{n}", getattr(self, n))
+        if self.min_evidence_frames < 2:
+            raise ConfigError("ball_occlusion.min_evidence_frames must be >= 2 (a velocity needs two frames)")
+        if self.anchored_radius0_h > self.anchored_max_radius_h or self.free_radius0_d > self.free_max_radius_d:
+            raise ConfigError("ball_occlusion: a starting radius above its maximum")
+
+
+@dataclass(frozen=True)
 class OutputConfig:
     box_decimals: int
     score_decimals: int
@@ -539,6 +577,7 @@ class SpanaConfig:
     ball: BallConfig
     ball_grass: BallGrassConfig
     ball_path: BallPathConfig
+    ball_occlusion: BallOcclusionConfig
     team: TeamConfig
     output: OutputConfig
 
