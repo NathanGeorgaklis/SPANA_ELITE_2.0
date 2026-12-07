@@ -365,8 +365,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      (seed 20261206; FRESH_17..22 at 381 / 1206 / 1522 / 1685 / 1956 / 2531 s), protocol and draw recorded before
      cutting. Cut, packs built (390 frames each, `~/spana-ball-run/unseen_g2_random/packs/`), nothing run on them.
      AMENDMENT 1 (2026-12-07, Nathan): labels MODEL-ASSISTED, boxes pre-drawn by detector v2a tiled, he checks every frame.
-     WAITING: Nathan checks the pre-drawn labels -> freeze -> his decision on `still_rivals_silent` -> configuration line
-     written -> run -> the 2 % bar on these six clips only.
+     2026-12-07: labels frozen (FRESH_17 by hand, 18..22 model-assisted; Mac commit 4f26e7f), `still_rivals_silent`
+     ON, configuration line written. NEXT: the run and the 2 % bar on these six clips only.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

@@ -90,3 +90,28 @@ is started.
   accept; both would make wrong answers look rarer. The detector output made for the pre-drawing is used for
   nothing else.
 - Everything else of the protocol is unchanged.
+
+## Labels (frozen 2026-12-07, v1, Mac commit 4f26e7f; before the configuration under test ran on any clip)
+
+| clip | frames | VISIBLE | HIDDEN | OUT | how | pre-drawn | kept as drawn | box moved | pre-drawn -> HIDDEN / OUT | empty -> VISIBLE / HIDDEN / OUT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FRESH_17 | 390 | 348 | 5 | 37 | BY HAND (the export carries no model-assisted note; boxes are his own) | (321) | - | - | - | - |
+| FRESH_18 | 390 | 374 | 16 | 0 | model-assisted | 349 | 318 | 24 | 7 / 0 | 32 / 9 / 0 |
+| FRESH_19 | 390 | 390 | 0 | 0 | model-assisted | 384 | 384 | 0 | 0 / 0 | 6 / 0 / 0 |
+| FRESH_20 | 390 | 373 | 17 | 0 | model-assisted | 379 | 317 | 49 | 13 / 0 | 7 / 4 / 0 |
+| FRESH_21 | 390 | 382 | 8 | 0 | model-assisted | 372 | 367 | 5 | 0 / 0 | 10 / 8 / 0 |
+| FRESH_22 | 390 | 204 | 47 | 139 | model-assisted | 173 | 156 | 3 | 11 / 3 | 45 / 36 / 136 |
+
+No UNSURE frame, no `other_balls` box in any of the six. FRESH_17 was exported before its pre-drawn file was
+loaded: against the detector's boxes his own differ by a few px on most frames and by hundreds of px on some (the
+detector's top box was on something else there). FRESH_19: every pre-drawn box accepted unchanged.
+
+## Configuration under test (written 2026-12-07 BEFORE the first clip is run; nothing changes after this line)
+
+Code and config of commit `evaluation/ball-unseen-g2-random-v1` at this commit (= main 44c9b03 + `ball/hypothesis-link`
++ `ball/still-rivals` with its switch on), `config/default.yaml` schema 2.27.0: detector v1
+(`models/rfdetr_v1.json`), local backend torch / mps, tiling OFF (`ball.tile_size_frac` 0), `off_pitch_static`
+OFF, `spare_ball` ON, `spare_moving_rival` ON, `link_same_hypothesis` OFF, `still_rivals_silent` ON (Nathan,
+2026-12-07, before this line). Scorer `config/ball_score.yaml` 1.1.0 (floor 0.01 x height, box scale 0.7).
+Run on the Mac from an export of this commit next to the data (the Mac checkout stays where it is); model weights
+from the checkout's `models/` folder.
