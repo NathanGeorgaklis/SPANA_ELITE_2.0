@@ -98,3 +98,32 @@ checkable frames in a case, the item is reported as "not shown".
 ## Afterwards
 
 Whatever the result, the twelve clips are design material once scored.
+
+## Draw and cuts (2026-12-07, after the protocol commit 99335a3; no model run)
+
+`draw_clips.py`, seed 2026120702, run once (`clips.json`): drawn in order 220, 1364, 664, 850, 1984, 2411, 1227,
+2377, 98, 941, 1026, 1613; thrown away (overlap an excluded span) 1477, 397, 1235, 1231.
+
+Cut on the Mac by `runs/unseen_g2/cut_random_v2.sh`; each clip 390 frames at 30 fps; packs of 390 raw frames in
+`~/spana-ball-run/unseen_g2_random_v2/packs/`.
+
+| clip | stream s | sha256 of the cut |
+|---|---|---|
+| FRESH_23_G2_0098_random | 98-111 | 41f9fcc2ea7a6606f7e037cfa655c2d55d6d230793b79380c0ef93964003cac7 |
+| FRESH_24_G2_0220_random | 220-233 | e70d5668921ba73a3a2480b296e29e7be4fee7e157b42816cbecc91b21b8735a |
+| FRESH_25_G2_0664_random | 664-677 | e91571a6d1689bce5a36cf77171eb1f159f29a314d3a0a9da41f72b097ac34a7 |
+| FRESH_26_G2_0850_random | 850-863 | 47ff7d0102d74184295e24c6e52e08f0c1597b4274d79384488a8b42f9d6b012 |
+| FRESH_27_G2_0941_random | 941-954 | 8dc3a4ad0e1b2f7988d6c06910a12b34f4c5be12f3625f090361087f2aa97d3e |
+| FRESH_28_G2_1026_random | 1026-1039 | 44152e6a4a29da9504fca758ca9ec488cda14e89edbe1999123a8746effa6f87 |
+| FRESH_29_G2_1227_random | 1227-1240 | 84ba5fce7da2e70b5ce6682ee7e20d4b8a8ddddbf853fe1030feff1446fda5c8 |
+| FRESH_30_G2_1364_random | 1364-1377 | be209d1a8b58815784f660de38bf6e1727d9fa3064d80fcbad4db315c4ab5de2 |
+| FRESH_31_G2_1613_random | 1613-1626 | 58786bf422fe949928c4592d6f9ce4dcabbf7286e85f03281351b9b63d0cba94 |
+| FRESH_32_G2_1984_random | 1984-1997 | 0cf1535fe632155f691e5a2b06b01ed5e4ec363a7c1fe87eb006058eeb53b75d |
+| FRESH_33_G2_2377_random | 2377-2390 | 616388ec200b7355b74aad6cddfeb2f7430d73e9ef3e13204dc0f98048a40804 |
+| FRESH_34_G2_2411_random | 2411-2424 | d40a8020fc5f66dcceb867261e7313d2f404d4b83e0094eeb82b7bb2a9ab8638 |
+
+Nobody has viewed the clips; the assistant has opened no frame. The only model that runs on them before the
+labels are frozen is the assisting detector (v2a, tiled), for the optional pre-drawn boxes
+(`runs/unseen_g2/prelabel_random_v2.sh`).
+
+WAITING FOR: Nathan's labels (twelve packs), then the freeze of the labels in git, then the one run.
