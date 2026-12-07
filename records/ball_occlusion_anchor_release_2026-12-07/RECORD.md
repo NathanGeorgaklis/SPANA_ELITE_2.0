@@ -147,3 +147,91 @@ Honest limits, stated before measuring:
 23 DEV files, saved path (both path switches off), ball and track documents; only `ball-state` runs, from an
 export of this branch next to the data. Old (5bc0b49 documents) vs new, switch on; plus switch off. Per file and
 pooled, by the bar; anchored / free; short / long; coverage given up (checkable frames, HIDDEN-label frames).
+
+## Step 3: result (code cce3863; `runs/unseen_g2/measure_release.py` from an export of the branch; old = the
+documents of 5bc0b49; only `ball-state` and the scorer ran)
+
+### Against the bar
+
+| # | bar | old | new | |
+|---|---|---|---|---|
+| 1a | anchored: checkable inferred frames inside the region >= 90 % | 198 / 389 = 50.9 % | **92 / 99 = 92.9 %** | MET |
+| 1b | free: the same >= 90 % | 195 / 255 = 76.5 % | **142 / 143 = 99.3 %** | MET |
+| 2 | wrong anchor <= 2 % of anchored occlusions seen again | 50 / 954 = 5.2 % | **50 / 954 = 5.2 %** | **NOT MET** |
+| 3 | inferred positions on OUT frames: 0 | 34 | **0** | MET |
+| 4 | SEEN frames, positions, path score identical off vs on | identical | identical, 23 of 23 files; the path score reproduces exactly | MET |
+
+**The bar is not met (item 2). The task stops here; the bar is not changed.**
+
+Item 2 could not move: `wrong_anchor` is decided from the anchor chosen when the ball vanished, and this task
+changed nothing about that choice (in 49 of the 50 the anchor was right at the vanish and the ball was passed on
+while unseen). What changed is what the stage still asserts: of the 50 occlusions, 49 carried inferred positions
+before and 9 carry any now: the 14 that ended REACQUISITION_MISS and the 23 that ended SEEN_ELSEWHERE are
+withdrawn whole, and of the 13 that had been given up before the ball came back (ANCHOR_UNCERTAIN 4,
+OUT_OF_PICTURE 5, ANCHOR_LOST 2, MAX_DURATION 2) 9 keep their earlier frames. Information only, not the bar.
+
+### Short gap vs real occlusion (unseen run of 1-3 frames = short)
+
+| | old | new |
+|---|---|---|
+| anchored short | 53 / 64 = 82.8 % | 45 / 45 = 100 % |
+| anchored long | 145 / 325 = 44.6 % | 47 / 54 = 87.0 % |
+| free short | 77 / 78 = 98.7 % | 71 / 71 = 100 % |
+| free long | 118 / 177 = 66.7 % | 71 / 72 = 98.6 % |
+| wrong anchor short / long | 10 / 606, 40 / 348 | the same |
+
+### Per file (new; anchored inside / checkable, free inside / checkable, withdrawn frames)
+
+FRESH_02 15/15, 6/6, 13 · FRESH_05 6/6, 1/1, 8 · FRESH_07 10/10, 1/1, 11 · FRESH_08 0/0, 9/9, 17 · FRESH_03 11/11,
+22/22, 2 · FRESH_09 0/0, 16/16, 2 · FRESH_10 1/1, 0/0, 0 · FRESH_11 0/0, 1/1, 2 · FRESH_12 0/0, 2/2, 8 · FRESH_13
+2/2, 0/0, 0 · FRESH_14 0/0, 4/4, 5 · **FRESH_15 3/8**, 3/3, 10 · FRESH_16 0/0, 4/4, 0 · G2H2_S0 12/12, 0/0, 442 ·
+G2H2_S1 2/2, 3/3, 338 · G2H2_S2 0/0, 0/0, 575 · **G2H2_S3 4/5**, 7/7, 463 · **FRESH_17 1/2, 14/15**, 53 · FRESH_18
+3/3, 37/37, 36 · FRESH_19 4/4, 3/3, 9 · FRESH_20 16/16, 0/0, 23 · FRESH_21 1/1, 8/8, 9 · FRESH_22 1/1, 1/1, 0.
+OUT inferences: 0 in every file (old: FRESH_11 28, FRESH_17 6). SEEN identical in every file.
+
+The 8 frames still wrong: FRESH_15 from 85 (5; failure G, the kicked ball is never detected), G2H2_S3 from 11644
+(1; 79 px against a 75 px radius), FRESH_17 (1 anchored, 1 free at the end of a 0.5 s line).
+
+### What was given up (coverage; not a bar)
+
+| | old | new |
+|---|---|---|
+| VISIBLE-label frames the path misses, given a position | 644 / 2,027 = 31.8 % | 242 / 2,027 = 11.9 % |
+| ... of them inside the region | 393 | 234 |
+| HIDDEN-label frames given a position | 74 / 343 = 21.6 % | 28 / 343 = 8.2 % |
+| inferred frames withdrawn | - | 2,026 |
+| occlusions ended SEEN_ELSEWHERE (anchored / free) | - | 145 / 97 |
+| reacquisition misses, withdrawn whole (anchored / free) | 232 / 56 | 188 / 44 |
+| ended OUT_OF_PICTURE (anchored / free) | 0 / 58 | 12 / 92 |
+| short gaps tagged | - | 1,705 of 2,607 occlusions |
+
+159 correct checkable frames were given up to remove 243 wrong ones and all 34 OUT frames. Whole files now infer
+nothing on their labelled frames (G2H2_S2, FRESH_11 anchored, FRESH_08 anchored): any second ball candidate in the
+picture takes the inference back, right or wrong (FRESH_17 from 335, a ball lying still at a player's feet for
+54 frames, is withdrawn because of an unrelated candidate elsewhere).
+
+### Adjacent
+
+- Switch off: no inferred frame, no occlusion, 23 of 23 files; SEEN = the path's SEEN.
+- The saved paths validate against their ball documents under this branch (recomputed by `ball-state`); the path
+  score of the 23 files reproduces exactly (`score_off.json` of 5c95a29 = `score_now.json`).
+- Full suite: 1,012 passed, 12 skipped, 2 failed (the 2 known `test_botsort_compare` failures). Baseline 1,004 + 8
+  new tests.
+
+### Handed to other layers (reported, not fixed here)
+
+- DETECTOR: the ball in the first 1-6 frames of a kick is not detected at >= 0.30 (FRESH_17 137-142, FRESH_21
+  99-100); FRESH_15 from 85: never. Sub-threshold detections are not saved, so it cannot be told whether a lower
+  score would have held them.
+- PATH: real flight sightings of the SAME hypothesis are refused as non-confident stretches right after a kick
+  (FRESH_11 318-325: 8 sightings at 0.76-0.84; FRESH_21 101-104). Accepting them would remove the occlusion
+  itself.
+
+### Open, for Nathan
+
+1. Item 2 as defined cannot be met by any release rule. Either the definition is what is wanted (then the anchor
+   choice at the vanish must change: a different task), or "wrong anchor" should count only inferences still
+   asserted when the ball comes back. Not decided here; the bar stands as written and is NOT MET.
+2. `ball_occlusion.enabled` stays OFF. Not ready for a switch decision while item 2 is open, and the numbers above
+   are on design material, with the rule variant chosen on the same files.
+3. Anchor geometry (failure E) and the loss of coverage to unrelated candidates.
