@@ -387,6 +387,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      if errors were independent (they cluster: 10-12 clips would be safer).
      NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
      HIDDEN judgement; detector items as a detector task.
+   - FREEZE SHEET, 2026-12-07 (branch `evaluation/freeze-sheet-v1`, records only;
+     `records/freeze_sheet_2026-12-07/RECORD.md`). WAITING FOR NATHAN'S SWITCH DECISIONS before the frozen
+     unseen draw. Bar item 2 corrected (definition error, threshold unchanged): wrong anchor 9 / 954 = 0.94 %
+     on the design files, not independent. Recommended: `still_rivals_silent` stays ON, `still_jump_silent`
+     and `outlier_silent` ON, `ball_occlusion.enabled` stays OFF (side measurement on the draw). Draw: 35.7
+     min never viewed; 12 random 13 s clips proposed (~3,000 SEEN, 47 wrong allowed); at the 1.93 % of the
+     only unseen run the pool could not supply the bar, so the draw needs the two path switches on.
    - BALL OCCLUSION ANCHOR RELEASE (v2), 2026-12-07 (branch `ball/occlusion-anchor-release`, on top of
      `ball/occlusion-inference`, not merged; `records/ball_occlusion_anchor_release_2026-12-07/RECORD.md`).
      ACCEPTANCE BAR NOT MET: item 2 (wrong anchor) 50 / 954 = 5.2 % against <= 2 %, unchanged; it is decided
