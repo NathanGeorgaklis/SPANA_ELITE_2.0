@@ -1,9 +1,10 @@
-"""Ball occlusion inference v1: where the ball most likely is while the path does not see it. A SEPARATE stage.
+"""Ball occlusion inference v2: where the ball most likely is while the path does not see it. A SEPARATE stage.
 
-In: one validated `spana.ball_path` document and the `spana.tracks` document of the same video (read only). Out:
-`spana.ball_state` 1.0.0 (`spana.artifacts.validate_ball_state`). Pure and deterministic. The ball path, the ball
-tracker and the detector are not changed and never read this stage. Design and priors:
-records/ball_occlusion_inference_2026-12-07/DESIGN.md.
+In: one validated `spana.ball_path` document, the `spana.tracks` document of the same video and (v2) the
+`spana.ball` document the path was made from, all read only. Out: `spana.ball_state` 1.1.0
+(`spana.artifacts.validate_ball_state`). Pure and deterministic. The ball path, the ball tracker and the detector
+are not changed and never read this stage. Design and priors: records/ball_occlusion_inference_2026-12-07/DESIGN.md;
+v2 (rules 5 to 7): records/ball_occlusion_anchor_release_2026-12-07/RECORD.md.
 
 States per frame (one row per path frame):
   SEEN               the path's SEEN frame, copied (position = the path's). Nothing else is ever SEEN.
@@ -15,7 +16,8 @@ An inferred row carries `center`, `radius` (the uncertainty, pixels) and `since_
 never an observation, and no consumer may count it as SEEN.
 
 1. Occlusion: a run of frames the path does not answer SEEN that follows a SEEN frame. It is decided ONCE, at its
-   first frame, from the frames BEFORE it only (nothing after the ball vanished is read to place it):
+   first frame, from the frames BEFORE it only (nothing after the ball vanished is read to PLACE it; rules 5 and 6
+   read later frames only to take an inference back):
    evidence = the SEEN frames of the same path stretch at most evidence_window_s before the last SEEN frame, that
    frame included, with no CUT / UNKNOWN camera frame among them. Fewer than min_evidence_frames: UNKNOWN /
    NO_HISTORY. The first unseen frame is a path CONFLICT: UNKNOWN / PATH_CONFLICT.
@@ -36,13 +38,30 @@ never an observation, and no consumer may count it as SEEN.
 3. Given up (LOST, until the next SEEN frame): MAX_DURATION (unseen longer than anchored_max_s / free_max_s),
    MAX_RADIUS (radius above anchored_max_radius_h box heights / free_max_radius_d diameters), ANCHOR_LOST (the
    anchor track is not in the frame, or is LOST), ANCHOR_UNCERTAIN (a new identity doubt began on it: its
-   uncertain_episodes rose), CAMERA_BREAK (a CUT / UNKNOWN camera frame), OUT_OF_PICTURE (FREE only: the inferred
-   point left the picture). A path CONFLICT frame during an inference ends it as UNKNOWN / PATH_CONFLICT.
+   uncertain_episodes rose), CAMERA_BREAK (a CUT / UNKNOWN camera frame), OUT_OF_PICTURE (rule 7). A path CONFLICT
+   frame during an inference ends it as UNKNOWN / PATH_CONFLICT.
 4. End of an occlusion = the next SEEN frame. If the inference is still running there (advanced to that frame like
    any other) and the SEEN position is within its radius: REACQUIRED, the two path stretches are the same ball
    (`joined`). Outside it: REACQUISITION_MISS, not joined. If it had been given up before: not joined.
    `wrong_anchor` (ANCHORED only): at the reappearance some player is CLOSE to the ball and the anchor is not one
    of them.
+5. Seen elsewhere (v2; ANCHORED and FREE alike). The ball tracker's sightings (`spana.ball` frames, every
+   hypothesis, also those the path did not accept) are read while an inference runs. A sighting farther from the
+   inferred centre than the radius is CONTRARY. Contrary sightings on release_min_frames frames within
+   release_window_s (never one frame alone): the inference ends, LOST / SEEN_ELSEWHERE, and every frame it had
+   inferred in this occlusion is WITHDRAWN (LOST / SEEN_ELSEWHERE, no position): when the ball left is not known,
+   so no frame since it was last SEEN is asserted. The stage cannot tell which candidate is the ball; it does not
+   pick one and does not follow the sightings.
+6. Reappeared elsewhere (v2). The ball is SEEN again outside the region (REACQUISITION_MISS): the inference was
+   wrong at its end and from an unknown frame on; every frame it inferred is withdrawn (LOST /
+   REAPPEARED_ELSEWHERE). The occlusion log keeps the end and counts `withdrawn_frames`.
+7. Off the picture (v2). ANCHORED: the anchor point is outside the picture, or within edge_margin_h box heights
+   of an edge and nearer to that edge than the anchor point was at the last SEEN frame. FREE: the inferred point
+   is outside the picture, or within edge_margin_d diameters of an edge with its velocity pointing out of it.
+   Either: LOST / OUT_OF_PICTURE (not withdrawn: the frames before were not contradicted).
+8. Short gap (v2). An occlusion whose ball is SEEN again and whose last unseen frame is at most short_gap_s after
+   the last SEEN frame is a SHORT GAP (`short_gap` in the log): mostly the detector missing a visible ball for a
+   frame or two, not an occlusion. Its inferred frames carry the reason SHORT_GAP; they are placed as before.
 With ball_occlusion.enabled false nothing is inferred: every unseen frame is UNKNOWN / DISABLED, no occlusions.
 """
 from __future__ import annotations
@@ -53,12 +72,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallOcclusionConfig
 
-STATE_SCHEMA = ("spana.ball_state", "1.0.0")
+STATE_SCHEMA = ("spana.ball_state", "1.1.0")
 STATES_REASONS = {
     "SEEN": ("PATH_SEEN",),
-    "OCCLUDED_ANCHORED": ("AT_FEET", "HIGH_ON_PLAYER"),
-    "OCCLUDED_FREE": ("BALL_ALONE", "LEAVING_PLAYER"),
-    "LOST": ("MAX_DURATION", "MAX_RADIUS", "ANCHOR_LOST", "ANCHOR_UNCERTAIN", "CAMERA_BREAK", "OUT_OF_PICTURE"),
+    "OCCLUDED_ANCHORED": ("AT_FEET", "HIGH_ON_PLAYER", "SHORT_GAP"),
+    "OCCLUDED_FREE": ("BALL_ALONE", "LEAVING_PLAYER", "SHORT_GAP"),
+    "LOST": ("MAX_DURATION", "MAX_RADIUS", "ANCHOR_LOST", "ANCHOR_UNCERTAIN", "CAMERA_BREAK", "OUT_OF_PICTURE",
+             "SEEN_ELSEWHERE", "REAPPEARED_ELSEWHERE"),
     "UNKNOWN": ("DISABLED", "NO_BALL_YET", "NO_HISTORY", "NO_PLAYER_HISTORY", "PLAYERS_EQUALLY_CLOSE",
                 "PATH_CONFLICT"),
 }
@@ -66,7 +86,8 @@ INFERRED = ("OCCLUDED_ANCHORED", "OCCLUDED_FREE")
 FRAME_KEYS = ("frame", "t", "state", "reason", "center", "radius", "anchor_track", "since_seen_frames", "stretch")
 OCCLUSION_KEYS = ("from_frame", "from_stretch", "last_seen_center", "first_frame", "case", "reason", "anchor_track",
                   "inferred_frames", "end", "end_reason", "end_frame", "reappear_frame", "reappear_stretch",
-                  "reappear_distance", "reappear_radius", "joined", "wrong_anchor")
+                  "reappear_distance", "reappear_radius", "joined", "wrong_anchor", "short_gap", "withdrawn_frames")
+WITHDRAWN = ("SEEN_ELSEWHERE", "REAPPEARED_ELSEWHERE")
 CASES = ("ANCHORED", "FREE", "UNKNOWN")
 ENDS = ("REACQUIRED", "REACQUISITION_MISS", "LOST", "UNKNOWN", "END_OF_CLIP")
 _BREAKS = ("CUT", "UNKNOWN")
@@ -142,8 +163,14 @@ def _decide(k0: int, pframes: Sequence[dict], tframes: Sequence[dict], oc: BallO
     if math.hypot(vb[0] - vp[0], vb[1] - vp[1]) / h > oc.anchor_max_rel_speed_h_per_s + _EPS:
         return {**free, "reason": "LEAVING_PLAYER"}
     high = (box[3] - c0[1]) / h > oc.anchor_high_min_h + _EPS
-    return {"case": "ANCHORED", "reason": "HIGH_ON_PLAYER" if high else "AT_FEET", "track": tid,
-            "up": oc.anchor_upper_y_h if high else oc.anchor_feet_y_h, "episodes": now["uncertain_episodes"]}
+    up = oc.anchor_upper_y_h if high else oc.anchor_feet_y_h
+    return {"case": "ANCHORED", "reason": "HIGH_ON_PLAYER" if high else "AT_FEET", "track": tid, "up": up,
+            "episodes": now["uncertain_episodes"], "at": ((box[0] + box[2]) / 2, box[3] - up * h)}
+
+
+def _edges(c: Sequence[float], size: Tuple[float, float]) -> Tuple[float, float, float, float]:
+    """Pixels from a point to the left, right, top and bottom edge of the picture (negative outside)."""
+    return c[0], size[0] - c[0], c[1], size[1] - c[1]
 
 
 def _step(inf: dict, k: int, k0: int, pframes: Sequence[dict], tframes: Sequence[dict], oc: BallOcclusionConfig,
@@ -166,7 +193,11 @@ def _step(inf: dict, k: int, k0: int, pframes: Sequence[dict], tframes: Sequence
             return None, None, "MAX_RADIUS"
         box = t["box"]
         h = box[3] - box[1]
-        return ((box[0] + box[2]) / 2, box[3] - inf["up"] * h), r * h, None
+        c = ((box[0] + box[2]) / 2, box[3] - inf["up"] * h)
+        if any(now < 0.0 or (now <= oc.edge_margin_h * h + _EPS and now < then - _EPS)
+               for now, then in zip(_edges(c, size), _edges(inf["at"], size))):
+            return None, None, "OUT_OF_PICTURE"
+        return c, r * h, None
     inf["p"], inf["v"] = _carry(inf["p"], cam["affine"]), _turn(inf["v"], cam["affine"])    # into this picture
     if tau > oc.free_max_s + _EPS:
         return None, None, "MAX_DURATION"
@@ -174,14 +205,31 @@ def _step(inf: dict, k: int, k0: int, pframes: Sequence[dict], tframes: Sequence
     if r > oc.free_max_radius_d + _EPS:
         return None, None, "MAX_RADIUS"
     c = (inf["p"][0] + inf["v"][0] * tau, inf["p"][1] + inf["v"][1] * tau)
-    if not (0.0 <= c[0] <= size[0] and 0.0 <= c[1] <= size[1]):
+    outward = (-inf["v"][0], inf["v"][0], -inf["v"][1], inf["v"][1])
+    if any(now < 0.0 or (now <= oc.edge_margin_d * inf["d"] + _EPS and out > _EPS)
+           for now, out in zip(_edges(c, size), outward)):
         return None, None, "OUT_OF_PICTURE"
     return c, r * inf["d"], None
 
 
-def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tuple[List[dict], List[dict]]:
-    """(frames, occlusions) of a validated ball path and the validated player tracks of the same video."""
+def _withdraw(rows: List[dict], occ: dict, why: str) -> None:
+    """Take back every frame the open occlusion has inferred (rules 5 and 6)."""
+    for row in rows:
+        row.update(state="LOST", reason=why, center=None, radius=None, anchor_track=None)
+    occ["withdrawn_frames"] += len(rows)
+    occ["inferred_frames"] = 0
+    rows.clear()
+
+
+def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig,
+               ball_doc: Optional[dict] = None) -> Tuple[List[dict], List[dict]]:
+    """(frames, occlusions) of a validated ball path, the validated player tracks of the same video and the ball
+    document the path was made from (None: no sightings are read, rule 5 never fires)."""
     pframes, tframes = path_doc["frames"], tracks_doc["frames"]
+    bframes = ball_doc["frames"] if ball_doc is not None else None
+    if bframes is not None and (ball_doc["video"].get("sha256") != path_doc["video"].get("sha256")
+                                or [f["frame"] for f in bframes] != [f["frame"] for f in pframes]):
+        raise ValueError("the ball path and the ball document are not of the same video and frames")
     if path_doc["video"].get("sha256") != tracks_doc["video"].get("sha256"):
         raise ValueError("the ball path and the player tracks are of different videos")
     if [f["frame"] for f in pframes] != [f["frame"] for f in tframes]:
@@ -193,6 +241,8 @@ def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tup
     idle = ("UNKNOWN", "NO_BALL_YET")              # the state of an unseen frame while no inference runs
     inf: Optional[dict] = None                     # the running inference
     occ: Optional[dict] = None                     # the open occlusion
+    live: List[dict] = []                          # its rows that carry an inferred position
+    contrary: List[float] = []                     # times of its frames with a contrary sighting (rule 5)
     k0 = -1
     for k, pf in enumerate(pframes):
         row = {"frame": pf["frame"], "t": pf["t"], "state": None, "reason": None, "center": None, "radius": None,
@@ -208,11 +258,17 @@ def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tup
                         occ.update(end="REACQUIRED" if hit else "REACQUISITION_MISS", end_reason=None,
                                    end_frame=pf["frame"], reappear_distance=rnd(dist), reappear_radius=rnd(r),
                                    joined=hit)
+                        if not hit:
+                            _withdraw(live, occ, "REAPPEARED_ELSEWHERE")
                     else:
                         occ.update(end="LOST", end_reason=why, end_frame=pf["frame"])
                 if occ["case"] == "ANCHORED":
                     near = [tid for _, tid in close_players(pf["center"], tframes[k], oc)]
                     occ["wrong_anchor"] = bool(near) and occ["anchor_track"] not in near
+                if pframes[k - 1]["t"] - pframes[k0]["t"] <= oc.short_gap_s + _EPS:
+                    occ["short_gap"] = True
+                    for r_ in live:
+                        r_["reason"] = "SHORT_GAP"
                 occ = inf = None
             row.update(state="SEEN", reason="PATH_SEEN", center=list(pf["center"]), since_seen_frames=0,
                        stretch=pf["stretch"])
@@ -230,8 +286,10 @@ def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tup
                    "last_seen_center": list(pframes[k0]["center"]), "first_frame": pf["frame"], "case": dec["case"],
                    "reason": dec["reason"], "anchor_track": dec.get("track"), "inferred_frames": 0, "end": None,
                    "end_reason": None, "end_frame": None, "reappear_frame": None, "reappear_stretch": None,
-                   "reappear_distance": None, "reappear_radius": None, "joined": False, "wrong_anchor": None}
+                   "reappear_distance": None, "reappear_radius": None, "joined": False, "wrong_anchor": None,
+                   "short_gap": False, "withdrawn_frames": 0}
             occs.append(occ)
+            live, contrary = [], []
             if dec["case"] == "UNKNOWN":
                 inf, idle = None, ("UNKNOWN", dec["reason"])
                 occ.update(end="UNKNOWN", end_reason=dec["reason"], end_frame=pf["frame"])
@@ -242,11 +300,19 @@ def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tup
                 c, r, why, idle = None, None, "PATH_CONFLICT", ("UNKNOWN", "PATH_CONFLICT")
             else:
                 c, r, why = _step(inf, k, k0, pframes, tframes, oc, size)
+                if why is None and bframes is not None and any(
+                        math.hypot(s["center"][0] - c[0], s["center"][1] - c[1]) > r + _EPS
+                        for s in bframes[k]["sightings"]):
+                    contrary.append(pf["t"])
+                    if sum(pf["t"] - t <= oc.release_window_s + _EPS for t in contrary) >= oc.release_min_frames:
+                        why = "SEEN_ELSEWHERE"
+                        _withdraw(live, occ, why)
                 idle = ("LOST", why)
             if why is None:
                 row.update(state="OCCLUDED_" + inf["case"], reason=inf["reason"], center=[rnd(c[0]), rnd(c[1])],
                            radius=rnd(r), anchor_track=inf.get("track"))
                 occ["inferred_frames"] += 1
+                live.append(row)
                 out.append(row)
                 continue
             occ.update(end=idle[0], end_reason=why, end_frame=pf["frame"])
@@ -259,10 +325,12 @@ def ball_state(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig) -> Tup
 
 
 def ball_state_document(path_doc: dict, tracks_doc: dict, oc: BallOcclusionConfig, provenance: dict,
-                        path_sha256: str, tracks_sha256: str) -> dict:
-    frames, occs = ball_state(path_doc, tracks_doc, oc)
+                        path_sha256: str, tracks_sha256: str, ball_doc: Optional[dict] = None,
+                        ball_sha256: Optional[str] = None) -> dict:
+    frames, occs = ball_state(path_doc, tracks_doc, oc, ball_doc)
     return {"schema": STATE_SCHEMA[0], "schema_version": STATE_SCHEMA[1], "provenance": provenance,
             "video": path_doc["video"], "ball_path_sha256": path_sha256, "tracks_sha256": tracks_sha256,
+            "ball_sha256": ball_sha256,
             "ball_occlusion_config": dataclasses.asdict(oc), "frames": frames, "occlusions": occs}
 
 
@@ -271,4 +339,6 @@ def summary(doc: dict) -> dict:
     return {"frames": len(fr), **{s.lower(): sum(f["state"] == s for f in fr) for s in STATES_REASONS},
             "occlusions": len(oc), "cases": {c: sum(o["case"] == c for o in oc) for c in CASES},
             "ends": {e: sum(o["end"] == e for o in oc) for e in ENDS},
-            "wrong_anchor": sum(o["wrong_anchor"] is True for o in oc)}
+            "wrong_anchor": sum(o["wrong_anchor"] is True for o in oc),
+            "short_gaps": sum(o["short_gap"] for o in oc),
+            "withdrawn_frames": sum(o["withdrawn_frames"] for o in oc)}

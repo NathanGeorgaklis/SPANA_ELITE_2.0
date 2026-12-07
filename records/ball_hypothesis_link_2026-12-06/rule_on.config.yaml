@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.30.0"
+schema_version: "2.31.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -396,6 +396,12 @@ ball_occlusion:
   free_growth_d_per_s: 20.0         # a ball slows, bounces and is deflected: the line is trusted briefly only
   free_max_radius_d: 12.0
   free_max_s: 0.5
+  # v2 (DECISIONS 2026-12-07, records/ball_occlusion_anchor_release_2026-12-07/RECORD.md). STATED PRIORS.
+  release_window_s: 0.2             # ball-tracker sightings outside the inferred region within this long ...
+  release_min_frames: 2             # ... on this many frames (never one alone): LOST / SEEN_ELSEWHERE, withdrawn
+  edge_margin_h: 0.35               # = anchored_radius0_h: the region already reaches the picture edge
+  edge_margin_d: 2.0                # = free_radius0_d
+  short_gap_s: 0.1                  # 3 frames at 30 fps: mostly a detector miss, tagged SHORT_GAP
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

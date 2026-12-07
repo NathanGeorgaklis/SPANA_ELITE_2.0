@@ -1581,15 +1581,19 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- ball state (occlusion inference)
-def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[dict] = None) -> None:
-    """spana.ball_state 1.0.0. Alone: structure and what the document itself shows. With the ball path and the
-    player tracks it was made from: same hashes, SEEN exactly the path's SEEN frames, everything recomputed."""
+def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[dict] = None,
+                        ball: Optional[dict] = None) -> None:
+    """spana.ball_state 1.1.0. Alone: structure and what the document itself shows. With the ball path and the
+    player tracks it was made from (and the ball document, when it names one): same hashes, SEEN exactly the
+    path's SEEN frames, everything recomputed."""
     import dataclasses as _dc
     from .ball.occlusion import (CASES, ENDS, FRAME_KEYS, INFERRED, OCCLUSION_KEYS, STATE_SCHEMA, STATES_REASONS,
-                                 ball_state)
+                                 WITHDRAWN, ball_state)
     from .config import BallOcclusionConfig, ConfigError
     _header(doc, STATE_SCHEMA, ("schema", "schema_version", "provenance", "video", "ball_path_sha256",
-                                "tracks_sha256", "ball_occlusion_config", "frames", "occlusions"))
+                                "tracks_sha256", "ball_sha256", "ball_occlusion_config", "frames", "occlusions"))
+    if doc["ball_sha256"] is not None and not isinstance(doc["ball_sha256"], str):
+        raise ArtifactError("ball_sha256 is a hash or null")
     _keys(doc["ball_occlusion_config"], [f.name for f in _dc.fields(BallOcclusionConfig)], "ball_occlusion_config")
     try:
         oc = BallOcclusionConfig(**doc["ball_occlusion_config"])
@@ -1645,6 +1649,17 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
             raise ArtifactError(f"{where}: joined exactly when REACQUIRED")
         if o["case"] == "UNKNOWN" and not (o["inferred_frames"] == 0 and o["end"] == "UNKNOWN"):
             raise ArtifactError(f"{where}: an UNKNOWN case infers nothing")
+        wd = o["withdrawn_frames"]
+        if not isinstance(o["short_gap"], bool) or not isinstance(wd, int) or isinstance(wd, bool) or wd < 0:
+            raise ArtifactError(f"{where}: short_gap is a boolean, withdrawn_frames a count")
+        taken_back = o["end"] == "REACQUISITION_MISS" or (o["end"] == "LOST" and o["end_reason"] == "SEEN_ELSEWHERE")
+        if (wd > 0 and not taken_back) or (taken_back and o["inferred_frames"] != 0):
+            raise ArtifactError(f"{where}: an inference seen or reappeared elsewhere is withdrawn whole, and only "
+                                f"such a one")
+        if o["short_gap"] and o["reappear_frame"] is None:
+            raise ArtifactError(f"{where}: a short gap is one whose ball was SEEN again")
+        if doc["ball_sha256"] is None and o["end_reason"] == "SEEN_ELSEWHERE":
+            raise ArtifactError(f"{where}: SEEN_ELSEWHERE, but no ball document was read")
         if o["end"] in ("REACQUIRED", "REACQUISITION_MISS"):
             r = by_frame.get(o["reappear_frame"])
             if r is None or r["state"] != "SEEN" or o["end_frame"] != o["reappear_frame"] or \
@@ -1658,22 +1673,35 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
         n = sum(1 for fr in doc["frames"] if fr["state"] in INFERRED and o["first_frame"] <= fr["frame"] < nxt)
         if n != o["inferred_frames"]:
             raise ArtifactError(f"occlusion from frame {o['from_frame']}: inferred_frames disagrees with the frames")
+        gap = [fr for fr in doc["frames"] if o["first_frame"] <= fr["frame"] < nxt and fr["state"] != "SEEN"]
+        if sum(fr["reason"] in WITHDRAWN for fr in gap) < o["withdrawn_frames"]:
+            raise ArtifactError(f"occlusion from frame {o['from_frame']}: withdrawn_frames disagrees with the frames")
+        if any((fr["reason"] == "SHORT_GAP") != o["short_gap"] for fr in gap if fr["state"] in INFERRED):
+            raise ArtifactError(f"occlusion from frame {o['from_frame']}: SHORT_GAP exactly on the inferred frames "
+                                f"of a short gap")
     if doc["occlusions"] and any(fr["state"] in INFERRED and fr["frame"] < starts[0] for fr in doc["frames"]):
         raise ArtifactError("an inferred frame before the first occlusion")
     if not oc.enabled and doc["occlusions"]:
         raise ArtifactError("occlusions listed, but ball_occlusion.enabled is false")
     if (path is None) != (tracks is None):
         raise ArtifactError("give both the ball path and the tracks, or neither")
+    if ball is not None and path is None:
+        raise ArtifactError("the ball document is checked together with the ball path and the tracks")
     if path is not None:
         if sha256_doc(path) != doc["ball_path_sha256"] or sha256_doc(tracks) != doc["tracks_sha256"]:
             raise ArtifactError("ball state was made from a different ball path / tracks document")
+        if (ball is None) != (doc["ball_sha256"] is None) or \
+                (ball is not None and sha256_doc(ball) != doc["ball_sha256"]):
+            raise ArtifactError("ball state was made from a different ball document (or from none)")
+        if ball is not None and path.get("ball_sha256") != doc["ball_sha256"]:
+            raise ArtifactError("the ball document is not the one the ball path was made from")
         if doc["video"] != path.get("video"):
             raise ArtifactError("ball state names another video than its ball path")
         seen = [(f["frame"], f["center"], f["stretch"]) for f in path["frames"] if f["state"] == "SEEN"]
         if seen != [(f["frame"], f["center"], f["stretch"]) for f in doc["frames"] if f["state"] == "SEEN"]:
             raise ArtifactError("ball state SEEN frames are not exactly the ball path's SEEN frames")
         try:
-            frames, occs = ball_state(path, tracks, oc)
+            frames, occs = ball_state(path, tracks, oc, ball)
         except ValueError as e:
             raise ArtifactError(str(e)) from e
         if frames != doc["frames"] or occs != doc["occlusions"]:

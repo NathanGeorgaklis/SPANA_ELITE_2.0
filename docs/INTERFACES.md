@@ -254,6 +254,15 @@ What the tracking layer receives from any detector, the football detector includ
   - Names no player (possession does that). No PREDICTED answers.
   - Validation with the ball document recomputes everything.
   - `tools/ball_score.py` scores a path document: SEEN = OBSERVED.
+- **Ball state v2, `spana.ball_state` 1.1.0** (2026-12-07; config 2.31.0; DECISIONS 2026-12-07;
+  `records/ball_occlusion_anchor_release_2026-12-07/RECORD.md`). `spana.cli ball-state --path P --ball B --tracks T
+  --config C --out S`: `--ball` is the `spana.ball` document the path was made from (hash = the path's
+  `ball_sha256`), read only. Document key `ball_sha256` added. New frame reasons: LOST / SEEN_ELSEWHERE, LOST /
+  REAPPEARED_ELSEWHERE (withdrawn inferences: no position), OCCLUDED_* / SHORT_GAP. New occlusion keys:
+  `short_gap` (bool), `withdrawn_frames` (count; then `inferred_frames` is 0). OUT_OF_PICTURE now also ends an
+  anchored inference. `validate_ball_state(doc, path, tracks, ball)` recomputes with all three. New config keys
+  `ball_occlusion.release_window_s`, `release_min_frames`, `edge_margin_h`, `edge_margin_d`, `short_gap_s`.
+  Consumers: none (possession / events / stats / clips must not read it).
 - **Ball state (occlusion inference), `spana.ball_state` 1.0.0** (2026-12-07; `spana/ball/occlusion.py`,
   `validate_ball_state`; config 2.30.0 section `ball_occlusion`, `enabled` OFF by default;
   `records/ball_occlusion_inference_2026-12-07/DESIGN.md`). A SEPARATE stage after the ball path:

@@ -1,4 +1,4 @@
-"""Ball occlusion inference v1 (spana/ball/occlusion.py, spana.ball_state 1.0.0): hand-built ball paths and player
+"""Ball occlusion inference v1 + v2 (spana/ball/occlusion.py, spana.ball_state 1.1.0): hand-built ball paths and player
 tracks at 30 fps. records/ball_occlusion_inference_2026-12-07/DESIGN.md."""
 from __future__ import annotations
 
@@ -47,10 +47,21 @@ def scene(ball, players, n=None, cams=None, conflict=(), stretch=None, episodes=
     return {"video": VIDEO, "frames": pframes}, {"video": VIDEO, "frames": tframes}
 
 
-def run(path, tracks, oc=ON):
-    doc = ball_state_document(path, tracks, oc, {}, sha256_doc(path), sha256_doc(tracks))
-    validate_ball_state(doc, path, tracks)
+def run(path, tracks, oc=ON, ball=None):
+    if ball is None:
+        doc = ball_state_document(path, tracks, oc, {}, sha256_doc(path), sha256_doc(tracks))
+        validate_ball_state(doc, path, tracks)
+        return doc
+    path = {**path, "ball_sha256": sha256_doc(ball)}
+    doc = ball_state_document(path, tracks, oc, {}, sha256_doc(path), sha256_doc(tracks), ball, sha256_doc(ball))
+    validate_ball_state(doc, path, tracks, ball)
     return doc
+
+
+def sightings(n, seen):
+    """A ball document as far as the stage reads it. seen: frame -> [(x, y), ...] ball-tracker sightings."""
+    return {"video": VIDEO, "frames": [{"frame": i, "sightings": [{"center": [float(x), float(y)], "hypothesis": "B000001"}
+                                                                  for x, y in seen.get(i, ())]} for i in range(n)]}
 
 
 def states(doc, a, b):
@@ -95,7 +106,7 @@ class Anchored(unittest.TestCase):
     def test_the_radius_scales_with_the_player_box_not_with_pixels(self):
         for h in (100.0, 400.0):                                                  # the same scene at two zoom levels
             k = h / BH
-            p = {i: ((400.0 + 6 * i) * k, 700.0 * k, h) for i in range(40)}
+            p = {i: ((400.0 + 6 * i) * k, 250.0 * k, h) for i in range(40)}
             ball = {i: (p[i][0] + 25 * k, p[i][1] - 12 * k) for i in list(range(20)) + [30]}
             doc = run(*scene(ball, {"T1": p}))
             self.assertEqual(states(doc, 20, 29), {("OCCLUDED_ANCHORED", "AT_FEET")}, h)
@@ -188,9 +199,12 @@ class Free(unittest.TestCase):
         self.assertEqual(states(doc, last + 1, 79), {("LOST", "MAX_DURATION")})
         tight = dataclasses.replace(ON, free_max_radius_d=4.0)
         self.assertEqual(run(*scene(self.flight(range(20), step=8.0), {}, n=80), oc=tight)["occlusions"][0]["end_reason"], "MAX_RADIUS")
-        out = run(*scene(self.flight(range(20), x0=1300.0), {}, n=40))            # x 1870 at frame 19, 30 px a frame
-        self.assertEqual(states(out, 20, 20), {("OCCLUDED_FREE", "BALL_ALONE")})
-        self.assertEqual(states(out, 21, 39), {("LOST", "OUT_OF_PICTURE")})
+        out = run(*scene(self.flight(range(20), x0=1200.0), {}, n=40))            # x 1770 at frame 19, 30 px a frame
+        self.assertEqual(states(out, 20, 22), {("OCCLUDED_FREE", "BALL_ALONE")})  # x 1860: 60 px from the edge
+        self.assertEqual(states(out, 23, 39), {("LOST", "OUT_OF_PICTURE")})       # x 1890: within 2 diameters, going out
+        self.assertEqual(out["occlusions"][0]["withdrawn_frames"], 0)
+        along = {i: (1900.0, 200.0 + 20 * i) for i in range(20)}                  # near the edge, moving along it
+        self.assertEqual(states(run(*scene(along, {}, n=30)), 20, 29), {("OCCLUDED_FREE", "BALL_ALONE")})
 
     def test_reappearing_far_away_is_not_joined(self):
         ball = {**self.flight(range(20)), 25: (1500.0, 900.0)}
@@ -297,6 +311,105 @@ class NeverSeen(unittest.TestCase):
             ball_state(path, {**tracks, "frames": tracks["frames"][:-1]}, ON)
 
 
+class Release(unittest.TestCase):
+    """v2: seen elsewhere, reappeared elsewhere, off the picture, short gaps."""
+
+    def kick(self, seen):
+        p = runner()
+        return scene(at_feet(p, range(20)), {"T1": p}, n=40), sightings(40, seen)
+
+    def test_a_kick_the_path_misses_releases_the_anchor_and_takes_the_inference_back(self):
+        away = {i: (545.0 + 40 * (i - 19), 688.0 - 25 * (i - 19)) for i in (22, 23, 24, 25)}   # the blurred ball, flying
+        (path, tracks), ball = self.kick({i: [c] for i, c in away.items()})
+        doc = run(path, tracks, ball=ball)
+        self.assertEqual(states(doc, 20, 39), {("LOST", "SEEN_ELSEWHERE")})       # 20-22 had been inferred: withdrawn
+        (o,) = doc["occlusions"]
+        self.assertEqual((o["case"], o["end"], o["end_reason"], o["end_frame"], o["inferred_frames"], o["withdrawn_frames"]),
+                         ("ANCHORED", "LOST", "SEEN_ELSEWHERE", 23, 0, 3))
+        self.assertTrue(all(f["center"] is None and f["radius"] is None for f in doc["frames"][20:]))
+
+    def test_one_frame_alone_or_two_far_apart_in_time_never_release(self):
+        for seen in ({22: [(700.0, 500.0)]}, {22: [(700.0, 500.0)], 22 + int(OC.release_window_s * FPS) + 1: [(900.0, 400.0)]}):
+            (path, tracks), ball = self.kick(seen)
+            doc = run(path, tracks, ball=ball)
+            self.assertEqual(states(doc, 20, 39), {("OCCLUDED_ANCHORED", "AT_FEET")}, seen)
+        (path, tracks), ball = self.kick({22: [(700.0, 500.0), (900.0, 400.0)]})  # two sightings on ONE frame
+        self.assertEqual(states(run(path, tracks, ball=ball), 20, 39), {("OCCLUDED_ANCHORED", "AT_FEET")})
+
+    def test_a_ball_glimpsed_at_the_feet_while_shielded_keeps_the_anchor(self):
+        p = runner()
+        frames = list(range(20)) + list(range(30, 40))
+        glimpses = {i: [(p[i][0] + 25.0, p[i][1] - 12.0)] for i in range(20, 30)}  # inside the region every frame
+        doc = run(*scene(at_feet(p, frames), {"T1": p}), ball=sightings(40, glimpses))
+        self.assertEqual(states(doc, 20, 29), {("OCCLUDED_ANCHORED", "AT_FEET")})
+        (o,) = doc["occlusions"]
+        self.assertEqual((o["end"], o["joined"], o["inferred_frames"], o["withdrawn_frames"]), ("REACQUIRED", True, 10, 0))
+
+    def test_a_free_ball_seen_off_its_line_is_released_too(self):
+        ball = {i: (200.0 + 30 * i, 300.0) for i in range(20)}
+        off = {i: [(770.0 + 30 * (i - 19), 300.0 + 60 * (i - 19))] for i in (21, 22)}           # deflected downwards
+        doc = run(*scene(ball, {}, n=30), ball=sightings(30, off))
+        self.assertEqual(states(doc, 20, 29), {("LOST", "SEEN_ELSEWHERE")})
+
+    def test_reappearing_outside_the_region_takes_the_inference_back(self):
+        p, q = runner(), {i: (1400.0, 700.0) for i in range(60)}
+        doc = run(*scene({**at_feet(p, range(20)), 30: (1420.0, 690.0)}, {"T1": p, "T2": q}))
+        self.assertEqual(states(doc, 20, 29), {("LOST", "REAPPEARED_ELSEWHERE")})
+        (o,) = doc["occlusions"]
+        self.assertEqual((o["end"], o["joined"], o["inferred_frames"], o["withdrawn_frames"], o["wrong_anchor"]),
+                         ("REACQUISITION_MISS", False, 0, 9 + 1, True))
+
+    def test_an_anchor_running_off_the_picture_is_lost_not_followed(self):
+        p = {i: (1700.0 + 6 * i, 700.0) for i in range(40)}                       # margin 0.35 x 200 = 70 px: x >= 1850
+        doc = run(*scene(at_feet(p, range(20)), {"T1": p}, n=40))
+        self.assertEqual(states(doc, 20, 24), {("OCCLUDED_ANCHORED", "AT_FEET")})
+        self.assertEqual(states(doc, 25, 39), {("LOST", "OUT_OF_PICTURE")})
+        (o,) = doc["occlusions"]
+        self.assertEqual((o["end_reason"], o["inferred_frames"], o["withdrawn_frames"]), ("OUT_OF_PICTURE", 5, 0))
+        still = {i: (1880.0, 700.0) for i in range(40)}                           # at the edge, not nearing it
+        doc = run(*scene({i: (1860.0, 688.0) for i in range(20)}, {"T1": still}, n=40))
+        self.assertEqual(states(doc, 20, 39), {("OCCLUDED_ANCHORED", "AT_FEET")})
+
+    def test_a_short_gap_is_tagged_and_placed_as_before(self):
+        p = runner()
+        n = int(round(OC.short_gap_s * FPS))                                      # 3 frames at 30 fps
+        short = run(*scene(at_feet(p, [i for i in range(40) if not 20 <= i < 20 + n]), {"T1": p}))
+        longer = run(*scene(at_feet(p, [i for i in range(40) if not 20 <= i < 21 + n]), {"T1": p}))
+        self.assertEqual(states(short, 20, 19 + n), {("OCCLUDED_ANCHORED", "SHORT_GAP")})
+        self.assertEqual(states(longer, 20, 20 + n), {("OCCLUDED_ANCHORED", "AT_FEET")})
+        self.assertEqual((short["occlusions"][0]["short_gap"], short["occlusions"][0]["reason"], short["occlusions"][0]["end"]),
+                         (True, "AT_FEET", "REACQUIRED"))
+        self.assertFalse(longer["occlusions"][0]["short_gap"])
+        self.assertEqual([f["center"] for f in short["frames"][20:20 + n]], [f["center"] for f in longer["frames"][20:20 + n]])
+        self.assertEqual((summary(short)["short_gaps"], summary(longer)["short_gaps"]), (1, 0))
+        end = run(*scene(at_feet(p, range(38)), {"T1": p}, n=40))                 # never seen again: not a short gap
+        self.assertFalse(end["occlusions"][0]["short_gap"])
+
+    def test_the_ball_document_must_be_the_paths_and_withdrawals_are_checked(self):
+        away = {i: [(545.0 + 40 * (i - 19), 688.0 - 25 * (i - 19))] for i in (22, 23)}
+        (path, tracks), ball = self.kick(away)
+        with self.assertRaises(ValueError):
+            ball_state(path, tracks, ON, {**ball, "frames": ball["frames"][:-1]})
+        path = {**path, "ball_sha256": sha256_doc(ball)}
+        doc = ball_state_document(path, tracks, ON, {}, sha256_doc(path), sha256_doc(tracks), ball, sha256_doc(ball))
+        validate_ball_state(doc, path, tracks, ball)
+        validate_ball_state(doc)
+        other = sightings(40, {})
+        for args in ((path, tracks), (path, tracks, other), ({**path, "ball_sha256": "0" * 64}, tracks, ball)):
+            with self.assertRaises(ArtifactError):
+                validate_ball_state(doc, *args)
+        for change in (lambda d: d["occlusions"][0].update(withdrawn_frames=0, inferred_frames=3),
+                       lambda d: d["occlusions"][0].update(withdrawn_frames=30),
+                       lambda d: d["occlusions"][0].update(short_gap=True),
+                       lambda d: d.update(ball_sha256=None),
+                       lambda d: d["frames"][21].update(state="OCCLUDED_ANCHORED", reason="AT_FEET", center=[1.0, 1.0],
+                                                        radius=5.0, anchor_track="T1")):
+            d = copy.deepcopy(doc)
+            change(d)
+            with self.assertRaises(ArtifactError):
+                validate_ball_state(d)
+
+
 class Validation(unittest.TestCase):
     def test_validator_refuses_what_breaks_the_rules(self):
         p = runner()
@@ -331,7 +444,9 @@ class Validation(unittest.TestCase):
         from spana.config import ConfigError, config_from_dict
         for b in ({"enabled": 1}, {"evidence_window_s": 0}, {"min_evidence_frames": 1}, {"anchor_max_gap_h": 0},
                   {"anchor_margin_h": -0.1}, {"anchor_high_min_h": 1.5}, {"anchored_max_s": 0}, {"free_max_s": 0},
-                  {"anchored_radius0_h": 0.9}, {"free_radius0_d": 20.0}, {"free_growth_d_per_s": -1}):
+                  {"anchored_radius0_h": 0.9}, {"free_radius0_d": 20.0}, {"free_growth_d_per_s": -1},
+                  {"release_window_s": 0}, {"release_min_frames": 1}, {"edge_margin_h": -1}, {"edge_margin_d": -1},
+                  {"short_gap_s": -0.1}):
             with self.subTest(b), self.assertRaises(ConfigError):
                 config_from_dict({**raw, "ball_occlusion": {**raw["ball_occlusion"], **b}})
         missing = {k: v for k, v in raw.items() if k != "ball_occlusion"}
