@@ -391,6 +391,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      `still_rivals_silent`, `still_jump_silent`, `outlier_silent` ON; `ball_occlusion.enabled` OFF. Config sha256
      7ca140b7...2837. Suite 1,012 passed, 2 known failures. Known quirk left in: an outlier frame still counts
      toward `move_d`. NOTHING in code, config or scorer changes until the draw is scored.
+   - UNSEEN GAME 2 DRAW v2, 2026-12-07 (`records/ball_unseen_g2_random_v2_2026-12-07/RECORD.md`): protocol
+     committed before the draw (99335a3); twelve random 13 s clips FRESH_23..34 drawn (seed 2026120702) and cut,
+     checksums in the record; label packs built. WAITING FOR NATHAN'S LABELS (by hand, or on boxes pre-drawn by
+     detector v2a tiled, which is not the detector under test; HIDDEN frames with a best-guess point). The
+     pipeline under test has not run on any of the twelve and does not until the labels are frozen in git.
+     Then: one run, ball bar (primary), occlusion side measurement (secondary).
    - FREEZE SHEET, 2026-12-07 (branch `evaluation/freeze-sheet-v1`, records only;
      `records/freeze_sheet_2026-12-07/RECORD.md`). WAITING FOR NATHAN'S SWITCH DECISIONS before the frozen
      unseen draw. Bar item 2 corrected (definition error, threshold unchanged): wrong anchor 9 / 954 = 0.94 %
