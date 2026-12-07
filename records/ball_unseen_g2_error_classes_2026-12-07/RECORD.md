@@ -80,6 +80,70 @@ scorer outcome). Clips are 30 fps.
 - No pass bar: Nathan decides on the switches after the numbers. Both stay OFF by default.
 - The scorer and the frozen labels are not changed.
 
-## Results
+## Results (2026-12-07, Mac, code of 5c95a29 exported next to the data, `runs/unseen_g2/measure_errclasses.py`)
 
-(added after the measurement)
+Saved `ball` documents; `ball-path` and `tools.ball_score` only. Outputs: `~/spana-ball-run/errclasses/`.
+
+ADJACENT CHECK: with both switches off, the frames and gaps of every path, every stretch (bar the two new keys)
+and every scored frame equal those of fb3818f on all 23 files.
+
+Wrong / SEEN answers, then correct SEEN, off -> on:
+
+| file | still jump on | outlier on | both on | correct SEEN (off -> both on) |
+|---|---|---|---|---|
+| FRESH_17 | 19 / 200 -> 3 / 184 | 17 / 198 | 1 / 182 | 181 -> 181 |
+| FRESH_18 | 2 / 259 -> 2 / 259 | 1 / 258 | 1 / 258 | 257 -> 257 |
+| FRESH_19 | 0 / 372 | 0 / 372 | 0 / 372 | 372 -> 372 |
+| FRESH_20 | 8 / 301 | 8 / 301 | 8 / 301 | 293 -> 293 |
+| FRESH_21 | 0 / 325 | 0 / 325 | 0 / 325 | 325 -> 325 |
+| FRESH_22 | 0 / 47 | 0 / 47 | 0 / 47 | 47 -> 47 |
+| **six random clips** | **29 / 1504 -> 13 / 1488** | **26 / 1501** | **10 / 1485** | **1475 -> 1475** |
+| each of the 17 earlier files | unchanged | unchanged | unchanged | unchanged |
+| **17 earlier files** | **6 / 3497 -> 6 / 3497** | **6 / 3497** | **6 / 3497** | **3491 -> 3491** |
+| **all 23** | **35 / 5001 -> 19 / 4985** | **32 / 4998** | **16 / 4982** | **4966 -> 4966** |
+
+- Correct SEEN lost: 0 on every file, in every configuration. Wrong answers added: 0.
+- Wrong answers removed: still jump 16 (FRESH_17 35-60, all of class A); outlier 3 (FRESH_17 118, 121; FRESH_18 336).
+- UNKNOWN frames, six clips (2,340 frames): 836 -> 855 with both on (+16 jump, +3 outlier): exactly the 19 wrong ones.
+- UNKNOWN frames, the four second-half windows (94,563 frames, labelled on few): still jump +0 (three stretches
+  carry the mark, at G2H2_S0 1242-1300, S2 30768-31068, S3 8862-8908, all already silent or removed by the earlier
+  rules); outlier +14 (S0 2, S1 5, S2 4, S3 3 frames; none is a labelled frame, so right or wrong is not known).
+- Six clips with both on: 10 / 1485 = 0.67 %, 95 % bound 1.14 %. THIS IS NOT A BAR RESULT: the clips are design
+  material and both rules were written after looking at exactly these errors.
+- Wrong frames left with both on: the six single frames of the 17 files known since 2026-12-06 (FRESH_03 780,
+  FRESH_10 212, FRESH_12 117, FRESH_14 291, G2H2_S0 32298, G2H2_S3 13374) and, on the six clips, B2-B5 above
+  (FRESH_17 231; FRESH_18 208; FRESH_20 217, 224, 243, 254-256, 307, 322).
+
+## Handed on (not fixed here: other layers)
+
+| what | frames | layer | proposal |
+|---|---|---|---|
+| Two frozen labels point at a boot / a player for one frame (B2) | FRESH_18 208, FRESH_20 217 | labels (QA) | Nathan looks at the two frames; if he agrees, a corrected label version v2 (frozen labels are never edited). A check for one-frame label jumps before freezing would catch this class. |
+| Label HIDDEN, ball found on the labelled line (B3) | FRESH_20 254-256 | labels / scoring policy | Nathan decides: is a ball half covered by legs VISIBLE? No scorer change without that decision. |
+| Right ball, box off by 14-20 px (B4) | FRESH_17 231, FRESH_20 307, 322 | detector | Localisation of fast / blurred balls: detector data, not a path rule. The scorer is not loosened. |
+| Lone or last sighting on a nearby object (B5) | FRESH_20 224, 243 | detector, then tracker | One-sided history only; a path rule there would also silence real kicks. |
+| The false object of class A itself, and the real ball missed in a keeper's hands | FRESH_17 33-60 | detector | Hard negatives at the picture edge; ball in hands. |
+| An outlier sighting still counts in `move_d`, so one swap can make a still stretch `moved` | - | ball path | Seen in the code, not measured. Separate task. |
+
+## Step 4: unseen budget for the bar (counted from the protocol of 2026-12-06 only; no footage opened)
+
+- Pool (first half, stream 96-2700 s): 2,604 s. Excluded spans as listed there: 384 s. The six random clips: 78 s.
+  Never drawn, viewed or labelled: 2,142 s = 35.7 min (2,082 s = 34.7 min keeping 5 s either side of the six
+  clips). No detector, tracker or ball pass has run on it. The second half is all design material (run and counted).
+- A fresh random draw of six 13 s clips (2,340 frames): the last draw gave 1,504 SEEN answers (64 % of frames;
+  1,485 with both rules on). Expect about 1,500, but per clip it ran from 47 to 372, so 1,000-1,900 is plausible.
+- SEEN answers needed for the 95 % upper bound to clear 2 % when the true wrong rate is 1 % (exact binomial):
+
+  | SEEN answers | wrong answers allowed | chance to meet the bar at a true 1 % |
+  |---|---|---|
+  | 500 | 4 | 44 % |
+  | 1,000 | 12 | 79 % |
+  | 1,300 | 16 | 90 % |
+  | 1,500 | 20 | 92 % |
+  | 2,000 | 29 | 98 % |
+
+  About 520 is the least for which the expected count just passes; about 1,300 for a 90 % chance. One draw of six
+  clips is enough on paper. CAUTION: this treats answers as independent, and they are not (class A was 16 wrong
+  answers from one object): one such run uses most of the allowance of 20. Ten or twelve clips (~3,000 answers,
+  47 allowed) would make the result much less hostage to one clip, and the pool has room for it.
+- Nothing was drawn, cut, viewed or labelled for this count.
