@@ -453,15 +453,16 @@ class OffPitchStatic(unittest.TestCase):
         base = load_config(CONFIG_PATH).to_dict()
         records = Path(__file__).resolve().parents[1] / "records"
         mine = "ball_off_pitch_static_v1_2026-12-03"
-        rival_off = {("ball_path", "spare_moving_rival"): False}     # all measured before that rule was switched on
+        still_off = {("ball_path", "still_rivals_silent"): False}    # all measured before that rule was switched on
+        rival_off = {("ball_path", "spare_moving_rival"): False, **still_off}   # ... and these before the moving rival
         spare_off = {("ball_path", "spare_ball"): False, **rival_off}  # ... and these before the spare-ball rule
         for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True, **spare_off}),
                            (f"{mine}/rule_on_tiled", {("ball_path", "off_pitch_static"): True,
                                                       ("ball", "tile_size_frac"): 1.0, **spare_off}),
                            ("ball_spare_ball_v1_2026-12-03/rule_on", rival_off),
-                           ("ball_spare_ball_v2_2026-12-06/rule_on", {}),     # what was measured is now the default
-                           ("ball_hypothesis_link_2026-12-06/rule_on", {("ball_path", "link_same_hypothesis"): True}),
-                           ("ball_still_rivals_2026-12-06/rule_on", {("ball_path", "still_rivals_silent"): True}),
+                           ("ball_spare_ball_v2_2026-12-06/rule_on", still_off),
+                           ("ball_hypothesis_link_2026-12-06/rule_on", {("ball_path", "link_same_hypothesis"): True, **still_off}),
+                           ("ball_still_rivals_2026-12-06/rule_on", {}),   # what was measured is now the default
                            ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0, **rival_off}),
                            ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
@@ -684,8 +685,8 @@ class SpareBall(unittest.TestCase):
 class HypothesisLink(unittest.TestCase):
     """records/ball_hypothesis_link_2026-12-06/DESIGN.md: two confident stretches of the same tracker hypothesis are
     linked for `moved`, whatever the distance, when the wait is at most link_hypothesis_max_wait_s."""
-    OFF = dataclasses.replace(PC, link_same_hypothesis=False)
-    ON = dataclasses.replace(PC, link_same_hypothesis=True)
+    OFF = dataclasses.replace(PC, link_same_hypothesis=False, still_rivals_silent=False)   # this rule alone
+    ON = dataclasses.replace(PC, link_same_hypothesis=True, still_rivals_silent=False)
     REST, FENCE = (600.0, 400.0), (1200.0, 700.0)
 
     @classmethod
@@ -811,8 +812,8 @@ class StillRivals(unittest.TestCase):
     def rivals(doc):
         return [(s["first_frame"], s["last_frame"], s["moved"], s["still_rival"]) for s in doc["stretches"] if s["confident"]]
 
-    def test_built_off(self):
-        self.assertFalse(PC.still_rivals_silent)                                 # until Nathan switches it on
+    def test_on_by_default(self):
+        self.assertTrue(PC.still_rivals_silent)                                  # DECISIONS 2026-12-07
 
     def test_today_the_ball_left_in_view_is_the_answer(self):
         doc, _ = path_of(self.covered(), pc=self.OFF, gap=self.near)

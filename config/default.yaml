@@ -360,7 +360,7 @@ ball_path:
   link_hypothesis_max_wait_s: 1.0   # = ball.lost_max_s: after that the tracker itself gives the identity up
   # Still rivals (DECISIONS 2026-12-06, records/ball_still_rivals_2026-12-06/DESIGN.md): two still balls at once,
   # neither seen played: neither answers on any of its frames (silence also while one is alone in the picture).
-  still_rivals_silent: false   # OFF until the pass bar of the design record is measured and Nathan switches it on
+  still_rivals_silent: true    # ON since 2026-12-07 (DECISIONS; measured: records/ball_still_rivals_2026-12-06/RECORD.md)
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

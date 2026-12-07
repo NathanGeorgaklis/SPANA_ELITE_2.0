@@ -358,7 +358,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      `records/ball_still_rivals_2026-12-06/DESIGN.md`.
      MEASURED 2026-12-06 (`RECORD.md` there): PASS BAR MET, a / b / c / d. FRESH_14 11 / 192 -> 1 / 182, no correct
      SEEN lost anywhere; pooled 16 / 3507 -> 6 / 3497 (six single frames left). Unlabelled half: 12 still rivals,
-     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known. Switch OFF: Nathan decides.
+     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known.
+     SWITCHED ON 2026-12-07 (Nathan, DECISIONS): `ball_path.still_rivals_silent: true` in config/default.yaml.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
