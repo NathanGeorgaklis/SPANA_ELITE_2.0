@@ -453,7 +453,9 @@ class OffPitchStatic(unittest.TestCase):
         base = load_config(CONFIG_PATH).to_dict()
         records = Path(__file__).resolve().parents[1] / "records"
         mine = "ball_off_pitch_static_v1_2026-12-03"
-        still_off = {("ball_path", "still_rivals_silent"): False}    # all measured before that rule was switched on
+        frozen_off = {("ball_path", "still_jump_silent"): False,     # all measured before the freeze of 2026-12-07
+                      ("ball_path", "outlier_silent"): False}        # switched these two on
+        still_off = {("ball_path", "still_rivals_silent"): False, **frozen_off}   # ... and before that rule was on
         rival_off = {("ball_path", "spare_moving_rival"): False, **still_off}   # ... and these before the moving rival
         spare_off = {("ball_path", "spare_ball"): False, **rival_off}  # ... and these before the spare-ball rule
         for name, want in ((f"{mine}/rule_on", {("ball_path", "off_pitch_static"): True, **spare_off}),
@@ -462,7 +464,7 @@ class OffPitchStatic(unittest.TestCase):
                            ("ball_spare_ball_v1_2026-12-03/rule_on", rival_off),
                            ("ball_spare_ball_v2_2026-12-06/rule_on", still_off),
                            ("ball_hypothesis_link_2026-12-06/rule_on", {("ball_path", "link_same_hypothesis"): True, **still_off}),
-                           ("ball_still_rivals_2026-12-06/rule_on", {}),   # what was measured is now the default
+                           ("ball_still_rivals_2026-12-06/rule_on", frozen_off),
                            ("ball_spare_ball_v1_2026-12-03/rule_on_tiled", {("ball", "tile_size_frac"): 1.0, **rival_off}),
                            ("ball_tiling_v1_2026-11-23/tiling_on", {("ball", "tile_size_frac"): 1.0, **spare_off})):
             got = load_config(records / f"{name}.config.yaml").to_dict()
@@ -912,8 +914,8 @@ class StillJump(unittest.TestCase):
     def marks(doc):
         return [(s["first_frame"], s["moved"], s["still_jump"]) for s in doc["stretches"] if s["confident"]]
 
-    def test_off_by_default(self):
-        self.assertFalse(PC.still_jump_silent)                                   # Nathan decides after the numbers
+    def test_on_by_default_since_the_freeze(self):
+        self.assertTrue(PC.still_jump_silent)                                    # DECISIONS 2026-12-07 (freeze)
 
     def test_today_the_still_thing_out_of_reach_is_answered(self):
         doc, _ = path_of(self.scene(), pc=self.OFF, gap=self.near)
@@ -1031,8 +1033,8 @@ class OutlierSighting(unittest.TestCase):
         pts[at] = (pts[at][0] + by[0], pts[at][1] + by[1])                       # one frame on something else
         return pts
 
-    def test_off_by_default(self):
-        self.assertFalse(PC.outlier_silent)                                      # Nathan decides after the numbers
+    def test_on_by_default_since_the_freeze(self):
+        self.assertTrue(PC.outlier_silent)                                       # DECISIONS 2026-12-07 (freeze)
 
     def test_today_the_one_frame_on_something_else_is_answered(self):
         out, rows, frames = self.run_(self.swapped(), pc=self.OFF)
