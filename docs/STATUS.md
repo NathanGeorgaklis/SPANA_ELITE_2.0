@@ -363,7 +363,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      (`records/ball_unseen_g2_random_2026-12-06/RECORD.md`): six 13 s clips of Game 2's first half drawn at RANDOM
      (seed 20261206; FRESH_17..22 at 381 / 1206 / 1522 / 1685 / 1956 / 2531 s), protocol and draw recorded before
      cutting. Cut, packs built (390 frames each, `~/spana-ball-run/unseen_g2_random/packs/`), nothing run on them.
-     WAITING: Nathan labels by hand -> freeze -> his decision on `still_rivals_silent` -> configuration line
+     AMENDMENT 1 (2026-12-07, Nathan): labels MODEL-ASSISTED, boxes pre-drawn by detector v2a tiled, he checks every frame.
+     WAITING: Nathan checks the pre-drawn labels -> freeze -> his decision on `still_rivals_silent` -> configuration line
      written -> run -> the 2 % bar on these six clips only.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the

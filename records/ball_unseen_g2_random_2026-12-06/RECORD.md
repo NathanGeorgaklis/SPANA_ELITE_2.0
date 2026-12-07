@@ -71,3 +71,22 @@ Each clip 390 frames at 30 fps; packs of 390 raw frames each in `~/spana-ball-ru
 | FRESH_22_G2_2531_random | 692338564be47175365f8d46e4bd849ac20732cde48d296728b5a9dfa314ecef |
 
 Waiting for: Nathan's labels (by hand), then his decision on `still_rivals_silent`, then the configuration line.
+
+## Amendment 1 (2026-12-07, BEFORE any model ran on the clips): the labels are MODEL-ASSISTED
+
+Nathan, after the packs were built: "can you pre label the six packs please". He was told on 2026-12-05 why test
+labels should come from a person, and the protocol above said "by hand". His call; recorded before the detector
+is started.
+
+- Boxes pre-drawn by detector v2a WITH tiling (`models/rfdetr_v2a.json`,
+  `records/ball_spare_ball_v1_2026-12-03/rule_on_tiled.config.yaml`), the highest-scoring ball box per frame,
+  frames without a ball box left empty. Detector only: no tracker, no ball pass, no path. NOT the configuration
+  under test (detector v1, untiled), as for the twelve windows of 2026-12-06.
+- Nathan checks and corrects every frame; the pre-drawn file is marked MODEL-ASSISTED in its `version_notes`;
+  frozen, in git, before the configuration under test runs on a clip. How many pre-drawn answers he changed is
+  reported (`runs/unseen_g2/prelabel_diff.py`).
+- Consequence, stated with the result: a bar result on these clips is a result on model-assisted labels. A ball
+  the assisting detector did not box is easier to overlook, and a box it drew on something else easier to
+  accept; both would make wrong answers look rarer. The detector output made for the pre-drawing is used for
+  nothing else.
+- Everything else of the protocol is unchanged.
