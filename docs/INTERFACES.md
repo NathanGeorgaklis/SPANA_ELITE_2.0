@@ -200,7 +200,7 @@ What the tracking layer receives from any detector, the football detector includ
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
     - 1.5.0 (2026-12-06; 1.4.0 is no longer written or accepted: re-run `ball-path`), "still rivals" (config
-      2.27.0, `ball_path.still_rivals_silent`, built OFF; `records/ball_still_rivals_2026-12-06/DESIGN.md`): stretch
+      2.27.0, `ball_path.still_rivals_silent`, ON by default since 2026-12-07; `records/ball_still_rivals_2026-12-06/DESIGN.md`): stretch
       key `still_rival`, written rule on or off: a ball-answer stretch that is not `moved` and shares a frame with
       another such stretch. With the switch on it answers on none of its frames: a frame it alone covers is
       UNKNOWN / CONFLICT (no position) and a gap across it is of kind CONFLICT. `summary` counts `still_rivals`.

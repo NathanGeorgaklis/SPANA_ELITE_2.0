@@ -358,7 +358,8 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      `records/ball_still_rivals_2026-12-06/DESIGN.md`.
      MEASURED 2026-12-06 (`RECORD.md` there): PASS BAR MET, a / b / c / d. FRESH_14 11 / 192 -> 1 / 182, no correct
      SEEN lost anywhere; pooled 16 / 3507 -> 6 / 3497 (six single frames left). Unlabelled half: 12 still rivals,
-     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known. Switch OFF: Nathan decides.
+     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known.
+     SWITCHED ON 2026-12-07 (Nathan, DECISIONS): `ball_path.still_rivals_silent: true` in config/default.yaml.
    - NEW UNSEEN CLIPS FOR THE BALL BAR, `evaluation/ball-unseen-g2-random-v1`, 2026-12-06
      (`records/ball_unseen_g2_random_2026-12-06/RECORD.md`): six 13 s clips of Game 2's first half drawn at RANDOM
      (seed 20261206; FRESH_17..22 at 381 / 1206 / 1522 / 1685 / 1956 / 2531 s), protocol and draw recorded before
