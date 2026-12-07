@@ -183,7 +183,7 @@ What the tracking layer receives from any detector, the football detector includ
     - UNKNOWN / HOLE (inside the one covering stretch, not sighted), CONFLICT (two or more confident stretches),
       GAP (between path segments), NO_BALL (before the first or after the last): never a position.
   - Stretch: `{stretch, hypothesis, first_frame, last_frame, sightings, frames, duration_s, density, confident,
-    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, hypothesis_link, moving_rival, still_rival, spare_ball}`.
+    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, hypothesis_link, moving_rival, still_rival, still_jump, spare_ball}`.
     - It is the sightings of one hypothesis, split at holes > `ball_path.max_hole_s`, at CUT / UNKNOWN camera frames,
       and before a sighting with `rejoin_d` > the ball document's `ball_config.reacquire_max_d`.
     - Confident = `duration_s >= ball_path.min_stretch_s` and `density >= ball_path.min_density`.
@@ -199,7 +199,13 @@ What the tracking layer receives from any detector, the football detector includ
       - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
-    - 1.5.0 (2026-12-06; 1.4.0 is no longer written or accepted: re-run `ball-path`), "still rivals" (config
+    - 1.6.0 (2026-12-07; 1.5.0 is no longer written or accepted: re-run `ball-path`), "still jump" (config
+      2.28.0, `ball_path.still_jump_silent`, built OFF; `records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md`):
+      stretch key `still_jump`, written rule on or off: a confident stretch that is not `moved` and begins farther
+      from where the last confident moved stretch before it ended (no camera break between) than
+      `ball.gate_base_d + ball.max_speed_d_per_s x wait` diameters. With the switch on it answers on none of its
+      frames (UNKNOWN / CONFLICT, like a silent still rival). `summary` counts `still_jumps`.
+    - 1.5.0 (2026-12-06), "still rivals" (config
       2.27.0, `ball_path.still_rivals_silent`, ON by default since 2026-12-07; `records/ball_still_rivals_2026-12-06/DESIGN.md`): stretch
       key `still_rival`, written rule on or off: a ball-answer stretch that is not `moved` and shares a frame with
       another such stretch. With the switch on it answers on none of its frames: a frame it alone covers is

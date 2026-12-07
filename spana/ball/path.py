@@ -1,7 +1,7 @@
 """Ball path v1: which sightings are the ball, decided afterwards over the whole clip. Never a guessed position.
 
 In: one validated `spana.ball` 1.5.0 document (per-frame `sightings` of every hypothesis, each with `on_grass` and
-`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.5.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
+`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.6.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
 function of the ball document and the `ball_path` config section. Design: records/ball_path_v1_2026-11-23/DESIGN.md
 and, for 2b / 2c, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md and
 records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
@@ -52,6 +52,14 @@ records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
    answers on none of its frames: a frame it alone covers is UNKNOWN / CONFLICT too. Two still balls that cannot be
    told apart do not become distinguishable when one of them is out of sight. It still covers its frames (for
    conflicts with others and for the gap kind).
+   STILL JUMP (only with ball_path.still_jump_silent; records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md): a
+   confident stretch that is not `moved` is a still jump (`still_jump`, written for every stretch, rule on or off)
+   when the confident `moved` stretch (not off_pitch_static) that ended last before it began, with no CUT / UNKNOWN
+   camera frame between, ended farther from where it begins than the ball tracker's own speed bound allows in the
+   time between (the same bound as an IMPLAUSIBLE gap; distance over the larger of the two stretches' diameters).
+   The ball was just seen moving somewhere it cannot have come from, and the new thing never moves: with the switch
+   on it answers on none of its frames (UNKNOWN / CONFLICT), exactly like a silent still rival. After a wait long
+   enough for the ball to have come there the rule says nothing.
 4. Per frame: SEEN (exactly one confident stretch covers the frame and sighted the ball on it; carries the position)
    or UNKNOWN with a reason and no position: HOLE (inside the one covering stretch, not sighted), CONFLICT, GAP
    (between two path segments), NO_BALL (before the first / after the last path segment).
@@ -75,14 +83,14 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallPathConfig
 
-PATH_SCHEMA = ("spana.ball_path", "1.5.0")
+PATH_SCHEMA = ("spana.ball_path", "1.6.0")
 BALL_VERSION_NEEDED = "1.5.0"                     # sightings (with on_grass, player_gap) + camera_affine
 BALL_CONFIG_KEYS = ("reacquire_max_d", "gate_base_d", "max_speed_d_per_s", "min_diameter_px")   # read from the ball doc
 STATES_REASONS = {"SEEN": ("CONFIDENT_STRETCH",), "UNKNOWN": ("HOLE", "CONFLICT", "GAP", "NO_BALL")}
 GAP_KINDS = ("CAMERA_BREAK", "CONFLICT", "IMPLAUSIBLE", "OPEN")
 STRETCH_KEYS = ("stretch", "hypothesis", "first_frame", "last_frame", "sightings", "frames", "duration_s", "density",
                 "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "hypothesis_link", "moving_rival", "still_rival",
-                "spare_ball")
+                "still_jump", "spare_ball")
 FRAME_KEYS = ("frame", "t", "state", "reason", "stretch", "center", "diameter", "score")
 GAP_KEYS = ("from", "to", "frames", "duration_s", "kind", "distance_d", "allowed_d")
 GAP_END_KEYS = ("frame", "t", "center", "diameter", "stretch")
@@ -168,7 +176,30 @@ def _mark_moved(frames: Sequence[dict], rows: Sequence[dict], pc: BallPathConfig
         r["moved"] = root(i) in moving
 
 
-def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, min_diameter_px: float) -> List[dict]:
+def _mark_still_jump(frames: Sequence[dict], rows: Sequence[dict], broken, gate_base_d: float,
+                     max_speed_d_per_s: float) -> None:
+    """Sets `still_jump` on every row: confident, not moved, and the confident moved stretch that ended last before
+    it began (no camera break between) ended farther away than the ball can travel in the time between."""
+    movers = [m for m in rows if m["confident"] and m["moved"] and not m["off_pitch_static"]]
+    for r in rows:
+        r["still_jump"] = False
+        if not r["confident"] or r["moved"]:
+            continue
+        before = [m for m in movers if m["_last"] < r["_first"] and not broken(m["_last"], r["_first"])]
+        if not before:
+            continue
+        m = max(before, key=lambda m: (m["_last"], m["hypothesis"]))
+        p = next(tuple(x["center"]) for x in frames[m["_last"]]["sightings"] if x["hypothesis"] == m["hypothesis"])
+        for k in range(m["_last"] + 1, r["_first"] + 1):
+            p = _carry(p, frames[k]["camera_affine"])
+        q = next(x["center"] for x in frames[r["_first"]]["sightings"] if x["hypothesis"] == r["hypothesis"])
+        wait = frames[r["_first"]]["t"] - frames[m["_last"]]["t"]
+        r["still_jump"] = math.hypot(q[0] - p[0], q[1] - p[1]) / max(m["_d"], r["_d"]) \
+            > gate_base_d + max_speed_d_per_s * wait + _EPS
+
+
+def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, min_diameter_px: float,
+              gate_base_d: float, max_speed_d_per_s: float) -> List[dict]:
     """Every stretch of the clip (the ball or not), ordered by first frame then hypothesis, ids S000001..."""
     seen_at: Dict[str, List[int]] = {}             # hypothesis -> indices into `frames` where it was sighted
     far: set = set()                               # (hypothesis, index): found again far from its prediction
@@ -207,6 +238,7 @@ def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, m
                          "_first": first, "_last": last, "_seen": set(run)})
             start = j
     _mark_moved(frames, rows, pc, broken)
+    _mark_still_jump(frames, rows, broken, gate_base_d, max_speed_d_per_s)
     movers = [(r["first_frame"], r["last_frame"]) for r in rows
               if r["confident"] and r["moved"] and not r["off_pitch_static"]]
     for r in rows:
@@ -238,15 +270,16 @@ def ball_path(ball_doc: dict, pc: BallPathConfig) -> Tuple[List[dict], List[dict
     missing = [k for k in BALL_CONFIG_KEYS if not isinstance(bc, dict) or not isinstance(bc.get(k), (int, float))]
     if missing:
         raise ValueError(f"the ball document's ball_config lacks {missing}")
-    rows = stretches(frames, pc, bc["reacquire_max_d"], bc["min_diameter_px"])
+    rows = stretches(frames, pc, bc["reacquire_max_d"], bc["min_diameter_px"], bc["gate_base_d"],
+                    bc["max_speed_d_per_s"])
     confident = [r for r in rows if r["confident"] and not r["off_pitch_static"] and not r["spare_ball"]]
     cover: List[List[dict]] = [[] for _ in frames]
     for r in confident:
         for k in range(r["_first"], r["_last"] + 1):
             cover[k].append(r)
 
-    def silent(r: dict) -> bool:                   # a still rival answers nowhere (rule 3, switch on)
-        return pc.still_rivals_silent and r["still_rival"]
+    def silent(r: dict) -> bool:                   # a still rival / still jump answers nowhere (rule 3, switches on)
+        return (pc.still_rivals_silent and r["still_rival"]) or (pc.still_jump_silent and r["still_jump"])
 
     out: List[dict] = []
     for k, fr in enumerate(frames):
@@ -329,4 +362,5 @@ def summary(path_doc: dict) -> dict:
             "off_pitch_static": sum(s["confident"] and s["off_pitch_static"] for s in path_doc["stretches"]),
             "spare_ball": sum(s["spare_ball"] for s in path_doc["stretches"]),
             "still_rivals": sum(s["still_rival"] for s in path_doc["stretches"]),
+            "still_jumps": sum(s["still_jump"] for s in path_doc["stretches"]),
             "gaps": {k: sum(g["kind"] == k for g in path_doc["gaps"]) for k in GAP_KINDS}}
