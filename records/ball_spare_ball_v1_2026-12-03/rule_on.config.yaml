@@ -2,7 +2,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.25.0"
+schema_version: "2.26.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -352,6 +352,10 @@ ball_path:
   link_max_d: 3.0              # ... at most this many ball diameters from where it ended (deliberately tight)
   spare_min_player_gap_d: 10.0 # ~2 m, a player's reach: a player box this near on any sighting keeps the stretch
   spare_moving_rival: false
+  # Hypothesis link (DECISIONS 2026-12-06, records/ball_hypothesis_link_2026-12-06/DESIGN.md): two confident stretches
+  # of the same tracker hypothesis are linked whatever the distance (a ball at rest that is kicked hard).
+  link_same_hypothesis: false
+  link_hypothesis_max_wait_s: 1.0   # = ball.lost_max_s: after that the tracker itself gives the identity up
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

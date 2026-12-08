@@ -65,6 +65,9 @@ Change log:
   1.3.0 ball_path: + stretch key moving_rival (confident, not moved, and a confident stretch that moved and is not
         off_pitch_static shares a frame with it). With ball_path.spare_moving_rival such a stretch is spare_ball
         whatever its player distance. 1.2.0 is not written or accepted any more (re-run `ball-path`).
+  1.4.0 ball_path: + stretch key hypothesis_link (confident, and another confident stretch of the same tracker
+        hypothesis starts / ended within ball_path.link_hypothesis_max_wait_s with no camera break between). With
+        ball_path.link_same_hypothesis the two are linked for `moved`. 1.3.0 is not written or accepted any more.
   1.5.0 ball: + sighting key player_gap (pixels from the sighting's centre to the nearest OBSERVED player box of the
         frame, 0 inside one, capped at the picture diagonal = the value with no player box; null: the pass ran
         without --tracks). Evidence for the offline ball path only. 1.4.0 documents keep their meaning.
@@ -1401,7 +1404,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
 
 # ----------------------------------------------------------------------------- ball path
 def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
-    """spana.ball_path 1.3.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
+    """spana.ball_path 1.4.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
     With the source ball document: same hash, and every frame, stretch and gap recomputed."""
     import dataclasses as _dc
     from .ball.path import (FRAME_KEYS, GAP_END_KEYS, GAP_KEYS, GAP_KINDS, PATH_SCHEMA, STATES_REASONS, STRETCH_KEYS,
@@ -1441,6 +1444,8 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
             raise ArtifactError(f"stretch {s['stretch']}: bad move_d / player_gap_d / moved / spare_ball")
         if s["move_d"] >= pc.still_max_move_d + 1e-3 and not s["moved"]:
             raise ArtifactError(f"stretch {s['stretch']}: move_d is not below still_max_move_d but moved is false")
+        if not isinstance(s["hypothesis_link"], bool) or (s["hypothesis_link"] and not s["confident"]):
+            raise ArtifactError(f"stretch {s['stretch']}: bad hypothesis_link (only a confident stretch)")
         if not isinstance(s["moving_rival"], bool) or (s["moving_rival"] and (s["moved"] or not s["confident"])):
             raise ArtifactError(f"stretch {s['stretch']}: bad moving_rival (only a confident stretch that did not move)")
         if s["spare_ball"] and not (pc.spare_ball and s["confident"] and not s["moved"]
