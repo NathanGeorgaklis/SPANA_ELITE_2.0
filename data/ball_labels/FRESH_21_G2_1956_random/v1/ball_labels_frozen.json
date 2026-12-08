@@ -1,0 +1,4665 @@
+{
+ "schema": "spana.ball_labels",
+ "schema_version": "1.0.0",
+ "split": "DEV",
+ "clip": {
+  "name": "FRESH_21_G2_1956_random",
+  "sha256": "7509673f8514623506adbe1e98e1547780a90200c2f22e9733f875bebc5ce773",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080
+ },
+ "frame_step": 1,
+ "label_version": 1,
+ "annotator": "nathan",
+ "frozen_utc": "2026-12-07T05:45:07.649Z",
+ "frames": [
+  {
+   "frame": 0,
+   "state": "VISIBLE",
+   "box": [
+    1198.9,
+    485.7,
+    1230.6,
+    515.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 1,
+   "state": "VISIBLE",
+   "box": [
+    1197.5,
+    485.7,
+    1229.7,
+    517.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 2,
+   "state": "VISIBLE",
+   "box": [
+    1196.4,
+    487.3,
+    1228.1,
+    517.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 3,
+   "state": "VISIBLE",
+   "box": [
+    1195.8,
+    487.6,
+    1227.3,
+    517.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 4,
+   "state": "VISIBLE",
+   "box": [
+    1192.5,
+    489.1,
+    1225.3,
+    519.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 5,
+   "state": "VISIBLE",
+   "box": [
+    1190.7,
+    489,
+    1224.1,
+    519.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 6,
+   "state": "VISIBLE",
+   "box": [
+    1189.8,
+    488.6,
+    1221.8,
+    519.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 7,
+   "state": "VISIBLE",
+   "box": [
+    1187.4,
+    488,
+    1219.8,
+    518.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 8,
+   "state": "VISIBLE",
+   "box": [
+    1186.4,
+    487.3,
+    1218.4,
+    516.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 9,
+   "state": "VISIBLE",
+   "box": [
+    1185.4,
+    487.4,
+    1217.1,
+    516.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 10,
+   "state": "VISIBLE",
+   "box": [
+    1184.5,
+    487.2,
+    1215.7,
+    514.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 11,
+   "state": "VISIBLE",
+   "box": [
+    1182.8,
+    487.3,
+    1214.5,
+    514.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 12,
+   "state": "VISIBLE",
+   "box": [
+    1182.4,
+    487.3,
+    1213.7,
+    514.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 13,
+   "state": "VISIBLE",
+   "box": [
+    1180.9,
+    487.8,
+    1212.4,
+    516.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 14,
+   "state": "VISIBLE",
+   "box": [
+    1178.8,
+    488,
+    1211.5,
+    518.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 15,
+   "state": "VISIBLE",
+   "box": [
+    1178.7,
+    488.3,
+    1211,
+    516.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 16,
+   "state": "VISIBLE",
+   "box": [
+    1178.1,
+    488.4,
+    1210.5,
+    516.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 17,
+   "state": "VISIBLE",
+   "box": [
+    1178.4,
+    488.4,
+    1210.5,
+    517.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 18,
+   "state": "VISIBLE",
+   "box": [
+    1178.3,
+    488.3,
+    1210.5,
+    517.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 19,
+   "state": "VISIBLE",
+   "box": [
+    1178.8,
+    488.3,
+    1211.3,
+    517.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 20,
+   "state": "VISIBLE",
+   "box": [
+    1180.7,
+    488.7,
+    1212.7,
+    517.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 21,
+   "state": "VISIBLE",
+   "box": [
+    1181.1,
+    489,
+    1213.1,
+    517.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 22,
+   "state": "VISIBLE",
+   "box": [
+    1182.3,
+    489.6,
+    1213.6,
+    517.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 23,
+   "state": "VISIBLE",
+   "box": [
+    1183,
+    491.2,
+    1214.1,
+    518.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 24,
+   "state": "VISIBLE",
+   "box": [
+    1183,
+    492,
+    1214.6,
+    520.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 25,
+   "state": "VISIBLE",
+   "box": [
+    1183.6,
+    494,
+    1215.1,
+    522.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 26,
+   "state": "VISIBLE",
+   "box": [
+    1183.1,
+    496.3,
+    1215.7,
+    525.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 27,
+   "state": "VISIBLE",
+   "box": [
+    1183.4,
+    497,
+    1215.2,
+    525.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 28,
+   "state": "VISIBLE",
+   "box": [
+    1181.2,
+    497.1,
+    1212.2,
+    525.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 29,
+   "state": "VISIBLE",
+   "box": [
+    1175.1,
+    491.1,
+    1206.6,
+    518.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 30,
+   "state": "VISIBLE",
+   "box": [
+    1169,
+    486.2,
+    1201.7,
+    513.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 31,
+   "state": "VISIBLE",
+   "box": [
+    1151.4,
+    473.2,
+    1188,
+    502.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 32,
+   "state": "VISIBLE",
+   "box": [
+    1120.4,
+    454.5,
+    1162.1,
+    484.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 33,
+   "state": "VISIBLE",
+   "box": [
+    1098.2,
+    446.2,
+    1143.2,
+    474.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 34,
+   "state": "VISIBLE",
+   "box": [
+    1053.8,
+    431.4,
+    1098,
+    459
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 35,
+   "state": "VISIBLE",
+   "box": [
+    1009.2,
+    417.3,
+    1054.9,
+    446.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 36,
+   "state": "VISIBLE",
+   "box": [
+    989,
+    412,
+    1032.8,
+    440.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 37,
+   "state": "VISIBLE",
+   "box": [
+    951.2,
+    402,
+    992.2,
+    432
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 38,
+   "state": "VISIBLE",
+   "box": [
+    913.8,
+    394.7,
+    954.7,
+    422.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 39,
+   "state": "VISIBLE",
+   "box": [
+    905,
+    393.1,
+    937,
+    418.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 40,
+   "state": "VISIBLE",
+   "box": [
+    867,
+    387.8,
+    902.9,
+    417.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 41,
+   "state": "VISIBLE",
+   "box": [
+    841.2,
+    384.8,
+    878.5,
+    410.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 42,
+   "state": "VISIBLE",
+   "box": [
+    829.8,
+    384.9,
+    862.4,
+    405.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 43,
+   "state": "VISIBLE",
+   "box": [
+    799.8,
+    383,
+    840.2,
+    412.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 44,
+   "state": "VISIBLE",
+   "box": [
+    782.9,
+    387.4,
+    818.5,
+    413.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 45,
+   "state": "VISIBLE",
+   "box": [
+    772.1,
+    389.5,
+    806.6,
+    416.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 46,
+   "state": "VISIBLE",
+   "box": [
+    750.4,
+    394.5,
+    785.1,
+    423.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 47,
+   "state": "VISIBLE",
+   "box": [
+    728.7,
+    401.8,
+    762.6,
+    431.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 48,
+   "state": "VISIBLE",
+   "box": [
+    716.1,
+    405.9,
+    751.1,
+    436.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 49,
+   "state": "VISIBLE",
+   "box": [
+    694.7,
+    415.4,
+    728.7,
+    446.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 50,
+   "state": "VISIBLE",
+   "box": [
+    672.9,
+    426.5,
+    706.8,
+    457.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 51,
+   "state": "VISIBLE",
+   "box": [
+    660.6,
+    433.2,
+    696.1,
+    463.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 52,
+   "state": "VISIBLE",
+   "box": [
+    637.8,
+    447.4,
+    672.2,
+    477.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 53,
+   "state": "VISIBLE",
+   "box": [
+    615.5,
+    462.8,
+    652.6,
+    493.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 54,
+   "state": "VISIBLE",
+   "box": [
+    605.4,
+    470.8,
+    640.9,
+    500.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 55,
+   "state": "VISIBLE",
+   "box": [
+    583.6,
+    486.8,
+    619.9,
+    518.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 56,
+   "state": "VISIBLE",
+   "box": [
+    562.9,
+    506.6,
+    598.6,
+    537.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 57,
+   "state": "VISIBLE",
+   "box": [
+    559.5,
+    515.9,
+    587.8,
+    545.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 58,
+   "state": "VISIBLE",
+   "box": [
+    549.6,
+    536.8,
+    581.3,
+    559
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 59,
+   "state": "VISIBLE",
+   "box": [
+    599.2,
+    531,
+    638.7,
+    551.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 60,
+   "state": "VISIBLE",
+   "box": [
+    624.5,
+    527.6,
+    664.9,
+    548.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 61,
+   "state": "VISIBLE",
+   "box": [
+    670.8,
+    522.1,
+    718.3,
+    546.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 62,
+   "state": "VISIBLE",
+   "box": [
+    725.1,
+    519.7,
+    772.1,
+    543.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 63,
+   "state": "VISIBLE",
+   "box": [
+    751.7,
+    519.4,
+    797.7,
+    543.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 64,
+   "state": "VISIBLE",
+   "box": [
+    801.5,
+    519.4,
+    848,
+    543
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 65,
+   "state": "VISIBLE",
+   "box": [
+    853.6,
+    519.3,
+    900.5,
+    543.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 66,
+   "state": "VISIBLE",
+   "box": [
+    879,
+    520.3,
+    924.6,
+    544
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 67,
+   "state": "VISIBLE",
+   "box": [
+    927.9,
+    524.1,
+    970.7,
+    546.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 68,
+   "state": "VISIBLE",
+   "box": [
+    974.7,
+    530.3,
+    1018.5,
+    553.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 69,
+   "state": "VISIBLE",
+   "box": [
+    997,
+    533.7,
+    1041.4,
+    557.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 70,
+   "state": "VISIBLE",
+   "box": [
+    1043.2,
+    542,
+    1085.3,
+    565.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 71,
+   "state": "VISIBLE",
+   "box": [
+    1085,
+    551,
+    1126.5,
+    576.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 72,
+   "state": "VISIBLE",
+   "box": [
+    1105.6,
+    555.9,
+    1147,
+    581.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 73,
+   "state": "VISIBLE",
+   "box": [
+    1147.9,
+    570.2,
+    1188.2,
+    595.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 74,
+   "state": "VISIBLE",
+   "box": [
+    1189.6,
+    584.4,
+    1229.2,
+    611.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 75,
+   "state": "VISIBLE",
+   "box": [
+    1210.6,
+    592.3,
+    1248.1,
+    620.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 76,
+   "state": "VISIBLE",
+   "box": [
+    1250.4,
+    609.9,
+    1288.1,
+    637.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 77,
+   "state": "VISIBLE",
+   "box": [
+    1287.3,
+    628.4,
+    1321.9,
+    657.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 78,
+   "state": "VISIBLE",
+   "box": [
+    1297.5,
+    622.7,
+    1331.4,
+    654.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 79,
+   "state": "VISIBLE",
+   "box": [
+    1313.9,
+    610.5,
+    1347.7,
+    639.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 80,
+   "state": "VISIBLE",
+   "box": [
+    1330.8,
+    600.8,
+    1364.2,
+    629.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 81,
+   "state": "VISIBLE",
+   "box": [
+    1340.5,
+    596.7,
+    1373,
+    625.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 82,
+   "state": "VISIBLE",
+   "box": [
+    1354.5,
+    589.6,
+    1386.7,
+    619.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 83,
+   "state": "VISIBLE",
+   "box": [
+    1368.1,
+    584.9,
+    1400.4,
+    613.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 84,
+   "state": "VISIBLE",
+   "box": [
+    1373,
+    583.2,
+    1405,
+    610.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 85,
+   "state": "VISIBLE",
+   "box": [
+    1382.8,
+    580.4,
+    1413.9,
+    609.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 86,
+   "state": "VISIBLE",
+   "box": [
+    1388.3,
+    579.9,
+    1420.9,
+    608.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 87,
+   "state": "VISIBLE",
+   "box": [
+    1392.4,
+    580.1,
+    1423.2,
+    608.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 88,
+   "state": "VISIBLE",
+   "box": [
+    1396.4,
+    583,
+    1425.7,
+    610.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 89,
+   "state": "VISIBLE",
+   "box": [
+    1400.1,
+    587.3,
+    1428.7,
+    615.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 90,
+   "state": "VISIBLE",
+   "box": [
+    1402.1,
+    590,
+    1430,
+    618.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 91,
+   "state": "VISIBLE",
+   "box": [
+    1406.7,
+    597.9,
+    1432.4,
+    626.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 92,
+   "state": "VISIBLE",
+   "box": [
+    1407.7,
+    607,
+    1434.9,
+    633.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 93,
+   "state": "VISIBLE",
+   "box": [
+    1407.6,
+    611.4,
+    1435.3,
+    640
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 94,
+   "state": "VISIBLE",
+   "box": [
+    1409.1,
+    623,
+    1433.9,
+    654
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 95,
+   "state": "VISIBLE",
+   "box": [
+    1409.4,
+    636.9,
+    1435.9,
+    664.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 96,
+   "state": "VISIBLE",
+   "box": [
+    1412.1,
+    636.9,
+    1436.2,
+    665.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 97,
+   "state": "VISIBLE",
+   "box": [
+    1416.9,
+    628.2,
+    1443,
+    658.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 98,
+   "state": "VISIBLE",
+   "box": [
+    1422.3,
+    622.9,
+    1449.4,
+    649.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 99,
+   "state": "VISIBLE",
+   "box": [
+    1392.5,
+    594.7,
+    1443.2,
+    642.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 100,
+   "state": "VISIBLE",
+   "box": [
+    1316.8,
+    559.2,
+    1373.9,
+    594.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 101,
+   "state": "VISIBLE",
+   "box": [
+    1244.5,
+    519,
+    1300.7,
+    555.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 102,
+   "state": "VISIBLE",
+   "box": [
+    1208.1,
+    500.5,
+    1261.3,
+    530.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 103,
+   "state": "VISIBLE",
+   "box": [
+    1139,
+    460,
+    1189.7,
+    501.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 104,
+   "state": "VISIBLE",
+   "box": [
+    1057.9,
+    423.4,
+    1114.7,
+    457
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 105,
+   "state": "VISIBLE",
+   "box": [
+    1025,
+    398.2,
+    1078.8,
+    442.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 106,
+   "state": "VISIBLE",
+   "box": [
+    952.1,
+    372.9,
+    1007.5,
+    406.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 107,
+   "state": "VISIBLE",
+   "box": [
+    883.4,
+    335.6,
+    934.5,
+    368.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 108,
+   "state": "VISIBLE",
+   "box": [
+    856.9,
+    319.1,
+    903.8,
+    351
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 109,
+   "state": "VISIBLE",
+   "box": [
+    797.2,
+    285.6,
+    844.9,
+    320.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 110,
+   "state": "VISIBLE",
+   "box": [
+    749.2,
+    255.2,
+    784.8,
+    286.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 111,
+   "state": "VISIBLE",
+   "box": [
+    723.8,
+    239.6,
+    766.9,
+    274.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 112,
+   "state": "VISIBLE",
+   "box": [
+    681.4,
+    209.5,
+    722.9,
+    247
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 113,
+   "state": "VISIBLE",
+   "box": [
+    641.8,
+    185.1,
+    681,
+    220.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 114,
+   "state": "VISIBLE",
+   "box": [
+    622.9,
+    169.4,
+    660.9,
+    207
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 115,
+   "state": "VISIBLE",
+   "box": [
+    589.9,
+    145.7,
+    623.6,
+    183.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 116,
+   "state": "VISIBLE",
+   "box": [
+    561.8,
+    137.5,
+    592.1,
+    157.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 117,
+   "state": "VISIBLE",
+   "box": [
+    540.2,
+    124.2,
+    586.1,
+    157.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 118,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 119,
+   "state": "VISIBLE",
+   "box": [
+    489.3,
+    72.5,
+    510.9,
+    82.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 120,
+   "state": "VISIBLE",
+   "box": [
+    468.9,
+    64.4,
+    507.9,
+    83.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 121,
+   "state": "VISIBLE",
+   "box": [
+    448.8,
+    50.4,
+    488.4,
+    81.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 122,
+   "state": "VISIBLE",
+   "box": [
+    433.3,
+    38.6,
+    471.8,
+    70.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 123,
+   "state": "VISIBLE",
+   "box": [
+    426.3,
+    32.1,
+    464.4,
+    65.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 124,
+   "state": "VISIBLE",
+   "box": [
+    411.5,
+    24.4,
+    448.9,
+    58.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 125,
+   "state": "VISIBLE",
+   "box": [
+    398.1,
+    16.9,
+    435.6,
+    48.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 126,
+   "state": "VISIBLE",
+   "box": [
+    391.5,
+    12.6,
+    427.8,
+    44.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 127,
+   "state": "VISIBLE",
+   "box": [
+    380,
+    7.6,
+    415.4,
+    38.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 128,
+   "state": "VISIBLE",
+   "box": [
+    369.4,
+    4.7,
+    405.5,
+    35.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 129,
+   "state": "VISIBLE",
+   "box": [
+    365.6,
+    3.5,
+    400.6,
+    35.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 130,
+   "state": "VISIBLE",
+   "box": [
+    360.2,
+    3.7,
+    395.1,
+    33.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 131,
+   "state": "VISIBLE",
+   "box": [
+    358.2,
+    4.4,
+    392.3,
+    35.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 132,
+   "state": "VISIBLE",
+   "box": [
+    358.4,
+    5.9,
+    392,
+    36.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 133,
+   "state": "VISIBLE",
+   "box": [
+    361.1,
+    9.4,
+    396.2,
+    39
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 134,
+   "state": "VISIBLE",
+   "box": [
+    367.9,
+    14.3,
+    405,
+    43.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 135,
+   "state": "VISIBLE",
+   "box": [
+    373.5,
+    17.5,
+    409.3,
+    46.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 136,
+   "state": "VISIBLE",
+   "box": [
+    384,
+    24.1,
+    421.3,
+    53.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 137,
+   "state": "VISIBLE",
+   "box": [
+    397.6,
+    32.2,
+    435.3,
+    62.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 138,
+   "state": "VISIBLE",
+   "box": [
+    403.7,
+    36.1,
+    442.5,
+    66.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 139,
+   "state": "VISIBLE",
+   "box": [
+    420.7,
+    47.4,
+    457.1,
+    74.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 140,
+   "state": "VISIBLE",
+   "box": [
+    435.2,
+    58.1,
+    469.3,
+    81.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 141,
+   "state": "VISIBLE",
+   "box": [
+    441.5,
+    64.5,
+    473.5,
+    82
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 142,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 143,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 144,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 145,
+   "state": "VISIBLE",
+   "box": [
+    481.6,
+    130.5,
+    521.2,
+    157.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 146,
+   "state": "VISIBLE",
+   "box": [
+    494.5,
+    141.2,
+    530.2,
+    172.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 147,
+   "state": "VISIBLE",
+   "box": [
+    502,
+    149.4,
+    535.1,
+    184
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 148,
+   "state": "VISIBLE",
+   "box": [
+    511.6,
+    173.8,
+    544.4,
+    208.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 149,
+   "state": "VISIBLE",
+   "box": [
+    519.5,
+    195.4,
+    551.2,
+    230
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 150,
+   "state": "VISIBLE",
+   "box": [
+    525.5,
+    208,
+    556,
+    241.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 151,
+   "state": "VISIBLE",
+   "box": [
+    534.5,
+    233.6,
+    564.6,
+    265.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 152,
+   "state": "VISIBLE",
+   "box": [
+    539.1,
+    259.9,
+    569.5,
+    293.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 153,
+   "state": "VISIBLE",
+   "box": [
+    541.8,
+    266.7,
+    578.2,
+    309.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 154,
+   "state": "VISIBLE",
+   "box": [
+    543.6,
+    301.3,
+    567.1,
+    334.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 155,
+   "state": "VISIBLE",
+   "box": [
+    542.9,
+    329.3,
+    571.6,
+    365.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 156,
+   "state": "VISIBLE",
+   "box": [
+    540.8,
+    345.6,
+    570.3,
+    381.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 157,
+   "state": "VISIBLE",
+   "box": [
+    533.9,
+    372.9,
+    568.7,
+    412.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 158,
+   "state": "VISIBLE",
+   "box": [
+    525.9,
+    404.6,
+    557.6,
+    439.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 159,
+   "state": "VISIBLE",
+   "box": [
+    520.7,
+    398.1,
+    554.1,
+    429.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 160,
+   "state": "VISIBLE",
+   "box": [
+    503.1,
+    383.2,
+    538.4,
+    411.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 161,
+   "state": "VISIBLE",
+   "box": [
+    480.7,
+    369.4,
+    515.9,
+    397
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 162,
+   "state": "VISIBLE",
+   "box": [
+    468.4,
+    363.3,
+    500.1,
+    390.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 163,
+   "state": "VISIBLE",
+   "box": [
+    442.8,
+    352.9,
+    474.9,
+    382.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 164,
+   "state": "VISIBLE",
+   "box": [
+    416.8,
+    344.9,
+    448.3,
+    371.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 165,
+   "state": "VISIBLE",
+   "box": [
+    404.3,
+    341.3,
+    436,
+    369.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 166,
+   "state": "VISIBLE",
+   "box": [
+    379.1,
+    337.2,
+    411.3,
+    364.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 167,
+   "state": "VISIBLE",
+   "box": [
+    353.6,
+    335,
+    385.9,
+    360.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 168,
+   "state": "VISIBLE",
+   "box": [
+    343.5,
+    334,
+    372.3,
+    358.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 169,
+   "state": "VISIBLE",
+   "box": [
+    325.6,
+    333.4,
+    353.6,
+    356.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 170,
+   "state": "VISIBLE",
+   "box": [
+    312.7,
+    334.7,
+    341.4,
+    360.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 171,
+   "state": "VISIBLE",
+   "box": [
+    307.5,
+    335.3,
+    336.8,
+    362.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 172,
+   "state": "VISIBLE",
+   "box": [
+    300.2,
+    339.4,
+    328.6,
+    366
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 173,
+   "state": "VISIBLE",
+   "box": [
+    295.2,
+    345.6,
+    321.1,
+    372
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 174,
+   "state": "VISIBLE",
+   "box": [
+    293.8,
+    348.8,
+    320.4,
+    375.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 175,
+   "state": "VISIBLE",
+   "box": [
+    292,
+    357.1,
+    318.9,
+    383.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 176,
+   "state": "VISIBLE",
+   "box": [
+    292.8,
+    367.6,
+    318.2,
+    394
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 177,
+   "state": "VISIBLE",
+   "box": [
+    294.5,
+    373.1,
+    319.6,
+    400.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 178,
+   "state": "VISIBLE",
+   "box": [
+    298.2,
+    385,
+    321.1,
+    412.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 179,
+   "state": "VISIBLE",
+   "box": [
+    300.3,
+    399.5,
+    324.3,
+    426
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 180,
+   "state": "VISIBLE",
+   "box": [
+    302.1,
+    407,
+    327.6,
+    434.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 181,
+   "state": "VISIBLE",
+   "box": [
+    305.3,
+    423.9,
+    329.7,
+    450.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 182,
+   "state": "VISIBLE",
+   "box": [
+    307,
+    441.5,
+    331.6,
+    466.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 183,
+   "state": "VISIBLE",
+   "box": [
+    309.2,
+    450.5,
+    332.2,
+    477.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 184,
+   "state": "VISIBLE",
+   "box": [
+    312.1,
+    471.2,
+    336.5,
+    496.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 185,
+   "state": "VISIBLE",
+   "box": [
+    319.2,
+    492.9,
+    342.1,
+    521
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 186,
+   "state": "VISIBLE",
+   "box": [
+    321.5,
+    504,
+    344.9,
+    532
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 187,
+   "state": "VISIBLE",
+   "box": [
+    328.6,
+    528.6,
+    352.7,
+    555.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 188,
+   "state": "VISIBLE",
+   "box": [
+    335.8,
+    553,
+    360,
+    583.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 189,
+   "state": "VISIBLE",
+   "box": [
+    338.9,
+    566.1,
+    363.1,
+    596.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 190,
+   "state": "VISIBLE",
+   "box": [
+    345.9,
+    577.4,
+    372,
+    604.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 191,
+   "state": "VISIBLE",
+   "box": [
+    360,
+    556,
+    384.3,
+    582.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 192,
+   "state": "VISIBLE",
+   "box": [
+    367.5,
+    546.1,
+    391.2,
+    572
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 193,
+   "state": "VISIBLE",
+   "box": [
+    384.7,
+    528.7,
+    408.8,
+    552.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 194,
+   "state": "VISIBLE",
+   "box": [
+    402.6,
+    512.8,
+    426.6,
+    536
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 195,
+   "state": "VISIBLE",
+   "box": [
+    412.5,
+    505.2,
+    438.4,
+    528.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 196,
+   "state": "VISIBLE",
+   "box": [
+    436.1,
+    492.4,
+    464.3,
+    514.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 197,
+   "state": "VISIBLE",
+   "box": [
+    462.5,
+    480.4,
+    490.8,
+    502.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 198,
+   "state": "VISIBLE",
+   "box": [
+    477,
+    475.5,
+    506.5,
+    495.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 199,
+   "state": "VISIBLE",
+   "box": [
+    508.7,
+    466,
+    537.9,
+    486.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 200,
+   "state": "VISIBLE",
+   "box": [
+    539,
+    457.1,
+    567.3,
+    476.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 201,
+   "state": "VISIBLE",
+   "box": [
+    553,
+    453.8,
+    578.1,
+    474.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 202,
+   "state": "VISIBLE",
+   "box": [
+    579.3,
+    447.4,
+    607.3,
+    466.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 203,
+   "state": "VISIBLE",
+   "box": [
+    605.8,
+    442.4,
+    632.5,
+    463.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 204,
+   "state": "VISIBLE",
+   "box": [
+    616.8,
+    440.9,
+    643.5,
+    460
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 205,
+   "state": "VISIBLE",
+   "box": [
+    639.6,
+    438.4,
+    666.5,
+    458.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 206,
+   "state": "VISIBLE",
+   "box": [
+    662.6,
+    438.1,
+    689.4,
+    456.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 207,
+   "state": "VISIBLE",
+   "box": [
+    673.5,
+    439.3,
+    701.8,
+    460.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 208,
+   "state": "VISIBLE",
+   "box": [
+    695.6,
+    441.3,
+    722.6,
+    461.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 209,
+   "state": "VISIBLE",
+   "box": [
+    718.6,
+    443.8,
+    743.2,
+    465.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 210,
+   "state": "VISIBLE",
+   "box": [
+    729,
+    445.7,
+    753.7,
+    467.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 211,
+   "state": "VISIBLE",
+   "box": [
+    749.7,
+    451.2,
+    774.7,
+    473.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 212,
+   "state": "VISIBLE",
+   "box": [
+    768,
+    458.1,
+    792.6,
+    479.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 213,
+   "state": "VISIBLE",
+   "box": [
+    777.1,
+    461.6,
+    801.1,
+    483
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 214,
+   "state": "VISIBLE",
+   "box": [
+    794.5,
+    469.3,
+    817.9,
+    492
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 215,
+   "state": "VISIBLE",
+   "box": [
+    812,
+    479.7,
+    835.6,
+    500.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 216,
+   "state": "VISIBLE",
+   "box": [
+    820.3,
+    485,
+    844.2,
+    508
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 217,
+   "state": "VISIBLE",
+   "box": [
+    836.4,
+    497.1,
+    860.4,
+    519.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 218,
+   "state": "VISIBLE",
+   "box": [
+    851.5,
+    509.5,
+    874.7,
+    532.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 219,
+   "state": "VISIBLE",
+   "box": [
+    857.4,
+    517.4,
+    879.9,
+    538.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 220,
+   "state": "VISIBLE",
+   "box": [
+    869.3,
+    531.8,
+    892,
+    554
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 221,
+   "state": "VISIBLE",
+   "box": [
+    879.4,
+    546.9,
+    902.3,
+    568.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 222,
+   "state": "VISIBLE",
+   "box": [
+    885.9,
+    555.8,
+    906.2,
+    577.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 223,
+   "state": "VISIBLE",
+   "box": [
+    894.3,
+    549.5,
+    913.5,
+    572.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 224,
+   "state": "VISIBLE",
+   "box": [
+    900.8,
+    535.5,
+    920.4,
+    558.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 225,
+   "state": "VISIBLE",
+   "box": [
+    903.6,
+    528.1,
+    923.6,
+    549.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 226,
+   "state": "VISIBLE",
+   "box": [
+    908.6,
+    516.4,
+    927.6,
+    537.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 227,
+   "state": "VISIBLE",
+   "box": [
+    911.4,
+    505.6,
+    929.8,
+    527.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 228,
+   "state": "VISIBLE",
+   "box": [
+    913.1,
+    500.5,
+    932.4,
+    521.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 229,
+   "state": "VISIBLE",
+   "box": [
+    915.7,
+    492.1,
+    934.5,
+    512.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 230,
+   "state": "VISIBLE",
+   "box": [
+    916.9,
+    485.2,
+    936.1,
+    505.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 231,
+   "state": "VISIBLE",
+   "box": [
+    917.3,
+    482.3,
+    935.4,
+    502.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 232,
+   "state": "VISIBLE",
+   "box": [
+    915.2,
+    477.3,
+    936.2,
+    497.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 233,
+   "state": "VISIBLE",
+   "box": [
+    911.8,
+    475.3,
+    932.5,
+    495.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 234,
+   "state": "VISIBLE",
+   "box": [
+    909.2,
+    474,
+    929.7,
+    494.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 235,
+   "state": "VISIBLE",
+   "box": [
+    904,
+    473,
+    925,
+    493.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 236,
+   "state": "VISIBLE",
+   "box": [
+    899,
+    474.4,
+    919.1,
+    494.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 237,
+   "state": "VISIBLE",
+   "box": [
+    895.9,
+    475.4,
+    915.7,
+    495.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 238,
+   "state": "VISIBLE",
+   "box": [
+    890.6,
+    477.5,
+    911.6,
+    497.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 239,
+   "state": "VISIBLE",
+   "box": [
+    887.4,
+    482.1,
+    906.1,
+    501.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 240,
+   "state": "VISIBLE",
+   "box": [
+    885,
+    484.8,
+    904.3,
+    503.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 241,
+   "state": "VISIBLE",
+   "box": [
+    881.6,
+    490.7,
+    900.4,
+    510.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 242,
+   "state": "VISIBLE",
+   "box": [
+    877.7,
+    496.9,
+    895.9,
+    516.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 243,
+   "state": "VISIBLE",
+   "box": [
+    875.8,
+    500.8,
+    895.2,
+    520.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 244,
+   "state": "VISIBLE",
+   "box": [
+    871.7,
+    508.4,
+    890.9,
+    529.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 245,
+   "state": "VISIBLE",
+   "box": [
+    867.3,
+    519.1,
+    887.6,
+    537.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 246,
+   "state": "VISIBLE",
+   "box": [
+    864.5,
+    523.8,
+    884.8,
+    542.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 247,
+   "state": "VISIBLE",
+   "box": [
+    857.8,
+    534.3,
+    878.6,
+    555.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 248,
+   "state": "VISIBLE",
+   "box": [
+    851.1,
+    537.7,
+    871.7,
+    557.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 249,
+   "state": "VISIBLE",
+   "box": [
+    846.9,
+    532.9,
+    867.8,
+    552
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 250,
+   "state": "VISIBLE",
+   "box": [
+    840.3,
+    524.8,
+    862.6,
+    544
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 251,
+   "state": "VISIBLE",
+   "box": [
+    833.2,
+    517.5,
+    853.9,
+    536.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 252,
+   "state": "VISIBLE",
+   "box": [
+    829.7,
+    514.5,
+    850.6,
+    533.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 253,
+   "state": "VISIBLE",
+   "box": [
+    822,
+    509.4,
+    843.5,
+    529.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 254,
+   "state": "VISIBLE",
+   "box": [
+    815.2,
+    505.7,
+    836.8,
+    525.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 255,
+   "state": "VISIBLE",
+   "box": [
+    811.7,
+    504,
+    832.5,
+    523.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 256,
+   "state": "VISIBLE",
+   "box": [
+    804.7,
+    501.8,
+    825.2,
+    521.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 257,
+   "state": "VISIBLE",
+   "box": [
+    797.5,
+    501.3,
+    818.8,
+    520.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 258,
+   "state": "VISIBLE",
+   "box": [
+    795.6,
+    501.2,
+    816.6,
+    520.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 259,
+   "state": "VISIBLE",
+   "box": [
+    790.5,
+    502.3,
+    811.4,
+    521.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 260,
+   "state": "VISIBLE",
+   "box": [
+    787.8,
+    504.1,
+    808.4,
+    523.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 261,
+   "state": "VISIBLE",
+   "box": [
+    785.6,
+    506.5,
+    805.7,
+    525
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 262,
+   "state": "VISIBLE",
+   "box": [
+    783.3,
+    511.4,
+    803,
+    530.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 263,
+   "state": "VISIBLE",
+   "box": [
+    781.3,
+    516.5,
+    800.2,
+    534.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 264,
+   "state": "VISIBLE",
+   "box": [
+    780.3,
+    519.4,
+    799.2,
+    537.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 265,
+   "state": "VISIBLE",
+   "box": [
+    777.5,
+    527.5,
+    796.5,
+    546.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 266,
+   "state": "VISIBLE",
+   "box": [
+    769.9,
+    521.8,
+    795.2,
+    548.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 267,
+   "state": "VISIBLE",
+   "box": [
+    773.1,
+    520.2,
+    795.2,
+    550.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 268,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 269,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 270,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 271,
+   "state": "HIDDEN",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 272,
+   "state": "VISIBLE",
+   "box": [
+    823.8,
+    491.7,
+    849.1,
+    521.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 273,
+   "state": "VISIBLE",
+   "box": [
+    830.6,
+    492.3,
+    849.4,
+    510.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 274,
+   "state": "VISIBLE",
+   "box": [
+    839.2,
+    487,
+    858.6,
+    503.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 275,
+   "state": "VISIBLE",
+   "box": [
+    848.2,
+    483.3,
+    868.7,
+    501.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 276,
+   "state": "VISIBLE",
+   "box": [
+    852.5,
+    482,
+    872.4,
+    499.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 277,
+   "state": "VISIBLE",
+   "box": [
+    862.3,
+    477.5,
+    882.9,
+    495.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 278,
+   "state": "VISIBLE",
+   "box": [
+    869.5,
+    471.1,
+    889.1,
+    489.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 279,
+   "state": "VISIBLE",
+   "box": [
+    872.9,
+    468,
+    892,
+    486.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 280,
+   "state": "VISIBLE",
+   "box": [
+    878.9,
+    464.9,
+    897.3,
+    482.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 281,
+   "state": "VISIBLE",
+   "box": [
+    883.9,
+    463.1,
+    903.4,
+    480.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 282,
+   "state": "VISIBLE",
+   "box": [
+    887,
+    462.5,
+    905.6,
+    479.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 283,
+   "state": "VISIBLE",
+   "box": [
+    891,
+    460.9,
+    908.9,
+    477.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 284,
+   "state": "VISIBLE",
+   "box": [
+    892.1,
+    457.8,
+    909.8,
+    475.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 285,
+   "state": "VISIBLE",
+   "box": [
+    893.1,
+    456.4,
+    910.7,
+    474
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 286,
+   "state": "VISIBLE",
+   "box": [
+    893.2,
+    455,
+    912.3,
+    472.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 287,
+   "state": "VISIBLE",
+   "box": [
+    894.4,
+    454.5,
+    911.6,
+    470.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 288,
+   "state": "VISIBLE",
+   "box": [
+    894.4,
+    453.7,
+    911.6,
+    469.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 289,
+   "state": "VISIBLE",
+   "box": [
+    893.2,
+    451.7,
+    912,
+    468.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 290,
+   "state": "VISIBLE",
+   "box": [
+    893.2,
+    450.2,
+    911.2,
+    466.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 291,
+   "state": "VISIBLE",
+   "box": [
+    892.2,
+    449.9,
+    910.3,
+    466.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 292,
+   "state": "VISIBLE",
+   "box": [
+    889.5,
+    448.4,
+    908.2,
+    465.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 293,
+   "state": "VISIBLE",
+   "box": [
+    887.3,
+    447.1,
+    905.9,
+    462.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 294,
+   "state": "VISIBLE",
+   "box": [
+    886.6,
+    445.3,
+    904.2,
+    462
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 295,
+   "state": "VISIBLE",
+   "box": [
+    884.1,
+    444.4,
+    901.5,
+    460.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 296,
+   "state": "VISIBLE",
+   "box": [
+    880.5,
+    442.6,
+    897.4,
+    458.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 297,
+   "state": "VISIBLE",
+   "box": [
+    879.6,
+    441.9,
+    897,
+    458
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 298,
+   "state": "VISIBLE",
+   "box": [
+    876.5,
+    439.8,
+    896,
+    456.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 299,
+   "state": "VISIBLE",
+   "box": [
+    871.9,
+    438.5,
+    891.2,
+    454.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 300,
+   "state": "VISIBLE",
+   "box": [
+    870.6,
+    438.5,
+    889.3,
+    454.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 301,
+   "state": "VISIBLE",
+   "box": [
+    867,
+    435.7,
+    885.9,
+    450.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 302,
+   "state": "VISIBLE",
+   "box": [
+    864.5,
+    433.8,
+    881.7,
+    450.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 303,
+   "state": "VISIBLE",
+   "box": [
+    862.1,
+    433,
+    880.1,
+    450.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 304,
+   "state": "VISIBLE",
+   "box": [
+    858.5,
+    432.6,
+    876.2,
+    448.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 305,
+   "state": "VISIBLE",
+   "box": [
+    854.3,
+    430.4,
+    873,
+    446.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 306,
+   "state": "VISIBLE",
+   "box": [
+    852.4,
+    429.2,
+    870.6,
+    445.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 307,
+   "state": "VISIBLE",
+   "box": [
+    848.5,
+    427,
+    864.9,
+    442.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 308,
+   "state": "VISIBLE",
+   "box": [
+    842.3,
+    425.1,
+    861,
+    441.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 309,
+   "state": "VISIBLE",
+   "box": [
+    839.4,
+    423.9,
+    857.9,
+    440.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 310,
+   "state": "VISIBLE",
+   "box": [
+    833.4,
+    421.6,
+    851.3,
+    438.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 311,
+   "state": "VISIBLE",
+   "box": [
+    825.1,
+    420.4,
+    843.4,
+    436.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 312,
+   "state": "VISIBLE",
+   "box": [
+    820.2,
+    420.3,
+    838.5,
+    435.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 313,
+   "state": "VISIBLE",
+   "box": [
+    808.7,
+    418.2,
+    827.9,
+    433.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 314,
+   "state": "VISIBLE",
+   "box": [
+    794.8,
+    416.5,
+    815.4,
+    431.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 315,
+   "state": "VISIBLE",
+   "box": [
+    787.3,
+    415.7,
+    808.6,
+    430.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 316,
+   "state": "VISIBLE",
+   "box": [
+    779.1,
+    410.8,
+    798.4,
+    428.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 317,
+   "state": "VISIBLE",
+   "box": [
+    817.4,
+    395,
+    839.6,
+    414.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 318,
+   "state": "VISIBLE",
+   "box": [
+    828.6,
+    389.4,
+    855.6,
+    407.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 319,
+   "state": "VISIBLE",
+   "box": [
+    865.1,
+    375.6,
+    892.6,
+    393.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 320,
+   "state": "VISIBLE",
+   "box": [
+    900.2,
+    362.9,
+    928.2,
+    380.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 321,
+   "state": "VISIBLE",
+   "box": [
+    917.8,
+    356.7,
+    943.9,
+    374.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 322,
+   "state": "VISIBLE",
+   "box": [
+    951.8,
+    343.4,
+    978.7,
+    362.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 323,
+   "state": "VISIBLE",
+   "box": [
+    984.9,
+    331.8,
+    1010,
+    351.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 324,
+   "state": "VISIBLE",
+   "box": [
+    1000.3,
+    326.8,
+    1027,
+    345.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 325,
+   "state": "VISIBLE",
+   "box": [
+    1030.3,
+    315.1,
+    1055.5,
+    333.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 326,
+   "state": "VISIBLE",
+   "box": [
+    1056.1,
+    303.4,
+    1080.3,
+    322.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 327,
+   "state": "VISIBLE",
+   "box": [
+    1067.6,
+    297.7,
+    1090.5,
+    316.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 328,
+   "state": "VISIBLE",
+   "box": [
+    1085.3,
+    286.6,
+    1108.9,
+    305.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 329,
+   "state": "VISIBLE",
+   "box": [
+    1102.6,
+    275.3,
+    1125.7,
+    294.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 330,
+   "state": "VISIBLE",
+   "box": [
+    1109.8,
+    271.2,
+    1132.3,
+    289.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 331,
+   "state": "VISIBLE",
+   "box": [
+    1124.1,
+    258.8,
+    1144.3,
+    279.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 332,
+   "state": "VISIBLE",
+   "box": [
+    1138.3,
+    250.1,
+    1159.6,
+    270
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 333,
+   "state": "VISIBLE",
+   "box": [
+    1144.3,
+    245.3,
+    1168.1,
+    265.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 334,
+   "state": "VISIBLE",
+   "box": [
+    1154.9,
+    237,
+    1177.4,
+    256.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 335,
+   "state": "VISIBLE",
+   "box": [
+    1163.4,
+    229.1,
+    1183,
+    248.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 336,
+   "state": "VISIBLE",
+   "box": [
+    1164.5,
+    225.2,
+    1184.5,
+    246.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 337,
+   "state": "VISIBLE",
+   "box": [
+    1166.2,
+    220.2,
+    1186,
+    239.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 338,
+   "state": "VISIBLE",
+   "box": [
+    1165.6,
+    215.7,
+    1185.1,
+    234.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 339,
+   "state": "VISIBLE",
+   "box": [
+    1164.7,
+    212.8,
+    1184.8,
+    233.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 340,
+   "state": "VISIBLE",
+   "box": [
+    1163.9,
+    211.1,
+    1184.4,
+    231.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 341,
+   "state": "VISIBLE",
+   "box": [
+    1164.4,
+    209.5,
+    1184.8,
+    230.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 342,
+   "state": "VISIBLE",
+   "box": [
+    1164.9,
+    208.3,
+    1187.5,
+    228.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 343,
+   "state": "VISIBLE",
+   "box": [
+    1167.6,
+    206.9,
+    1186.7,
+    226.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 344,
+   "state": "VISIBLE",
+   "box": [
+    1168.3,
+    207.1,
+    1187.3,
+    227.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 345,
+   "state": "VISIBLE",
+   "box": [
+    1167.7,
+    207.2,
+    1188.9,
+    227.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 346,
+   "state": "VISIBLE",
+   "box": [
+    1168,
+    209.1,
+    1189,
+    229.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 347,
+   "state": "VISIBLE",
+   "box": [
+    1167.9,
+    211.2,
+    1189.5,
+    231.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 348,
+   "state": "VISIBLE",
+   "box": [
+    1167.8,
+    213.3,
+    1190.5,
+    233
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 349,
+   "state": "VISIBLE",
+   "box": [
+    1168.9,
+    217.9,
+    1191.2,
+    237.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 350,
+   "state": "VISIBLE",
+   "box": [
+    1169.9,
+    223.1,
+    1193.4,
+    241.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 351,
+   "state": "VISIBLE",
+   "box": [
+    1172.5,
+    226.5,
+    1193.6,
+    244.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 352,
+   "state": "VISIBLE",
+   "box": [
+    1175,
+    233,
+    1195.7,
+    252.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 353,
+   "state": "VISIBLE",
+   "box": [
+    1175.9,
+    239.3,
+    1197.1,
+    261.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 354,
+   "state": "VISIBLE",
+   "box": [
+    1177.4,
+    243.8,
+    1199.4,
+    265.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 355,
+   "state": "VISIBLE",
+   "box": [
+    1180.2,
+    252.8,
+    1201.1,
+    272.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 356,
+   "state": "VISIBLE",
+   "box": [
+    1183.5,
+    262.3,
+    1203,
+    282.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 357,
+   "state": "VISIBLE",
+   "box": [
+    1185.4,
+    267.7,
+    1206.2,
+    287.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 358,
+   "state": "VISIBLE",
+   "box": [
+    1187.8,
+    278.1,
+    1209.7,
+    297.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 359,
+   "state": "VISIBLE",
+   "box": [
+    1191.3,
+    289.9,
+    1213.1,
+    308.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 360,
+   "state": "VISIBLE",
+   "box": [
+    1193.2,
+    296.8,
+    1215,
+    318.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 361,
+   "state": "VISIBLE",
+   "box": [
+    1196.1,
+    310.7,
+    1217.9,
+    329.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 362,
+   "state": "VISIBLE",
+   "box": [
+    1201.5,
+    326.3,
+    1221.8,
+    344
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 363,
+   "state": "VISIBLE",
+   "box": [
+    1203.8,
+    334.8,
+    1226.7,
+    351.9
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 364,
+   "state": "VISIBLE",
+   "box": [
+    1214.5,
+    349.9,
+    1236.5,
+    368.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 365,
+   "state": "VISIBLE",
+   "box": [
+    1226.7,
+    367.1,
+    1248.7,
+    388.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 366,
+   "state": "VISIBLE",
+   "box": [
+    1227.7,
+    372.9,
+    1246.7,
+    401.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 367,
+   "state": "VISIBLE",
+   "box": [
+    1175.4,
+    371.3,
+    1207.1,
+    406.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 368,
+   "state": "VISIBLE",
+   "box": [
+    1108,
+    379.2,
+    1140.3,
+    393.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 369,
+   "state": "VISIBLE",
+   "box": [
+    1079.7,
+    381.1,
+    1116.2,
+    396
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 370,
+   "state": "VISIBLE",
+   "box": [
+    1028.9,
+    383.8,
+    1062.6,
+    399.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 371,
+   "state": "VISIBLE",
+   "box": [
+    987.6,
+    386.8,
+    1016.8,
+    402.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 372,
+   "state": "VISIBLE",
+   "box": [
+    965.7,
+    389.6,
+    995.5,
+    406.6
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 373,
+   "state": "VISIBLE",
+   "box": [
+    927.2,
+    395.1,
+    957.1,
+    412.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 374,
+   "state": "VISIBLE",
+   "box": [
+    892.2,
+    401.5,
+    919.2,
+    419
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 375,
+   "state": "VISIBLE",
+   "box": [
+    876,
+    405.3,
+    903.6,
+    421.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 376,
+   "state": "VISIBLE",
+   "box": [
+    846.3,
+    412,
+    872.5,
+    428.8
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 377,
+   "state": "VISIBLE",
+   "box": [
+    820.2,
+    421.5,
+    847.4,
+    438.7
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 378,
+   "state": "VISIBLE",
+   "box": [
+    810.5,
+    425.9,
+    833.5,
+    443
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 379,
+   "state": "VISIBLE",
+   "box": [
+    789,
+    436,
+    814,
+    453.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 380,
+   "state": "VISIBLE",
+   "box": [
+    767.9,
+    447.5,
+    790.5,
+    462.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 381,
+   "state": "VISIBLE",
+   "box": [
+    759.2,
+    453.4,
+    779.8,
+    469.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 382,
+   "state": "VISIBLE",
+   "box": [
+    736.7,
+    462.8,
+    763.9,
+    481.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 383,
+   "state": "VISIBLE",
+   "box": [
+    751.5,
+    463.5,
+    771.4,
+    481.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 384,
+   "state": "VISIBLE",
+   "box": [
+    755.8,
+    462.7,
+    776.1,
+    481.3
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 385,
+   "state": "VISIBLE",
+   "box": [
+    765.6,
+    462.8,
+    784.8,
+    481.1
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 386,
+   "state": "VISIBLE",
+   "box": [
+    774,
+    464,
+    792.9,
+    481.4
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 387,
+   "state": "VISIBLE",
+   "box": [
+    777.9,
+    465.4,
+    796.5,
+    481.2
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 388,
+   "state": "VISIBLE",
+   "box": [
+    784.1,
+    468.1,
+    804.4,
+    485.5
+   ],
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 389,
+   "state": "VISIBLE",
+   "box": [
+    791.9,
+    472.9,
+    812.5,
+    491.4
+   ],
+   "point": null,
+   "other_balls": []
+  }
+ ],
+ "version_notes": [
+  {
+   "from_version": 0,
+   "reason": "MODEL-ASSISTED: boxes pre-drawn by detector v2a with tiling (highest-scoring ball box per frame), to be checked and corrected on every frame",
+   "at": "2026-12-07T05:31:42.941Z"
+  }
+ ]
+}

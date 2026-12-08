@@ -360,6 +360,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      SEEN lost anywhere; pooled 16 / 3507 -> 6 / 3497 (six single frames left). Unlabelled half: 12 still rivals,
      1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known.
      SWITCHED ON 2026-12-07 (Nathan, DECISIONS): `ball_path.still_rivals_silent: true` in config/default.yaml.
+   - NEW UNSEEN CLIPS FOR THE BALL BAR, `evaluation/ball-unseen-g2-random-v1`, 2026-12-06
+     (`records/ball_unseen_g2_random_2026-12-06/RECORD.md`): six 13 s clips of Game 2's first half drawn at RANDOM
+     (seed 20261206; FRESH_17..22 at 381 / 1206 / 1522 / 1685 / 1956 / 2531 s), protocol and draw recorded before
+     cutting. Cut, packs built (390 frames each, `~/spana-ball-run/unseen_g2_random/packs/`), nothing run on them.
+     AMENDMENT 1 (2026-12-07, Nathan): labels MODEL-ASSISTED, boxes pre-drawn by detector v2a tiled, he checks every frame.
+     2026-12-07: labels frozen (FRESH_17 by hand, 18..22 model-assisted; Mac commit 4f26e7f), `still_rivals_silent`
+     ON, configuration line written.
+     RESULT 2026-12-07: BALL BAR NOT MET, narrowly. Pooled 29 wrong / 1,504 SEEN = 1.93 %, bound 2.62 % (bar 2 %);
+     coverage 0.71. 16 of the 29 are one still object beside a player on FRESH_17 (the hand-labelled clip), with
+     no rival stretch; the other 13 are single frames / short runs on the tracked ball's own stretches. The six
+     clips are design material now. NEXT: Nathan to choose.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
