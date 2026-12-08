@@ -2,6 +2,23 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
+(`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
+- Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.
+- Read it with caution: the clip-level bootstrap bound is 2.23 % (above 2 %), and the errors are concentrated:
+  FRESH_32 holds 10 of the 23 and FRESH_30 holds 8. Three clips have no ball in the picture and add no answer.
+  Same match as the design material; nine of twelve label sets were model-assisted.
+- Main = code and config of the freeze commit 7d1c2bc (config sha256 7ca140b7...2837) + all records and labels
+  + one test-only fix (b05b2e0: a frozen clip with no visible ball has no coverage figure). Nine branches merged
+  with merge commits, no conflicts. Suite: 1,012 passed, 12 skipped, the 2 known `test_botsort_compare`
+  failures. Saved paths re-scored exactly (12 draw-v2 clips, 23 design files).
+- Hypothesis-link code KEPT (off): removing it changes the config hash and the path-document schema.
+- OPEN ITEMS: (1) detector: a player's white shorts followed as the ball while the ball is out of picture;
+  the ball missed in flight after a kick. (2) Occlusion stage stays OFF: item 1b (free occlusions, 35 / 40)
+  and item 3 (8 OUT inferences) not met. (3) Outlier quirk (an outlier frame still counts toward `move_d`)
+  left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
+  (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
+
 ## Next tasks (2026-11-22)
 1. **Ball: scoring tool BUILT (branch `evaluation/ball-score-v1`, not merged); next: score DEV on the Mac.**
    - DEV ball labels v1 frozen in `data/ball_labels/<clip>/v1` (Nathan, 0.1 s, 131 frames each):
@@ -341,6 +358,110 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      MERGED TO MAIN 2026-12-06 (Nathan, DECISIONS): `ball/spare-moving-rival-on`, which holds
      `evaluation/ball-unseen-g2-v1` + its labels branch, `ball/spare-ball-v2` and `qa/ball-score-size-tolerance`
      (main had not moved; full suite 938 passed, 2 known failures for a missing package in the cloud container).
+   - FENCE BALL (FRESH_14), `ball/hypothesis-link`, 2026-12-06: diagnosed as NOT a pitch-boundary case. The corner
+     ball and its own flight are the same tracker hypothesis but were not linked (wait 0.533 s vs 0.5, 11 diameters
+     vs 3.0), so the corner ball was never `moved` and the fence ball had no moving rival. Nathan chose option A:
+     "hypothesis link" (`ball_path.link_same_hypothesis`, wait `link_hypothesis_max_wait_s` 1.0 = ball.lost_max_s).
+     BUILT, OFF (spana.ball_path 1.4.0 with `hypothesis_link`, config 2.26.0). Rule and pass bar:
+     `records/ball_hypothesis_link_2026-12-06/DESIGN.md`.
+     MEASURED 2026-12-06 (`RECORD.md` there): PASS BAR NOT MET, the rule stays OFF. a / b / d met (FRESH_14:
+     11 / 192 -> 1 / 351 wrong, +169 correct SEEN), c NOT met: FRESH_09 0 -> 32 wrong. There the tracker hands the
+     identity of a still object to the match ball 430 px away after 0.5 s, so the still object counts as played and
+     is kept. A tracker identity across a far rejoin is not evidence of the same object; no distance limit is
+     proposed (it would be fitted to two clips). FRESH_14's 10 wrong answers remain. NEXT: Nathan to choose.
+     2026-12-06, `ball/still-rivals`: Nathan chose option D, "still rivals" (`ball_path.still_rivals_silent`): a
+     ball-answer stretch that never moved and shares a frame with another such stretch answers on none of its
+     frames. BUILT, OFF (spana.ball_path 1.5.0 with `still_rival`, config 2.27.0). Rule and pass bar:
+     `records/ball_still_rivals_2026-12-06/DESIGN.md`.
+     MEASURED 2026-12-06 (`RECORD.md` there): PASS BAR MET, a / b / c / d. FRESH_14 11 / 192 -> 1 / 182, no correct
+     SEEN lost anywhere; pooled 16 / 3507 -> 6 / 3497 (six single frames left). Unlabelled half: 12 still rivals,
+     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known.
+     SWITCHED ON 2026-12-07 (Nathan, DECISIONS): `ball_path.still_rivals_silent: true` in config/default.yaml.
+   - NEW UNSEEN CLIPS FOR THE BALL BAR, `evaluation/ball-unseen-g2-random-v1`, 2026-12-06
+     (`records/ball_unseen_g2_random_2026-12-06/RECORD.md`): six 13 s clips of Game 2's first half drawn at RANDOM
+     (seed 20261206; FRESH_17..22 at 381 / 1206 / 1522 / 1685 / 1956 / 2531 s), protocol and draw recorded before
+     cutting. Cut, packs built (390 frames each, `~/spana-ball-run/unseen_g2_random/packs/`), nothing run on them.
+     AMENDMENT 1 (2026-12-07, Nathan): labels MODEL-ASSISTED, boxes pre-drawn by detector v2a tiled, he checks every frame.
+     2026-12-07: labels frozen (FRESH_17 by hand, 18..22 model-assisted; Mac commit 4f26e7f), `still_rivals_silent`
+     ON, configuration line written.
+     RESULT 2026-12-07: BALL BAR NOT MET, narrowly. Pooled 29 wrong / 1,504 SEEN = 1.93 %, bound 2.62 % (bar 2 %);
+     coverage 0.71. 16 of the 29 are one still object beside a player on FRESH_17 (the hand-labelled clip), with
+     no rival stretch; the other 13 are single frames / short runs on the tracked ball's own stretches. The six
+     clips are design material now. NEXT: Nathan to choose.
+   - ERROR CLASSES OF THAT RUN, 2026-12-07 (branch `ball/unseen-g2-error-classes`, not merged;
+     `records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md`). FRESH_17..22 are DESIGN MATERIAL (DECISIONS).
+     Class A (16): a still false object at the picture edge, kept by the player guard, answered 0.1 s after the ball
+     was tracked moving 1,100 px away. Rule "still jump" (`ball_path.still_jump_silent`, config 2.28.0, path 1.6.0).
+     Class B (13) is five things: 3 one-frame swaps onto another detection, rule "outlier sighting"
+     (`ball_path.outlier_silent`, config 2.29.0, path 1.7.0); 2 WRONG LABELS (FRESH_18 208, FRESH_20 217);
+     3 frames labelled HIDDEN where the ball is found on the labelled line (FRESH_20 254-256); 3 detector box
+     errors of 14-20 px; 2 lone / last sightings on a nearby object. The last 10 are not path errors, not fixed.
+     BOTH SWITCHES OFF by default. Measured on the saved ball documents (design material, not a bar result):
+     six clips 29 / 1504 -> 10 / 1485 with both on (jump alone 13 / 1488, outlier alone 26 / 1501), 17 earlier
+     files 6 / 3497 unchanged, correct SEEN lost 0 everywhere, switches off = fb3818f exactly on all 23 files.
+     UNSEEN BUDGET: 35.7 min of the first half of Game 2 never drawn, viewed or labelled; a fresh draw of six
+     clips gives ~1,500 SEEN answers; at a true 1 % wrong rate ~1,300 answers give a 90 % chance to meet the bar
+     if errors were independent (they cluster: 10-12 clips would be safer).
+     NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
+     HIDDEN judgement; detector items as a detector task.
+   - FROZEN for the unseen Game 2 draw v2, 2026-12-07 (branch `evaluation/ball-unseen-g2-random-v2`):
+     `still_rivals_silent`, `still_jump_silent`, `outlier_silent` ON; `ball_occlusion.enabled` OFF. Config sha256
+     7ca140b7...2837. Suite 1,012 passed, 2 known failures. Known quirk left in: an outlier frame still counts
+     toward `move_d`. NOTHING in code, config or scorer changes until the draw is scored.
+   - RESULT 2026-12-08: BALL BAR MET on the frozen unseen draw v2
+     (`records/ball_unseen_g2_random_v2_2026-12-07/RECORD.md`, branch `evaluation/ball-unseen-g2-random-v2`, not
+     merged). 23 wrong SEEN / 2,161 = 1.06 %, 95 % binomial upper bound 1.51 % (< 2 %); twelve random clips
+     FRESH_23..34, frozen config, one run, nothing changed after the freeze. CAUTIONS: clip-level bootstrap
+     bound 2.23 % (information); FRESH_32 holds 10 of 23 (a player's white shorts followed as the ball while
+     the ball is out), FRESH_30 holds 8 (kicks); three clips have no ball and add no answer; nine clips
+     model-assisted labels; same match as the design material. Classes: still object 0, single frame / short
+     run 7, kick / flight 6, moving non-ball object 10; first wrong layer the detector in all. OCCLUSION side
+     measurement: anchored 73 / 74 MET, wrong anchor 0 / 36 MET, SEEN identical MET; free 35 / 40 = 87.5 % NOT
+     MET, 8 OUT inferences NOT MET (both follow wrong SEEN answers of the path); switch stays OFF. No HIDDEN
+     best-guess points in the labels. FRESH_23..34 ARE DESIGN MATERIAL NOW. About 32 min of Game 2 still unseen.
+   - FROZEN for the unseen Game 2 draw v2, 2026-12-07 (branch `evaluation/ball-unseen-g2-random-v2`):
+     `still_rivals_silent`, `still_jump_silent`, `outlier_silent` ON; `ball_occlusion.enabled` OFF. Config sha256
+     7ca140b7...2837. Suite 1,012 passed, 2 known failures. Known quirk left in: an outlier frame still counts
+     toward `move_d`. NOTHING in code, config or scorer changes until the draw is scored.
+   - UNSEEN GAME 2 DRAW v2, 2026-12-07 (`records/ball_unseen_g2_random_v2_2026-12-07/RECORD.md`): protocol
+     committed before the draw (99335a3); twelve random 13 s clips FRESH_23..34 drawn (seed 2026120702) and cut,
+     checksums in the record; label packs built. WAITING FOR NATHAN'S LABELS (by hand, or on boxes pre-drawn by
+     detector v2a tiled, which is not the detector under test; HIDDEN frames with a best-guess point). The
+     pipeline under test has not run on any of the twelve and does not until the labels are frozen in git.
+     Then: one run, ball bar (primary), occlusion side measurement (secondary).
+   - FREEZE SHEET, 2026-12-07 (branch `evaluation/freeze-sheet-v1`, records only;
+     `records/freeze_sheet_2026-12-07/RECORD.md`). WAITING FOR NATHAN'S SWITCH DECISIONS before the frozen
+     unseen draw. Bar item 2 corrected (definition error, threshold unchanged): wrong anchor 9 / 954 = 0.94 %
+     on the design files, not independent. Recommended: `still_rivals_silent` stays ON, `still_jump_silent`
+     and `outlier_silent` ON, `ball_occlusion.enabled` stays OFF (side measurement on the draw). Draw: 35.7
+     min never viewed; 12 random 13 s clips proposed (~3,000 SEEN, 47 wrong allowed); at the 1.93 % of the
+     only unseen run the pool could not supply the bar, so the draw needs the two path switches on.
+   - BALL OCCLUSION ANCHOR RELEASE (v2), 2026-12-07 (branch `ball/occlusion-anchor-release`, on top of
+     `ball/occlusion-inference`, not merged; `records/ball_occlusion_anchor_release_2026-12-07/RECORD.md`).
+     ACCEPTANCE BAR NOT MET: item 2 (wrong anchor) 50 / 954 = 5.2 % against <= 2 %, unchanged; it is decided
+     by the anchor at the vanish, which no release rule changes. Items met: inside the region anchored
+     92 / 99 = 92.9 % (was 50.9 %), free 142 / 143 = 99.3 % (was 76.5 %); OUT inferences 0 (was 34); SEEN and
+     path score identical. `ball-state` v2 (`spana.ball_state` 1.1.0, config 2.31.0, switch still OFF) reads
+     the ball document too: an inference is WITHDRAWN whole when ball-tracker sightings appear outside its
+     region on 2 frames in 0.2 s (SEEN_ELSEWHERE) or the ball is seen again outside it (REAPPEARED_ELSEWHERE);
+     edge margin (OUT_OF_PICTURE); short gaps tagged. Coverage given up: VISIBLE-missed frames with a position
+     31.8 % -> 11.9 %, HIDDEN frames 21.6 % -> 8.2 %. Handed on: DETECTOR misses the ball for 1-6 frames at a
+     kick; PATH refuses real same-hypothesis flight sightings after a kick (FRESH_11 318-325). OPEN (Nathan):
+     the meaning of bar item 2; the switch (not ready); anchor geometry. Suite 1,012 passed, 2 known failures.
+   - BALL OCCLUSION INFERENCE v1, 2026-12-07 (branch `ball/occlusion-inference`, on top of the error-class branch,
+     not merged; `records/ball_occlusion_inference_2026-12-07/{DESIGN,RECORD}.md`). New SEPARATE stage
+     `spana.cli ball-state --path --tracks` -> `spana.ball_state` 1.0.0 (SEEN = the path's / OCCLUDED_ANCHORED /
+     OCCLUDED_FREE / LOST / UNKNOWN, radius, occlusion log). Config 2.30.0 `ball_occlusion`, `enabled` OFF, priors
+     not fitted. Path, tracker, detector, scorer unchanged. NO CONSUMER.
+     MEASURED on 23 DEV files (design material): SEEN identical off / on everywhere (35 / 5,001, 4,966 correct).
+     2,607 occlusions: anchored 959, free 922, unknown 726. Reacquired inside the radius 1,366 of 1,654 = 82.6 %
+     (anchored 72.8 %, free 93.0 %; mostly 1-3 frame gaps). Wrong anchor 50 of 954. HIDDEN-label frames given a
+     position 74 of 346. On VISIBLE frames the path misses (the only position truth) the label is inside the
+     radius on 393 of 644 = 61 % (anchored 51 %), median error 37.5 px; 34 inferred positions on OUT frames.
+     NOT GOOD ENOUGH TO CONSUME. First thing to look at: an anchored ball that really leaves the player (a kick
+     the detector misses) is followed for up to 4 s (FRESH_11, 15, 17).
+     LABEL GAP: HIDDEN labels carry no position (1 of 346), so hidden positions cannot be scored.
+     NEXT (Nathan): keep OFF; decide whether to diagnose the anchored failure; hidden-ball labels.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

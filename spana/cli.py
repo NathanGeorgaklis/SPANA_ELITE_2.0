@@ -460,6 +460,32 @@ def cmd_ball_path(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ball_state(a: argparse.Namespace) -> int:
+    """Ball occlusion inference (spana.ball_state) from one ball path, the ball document it was made from and the
+    player tracks of the same video."""
+    from .artifacts import validate_ball, validate_ball_path, validate_ball_state, validate_tracks
+    from .ball.occlusion import ball_state_document, summary
+    cfg = load_config(a.config)
+    refuse_existing(a.out)
+    pdoc, tdoc, bdoc = read_json(a.path), read_json(a.tracks), read_json(a.ball)
+    validate_ball(bdoc)
+    validate_ball_path(pdoc, bdoc)
+    validate_tracks(tdoc)
+    shas = sha256_doc(pdoc), sha256_doc(tdoc)
+    bsha = sha256_doc(bdoc)
+    prov = build_provenance(config_sha256=cfg.sha256(), argv=sys.argv,
+                            inputs={"video": pdoc["video"]["sha256"], "ball_path": shas[0], "tracks": shas[1],
+                                    "ball": bsha})
+    try:
+        doc = ball_state_document(pdoc, tdoc, cfg.ball_occlusion, prov, *shas, bdoc, bsha)
+    except ValueError as e:
+        raise ArtifactError(str(e)) from e
+    validate_ball_state(doc, pdoc, tdoc, bdoc)
+    print(write_json_atomic(a.out, doc))
+    print(summary(doc))
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="spana")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -538,8 +564,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     bp.add_argument("--ball", required=True, help="spana.ball 1.5.0 document (spana.cli ball)")
     bp.add_argument("--config", required=True)
     bp.add_argument("--out", required=True)
+    bs = sub.add_parser("ball-state", help="where the unseen ball most likely is (spana.ball_state); reads, never "
+                                           "changes, the ball path")
+    bs.add_argument("--path", required=True, help="spana.ball_path document (spana.cli ball-path)")
+    bs.add_argument("--ball", required=True, help="spana.ball document the path was made from (read only: its "
+                                                  "sightings can take an inference back, never place one)")
+    bs.add_argument("--tracks", required=True, help="spana.tracks document of the same video (read only)")
+    bs.add_argument("--config", required=True)
+    bs.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    return {"ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed,
+    return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed,
             "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams}[a.cmd](a)
 
 

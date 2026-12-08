@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.25.0"
+schema_version: "2.31.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -354,6 +354,54 @@ ball_path:
   # Moving rival (DECISIONS 2026-12-06, records/ball_spare_ball_v2_2026-12-06/DESIGN.md): a still, never-moved
   # stretch that shares a frame with a confident stretch that moved is a spare ball whatever the player guard says.
   spare_moving_rival: true     # measurement config of records/ball_spare_ball_v2_2026-12-06
+  # Hypothesis link (DECISIONS 2026-12-06, records/ball_hypothesis_link_2026-12-06/DESIGN.md): two confident stretches
+  # of the same tracker hypothesis are linked whatever the distance (a ball at rest that is kicked hard).
+  link_same_hypothesis: false
+  link_hypothesis_max_wait_s: 1.0   # = ball.lost_max_s: after that the tracker itself gives the identity up
+  # Still rivals (DECISIONS 2026-12-06, records/ball_still_rivals_2026-12-06/DESIGN.md): two still balls at once,
+  # neither seen played: neither answers on any of its frames (silence also while one is alone in the picture).
+  still_rivals_silent: false
+  # Still jump (DECISIONS 2026-12-07, records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md): a never-moved stretch
+  # that begins farther from where the moving ball was last tracked than the ball can travel in the time between
+  # (the tracker's own speed bound) answers on none of its frames. No threshold of its own.
+  still_jump_silent: false
+  # Outlier sighting (DECISIONS 2026-12-07, records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md): one sighting
+  # off the line that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER (for one frame
+  # the hypothesis sat on something else). PRIORS stated after exploring the six random Game 2 clips, not fitted.
+  outlier_silent: false
+  outlier_window_s: 0.2        # the two sightings before / after it lie within this time of it
+  outlier_min_d: 2.0           # it is more than this many ball diameters from both predictions ...
+  outlier_agree_d: 1.0         # ... which agree with each other within this many
+
+ball_occlusion:
+  # Ball occlusion inference v1 (spana/ball/occlusion.py, DECISIONS 2026-12-07,
+  # records/ball_occlusion_inference_2026-12-07/DESIGN.md). A SEPARATE stage after the ball path: it reads the path
+  # and the player tracks and writes spana.ball_state. Inferred positions are OCCLUDED_ANCHORED / OCCLUDED_FREE,
+  # never SEEN. Every value is a STATED PRIOR, set before any measurement, not fitted.
+  # _h = player box heights, _d = ball diameters, _s = seconds.
+  enabled: false
+  evidence_window_s: 0.2            # the SEEN frames this long before the ball vanished decide the case
+  min_evidence_frames: 3
+  anchor_max_gap_h: 0.15            # ~0.25 m: the ball is at a player when this near his box (0 inside it)
+  anchor_margin_h: 0.10             # two players this alike in distance: UNKNOWN, no player is picked
+  anchor_max_rel_speed_h_per_s: 3.0 # ~5 m/s: a dribble touch stays below, a pass or shot is above
+  anchor_high_min_h: 0.45           # last seen above ~knee-to-hip height: held or chested, upper anchor
+  anchor_feet_y_h: 0.05
+  anchor_upper_y_h: 0.60
+  anchored_radius0_h: 0.35          # ~0.6 m around the anchor point
+  anchored_growth_h_per_s: 0.10
+  anchored_max_radius_h: 0.75
+  anchored_max_s: 4.0
+  free_radius0_d: 2.0
+  free_growth_d_per_s: 20.0         # a ball slows, bounces and is deflected: the line is trusted briefly only
+  free_max_radius_d: 12.0
+  free_max_s: 0.5
+  # v2 (DECISIONS 2026-12-07, records/ball_occlusion_anchor_release_2026-12-07/RECORD.md). STATED PRIORS.
+  release_window_s: 0.2             # ball-tracker sightings outside the inferred region within this long ...
+  release_min_frames: 2             # ... on this many frames (never one alone): LOST / SEEN_ELSEWHERE, withdrawn
+  edge_margin_h: 0.35               # = anchored_radius0_h: the region already reaches the picture edge
+  edge_margin_d: 2.0                # = free_radius0_d
+  short_gap_s: 0.1                  # 3 frames at 30 fps: mostly a detector miss, tagged SHORT_GAP
 
 team:
   # Team classification v1 (spana/teams/classifier.py, records/design/TEAM_CLASSIFICATION_V1_DESIGN.md). Per match:

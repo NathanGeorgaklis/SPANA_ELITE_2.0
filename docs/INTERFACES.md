@@ -180,10 +180,11 @@ What the tracking layer receives from any detector, the football detector includ
   - Frame: `{frame, t, state, reason, stretch, center, diameter, score}`.
     - SEEN / CONFIDENT_STRETCH: exactly one confident stretch covers the frame and sighted the ball on it. It
       carries the position.
-    - UNKNOWN / HOLE (inside the one covering stretch, not sighted), CONFLICT (two or more confident stretches),
+    - UNKNOWN / HOLE (inside the one covering stretch, not sighted), OUTLIER (1.7.0: sighted, but off the line of
+      its neighbours; names its stretch), CONFLICT (two or more confident stretches),
       GAP (between path segments), NO_BALL (before the first or after the last): never a position.
   - Stretch: `{stretch, hypothesis, first_frame, last_frame, sightings, frames, duration_s, density, confident,
-    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, spare_ball}`.
+    on_grass, extent_d, off_pitch_static, move_d, player_gap_d, moved, hypothesis_link, moving_rival, still_rival, still_jump, spare_ball, outliers}`.
     - It is the sightings of one hypothesis, split at holes > `ball_path.max_hole_s`, at CUT / UNKNOWN camera frames,
       and before a sighting with `rejoin_d` > the ball document's `ball_config.reacquire_max_d`.
     - Confident = `duration_s >= ball_path.min_stretch_s` and `density >= ball_path.min_density`.
@@ -199,7 +200,32 @@ What the tracking layer receives from any detector, the football detector includ
       - Wherever this section says "confident stretch" for frames and gaps, read "confident and not
         `off_pitch_static`". A consumer that lists accepted stretches must test both keys.
       - `on_grass` and `extent_d` are written for every stretch, rule on or off.
-    - 1.3.0 (2026-12-06; 1.2.0 is no longer written or accepted: re-run `ball-path`), "moving rival" (config 2.25.0,
+    - 1.7.0 (2026-12-07; 1.6.0 is no longer written or accepted: re-run `ball-path`), "outlier sighting" (config
+      2.29.0, `ball_path.outlier_silent`, built OFF, `outlier_window_s` 0.2, `outlier_min_d` 2.0, `outlier_agree_d`
+      1.0; `records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md`): stretch key `outliers`, written rule on or
+      off: how many sightings of a confident stretch lie more than `outlier_min_d` diameters from where the two
+      sightings before point AND from where the two after point back, while those two predictions agree within
+      `outlier_agree_d`. With the switch on such a frame is UNKNOWN / OUTLIER (no position, `stretch` named).
+      A consumer that lists reasons must know OUTLIER (`tools/detector_mine.py` window summaries do not count it).
+      `summary` counts `outlier` frames and `outlier_sightings`.
+    - 1.6.0 (2026-12-07), "still jump" (config
+      2.28.0, `ball_path.still_jump_silent`, built OFF; `records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md`):
+      stretch key `still_jump`, written rule on or off: a confident stretch that is not `moved` and begins farther
+      from where the last confident moved stretch before it ended (no camera break between) than
+      `ball.gate_base_d + ball.max_speed_d_per_s x wait` diameters. With the switch on it answers on none of its
+      frames (UNKNOWN / CONFLICT, like a silent still rival). `summary` counts `still_jumps`.
+    - 1.5.0 (2026-12-06), "still rivals" (config
+      2.27.0, `ball_path.still_rivals_silent`, ON by default since 2026-12-07; `records/ball_still_rivals_2026-12-06/DESIGN.md`): stretch
+      key `still_rival`, written rule on or off: a ball-answer stretch that is not `moved` and shares a frame with
+      another such stretch. With the switch on it answers on none of its frames: a frame it alone covers is
+      UNKNOWN / CONFLICT (no position) and a gap across it is of kind CONFLICT. `summary` counts `still_rivals`.
+    - 1.4.0 (2026-12-06), "hypothesis link" (config
+      2.26.0, `ball_path.link_same_hypothesis`, built OFF, `link_hypothesis_max_wait_s` 1.0;
+      `records/ball_hypothesis_link_2026-12-06/DESIGN.md`): stretch key `hypothesis_link`, written rule on or off:
+      the stretch is confident and another confident stretch of the same tracker hypothesis starts / ended within
+      the wait with no camera break between. With the switch on the two are linked for `moved` whatever the
+      distance.
+    - 1.3.0 (2026-12-06), "moving rival" (config 2.25.0,
       `ball_path.spare_moving_rival`, ON by default since 2026-12-06; `records/ball_spare_ball_v2_2026-12-06/DESIGN.md`): stretch key
       `moving_rival` (written rule on or off) = confident, not `moved`, and a confident stretch that `moved` and is
       not `off_pitch_static` shares at least one frame with it. With the switch on such a stretch is `spare_ball`
@@ -228,6 +254,39 @@ What the tracking layer receives from any detector, the football detector includ
   - Names no player (possession does that). No PREDICTED answers.
   - Validation with the ball document recomputes everything.
   - `tools/ball_score.py` scores a path document: SEEN = OBSERVED.
+- **Ball state v2, `spana.ball_state` 1.1.0** (2026-12-07; config 2.31.0; DECISIONS 2026-12-07;
+  `records/ball_occlusion_anchor_release_2026-12-07/RECORD.md`). `spana.cli ball-state --path P --ball B --tracks T
+  --config C --out S`: `--ball` is the `spana.ball` document the path was made from (hash = the path's
+  `ball_sha256`), read only. Document key `ball_sha256` added. New frame reasons: LOST / SEEN_ELSEWHERE, LOST /
+  REAPPEARED_ELSEWHERE (withdrawn inferences: no position), OCCLUDED_* / SHORT_GAP. New occlusion keys:
+  `short_gap` (bool), `withdrawn_frames` (count; then `inferred_frames` is 0). OUT_OF_PICTURE now also ends an
+  anchored inference. `validate_ball_state(doc, path, tracks, ball)` recomputes with all three. New config keys
+  `ball_occlusion.release_window_s`, `release_min_frames`, `edge_margin_h`, `edge_margin_d`, `short_gap_s`.
+  Consumers: none (possession / events / stats / clips must not read it).
+- **Ball state (occlusion inference), `spana.ball_state` 1.0.0** (2026-12-07; `spana/ball/occlusion.py`,
+  `validate_ball_state`; config 2.30.0 section `ball_occlusion`, `enabled` OFF by default;
+  `records/ball_occlusion_inference_2026-12-07/DESIGN.md`). A SEPARATE stage after the ball path:
+  `spana.cli ball-state --path P --tracks T --config C --out S`. Reads the ball path and the player tracks of the
+  same video (read only); the detector, the ball tracker and the ball path never read it.
+  - NO CONSUMER YET (possession, touches, events, stats, clips): a follow-up task. An inferred position is an
+    inference, never an observation: no consumer may count OCCLUDED_* as SEEN.
+  - Top level: `schema, schema_version, provenance, video, ball_path_sha256, tracks_sha256, ball_occlusion_config,
+    frames, occlusions`.
+  - Frame, one per path frame: `{frame, t, state, reason, center, radius, anchor_track, since_seen_frames, stretch}`.
+    - SEEN / PATH_SEEN: exactly the path's SEEN frames, position and stretch copied. No radius.
+    - OCCLUDED_ANCHORED / AT_FEET | HIGH_ON_PLAYER: inferred at an anchor point of the box of `anchor_track`;
+      `center`, `radius` (uncertainty, pixels).
+    - OCCLUDED_FREE / BALL_ALONE | LEAVING_PLAYER: inferred along the ball's own constant-velocity line.
+    - LOST / MAX_DURATION | MAX_RADIUS | ANCHOR_LOST | ANCHOR_UNCERTAIN | CAMERA_BREAK | OUT_OF_PICTURE: an
+      inference was given up; no position until the next SEEN frame.
+    - UNKNOWN / DISABLED | NO_BALL_YET | NO_HISTORY | NO_PLAYER_HISTORY | PLAYERS_EQUALLY_CLOSE | PATH_CONFLICT:
+      no inference; no position.
+    - `since_seen_frames`: path frames since the last SEEN frame (0 on SEEN, null before the first).
+  - Occlusion, one per disappearance (switch on): `{from_frame, from_stretch, last_seen_center, first_frame, case
+    ANCHORED|FREE|UNKNOWN, reason, anchor_track, inferred_frames, end REACQUIRED|REACQUISITION_MISS|LOST|UNKNOWN|
+    END_OF_CLIP, end_reason, end_frame, reappear_frame, reappear_stretch, reappear_distance, reappear_radius,
+    joined, wrong_anchor}`. `joined` (the stretches before and after are the same ball) only when the ball was
+    SEEN again inside the radius of a still-running inference.
 - `spana.ball` 1.5.0 (2026-12-03; 1.0.0 - 1.4.0 still validate): + `player_gap` per sighting.
   - `player_gap`: pixels from the sighting's centre to the nearest OBSERVED player box of the frame's tracks (0 inside
     a box), capped at the picture diagonal, which is also the value on a frame with no player box

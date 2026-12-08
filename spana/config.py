@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.25.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -46,6 +46,14 @@ CONFIG_SCHEMA_VERSION = "2.25.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.24.0: + ball_path.spare_ball / still_window_s / still_max_move_d / link_max_wait_s / link_max_d /
 #   spare_min_player_gap_d (a still stretch never linked to movement with no player near is a spare ball)
 #   2.25.0: + ball_path.spare_moving_rival (a still, never-moved stretch sharing a frame with a moved one is a spare ball)
+#   2.26.0: + ball_path.link_same_hypothesis / link_hypothesis_max_wait_s (stretches of one tracker hypothesis are linked)
+#   2.27.0: + ball_path.still_rivals_silent (two still ball-answer stretches at once: neither answers on any frame)
+#   2.28.0: + ball_path.still_jump_silent (a never-moved stretch born where the moving ball cannot have got to is silent)
+#   2.29.0: + ball_path.outlier_silent / outlier_window_s / outlier_min_d / outlier_agree_d (a sighting off the line
+#   that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER)
+#   2.30.0: + ball_occlusion section (occlusion inference, spana.ball.occlusion: where the unseen ball most likely is)
+#   2.31.0: + ball_occlusion.release_window_s / release_min_frames (seen elsewhere: the inference is withdrawn),
+#           edge_margin_h / edge_margin_d (off the picture), short_gap_s (short gaps tagged)
 
 
 class ConfigError(ValueError):
@@ -489,16 +497,71 @@ class BallPathConfig:
     link_max_d: float              # ... other ends, at most this many ball diameters from where it ended
     spare_min_player_gap_d: float  # a player box within this many ball diameters of any sighting: not a spare ball
     spare_moving_rival: bool       # ... unless a confident stretch that moved shares a frame with it (needs spare_ball)
+    link_same_hypothesis: bool     # two confident stretches of one tracker hypothesis are linked, whatever the distance,
+    link_hypothesis_max_wait_s: float  # ... when one starts at most this long after the other ends
+    still_rivals_silent: bool      # a never-moved answer stretch sharing a frame with another one answers nowhere
+    still_jump_silent: bool        # a never-moved stretch that begins out of the moving ball's reach answers nowhere
+    outlier_silent: bool           # a sighting off the line of the two before and the two after it is not answered
+    outlier_window_s: float        # ... the outer two of those four at most this long before / after it
+    outlier_min_d: float           # ... it lies more than this many ball diameters from both predictions
+    outlier_agree_d: float         # ... which are at most this many ball diameters apart
 
     def validate(self) -> None:
         _pos("ball_path.max_hole_s", self.max_hole_s)
         _pos("ball_path.min_stretch_s", self.min_stretch_s)
         _unit("ball_path.min_density", self.min_density)
         _pos("ball_path.static_max_extent_d", self.static_max_extent_d)
-        for n in ("still_window_s", "still_max_move_d", "link_max_wait_s", "link_max_d", "spare_min_player_gap_d"):
+        for n in ("still_window_s", "still_max_move_d", "link_max_wait_s", "link_max_d", "spare_min_player_gap_d",
+                  "link_hypothesis_max_wait_s", "outlier_window_s", "outlier_min_d", "outlier_agree_d"):
             _pos(f"ball_path.{n}", getattr(self, n))
         if self.spare_moving_rival and not self.spare_ball:
             raise ConfigError("ball_path.spare_moving_rival needs ball_path.spare_ball")
+
+
+@dataclass(frozen=True)
+class BallOcclusionConfig:
+    """Ball occlusion inference (spana.ball.occlusion): a position for the ball while the path does not see it.
+    _h = player box heights, _d = ball diameters (of the last SEEN frame), _s = seconds."""
+    enabled: bool                         # false: nothing is inferred (every unseen frame UNKNOWN / DISABLED)
+    evidence_window_s: float              # the SEEN frames this long before the ball vanished decide the case
+    min_evidence_frames: int              # ... at least this many of them, else UNKNOWN
+    anchor_max_gap_h: float               # a player is close when the ball is within this of his box (0 inside)
+    anchor_margin_h: float                # two close players whose distances differ by at most this: UNKNOWN
+    anchor_max_rel_speed_h_per_s: float   # ball and close player move alike below this: anchored to him
+    anchor_high_min_h: float              # ball last seen higher above the box bottom than this: upper anchor
+    anchor_feet_y_h: float                # the feet anchor point, above the box bottom
+    anchor_upper_y_h: float               # the upper anchor point, above the box bottom
+    anchored_radius0_h: float             # uncertainty radius of an anchored ball at once ...
+    anchored_growth_h_per_s: float        # ... and its growth
+    anchored_max_radius_h: float          # beyond this radius: LOST
+    anchored_max_s: float                 # unseen longer than this: LOST
+    free_radius0_d: float                 # the same four for a ball on its own line
+    free_growth_d_per_s: float
+    free_max_radius_d: float
+    free_max_s: float
+    release_window_s: float               # contrary sightings (outside the region) within this long ...
+    release_min_frames: int               # ... on this many frames: the inference ends and is withdrawn
+    edge_margin_h: float                  # anchored: anchor point this near a picture edge and nearing it: LOST
+    edge_margin_d: float                  # free: inferred point this near an edge and moving out of it: LOST
+    short_gap_s: float                    # seen again at most this long after the last SEEN frame: a short gap
+
+    def validate(self) -> None:
+        for n in ("evidence_window_s", "anchor_max_gap_h", "anchor_max_rel_speed_h_per_s", "anchored_radius0_h",
+                  "anchored_max_radius_h", "anchored_max_s", "free_radius0_d", "free_max_radius_d", "free_max_s",
+                  "release_window_s"):
+            _pos(f"ball_occlusion.{n}", getattr(self, n))
+        for n in ("anchor_margin_h", "anchored_growth_h_per_s", "free_growth_d_per_s", "edge_margin_h",
+                  "edge_margin_d", "short_gap_s"):
+            if getattr(self, n) < 0:
+                raise ConfigError(f"ball_occlusion.{n} must be >= 0")
+        for n in ("anchor_high_min_h", "anchor_feet_y_h", "anchor_upper_y_h"):
+            _unit(f"ball_occlusion.{n}", getattr(self, n))
+        if self.release_min_frames < 2:
+            raise ConfigError("ball_occlusion.release_min_frames must be >= 2 (never one frame alone)")
+        if self.min_evidence_frames < 2:
+            raise ConfigError("ball_occlusion.min_evidence_frames must be >= 2 (a velocity needs two frames)")
+        if self.anchored_radius0_h > self.anchored_max_radius_h or self.free_radius0_d > self.free_max_radius_d:
+            raise ConfigError("ball_occlusion: a starting radius above its maximum")
 
 
 @dataclass(frozen=True)
@@ -525,6 +588,7 @@ class SpanaConfig:
     ball: BallConfig
     ball_grass: BallGrassConfig
     ball_path: BallPathConfig
+    ball_occlusion: BallOcclusionConfig
     team: TeamConfig
     output: OutputConfig
 
