@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.30.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -52,6 +52,8 @@ CONFIG_SCHEMA_VERSION = "2.30.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.29.0: + ball_path.outlier_silent / outlier_window_s / outlier_min_d / outlier_agree_d (a sighting off the line
 #   that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER)
 #   2.30.0: + ball_occlusion section (occlusion inference, spana.ball.occlusion: where the unseen ball most likely is)
+#   2.31.0: + ball_occlusion.release_window_s / release_min_frames (seen elsewhere: the inference is withdrawn),
+#           edge_margin_h / edge_margin_d (off the picture), short_gap_s (short gaps tagged)
 
 
 class ConfigError(ValueError):
@@ -537,16 +539,25 @@ class BallOcclusionConfig:
     free_growth_d_per_s: float
     free_max_radius_d: float
     free_max_s: float
+    release_window_s: float               # contrary sightings (outside the region) within this long ...
+    release_min_frames: int               # ... on this many frames: the inference ends and is withdrawn
+    edge_margin_h: float                  # anchored: anchor point this near a picture edge and nearing it: LOST
+    edge_margin_d: float                  # free: inferred point this near an edge and moving out of it: LOST
+    short_gap_s: float                    # seen again at most this long after the last SEEN frame: a short gap
 
     def validate(self) -> None:
         for n in ("evidence_window_s", "anchor_max_gap_h", "anchor_max_rel_speed_h_per_s", "anchored_radius0_h",
-                  "anchored_max_radius_h", "anchored_max_s", "free_radius0_d", "free_max_radius_d", "free_max_s"):
+                  "anchored_max_radius_h", "anchored_max_s", "free_radius0_d", "free_max_radius_d", "free_max_s",
+                  "release_window_s"):
             _pos(f"ball_occlusion.{n}", getattr(self, n))
-        for n in ("anchor_margin_h", "anchored_growth_h_per_s", "free_growth_d_per_s"):
+        for n in ("anchor_margin_h", "anchored_growth_h_per_s", "free_growth_d_per_s", "edge_margin_h",
+                  "edge_margin_d", "short_gap_s"):
             if getattr(self, n) < 0:
                 raise ConfigError(f"ball_occlusion.{n} must be >= 0")
         for n in ("anchor_high_min_h", "anchor_feet_y_h", "anchor_upper_y_h"):
             _unit(f"ball_occlusion.{n}", getattr(self, n))
+        if self.release_min_frames < 2:
+            raise ConfigError("ball_occlusion.release_min_frames must be >= 2 (never one frame alone)")
         if self.min_evidence_frames < 2:
             raise ConfigError("ball_occlusion.min_evidence_frames must be >= 2 (a velocity needs two frames)")
         if self.anchored_radius0_h > self.anchored_max_radius_h or self.free_radius0_d > self.free_max_radius_d:

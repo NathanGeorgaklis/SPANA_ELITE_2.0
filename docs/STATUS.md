@@ -387,6 +387,18 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      if errors were independent (they cluster: 10-12 clips would be safer).
      NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
      HIDDEN judgement; detector items as a detector task.
+   - BALL OCCLUSION ANCHOR RELEASE (v2), 2026-12-07 (branch `ball/occlusion-anchor-release`, on top of
+     `ball/occlusion-inference`, not merged; `records/ball_occlusion_anchor_release_2026-12-07/RECORD.md`).
+     ACCEPTANCE BAR NOT MET: item 2 (wrong anchor) 50 / 954 = 5.2 % against <= 2 %, unchanged; it is decided
+     by the anchor at the vanish, which no release rule changes. Items met: inside the region anchored
+     92 / 99 = 92.9 % (was 50.9 %), free 142 / 143 = 99.3 % (was 76.5 %); OUT inferences 0 (was 34); SEEN and
+     path score identical. `ball-state` v2 (`spana.ball_state` 1.1.0, config 2.31.0, switch still OFF) reads
+     the ball document too: an inference is WITHDRAWN whole when ball-tracker sightings appear outside its
+     region on 2 frames in 0.2 s (SEEN_ELSEWHERE) or the ball is seen again outside it (REAPPEARED_ELSEWHERE);
+     edge margin (OUT_OF_PICTURE); short gaps tagged. Coverage given up: VISIBLE-missed frames with a position
+     31.8 % -> 11.9 %, HIDDEN frames 21.6 % -> 8.2 %. Handed on: DETECTOR misses the ball for 1-6 frames at a
+     kick; PATH refuses real same-hypothesis flight sightings after a kick (FRESH_11 318-325). OPEN (Nathan):
+     the meaning of bar item 2; the switch (not ready); anchor geometry. Suite 1,012 passed, 2 known failures.
    - BALL OCCLUSION INFERENCE v1, 2026-12-07 (branch `ball/occlusion-inference`, on top of the error-class branch,
      not merged; `records/ball_occlusion_inference_2026-12-07/{DESIGN,RECORD}.md`). New SEPARATE stage
      `spana.cli ball-state --path --tracks` -> `spana.ball_state` 1.0.0 (SEEN = the path's / OCCLUDED_ANCHORED /
