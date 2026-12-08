@@ -157,3 +157,126 @@ before any path is re-run; nothing else changes.
 - Tiling is NOT re-measured in this step unless Nathan asks: step 1 supports it for class C only (at most 4 of 23),
   it costs 3 detector passes per frame (~1.2 s on the Mac; about 5 h for the 31 short files, more than a day with the
   four long second-half files), and it failed its adoption rule before.
+
+## STEP 2 — RESULT: `ball.score_min` 0.40 / 0.50 / 0.60 against 0.30 (ball-bar-v1)
+
+Mac, export of the tag, `measure_threshold.py` / `analyse_threshold.py`. Check first: at 0.30 the method reproduces the
+saved path of FRESH_32 exactly. config/default.yaml is NOT changed: this is a measurement.
+
+### 31 of the 35 files (the four long second-half files G2H2_S0..3 are added below when their runs finish)
+Baseline on these 31: 37 wrong SEEN / 5,763 answers; 5,726 correct SEEN of 8,358 VISIBLE.
+
+| `ball.score_min` | wrong SEEN / answers (95 % bound) | correct SEEN | coverage | class A (10) removed | class B (6) removed | class C (7) removed | files up by more than 1 |
+|---|---|---|---|---|---|---|---|
+| 0.30 (ball-bar-v1) | 37 / 5,763 | 5,726 | 0.685 | - | - | - | - |
+| 0.40 | 19 / 5,512 (0.51 %) | 5,493 (-4.1 %) | 0.657 | 10 | 4 | 4 | **FRESH_23: 0 -> 6** |
+| 0.50 | 14 / 5,331 (0.41 %) | 5,317 (-7.1 %) | 0.636 | 10 | 5 | 5 | **FRESH_23: 0 -> 5** |
+| 0.60 | 6 / 5,148 (0.23 %) | 5,142 (-10.2 %) | 0.615 | 10 | 5 | 5 | none |
+
+FRESH_23..34 alone (the bar draw): wrong 23 -> 11 / 8 / 3; correct SEEN 2,138 -> 2,069 / 1,989 / 1,953.
+
+What the detector itself gives at each threshold (all 35 files, saved detections):
+
+| `ball.score_min` | recall on VISIBLE | recall on flight frames (1 d / frame and faster) | false ball boxes |
+|---|---|---|---|
+| 0.30 | 0.784 | 376 / 653 = 0.576 | 1,811 |
+| 0.40 | 0.760 | 355 / 653 = 0.544 | 1,069 |
+| 0.50 | 0.736 | 322 / 653 = 0.493 | 723 |
+| 0.60 | 0.710 | 297 / 653 = 0.455 | 490 |
+
+Runtime per frame: unchanged (a threshold on the same single detector pass).
+
+Read with care:
+- Step 1 predicted that a threshold would only thin class A. WRONG: all 10 go at 0.40 already. With the weak boxes
+  gone the path no longer joins the shorts into one confident stretch.
+- Class B "removed" means the wrong answer at the kick spot is gone. The ball in flight is NOT found: flight recall
+  FALLS with every step (0.576 -> 0.455). The threshold trades answers for silence; it does not fix class B.
+- 0.40 and 0.50 BREAK the acceptance rule: FRESH_23 goes from 0 wrong to 6 / 5 (frames 0-7, a moving object away from
+  any player, scores around 0.50). At 0.30 weaker rival boxes kept the path silent there; with them removed the object
+  stands alone and is answered. A higher threshold can ADD wrong answers. 0.60 removes that object too.
+- One more new wrong frame at 0.40 / 0.50: FRESH_17 118 / 121 (one frame; another one, 231, removed).
+- Coverage cost of 0.60: 584 correct SEEN lost on these 31 files (-10.2 %); FRESH_09 99 -> 51, FRESH_02 36 -> 15,
+  FRESH_03 313 -> 243, FRESH_24 297 -> 245.
+- ALL 35 files are design material and the value 0.60 is picked from three tried on them. The numbers above are
+  fitted, not a test. Whether 0.60 holds needs footage never looked at.
+
+## STEP 3 — RETRAINING PLAN (no training; for Nathan's approval)
+
+Why it is still needed: no inference setting finds the ball in flight (step 1: the model gives no output on 24 of 45
+flight frames; step 2: a threshold lowers flight recall). The threshold only buys fewer wrong answers with less
+coverage.
+
+### What happened last time (lesson)
+v2a (2026-12-02) added 150 look-alike frames and 200 match-ball frames from TRAIN matches with the unchanged recipe.
+It found FEWER small balls (8-12 px: 0.591 -> 0.538) and was not adopted. On the ranges of step 1 it is no better on
+class A (shorts 0.35-0.68) and little better in flight (18 vs 13 of 45). More of the same data is not the fix:
+the missing things are (1) streaked balls as positives and (2) blur in training.
+
+### Data
+Labelled material today (35 files; ball labels only):
+
+| group | files | VISIBLE | flight frames (flights) | detector finds in flight today | false boxes on players |
+|---|---|---|---|---|---|
+| proposed TRAIN | FRESH_03, 05, 11-22 (14 files, all Game 2) | 4,371 | 333 (151) | 0.658 | 385 |
+| proposed MEASURE, the bar draw | FRESH_23-34 (12 files, Game 2) | 2,931 | 240 (98) | 0.500 | 347 |
+| proposed MEASURE, other | FRESH_02 (Game 1), FRESH_07-10 (Game 3), G2H2_S0-3 (Game 2, second half) | 2,654 | 80 (47) | 0.463 | 280 |
+
+- In-flight positives: the 333 flight frames of the TRAIN group, thinned to about 150 (neighbouring frames are
+  near-duplicates): one or two per flight.
+- Hard negatives: frames of the TRAIN group where a ball box >= 0.30 sits on a player (385 boxes; about 120 frames
+  after thinning), no ball box drawn there, the player box kept. Plus the look-alike frames of dataset version 3
+  (150, TRAIN matches), already labelled.
+- Ordinary positives so recall on normal balls does not fall (the v2a lesson): about 150 TRAIN-group frames with a
+  slow, clearly visible ball.
+- **More labelling needed, about 420 frames:** the ball labels have no player / goalkeeper / referee boxes, and the
+  detector is one four-class model: a frame without them teaches it that players are background. Each chosen frame
+  needs the person boxes, pre-drawn by detector v1 and checked by Nathan in Roboflow (same job as version 3: 518
+  frames then). No new ball labelling.
+- Recipe change, not data: motion-blur augmentation (a directional blur on a share of training frames). Roboflow's
+  hosted recipe offered flip only; training on Modal with the `rfdetr` library allows it. This needs a small
+  detector training tool on Modal (none exists; `tools/modal_reid.py` is the pattern). One code task.
+- Not proposed now: mining streaks from the four TRAIN matches (new ball labelling). Second step if this falls short.
+
+### Split (by clip, never by frame)
+- TRAIN: Roboflow version 3's train split (938 frames, TRAIN_M002 / M003 / M004) + the ~420 new frames from the 14
+  Game 2 files above.
+- Model selection (valid): version 3's valid split (405 frames, TRAIN_M001), unchanged.
+- MEASURE, never trained on: FRESH_23-34 (same clips as the bar: 23 / 2,161 to beat), FRESH_02, FRESH_07-10,
+  G2H2_S0-3. Class A's clip (FRESH_32) and the worst kick clip (FRESH_30) are in MEASURE on purpose.
+- **Limit to state plainly:** train and measure clips are mostly the SAME MATCH (Game 2: same kits, ground, camera).
+  A gain there can be memorised look, not skill. Independent evidence = FRESH_02 and FRESH_07-10 (other matches,
+  few flight frames), and after that a fresh draw from footage never used. Once Game 2 clips train the detector, the
+  ~32 unseen Game 2 minutes are no longer an independent test of it. A match the detector never trained on would be
+  better for the final check.
+
+### Cost and time (Modal)
+- Not measured: estimates from the two Roboflow runs (102-106 min for 938 frames at 1280, 100 epochs).
+  About 1,360 frames: 2.5-4 h on one A10G per run. At roughly US$1-1.5 per GPU-hour that is about US$5 per run; with
+  two or three runs (with / without blur augmentation) and scoring, under US$30. Modal's current price list was not
+  checked in this session: confirm before starting.
+- Work: Modal detector-training tool 1 task; frame selection + pre-labels 1 task; Nathan's review of ~420 frames;
+  training + checks 1 task.
+
+### Checks the new weights must pass (to be fixed in DECISIONS before training; proposal)
+All with the frozen config of ball-bar-v1, on the MEASURE clips, detector + ball + path re-run:
+1. FRESH_23-34: wrong SEEN <= 23 and no clip up by more than 1; correct SEEN >= 2,138.
+2. Flight recall on MEASURE clips higher than today's 157 / 320 = 0.49 (target to agree, e.g. >= 0.65).
+3. False ball boxes on players on MEASURE clips lower than today's 627.
+4. Other matches (FRESH_02, 07-10): wrong SEEN not higher, correct SEEN not lower.
+5. Version 3 valid: ball recall per size not lower than v1; player / goalkeeper / referee recall drop <= 0.01
+   (the rule of 2026-11-24).
+6. Speed: same model, same input, so the same time per frame; confirm.
+7. Then, with Nathan's approval, a fresh unseen draw before any claim beyond the design material.
+
+### Licence / permission
+What the repository records (statements by Nathan; the signed documents themselves are not in the repository, so
+this is NOT a confirmation from the documents):
+
+| footage | recorded permission | commercial ML training | use here |
+|---|---|---|---|
+| TRAIN_M001-M004 | written, 2026-11-03 / 11-04 / 11-22 | expressly permitted | train / valid (already) |
+| Game 2, NWS Spirit v SD Raiders (FRESH_03, 05, 11-34, G2H2) | written, 2026-10-31 and 2026-11-22 | expressly permitted, may be assigned to TRAIN or DEV (corrected statement of 2026-11-28) | TRAIN group above — needs Nathan's decision to assign these clips to training (a protocol change: Game 2 has been DEV only) |
+| Game 1, Sydney United v APIA (FRESH_02) | written, 2026-10-31 | expressly permitted | measure only |
+| Game 3, Sydney FC v St George City (FRESH_07-10) | NOT recorded; not on the allow-list | not confirmed | **excluded from training and from any upload**; local measurement only, as today |
+
+Nathan to confirm against the signed permissions before any frame is uploaded or trained on.
