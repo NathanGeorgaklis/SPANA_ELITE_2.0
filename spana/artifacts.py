@@ -71,6 +71,12 @@ Change log:
   1.5.0 ball_path: + stretch key still_rival (a ball-answer stretch that is not moved and shares a frame with
         another such stretch). With ball_path.still_rivals_silent it answers on none of its frames: a frame it
         alone covers is UNKNOWN / CONFLICT. 1.4.0 is not written or accepted any more (re-run `ball-path`).
+  1.6.0 ball_path: + stretch key still_jump (a confident stretch that is not moved and begins farther from where the
+        last moved stretch before it ended than the ball's speed bound allows). With ball_path.still_jump_silent it
+        answers on none of its frames (UNKNOWN / CONFLICT). 1.5.0 is not written or accepted any more.
+  1.7.0 ball_path: + stretch key outliers (how many sightings of a confident stretch lie off the line that the two
+        sightings before and the two after agree on) and frame reason UNKNOWN / OUTLIER (such a sighting, with
+        ball_path.outlier_silent; names its stretch, no position). 1.6.0 is not written or accepted any more.
   1.5.0 ball: + sighting key player_gap (pixels from the sighting's centre to the nearest OBSERVED player box of the
         frame, 0 inside one, capped at the picture diagonal = the value with no player box; null: the pass ran
         without --tracks). Evidence for the offline ball path only. 1.4.0 documents keep their meaning.
@@ -1407,7 +1413,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
 
 # ----------------------------------------------------------------------------- ball path
 def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
-    """spana.ball_path 1.5.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
+    """spana.ball_path 1.7.0. Alone: structure and the frame / stretch / gap rules that the document itself shows.
     With the source ball document: same hash, and every frame, stretch and gap recomputed."""
     import dataclasses as _dc
     from .ball.path import (FRAME_KEYS, GAP_END_KEYS, GAP_KEYS, GAP_KINDS, PATH_SCHEMA, STATES_REASONS, STRETCH_KEYS,
@@ -1475,6 +1481,15 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
                                 f"not moved and shares a frame with another one)")
         if rival and pc.still_rivals_silent:
             silent.add(s["stretch"])
+        if not isinstance(s["still_jump"], bool) or (s["still_jump"] and (s["moved"] or not s["confident"])):
+            raise ArtifactError(f"stretch {s['stretch']}: bad still_jump (only a confident stretch that did not move)")
+        if s["still_jump"] and pc.still_jump_silent and s["stretch"] in spans:
+            silent.add(s["stretch"])
+        n = s["outliers"]
+        if not (isinstance(n, int) and not isinstance(n, bool) and 0 <= n <= max(0, s["sightings"] - 4)) or \
+                (n and not s["confident"]):
+            raise ArtifactError(f"stretch {s['stretch']}: bad outliers (a confident stretch, never its two first or "
+                                f"two last sightings)")
     prev, prev_t = -1, -math.inf
     seen = {}
     for fr in doc["frames"]:
@@ -1495,7 +1510,7 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
             seen[fr["frame"]] = fr
         elif any(v is not None for v in pos):
             raise ArtifactError(f"{where}: only SEEN carries a position (never a guessed one)")
-        if (fr["stretch"] is not None) != (why in ("CONFIDENT_STRETCH", "HOLE")) or \
+        if (fr["stretch"] is not None) != (why in ("CONFIDENT_STRETCH", "HOLE", "OUTLIER")) or \
                 (fr["stretch"] is not None and (confident.get(fr["stretch"]) is not True or fr["stretch"] in silent)):
             raise ArtifactError(f"{where}: SEEN / HOLE name a confident stretch that is not off_pitch_static, "
                                 f"other frames none")
@@ -1506,12 +1521,20 @@ def validate_ball_path(doc: Any, ball: Optional[dict] = None) -> None:
         if conflict != (why == "CONFLICT") or (not covering and why not in ("GAP", "NO_BALL")):
             raise ArtifactError(f"{where}: reason {why} disagrees with the confident stretches covering the frame")
     counts: Dict[str, int] = {}
+    outl: Dict[str, int] = {}
     for fr in doc["frames"]:
         if fr["state"] == "SEEN":
             counts[fr["stretch"]] = counts.get(fr["stretch"], 0) + 1
+        elif fr["reason"] == "OUTLIER":
+            outl[fr["stretch"]] = outl.get(fr["stretch"], 0) + 1
+    if outl and not pc.outlier_silent:
+        raise ArtifactError("UNKNOWN / OUTLIER frames, but ball_path.outlier_silent is off")
     for s in doc["stretches"]:
-        if s["confident"] and counts.get(s["stretch"], 0) > s["sightings"]:
+        seen_n, out_n = counts.get(s["stretch"], 0), outl.get(s["stretch"], 0)
+        if s["confident"] and seen_n + out_n > s["sightings"]:
             raise ArtifactError(f"stretch {s['stretch']}: more SEEN frames than sightings")
+        if out_n > s["outliers"]:
+            raise ArtifactError(f"stretch {s['stretch']}: more OUTLIER frames than outlier sightings")
     index = {fr["frame"]: k for k, fr in enumerate(doc["frames"])}
     last_to = -1
     for g in doc["gaps"]:

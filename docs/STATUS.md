@@ -371,6 +371,22 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      coverage 0.71. 16 of the 29 are one still object beside a player on FRESH_17 (the hand-labelled clip), with
      no rival stretch; the other 13 are single frames / short runs on the tracked ball's own stretches. The six
      clips are design material now. NEXT: Nathan to choose.
+   - ERROR CLASSES OF THAT RUN, 2026-12-07 (branch `ball/unseen-g2-error-classes`, not merged;
+     `records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md`). FRESH_17..22 are DESIGN MATERIAL (DECISIONS).
+     Class A (16): a still false object at the picture edge, kept by the player guard, answered 0.1 s after the ball
+     was tracked moving 1,100 px away. Rule "still jump" (`ball_path.still_jump_silent`, config 2.28.0, path 1.6.0).
+     Class B (13) is five things: 3 one-frame swaps onto another detection, rule "outlier sighting"
+     (`ball_path.outlier_silent`, config 2.29.0, path 1.7.0); 2 WRONG LABELS (FRESH_18 208, FRESH_20 217);
+     3 frames labelled HIDDEN where the ball is found on the labelled line (FRESH_20 254-256); 3 detector box
+     errors of 14-20 px; 2 lone / last sightings on a nearby object. The last 10 are not path errors, not fixed.
+     BOTH SWITCHES OFF by default. Measured on the saved ball documents (design material, not a bar result):
+     six clips 29 / 1504 -> 10 / 1485 with both on (jump alone 13 / 1488, outlier alone 26 / 1501), 17 earlier
+     files 6 / 3497 unchanged, correct SEEN lost 0 everywhere, switches off = fb3818f exactly on all 23 files.
+     UNSEEN BUDGET: 35.7 min of the first half of Game 2 never drawn, viewed or labelled; a fresh draw of six
+     clips gives ~1,500 SEEN answers; at a true 1 % wrong rate ~1,300 answers give a 90 % chance to meet the bar
+     if errors were independent (they cluster: 10-12 clips would be safer).
+     NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
+     HIDDEN judgement; detector items as a detector task.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:

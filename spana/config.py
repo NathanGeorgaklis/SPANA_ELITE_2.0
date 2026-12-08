@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.27.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.29.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -48,6 +48,9 @@ CONFIG_SCHEMA_VERSION = "2.27.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.25.0: + ball_path.spare_moving_rival (a still, never-moved stretch sharing a frame with a moved one is a spare ball)
 #   2.26.0: + ball_path.link_same_hypothesis / link_hypothesis_max_wait_s (stretches of one tracker hypothesis are linked)
 #   2.27.0: + ball_path.still_rivals_silent (two still ball-answer stretches at once: neither answers on any frame)
+#   2.28.0: + ball_path.still_jump_silent (a never-moved stretch born where the moving ball cannot have got to is silent)
+#   2.29.0: + ball_path.outlier_silent / outlier_window_s / outlier_min_d / outlier_agree_d (a sighting off the line
+#   that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER)
 
 
 class ConfigError(ValueError):
@@ -494,6 +497,11 @@ class BallPathConfig:
     link_same_hypothesis: bool     # two confident stretches of one tracker hypothesis are linked, whatever the distance,
     link_hypothesis_max_wait_s: float  # ... when one starts at most this long after the other ends
     still_rivals_silent: bool      # a never-moved answer stretch sharing a frame with another one answers nowhere
+    still_jump_silent: bool        # a never-moved stretch that begins out of the moving ball's reach answers nowhere
+    outlier_silent: bool           # a sighting off the line of the two before and the two after it is not answered
+    outlier_window_s: float        # ... the outer two of those four at most this long before / after it
+    outlier_min_d: float           # ... it lies more than this many ball diameters from both predictions
+    outlier_agree_d: float         # ... which are at most this many ball diameters apart
 
     def validate(self) -> None:
         _pos("ball_path.max_hole_s", self.max_hole_s)
@@ -501,7 +509,7 @@ class BallPathConfig:
         _unit("ball_path.min_density", self.min_density)
         _pos("ball_path.static_max_extent_d", self.static_max_extent_d)
         for n in ("still_window_s", "still_max_move_d", "link_max_wait_s", "link_max_d", "spare_min_player_gap_d",
-                  "link_hypothesis_max_wait_s"):
+                  "link_hypothesis_max_wait_s", "outlier_window_s", "outlier_min_d", "outlier_agree_d"):
             _pos(f"ball_path.{n}", getattr(self, n))
         if self.spare_moving_rival and not self.spare_ball:
             raise ConfigError("ball_path.spare_moving_rival needs ball_path.spare_ball")
