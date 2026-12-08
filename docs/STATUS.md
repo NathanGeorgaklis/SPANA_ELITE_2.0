@@ -387,6 +387,31 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      if errors were independent (they cluster: 10-12 clips would be safer).
      NEXT (Nathan): switch decisions for the two rules; approve a fresh unseen draw; the two wrong labels and the
      HIDDEN judgement; detector items as a detector task.
+   - FROZEN for the unseen Game 2 draw v2, 2026-12-07 (branch `evaluation/ball-unseen-g2-random-v2`):
+     `still_rivals_silent`, `still_jump_silent`, `outlier_silent` ON; `ball_occlusion.enabled` OFF. Config sha256
+     7ca140b7...2837. Suite 1,012 passed, 2 known failures. Known quirk left in: an outlier frame still counts
+     toward `move_d`. NOTHING in code, config or scorer changes until the draw is scored.
+   - RESULT 2026-12-08: BALL BAR MET on the frozen unseen draw v2
+     (`records/ball_unseen_g2_random_v2_2026-12-07/RECORD.md`, branch `evaluation/ball-unseen-g2-random-v2`, not
+     merged). 23 wrong SEEN / 2,161 = 1.06 %, 95 % binomial upper bound 1.51 % (< 2 %); twelve random clips
+     FRESH_23..34, frozen config, one run, nothing changed after the freeze. CAUTIONS: clip-level bootstrap
+     bound 2.23 % (information); FRESH_32 holds 10 of 23 (a player's white shorts followed as the ball while
+     the ball is out), FRESH_30 holds 8 (kicks); three clips have no ball and add no answer; nine clips
+     model-assisted labels; same match as the design material. Classes: still object 0, single frame / short
+     run 7, kick / flight 6, moving non-ball object 10; first wrong layer the detector in all. OCCLUSION side
+     measurement: anchored 73 / 74 MET, wrong anchor 0 / 36 MET, SEEN identical MET; free 35 / 40 = 87.5 % NOT
+     MET, 8 OUT inferences NOT MET (both follow wrong SEEN answers of the path); switch stays OFF. No HIDDEN
+     best-guess points in the labels. FRESH_23..34 ARE DESIGN MATERIAL NOW. About 32 min of Game 2 still unseen.
+   - FROZEN for the unseen Game 2 draw v2, 2026-12-07 (branch `evaluation/ball-unseen-g2-random-v2`):
+     `still_rivals_silent`, `still_jump_silent`, `outlier_silent` ON; `ball_occlusion.enabled` OFF. Config sha256
+     7ca140b7...2837. Suite 1,012 passed, 2 known failures. Known quirk left in: an outlier frame still counts
+     toward `move_d`. NOTHING in code, config or scorer changes until the draw is scored.
+   - UNSEEN GAME 2 DRAW v2, 2026-12-07 (`records/ball_unseen_g2_random_v2_2026-12-07/RECORD.md`): protocol
+     committed before the draw (99335a3); twelve random 13 s clips FRESH_23..34 drawn (seed 2026120702) and cut,
+     checksums in the record; label packs built. WAITING FOR NATHAN'S LABELS (by hand, or on boxes pre-drawn by
+     detector v2a tiled, which is not the detector under test; HIDDEN frames with a best-guess point). The
+     pipeline under test has not run on any of the twelve and does not until the labels are frozen in git.
+     Then: one run, ball bar (primary), occlusion side measurement (secondary).
    - FREEZE SHEET, 2026-12-07 (branch `evaluation/freeze-sheet-v1`, records only;
      `records/freeze_sheet_2026-12-07/RECORD.md`). WAITING FOR NATHAN'S SWITCH DECISIONS before the frozen
      unseen draw. Bar item 2 corrected (definition error, threshold unchanged): wrong anchor 9 / 954 = 0.94 %

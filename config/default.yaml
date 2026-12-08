@@ -364,11 +364,11 @@ ball_path:
   # Still jump (DECISIONS 2026-12-07, records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md): a never-moved stretch
   # that begins farther from where the moving ball was last tracked than the ball can travel in the time between
   # (the tracker's own speed bound) answers on none of its frames. No threshold of its own.
-  still_jump_silent: false     # OFF: Nathan decides after the numbers of the record
+  still_jump_silent: true      # ON since 2026-12-07 (DECISIONS, freeze before the unseen draw v2; measured: the record above)
   # Outlier sighting (DECISIONS 2026-12-07, records/ball_unseen_g2_error_classes_2026-12-07/RECORD.md): one sighting
   # off the line that the two sightings before it and the two after it agree on is UNKNOWN / OUTLIER (for one frame
   # the hypothesis sat on something else). PRIORS stated after exploring the six random Game 2 clips, not fitted.
-  outlier_silent: false        # OFF: Nathan decides after the numbers of the record
+  outlier_silent: true         # ON since 2026-12-07 (DECISIONS, freeze before the unseen draw v2; measured: the record above)
   outlier_window_s: 0.2        # the two sightings before / after it lie within this time of it
   outlier_min_d: 2.0           # it is more than this many ball diameters from both predictions ...
   outlier_agree_d: 1.0         # ... which agree with each other within this many
