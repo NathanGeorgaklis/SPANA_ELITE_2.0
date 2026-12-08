@@ -1,7 +1,7 @@
 """Ball path v1: which sightings are the ball, decided afterwards over the whole clip. Never a guessed position.
 
 In: one validated `spana.ball` 1.5.0 document (per-frame `sightings` of every hypothesis, each with `on_grass` and
-`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.4.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
+`player_gap`, + `camera_affine`). Out: `spana.ball_path` 1.5.0 (`spana.artifacts.validate_ball_path`). Pure and deterministic: the document is a
 function of the ball document and the `ball_path` config section. Design: records/ball_path_v1_2026-11-23/DESIGN.md
 and, for 2b / 2c, records/ball_off_pitch_static_v1_2026-12-03/DESIGN.md and
 records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
@@ -46,6 +46,12 @@ records/ball_spare_ball_v1_2026-12-03/DESIGN.md.
    every stretch, rule on or off.
    Below, "confident stretch" means a confident stretch that is neither off_pitch_static nor spare_ball.
 3. One ball: frames covered by two or more confident stretches are UNKNOWN / CONFLICT for all of them.
+   STILL RIVALS (only with ball_path.still_rivals_silent; records/ball_still_rivals_2026-12-06/DESIGN.md): a
+   confident stretch (in the sense above) that is not `moved` and shares at least one frame with another such
+   stretch is a still rival (`still_rival`, written for every stretch, rule on or off). With the switch on it
+   answers on none of its frames: a frame it alone covers is UNKNOWN / CONFLICT too. Two still balls that cannot be
+   told apart do not become distinguishable when one of them is out of sight. It still covers its frames (for
+   conflicts with others and for the gap kind).
 4. Per frame: SEEN (exactly one confident stretch covers the frame and sighted the ball on it; carries the position)
    or UNKNOWN with a reason and no position: HOLE (inside the one covering stretch, not sighted), CONFLICT, GAP
    (between two path segments), NO_BALL (before the first / after the last path segment).
@@ -69,13 +75,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import BallPathConfig
 
-PATH_SCHEMA = ("spana.ball_path", "1.4.0")
+PATH_SCHEMA = ("spana.ball_path", "1.5.0")
 BALL_VERSION_NEEDED = "1.5.0"                     # sightings (with on_grass, player_gap) + camera_affine
 BALL_CONFIG_KEYS = ("reacquire_max_d", "gate_base_d", "max_speed_d_per_s", "min_diameter_px")   # read from the ball doc
 STATES_REASONS = {"SEEN": ("CONFIDENT_STRETCH",), "UNKNOWN": ("HOLE", "CONFLICT", "GAP", "NO_BALL")}
 GAP_KINDS = ("CAMERA_BREAK", "CONFLICT", "IMPLAUSIBLE", "OPEN")
 STRETCH_KEYS = ("stretch", "hypothesis", "first_frame", "last_frame", "sightings", "frames", "duration_s", "density",
-                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "hypothesis_link", "moving_rival",
+                "confident", "on_grass", "extent_d", "off_pitch_static", "move_d", "player_gap_d", "moved", "hypothesis_link", "moving_rival", "still_rival",
                 "spare_ball")
 FRAME_KEYS = ("frame", "t", "state", "reason", "stretch", "center", "diameter", "score")
 GAP_KEYS = ("from", "to", "frames", "duration_s", "kind", "distance_d", "allowed_d")
@@ -209,6 +215,10 @@ def stretches(frames: Sequence[dict], pc: BallPathConfig, far_rejoin_d: float, m
         r["spare_ball"] = bool(pc.spare_ball and r["confident"] and not r["moved"]
                                and ((r["_gap"] is not None and r["_gap"] > pc.spare_min_player_gap_d)
                                     or (pc.spare_moving_rival and r["moving_rival"])))
+    still = [r for r in rows if r["confident"] and not r["moved"] and not r["off_pitch_static"] and not r["spare_ball"]]
+    for r in rows:
+        r["still_rival"] = any(r is a and a["first_frame"] <= b["last_frame"] and b["first_frame"] <= a["last_frame"]
+                               for a in still for b in still if a is not b)
     rows.sort(key=lambda r: (r["first_frame"], r["hypothesis"]))
     for n, r in enumerate(rows, 1):
         r["stretch"] = f"S{n:06d}"
@@ -235,11 +245,14 @@ def ball_path(ball_doc: dict, pc: BallPathConfig) -> Tuple[List[dict], List[dict
         for k in range(r["_first"], r["_last"] + 1):
             cover[k].append(r)
 
+    def silent(r: dict) -> bool:                   # a still rival answers nowhere (rule 3, switch on)
+        return pc.still_rivals_silent and r["still_rival"]
+
     out: List[dict] = []
     for k, fr in enumerate(frames):
         row = {"frame": fr["frame"], "t": fr["t"], "state": "UNKNOWN", "reason": "NO_BALL", "stretch": None,
                "center": None, "diameter": None, "score": None}
-        if len(cover[k]) > 1:
+        if len(cover[k]) > 1 or (len(cover[k]) == 1 and silent(cover[k][0])):
             row["reason"] = "CONFLICT"
         elif len(cover[k]) == 1:
             r = cover[k][0]
@@ -315,4 +328,5 @@ def summary(path_doc: dict) -> dict:
             "confident_stretches": sum(s["confident"] for s in path_doc["stretches"]),
             "off_pitch_static": sum(s["confident"] and s["off_pitch_static"] for s in path_doc["stretches"]),
             "spare_ball": sum(s["spare_ball"] for s in path_doc["stretches"]),
+            "still_rivals": sum(s["still_rival"] for s in path_doc["stretches"]),
             "gaps": {k: sum(g["kind"] == k for g in path_doc["gaps"]) for k in GAP_KINDS}}

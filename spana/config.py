@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.26.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.27.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -47,6 +47,7 @@ CONFIG_SCHEMA_VERSION = "2.26.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   spare_min_player_gap_d (a still stretch never linked to movement with no player near is a spare ball)
 #   2.25.0: + ball_path.spare_moving_rival (a still, never-moved stretch sharing a frame with a moved one is a spare ball)
 #   2.26.0: + ball_path.link_same_hypothesis / link_hypothesis_max_wait_s (stretches of one tracker hypothesis are linked)
+#   2.27.0: + ball_path.still_rivals_silent (two still ball-answer stretches at once: neither answers on any frame)
 
 
 class ConfigError(ValueError):
@@ -492,6 +493,7 @@ class BallPathConfig:
     spare_moving_rival: bool       # ... unless a confident stretch that moved shares a frame with it (needs spare_ball)
     link_same_hypothesis: bool     # two confident stretches of one tracker hypothesis are linked, whatever the distance,
     link_hypothesis_max_wait_s: float  # ... when one starts at most this long after the other ends
+    still_rivals_silent: bool      # a never-moved answer stretch sharing a frame with another one answers nowhere
 
     def validate(self) -> None:
         _pos("ball_path.max_hole_s", self.max_hole_s)

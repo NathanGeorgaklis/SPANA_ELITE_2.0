@@ -352,6 +352,14 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
      identity of a still object to the match ball 430 px away after 0.5 s, so the still object counts as played and
      is kept. A tracker identity across a far rejoin is not evidence of the same object; no distance limit is
      proposed (it would be fitted to two clips). FRESH_14's 10 wrong answers remain. NEXT: Nathan to choose.
+     2026-12-06, `ball/still-rivals`: Nathan chose option D, "still rivals" (`ball_path.still_rivals_silent`): a
+     ball-answer stretch that never moved and shares a frame with another such stretch answers on none of its
+     frames. BUILT, OFF (spana.ball_path 1.5.0 with `still_rival`, config 2.27.0). Rule and pass bar:
+     `records/ball_still_rivals_2026-12-06/DESIGN.md`.
+     MEASURED 2026-12-06 (`RECORD.md` there): PASS BAR MET, a / b / c / d. FRESH_14 11 / 192 -> 1 / 182, no correct
+     SEEN lost anywhere; pooled 16 / 3507 -> 6 / 3497 (six single frames left). Unlabelled half: 12 still rivals,
+     1,577 frames SEEN -> UNKNOWN (64.1 % -> 62.4 %), right or wrong not known.
+     SWITCHED ON 2026-12-07 (Nathan, DECISIONS): `ball_path.still_rivals_silent: true` in config/default.yaml.
    - PARKED UNTIL THE RETRAINING IS FINISHED (Nathan, 2026-11-29: "remember these steps and we will return to it
      afterwards"). Spare balls are the commonest thing the tiled detector finds that is not the match ball, and the
      detector alone cannot reliably tell a still spare ball from a still match ball. Three follow-ups, in this order:
