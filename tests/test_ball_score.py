@@ -282,7 +282,8 @@ class FrozenDevLabels(unittest.TestCase):
             ball = ball_doc(answers, max(labels) + 1, sha=c["sha256"], w=c["width"], h=c["height"])
             s = score_clip(rec, labels, ball, CFG)["summary"]
             with self.subTest(clip=c["name"]):
-                self.assertEqual(s["coverage_observed"], 1.0)
+                # a clip with no VISIBLE frame at all (ball out of the picture throughout) has no coverage to state
+                self.assertEqual(s["coverage_observed"], 1.0 if answers else None)
                 self.assertEqual(s["wrong_answered"]["wrong"], 0)
                 self.assertEqual(s["frames_scored"], sum(lab.state != "UNSURE" for lab in labels.values()))
 
