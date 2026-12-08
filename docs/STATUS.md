@@ -2,6 +2,23 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
+(`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
+- Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.
+- Read it with caution: the clip-level bootstrap bound is 2.23 % (above 2 %), and the errors are concentrated:
+  FRESH_32 holds 10 of the 23 and FRESH_30 holds 8. Three clips have no ball in the picture and add no answer.
+  Same match as the design material; nine of twelve label sets were model-assisted.
+- Main = code and config of the freeze commit 7d1c2bc (config sha256 7ca140b7...2837) + all records and labels
+  + one test-only fix (b05b2e0: a frozen clip with no visible ball has no coverage figure). Nine branches merged
+  with merge commits, no conflicts. Suite: 1,012 passed, 12 skipped, the 2 known `test_botsort_compare`
+  failures. Saved paths re-scored exactly (12 draw-v2 clips, 23 design files).
+- Hypothesis-link code KEPT (off): removing it changes the config hash and the path-document schema.
+- OPEN ITEMS: (1) detector: a player's white shorts followed as the ball while the ball is out of picture;
+  the ball missed in flight after a kick. (2) Occlusion stage stays OFF: item 1b (free occlusions, 35 / 40)
+  and item 3 (8 OUT inferences) not met. (3) Outlier quirk (an outlier frame still counts toward `move_d`)
+  left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
+  (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
+
 ## Next tasks (2026-11-22)
 1. **Ball: scoring tool BUILT (branch `evaluation/ball-score-v1`, not merged); next: score DEV on the Mac.**
    - DEV ball labels v1 frozen in `data/ball_labels/<clip>/v1` (Nathan, 0.1 s, 131 frames each):

@@ -89,3 +89,8 @@ So it stays in this release, untouched. Removal, if wanted, is a separate task a
 
 Not touched, as instructed: the occlusion stage, the outlier quirk, the FRESH_27 frame 26 label, EVAL,
 every config value.
+
+## 5. Nathan's decisions (2026-12-08)
+
+- Hypothesis-link: keep it, release as frozen.
+- Test-only fix `b05b2e0`: keep it.
