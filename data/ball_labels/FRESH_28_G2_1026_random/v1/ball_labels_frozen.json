@@ -1,0 +1,2755 @@
+{
+ "schema": "spana.ball_labels",
+ "schema_version": "1.0.0",
+ "split": "DEV",
+ "clip": {
+  "name": "FRESH_28_G2_1026_random",
+  "sha256": "44152e6a4a29da9504fca758ca9ec488cda14e89edbe1999123a8746effa6f87",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080
+ },
+ "frame_step": 1,
+ "label_version": 1,
+ "annotator": "nathan",
+ "frozen_utc": "2026-12-07T10:17:51.146Z",
+ "frames": [
+  {
+   "frame": 0,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 1,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 2,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 3,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 4,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 5,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 6,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 7,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 8,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 9,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 10,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 11,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 12,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 13,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 14,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 15,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 16,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 17,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 18,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 19,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 20,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 21,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 22,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 23,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 24,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 25,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 26,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 27,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 28,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 29,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 30,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 31,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 32,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 33,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 34,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 35,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 36,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 37,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 38,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 39,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 40,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 41,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 42,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 43,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 44,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 45,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 46,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 47,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 48,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 49,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 50,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 51,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 52,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 53,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 54,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 55,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 56,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 57,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 58,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 59,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 60,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 61,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 62,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 63,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 64,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 65,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 66,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 67,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 68,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 69,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 70,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 71,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 72,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 73,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 74,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 75,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 76,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 77,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 78,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 79,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 80,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 81,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 82,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 83,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 84,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 85,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 86,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 87,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 88,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 89,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 90,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 91,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 92,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 93,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 94,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 95,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 96,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 97,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 98,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 99,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 100,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 101,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 102,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 103,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 104,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 105,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 106,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 107,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 108,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 109,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 110,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 111,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 112,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 113,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 114,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 115,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 116,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 117,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 118,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 119,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 120,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 121,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 122,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 123,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 124,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 125,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 126,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 127,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 128,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 129,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 130,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 131,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 132,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 133,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 134,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 135,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 136,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 137,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 138,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 139,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 140,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 141,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 142,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 143,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 144,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 145,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 146,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 147,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 148,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 149,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 150,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 151,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 152,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 153,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 154,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 155,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 156,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 157,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 158,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 159,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 160,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 161,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 162,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 163,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 164,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 165,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 166,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 167,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 168,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 169,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 170,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 171,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 172,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 173,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 174,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 175,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 176,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 177,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 178,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 179,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 180,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 181,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 182,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 183,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 184,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 185,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 186,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 187,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 188,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 189,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 190,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 191,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 192,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 193,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 194,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 195,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 196,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 197,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 198,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 199,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 200,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 201,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 202,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 203,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 204,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 205,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 206,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 207,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 208,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 209,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 210,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 211,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 212,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 213,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 214,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 215,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 216,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 217,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 218,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 219,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 220,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 221,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 222,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 223,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 224,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 225,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 226,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 227,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 228,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 229,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 230,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 231,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 232,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 233,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 234,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 235,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 236,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 237,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 238,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 239,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 240,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 241,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 242,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 243,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 244,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 245,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 246,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 247,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 248,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 249,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 250,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 251,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 252,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 253,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 254,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 255,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 256,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 257,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 258,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 259,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 260,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 261,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 262,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 263,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 264,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 265,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 266,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 267,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 268,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 269,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 270,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 271,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 272,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 273,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 274,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 275,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 276,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 277,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 278,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 279,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 280,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 281,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 282,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 283,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 284,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 285,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 286,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 287,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 288,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 289,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 290,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 291,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 292,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 293,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 294,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 295,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 296,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 297,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 298,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 299,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 300,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 301,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 302,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 303,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 304,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 305,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 306,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 307,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 308,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 309,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 310,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 311,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 312,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 313,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 314,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 315,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 316,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 317,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 318,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 319,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 320,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 321,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 322,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 323,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 324,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 325,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 326,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 327,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 328,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 329,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 330,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 331,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 332,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 333,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 334,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 335,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 336,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 337,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 338,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 339,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 340,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 341,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 342,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 343,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 344,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 345,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 346,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 347,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 348,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 349,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 350,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 351,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 352,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 353,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 354,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 355,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 356,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 357,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 358,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 359,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 360,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 361,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 362,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 363,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 364,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 365,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 366,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 367,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 368,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 369,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 370,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 371,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 372,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 373,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 374,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 375,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 376,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 377,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 378,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 379,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 380,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 381,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 382,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 383,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 384,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 385,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 386,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 387,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 388,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  },
+  {
+   "frame": 389,
+   "state": "OUT",
+   "box": null,
+   "point": null,
+   "other_balls": []
+  }
+ ],
+ "version_notes": [
+  {
+   "from_version": 0,
+   "reason": "MODEL-ASSISTED: boxes pre-drawn by detector v2a with tiling (highest-scoring ball box per frame), to be checked and corrected on every frame",
+   "at": "2026-12-07T10:14:07.712Z"
+  }
+ ]
+}
