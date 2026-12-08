@@ -126,4 +126,33 @@ Nobody has viewed the clips; the assistant has opened no frame. The only model t
 labels are frozen is the assisting detector (v2a, tiled), for the optional pre-drawn boxes
 (`runs/unseen_g2/prelabel_random_v2.sh`).
 
-WAITING FOR: Nathan's labels (twelve packs), then the freeze of the labels in git, then the one run.
+## Labels (frozen 2026-12-08, v1; Mac commit a64f279, here by cherry-pick; BEFORE the pipeline under test ran)
+
+Labelled by Nathan in the labeller, every frame (390 a clip). Pre-drawn boxes: detector v2a with tiling, detector
+only (`runs/unseen_g2/prelabel_random_v2.sh`); on his request none were made for FRESH_29, 33 and 34.
+
+| clip | VISIBLE | HIDDEN | OUT | how | pre-drawn | kept as drawn | box moved | pre-drawn -> HIDDEN / OUT | empty -> VISIBLE / HIDDEN / OUT |
+|---|---|---|---|---|---|---|---|---|---|
+| FRESH_23 | 390 | 0 | 0 | model-assisted | 298 | 147 | 151 | 0 / 0 | 92 / 0 / 0 |
+| FRESH_24 | 385 | 5 | 0 | model-assisted | 363 | 341 | 22 | 0 / 0 | 22 / 5 / 0 |
+| FRESH_25 | 352 | 4 | 34 | model-assisted | 346 | 296 | 35 | 1 / 14 | 21 / 3 / 20 |
+| FRESH_26 | 362 | 28 | 0 | model-assisted | 352 | 324 | 19 | 9 / 0 | 19 / 19 / 0 |
+| FRESH_27 | 388 | 0 | 2 | model-assisted | 388 | 385 | 2 | 0 / 1 | 1 / 0 / 1 |
+| FRESH_28 | 0 | 0 | 390 | model-assisted (12 boxes, all rejected) | 12 | 0 | 0 | 0 / 12 | 0 / 0 / 378 |
+| FRESH_29 | 142 | 24 | 224 | BY HAND | - | - | - | - | - |
+| FRESH_30 | 269 | 4 | 117 | model-assisted | 273 | 221 | 21 | 2 / 29 | 27 / 2 / 88 |
+| FRESH_31 | 390 | 0 | 0 | model-assisted | 385 | 384 | 1 | 0 / 0 | 5 / 0 / 0 |
+| FRESH_32 | 253 | 26 | 111 | model-assisted | 318 | 177 | 43 | 19 / 79 | 33 / 7 / 32 |
+| FRESH_33 | 0 | 0 | 390 | BY HAND | - | - | - | - | - |
+| FRESH_34 | 0 | 0 | 390 | BY HAND | - | - | - | - | - |
+| all | 2,931 | 91 | 1,658 | | 2,735 | 2,275 | 294 | 31 / 135 | 220 / 36 / 519 |
+
+- No UNSURE frame, no `other_balls` box. 4,680 frames.
+- Three clips (FRESH_28, 33, 34) are labelled OUT on every frame: every SEEN answer there is a wrong answer.
+- HIDDEN best-guess points: NONE. None of the 91 HIDDEN frames carries a point, so "accuracy on HIDDEN best-guess
+  points" cannot be measured on this draw. Reported as such; the labels are not reopened.
+- Model-assisted on 9 of 12 clips: the caution of the protocol applies. On FRESH_23 half of the pre-drawn boxes
+  were moved (largest moves over 1,000 px: the assisting detector's top box was on something else).
+- Record hashes: `data/ball_labels/<clip>/v1/FROZEN.json`.
+
+WAITING FOR: the one run.
