@@ -163,7 +163,25 @@ before any path is re-run; nothing else changes.
 Mac, export of the tag, `measure_threshold.py` / `analyse_threshold.py`. Check first: at 0.30 the method reproduces the
 saved path of FRESH_32 exactly. config/default.yaml is NOT changed: this is a measurement.
 
-### 31 of the 35 files (the four long second-half files G2H2_S0..3 are added below when their runs finish)
+### ALL 35 FILES (final)
+Baseline ball-bar-v1: 39 wrong SEEN / 7,143 answers; 7,104 correct SEEN; coverage 0.714.
+
+| `ball.score_min` | wrong SEEN / answers (95 % bound) | correct SEEN | coverage | class A (10) removed | class B (6) removed | class C (7) removed | files up by more than 1 | acceptance |
+|---|---|---|---|---|---|---|---|---|
+| 0.30 (ball-bar-v1) | 39 / 7,143 | 7,104 | 0.714 | - | - | - | - | - |
+| 0.40 | 19 / 6,885 (0.41 %) | 6,866 (-3.4 %) | 0.690 | 10 | 4 | 4 | **FRESH_23: 0 -> 6** | **FAILS** |
+| 0.50 | 14 / 6,685 (0.33 %) | 6,671 (-6.1 %) | 0.670 | 10 | 5 | 5 | **FRESH_23: 0 -> 5** | **FAILS** |
+| 0.60 | 6 / 6,457 (0.18 %) | 6,451 (-9.2 %) | 0.648 | 10 | 5 | 5 | none | MET |
+
+- 23 design files: wrong 16 -> 8 / 6 / 3; correct SEEN 4,966 -> 4,797 / 4,682 / 4,498.
+- FRESH_23..34 (the bar draw): wrong 23 -> 11 / 8 / 3; correct SEEN 2,138 -> 2,069 / 1,989 / 1,953.
+- Remaining at 0.60 from the 23: FRESH_30 324 (kick), FRESH_30 31-32 (a head, 0.66-0.67).
+- The four long files: wrong 2 -> 0 at every value; correct SEEN 1,378 -> 1,373 / 1,354 / 1,309.
+- Adjacent: the same method at 0.30 reproduces the saved ball-bar-v1 path exactly on all 31 short files
+  (frames, stretches, gaps). Not repeated on the four long files (40 min each); their 0.30 documents are the saved ones.
+- Full suite at this commit: 1,012 passed, 12 skipped, the 2 known `test_botsort_compare` failures (no code changed).
+
+### First reported on 31 of the 35 files (kept as written; the four long files were still running)
 Baseline on these 31: 37 wrong SEEN / 5,763 answers; 5,726 correct SEEN of 8,358 VISIBLE.
 
 | `ball.score_min` | wrong SEEN / answers (95 % bound) | correct SEEN | coverage | class A (10) removed | class B (6) removed | class C (7) removed | files up by more than 1 |
@@ -280,3 +298,11 @@ this is NOT a confirmation from the documents):
 | Game 3, Sydney FC v St George City (FRESH_07-10) | NOT recorded; not on the allow-list | not confirmed | **excluded from training and from any upload**; local measurement only, as today |
 
 Nathan to confirm against the signed permissions before any frame is uploaded or trained on.
+
+## STEP 4 — what is and is not changed
+- No code and no config value changed. `ball.score_min` is an existing key; config/default.yaml keeps 0.30
+  (= ball-bar-v1, config hash unchanged). There is no new switch to add: the "setting off" state IS the release.
+- 0.60 meets the task's acceptance rule on the 35 files; 0.40 and 0.50 do not. Nathan decides.
+- Before 0.60 (or any value) is switched on: a fresh unseen draw, or a new match. The value was chosen among three on
+  these same 35 files, costs 9 % of the correct answers, and lowers detection of the ball in flight.
+- Tiling was not re-measured (step 1: class C only; 3 detector passes per frame; failed its adoption rule in November).

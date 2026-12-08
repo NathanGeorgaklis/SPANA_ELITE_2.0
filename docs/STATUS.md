@@ -19,6 +19,23 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**BALL DETECTOR DIAGNOSIS 2026-12-08** (branch `detection/ball-flight-and-false-positives`, not merged;
+`records/ball_detector_flight_fp_2026-12-08/RECORD.md`). Nothing in code or config changed.
+- Ball in flight after a kick: a faint streak 2-3.5 diameters long; the detector gives no output (under 0.10 on 24
+  of 45 flight frames; flight recall 0.576 on the 35 design files against 0.814 for a slow ball). Not resolution, not
+  the threshold, not NMS: tiling and the retrained v2a weights do no better. Needs training data + blur augmentation.
+- Kit followed as the ball (FRESH_32): blurred white shorts of ball size score 0.38-0.80.
+- MEASURED `ball.score_min` 0.40 / 0.50 / 0.60 on all 35 design files (0.30 = ball-bar-v1: 39 wrong / 7,143):
+  19 / 14 / 6 wrong SEEN, correct SEEN -3.4 % / -6.1 % / -9.2 %. 0.40 and 0.50 FAIL the acceptance rule (FRESH_23
+  0 -> 6 / 5 wrong); 0.60 meets it. Flight recall FALLS with the threshold (0.576 -> 0.455): it buys silence, it does
+  not find the ball. DEFAULT STAYS 0.30. Fitted on design material: a fresh unseen draw or a new match is needed
+  before any value is switched on.
+- RETRAINING PLAN written, waiting for Nathan: ~420 frames from 14 Game 2 clips (streaked balls, kit look-alikes,
+  ordinary balls; person boxes to be checked by Nathan), motion-blur augmentation, training on Modal; FRESH_23-34
+  and the other-match clips measure. Open decisions: Game 2 clips as training data (ends the independence of the
+  ~32 unseen Game 2 minutes for that detector); Game 3 has no recorded training permission (excluded); permissions
+  to be confirmed against the signed documents.
+
 ## Next tasks (2026-11-22)
 1. **Ball: scoring tool BUILT (branch `evaluation/ball-score-v1`, not merged); next: score DEV on the Mac.**
    - DEV ball labels v1 frozen in `data/ball_labels/<clip>/v1` (Nathan, 0.1 s, 131 frames each):
