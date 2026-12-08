@@ -155,4 +155,86 @@ only (`runs/unseen_g2/prelabel_random_v2.sh`); on his request none were made for
   were moved (largest moves over 1,000 px: the assisting detector's top box was on something else).
 - Record hashes: `data/ball_labels/<clip>/v1/FROZEN.json`.
 
-WAITING FOR: the one run.
+## RESULT (2026-12-08, Mac, one run 17:06-17:43; export of 6657275 = freeze commit 7d1c2bc + records + frozen labels)
+
+`runs/unseen_g2/run_random_v2.sh`, output `~/spana-ball-run/unseen_g2_random_v2/run/` (`score.json`,
+`analysis.txt`; the analysis script `analyse_v2.py` was written before the run). Protocol followed without
+deviation. Nothing failed; nothing was patched, re-run, re-drawn or re-labelled. No setting changed after the freeze.
+
+### Ball bar (primary): MET
+
+**Pooled 23 wrong SEEN of 2,161 SEEN answers = 1.06 %; exact one-sided 95 % binomial upper bound 1.51 % (bar: below 2 %).**
+
+| clip | labels V / H / O | wrong / SEEN answers | upper bound | correct SEEN / VISIBLE (coverage) | frames not SEEN |
+|---|---|---|---|---|---|
+| FRESH_23 (assisted) | 390 / 0 / 0 | 0 / 96 | 3.1 % | 96 / 390 = 0.25 | 294 |
+| FRESH_24 (assisted) | 385 / 5 / 0 | 0 / 297 | 1.0 % | 297 / 385 = 0.77 | 93 |
+| FRESH_25 (assisted) | 352 / 4 / 34 | 3 / 253 | 3.0 % | 250 / 352 = 0.71 | 137 |
+| FRESH_26 (assisted) | 362 / 28 / 0 | 1 / 291 | 1.6 % | 290 / 362 = 0.80 | 99 |
+| FRESH_27 (assisted) | 388 / 0 / 2 | 0 / 380 | 0.8 % | 380 / 388 = 0.98 | 10 |
+| FRESH_28 (assisted) | 0 / 0 / 390 | 0 / 0 | - | - | 390 |
+| FRESH_29 (by hand) | 142 / 24 / 224 | 1 / 109 | 4.3 % | 108 / 142 = 0.76 | 281 |
+| FRESH_30 (assisted) | 269 / 4 / 117 | 8 / 202 | 7.0 % | 194 / 269 = 0.72 | 188 |
+| FRESH_31 (assisted) | 390 / 0 / 0 | 0 / 366 | 0.8 % | 366 / 390 = 0.94 | 24 |
+| FRESH_32 (assisted) | 253 / 26 / 111 | 10 / 167 | 9.9 % | 157 / 253 = 0.62 | 223 |
+| FRESH_33 (by hand) | 0 / 0 / 390 | 0 / 0 | - | - | 390 |
+| FRESH_34 (by hand) | 0 / 0 / 390 | 0 / 0 | - | - | 390 |
+| **pooled** | 2,931 / 91 / 1,658 | **23 / 2,161** | **1.51 %** | 2,138 / 2,931 = 0.73 | 2,519 of 4,680 |
+
+Outcomes pooled: 2,138 correct SEEN, 781 VISIBLE without an answer, 1,738 correct silences on HIDDEN / OUT, 12 wrong
+position, 11 SEEN while the ball is OUT, 0 SEEN on a HIDDEN ball.
+
+To be read with the result:
+- **Clip-level bootstrap (information only, not the bar): 95th percentile 2.23 %, median 1.03 %.** Above 2 %: the
+  result leans on which clips were drawn.
+- **One clip holds more than a third of the wrong answers: FRESH_32, 10 of 23 (43 %); FRESH_30 holds 8 (35 %).**
+  Two clips hold 78 %.
+- Three clips have no ball in the picture on any frame (FRESH_28, 33, 34): no answer was given on any of their
+  1,170 frames (correct), and they add no SEEN answer. The 2,161 answers come from nine clips.
+- Nine of the twelve clips carry model-assisted labels (caution of the protocol). One label slip of that kind was
+  met in the occlusion numbers below (FRESH_27 frame 26); it is not corrected.
+- Unseen FOOTAGE of a match whose other parts are design material, not an unseen match.
+
+### Every wrong answer, by class (saved documents; one frame of FRESH_32 viewed after scoring)
+
+| class | wrong | frames | what happened |
+|---|---|---|---|
+| still object | 0 | - | no answering stretch that never moved |
+| single frame / short run | 7 | FRESH_25 34, 375-376; FRESH_26 279; FRESH_29 84; FRESH_30 31-32 | the last one or two sightings of a stretch sit on something else (105-171 px) or the box is off as the ball is about to be covered (11-20 px; FRESH_29 84: 10.9 px against 10.8). One-sided history: the outlier rule is silent there by design |
+| kick / flight | 6 | FRESH_30 68, 118-119, 324-326 | the ball is struck and not detected in flight; the followed hypothesis stays on / returns to something at the spot it left (71-417 px; frame 119: the ball is already out of the picture) |
+| other: a moving non-ball object | 10 | FRESH_32 282-285, 287-291, 299 | the ball has left the picture (label OUT from 279); a player's white shorts, walking across the goalmouth, are detected at 0.38-0.80 and followed for 18 frames as a moving, confident stretch (`moved`, a player box at it). One object, one run |
+
+No still-object error: the class of the first draw (16 of 29) did not occur. First wrong layer in all 23: the
+detector (a non-ball detected, the ball missed); the path holds no evidence against them under its present rules.
+
+### Occlusion stage (secondary, side measurement; `ball_occlusion.enabled` on by a run-time copy of the config)
+
+| # | item | result | |
+|---|---|---|---|
+| 1a | anchored: checkable inferred frames inside the region >= 90 % | 73 / 74 = 98.6 % | MET |
+| 1b | free: the same >= 90 % | 35 / 40 = 87.5 % | **NOT MET** |
+| 2 | wrong anchor (corrected definition) <= 2 % | 0 / 36 = 0 % (first definition, information: 3 / 36) | MET |
+| 3 | inferred positions on OUT frames: 0 | 8 | **NOT MET** |
+| 4 | SEEN identical off vs on | identical, 12 of 12 clips; switch off infers nothing | MET |
+
+| split | anchored inside / checkable | free inside / checkable | OUT inferred (anch / free) | occlusions (anch / free / unknown) |
+|---|---|---|---|---|
+| short gap (1-3 frames) | 19 / 19 | 14 / 14 | 0 / 1 | 20 / 12 / 14 |
+| real occlusion (longer) | 54 / 55 = 98.2 % | 21 / 26 = 80.8 % | 0 / 7 | 16 / 15 / 13 |
+
+- Item 2 rests on 36 anchored occlusions seen again: 0 wrong allows no tighter statement than "none seen in 36".
+- The 6 frames outside the region: FRESH_26 267 (anchored, 60 px against 57); FRESH_30 114-117 (free: the ball is
+  struck at 113, the line continues its slow roll, and the inference is "reacquired" by the WRONG SEEN answer of
+  frame 118); FRESH_27 26 (free: THE LABEL jumps 600 px for that one frame and back; a label slip, not corrected).
+- The 8 OUT frames: FRESH_32 286, 292-298, free inferences along the line of the white shorts, between the wrong
+  SEEN answers above. Both failed items come from wrong SEEN answers of the path that the stage trusts as SEEN.
+- Coverage: VISIBLE-label frames the path misses given a position 114 / 781 = 14.6 %; HIDDEN-label frames 4 / 91
+  = 4.4 %; 131 inferred frames withdrawn. Ends: anchored reacquired 21, miss 7, seen elsewhere 7, anchor lost 1;
+  free reacquired 17, miss 2, seen elsewhere 5, out of picture 3.
+- HIDDEN best-guess points: none in the labels; not measurable on this draw.
+
+### Afterwards
+
+The twelve clips FRESH_23..34 are DESIGN MATERIAL from this result on and must never again be presented as
+unseen. Never drawn, viewed, labelled or run: about 32 min of the Game 2 first half (2,082 s less these 156 s
+and their surroundings).
