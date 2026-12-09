@@ -19,6 +19,21 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, STEP 1 DONE 2026-12-09** (branch `detection/ball-retrain-rules-v1`;
+`records/ball_retrain_rules_2026-12-09/RECORD.md`; DECISIONS 2026-12-09). Nothing selected, built or trained.
+- Nathan: plan approved; train on Game 2 clips; signed permission checked (training + Modal / Roboflow upload);
+  Game 3 excluded; threshold 0.60 parked as the fallback candidate.
+- Pass rules (a)-(f), all six, fixed before training: flight detection >= 70 % (MEASURE baseline 49 %), wrong SEEN
+  <= 26 and no file up by more than 1, correct SEEN >= 3,788, false ball boxes < 939 (on players < 627), person
+  recall / precision drop <= 1 point, time per frame <= +10 %. Max 3 runs, seed 20261209, everything chosen on
+  VALIDATION only, one candidate goes to MEASURE once.
+- Split verified on paper: TRAIN FRESH_03, 11, 12, 13, 16, 17, 18, 19, 20, 22 + version 3 train; VALIDATION
+  FRESH_14, 15, 21 (seeded draw) + version 3 valid; MEASURE FRESH_23-34, 02, 07-10, G2H2 windows. Smallest gap to
+  MEASURE 8 s. FRESH_05 unused. Base weights hold no MEASURE footage.
+- NEXT: step 2 frame selection + pre-drawn person boxes (needs the Mac), step 3 Nathan's box review, step 4 Modal
+  training tool, step 5 training, step 6 scoring on MEASURE, step 7 fresh unseen draw / new match.
+- The records of the diagnosis below are on main (PR 16).
+
 **BALL DETECTOR DIAGNOSIS 2026-12-08** (branch `detection/ball-flight-and-false-positives`, not merged;
 `records/ball_detector_flight_fp_2026-12-08/RECORD.md`). Nothing in code or config changed.
 - Ball in flight after a kick: a faint streak 2-3.5 diameters long; the detector gives no output (under 0.10 on 24
