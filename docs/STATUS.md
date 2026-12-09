@@ -10,8 +10,8 @@ the review renderer (`tools/target_render.py`, unchanged); NOT clip generation (
   the answered track changes. No panel, legend, timeline, other tracks, ids, reasons or text. Optional watermark.
 - Fail closed: TARGET coverage of the window below `min_target_coverage` (0.6, a prior set before any DEV window was
   rendered) writes no video, logs the reason, exits 2. Sidecar `<out>.json` (`spana.target_highlight` 1.0.0) either way.
-- Tests: `tests/test_target_highlight.py` 21 passed (synthetic demo scene + real follower, incl. `main()` end to end
-  on a synthetic video file); `tests/test_target_render.py` unchanged, 7 passed; full suite 1,028 passed, 16
+- Tests: `tests/test_target_highlight.py` 20 passed (synthetic demo scene + real follower, incl. `main()` end to end
+  on a synthetic video file); `tests/test_target_render.py` unchanged, 8 passed; full suite 1,028 passed, 16
   skipped, the 2 known `test_botsort_compare` failures.
 - **DEV SMOKE NOT RUN**: the cloud container has no footage, tracks or target documents (never in Git). To do on the
   Mac on ONE short DEV window (command in the tool's docstring). The 0.6 threshold and the style are unmeasured on
