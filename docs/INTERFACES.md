@@ -521,6 +521,20 @@ Follow the user's chosen player through a clip, and say so when unsure.
     plain words, and a
     timeline with the review gaps and the user's actions.
   - `tools/target_demo.py` renders a synthetic demo (drawn players, scripted tracks, real follower; no footage).
+- Highlight video (for people, not an input to any layer; not clip generation): `tools/target_highlight.py`
+  (2026-12-09), config `config/target_highlight.yaml` 1.0.0 (own schema; unknown keys refused).
+  - Usage: `--video --tracks --target --start S --end E --out [--config]`; both documents validated
+    (`validate_target(target, tracks)`), video sha256 checked; outputs never overwritten.
+  - Renders the tracks frames with `start <= t <= end`. Draws only on `state == TARGET` with a box: ring / underline
+    at the box's bottom centre + a trail of the same unbroken TARGET run on the same `track_id` (<= `trail.length_s`).
+    Every other frame is the source picture untouched (plus the watermark, if configured).
+  - Refuses (exit 2, no video) when TARGET frames / window frames < `min_target_coverage`, or the window is empty.
+  - Sidecar `<out>.json`, **`spana.target_highlight` 1.0.0**: `{schema, schema_version, provenance, video {sha256},
+    tracks_sha256, highlight_config, output {file, fps, width, height} | null, window {start_s, end_s, frames,
+    first_frame, last_frame, first_t, last_t}, target_frames, target_coverage, min_target_coverage, rendered, refusal
+    {reason TARGET_COVERAGE_BELOW_THRESHOLD | NO_ANALYSED_FRAME_IN_WINDOW, detail} | null, marker_hidden {frames,
+    by_state {CANDIDATE | ABSTAIN | LOST | NO_ANSWER: {frames, frame_list}}}}`. NO_ANSWER = an analysed frame before
+    the selection. A report for people; no validator, no consumer.
 - Re-ID headroom (analysis tool, not product code): `tools/reid_headroom.py`.
   - Per labelled player, handovers between their tracks: LOSS (old track gone before the new one was born) /
     OVERLAP.

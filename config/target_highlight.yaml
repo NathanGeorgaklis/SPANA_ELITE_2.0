@@ -1,0 +1,38 @@
+# Target highlight render (tools/target_highlight.py): a clean video of ONE followed player over a time window.
+# A rendering tool for people; never read by the product and not an input to any layer. Not clip generation: no
+# events, labels or outcomes. Everything here is a presentation prior, not fitted to any footage.
+schema_version: "1.0.0"
+
+# Fail closed: the window is rendered only if at least this share of its analysed frames is answered TARGET.
+# Below it the tool refuses (no video) and the sidecar says why. Set before any DEV window was rendered.
+min_target_coverage: 0.6
+
+marker:
+  # "ring": an ellipse on the ground around the player's feet. "underline": a bar under the box.
+  shape: ring
+  colour_bgr: [255, 255, 255]
+  opacity: 0.9
+  # Sizes are relative to the TARGET box, so the marker scales with the player in the picture.
+  width_box_w: 1.3          # ring diameter / underline length, x box width
+  ring_flatten: 0.3         # ring height / ring width (ground-plane look); unused by "underline"
+  thickness_box_h: 0.025    # line thickness, x box height
+  min_thickness_px: 2
+  offset_box_h: 0.0         # centre this far below the box's bottom edge, x box height
+
+trail:
+  enabled: true
+  # Previous TARGET foot points of the same unbroken TARGET run, at most this far back. Image space: no camera
+  # compensation, so keep it short. A non-TARGET frame or a change of the answered track empties the trail.
+  length_s: 0.6
+  colour_bgr: [255, 255, 255]
+  opacity: 0.6              # at the newest end; fades linearly to 0 at the oldest
+  thickness_box_h: 0.015
+  min_thickness_px: 1
+
+watermark:
+  # Image file (PNG with alpha is honoured); "" = no watermark. Drawn on every frame of a rendered window.
+  path: ""
+  position: bottom_right    # top_left | top_right | bottom_left | bottom_right
+  width_frac: 0.12          # of the frame width
+  margin_frac: 0.02         # of the frame height, from both edges of the corner
+  opacity: 0.8

@@ -2,6 +2,21 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**TARGET HIGHLIGHT RENDER 2026-12-09** (branch `target/highlight-render-v1`, not merged). A rendering tool beside
+the review renderer (`tools/target_render.py`, unchanged); NOT clip generation (no events exist: see the layer table).
+- `tools/target_highlight.py` + `config/target_highlight.yaml` 1.0.0: a clean video of one followed player over
+  `--start` / `--end` seconds. Marker (ring or underline at the feet) + short trail on TARGET frames only; CANDIDATE /
+  ABSTAIN / LOST / before-the-selection frames are plain footage; the trail empties on any non-TARGET frame and when
+  the answered track changes. No panel, legend, timeline, other tracks, ids, reasons or text. Optional watermark.
+- Fail closed: TARGET coverage of the window below `min_target_coverage` (0.6, a prior set before any DEV window was
+  rendered) writes no video, logs the reason, exits 2. Sidecar `<out>.json` (`spana.target_highlight` 1.0.0) either way.
+- Tests: `tests/test_target_highlight.py` 21 passed (synthetic demo scene + real follower, incl. `main()` end to end
+  on a synthetic video file); `tests/test_target_render.py` unchanged, 7 passed; full suite 1,028 passed, 16
+  skipped, the 2 known `test_botsort_compare` failures.
+- **DEV SMOKE NOT RUN**: the cloud container has no footage, tracks or target documents (never in Git). To do on the
+  Mac on ONE short DEV window (command in the tool's docstring). The 0.6 threshold and the style are unmeasured on
+  real footage; the trail is in image space (no camera compensation), to be looked at on a panning shot.
+
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
 - Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.
