@@ -2,6 +2,16 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**DEMO LAYERS RENDER 2026-12-09** (branch `render/demo-video-v1`, not merged). `tools/demo_layers_render.py` +
+`config/demo_layers_render.yaml` (style only): one showcase video drawing tracks (OBSERVED boxes + ids), teams
+(segment label colour, UNKNOWN grey), target (TARGET / offer box; ABSTAIN / LOST no box), ball path (SEEN ring +
+same-stretch trail; UNKNOWN reason + gap kind, no position), banner "DEMO, not a measurement", legend, timelines.
+Validates every document against the tracks first. Tests: `tests/test_demo_layers_render.py` (3, synthetic).
+Used on the 3-minute DEV Game 2 segment from 2730 s (runs/ball_demo, not committed): teams FITTED (A 51 / B 44 /
+UNKNOWN 167 segments); target selection = a stand-in for a tap (track with most ACTIVE + CERTAIN + confirmed
+frames, at its first such frame), giving TARGET 3,585 / ABSTAIN 129 / LOST 2,691 frames; ball + ball-path re-run
+with main's code (the old path document was schema 1.2.0, refused by main's validator). DEMO, not a measurement.
+
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
 - Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.

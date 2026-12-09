@@ -1,0 +1,15 @@
+# Demo layers render (tools/demo_layers_render.py): a showcase video of several layers' answers over one clip.
+# DEMO, not a measurement: never read by any layer, no numbers from it are results. Style only, no decisions.
+schema_version: "1.0.0"
+banner: "DEMO, not a measurement"
+output_height: 720                 # frames are scaled to this height before drawing (aspect kept)
+ball:
+  trail_s: 0.8                     # SEEN positions of the same stretch from the last trail_s seconds
+  trail_max_step_frames: 6         # no trail segment across more missing frames than this
+  min_ring_px: 10                  # ring radius floor at output scale
+colours_bgr:                       # team colours are display colours for the classifier's clusters, not kits
+  TEAM_A: [255, 200, 40]
+  TEAM_B: [200, 60, 230]
+  UNKNOWN_TEAM: [170, 170, 170]
+  ball_seen: [60, 230, 60]
+  ball_unknown: [0, 190, 255]
