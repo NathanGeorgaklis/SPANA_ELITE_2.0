@@ -52,9 +52,10 @@ def _sha256(path: Path) -> str:
 
 
 def write_record(like: Path, out: Path, weights: Path, onnx: Path, name: str, source: str, version: str,
-                 validation: str) -> dict:
+                 validation: str, output_classes: Optional[Sequence[str]] = None) -> dict:
     """The record written to `out`. Fails closed: existing record, missing file, file outside the record's folder,
-    the same files as `like`, empty text."""
+    the same files as `like`, empty text. `output_classes` (model output index -> class name, "" = unused) replaces
+    the order of `like` for a training whose head is ordered differently; it must name the same classes."""
     if out.exists():
         raise LocalModelError(f"{out} exists; a model record is never overwritten")
     base = LocalModelRecord.load(like)
@@ -76,8 +77,12 @@ def write_record(like: Path, out: Path, weights: Path, onnx: Path, name: str, so
     same = [label for label, old in (("weights", base.weights_sha256), ("onnx", base.onnx_sha256)) if sha[label] == old]
     if same:
         raise LocalModelError(f"{' and '.join(same)}: same sha256 as in {like}; these are that model's files")
+    if output_classes is not None and sorted(output_classes) != sorted(base.output_classes):
+        raise LocalModelError(f"--output-classes {list(output_classes)} must name the classes of {like} "
+                              f"{list(base.output_classes)} once each, with one unused slot")
     data = {"name": name, "source": source, "version": version,
             **{k: (list(getattr(base, k)) if k == "output_classes" else getattr(base, k)) for k in _FROM_LIKE},
+            **({} if output_classes is None else {"output_classes": list(output_classes)}),
             "weights_path": rel["weights"], "weights_sha256": sha["weights"],
             "onnx_path": rel["onnx"], "onnx_sha256": sha["onnx"], "validation": validation}
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -138,7 +143,7 @@ def run_local(frames: List[dict], image_of: Callable[[dict], Path], detector) ->
 
 def cmd_write(a: argparse.Namespace) -> int:
     data = write_record(Path(a.like), Path(a.out), Path(a.weights), Path(a.onnx), a.name, a.source, a.version,
-                        a.validation)
+                        a.validation, None if a.output_classes is None else a.output_classes.split(","))
     print(json.dumps(data, indent=2))
     print(f"record: {a.out}")
     return 0
@@ -194,6 +199,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     w.add_argument("--onnx", required=True)
     for k in ("name", "source", "version", "validation"):
         w.add_argument(f"--{k}", required=True)
+    w.add_argument("--output-classes", help="comma-separated class names in the model's OUTPUT order, the unused "
+                                            "slot left empty (e.g. 'a,b,'); default: the order of --like")
     g = sub.add_parser("agree", help="local model against cached hosted predictions of the same model")
     g.add_argument("--model-record", required=True)
     g.add_argument("--pred", required=True, help="predictions.json cached by tools.detector_eval")

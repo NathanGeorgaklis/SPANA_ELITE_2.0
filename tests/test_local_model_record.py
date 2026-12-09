@@ -62,6 +62,19 @@ class Write(unittest.TestCase):
                 self.assertEqual(data[k], base[k])
             self.assertEqual((data["name"], data["source"], data["version"]), ("tiny 2", "test:t2", "t2"))
 
+    def test_output_order_can_be_stated(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            like = like_record(d)
+            w, o = new_files(d)
+            base = json.loads(like.read_text())["output_classes"]
+            moved = base[1:] + base[:1]                            # the same classes, another output order
+            data = lmr.write_record(**write_args(d, like, w, o, output_classes=moved))
+            self.assertEqual(data["output_classes"], moved)
+            self.assertEqual(list(LocalModelRecord.load(d / "new.json").output_classes), moved)
+            with self.assertRaises(LocalModelError):               # another class list is refused
+                lmr.write_record(**write_args(d, like, w, o, out=d / "x.json", output_classes=moved[:-1] + ["zz"]))
+
     def test_refusals(self):
         with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as other:
             d = Path(td)
