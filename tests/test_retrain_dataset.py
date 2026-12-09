@@ -101,3 +101,19 @@ def test_coco_layout_passes_the_trainers_check(tmp_path):
     doc = json.loads((tmp_path / "train" / dt.ANNOTATIONS).read_text())
     ball = next(a for a in doc["annotations"] if a["category_id"] == 1)
     assert ball["bbox"] == [500.0, 500.0, 12.0, 12.0]
+
+
+def test_ball_disagreement_is_left_out_but_a_tighter_box_on_the_same_ball_is_kept():
+    import yaml
+    sc = yaml.safe_load((rd.REPO / "config" / "ball_score.yaml").read_text())
+    e = exported()                                                       # label ball at 500..512
+    rev = lambda *boxes: rd.reviewed_frame(e, listed(), raw(("player", 125, 175, 50, 150), *boxes), CLASSES)   # noqa: E731
+    why = lambda g, ex=e: rd.ball_disagreement(ex, g, "ball", sc)        # noqa: E731
+    assert why(rev(("ball", 506, 506, 12, 12))) is None
+    assert why(rev(("ball", 507, 505, 8, 8))) is None                    # tightened, same ball
+    assert why(rev()) == "ball box removed"
+    assert why(rev(("ball", 900, 300, 12, 12))) == "ball box at a different place"
+    assert why(rev(("ball", 506, 506, 12, 12), ("ball", 900, 300, 12, 12))) == "more than one ball box"
+    out = {**e, "boxes": e["boxes"][:1], "state": "OUT"}                 # the label has no visible ball
+    assert why(rev(), out) is None
+    assert why(rev(("ball", 900, 300, 12, 12)), out) == "ball box added where the label has no visible ball"

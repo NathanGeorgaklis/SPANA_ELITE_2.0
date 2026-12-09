@@ -2,6 +2,7 @@
 
     python -m tools.retrain_dataset pull  --export EXPORT_DIR --reviewer NAME --out RECORD_DIR
     python -m tools.retrain_dataset build --g2-labels RECORD_DIR/g2_labels_<stamp>.json --g2-images EXPORT_DIR/images \
+        --export-json EXPORT_DIR/export.json \
         --version-record records/roboflow_version/version_3.json --out DATASET_DIR
 
 `pull`  reads the reviewed annotation of every exported frame from the review project (config/detector_retrain.yaml
@@ -14,7 +15,10 @@
           run's checkpoint is chosen on them);  test = version 3's platform test frames (never scored).
         Version 3 comes from its frozen label snapshot (sha256 checked against the version record) and the verified
         original pictures (sha256 recorded at upload). Game 2 pictures are checked by sha256 against the labels.
-        Nothing is resized: the trainer resizes. Writes `dataset.json` (sources, counts, sha256 of each part).
+        A Game 2 frame whose reviewed ball boxes do not agree with the frozen ball label it was pre-drawn from is
+        LEFT OUT (Nathan, DECISIONS 2026-12-09): ball box removed or added, more than one, or beyond the scorer's
+        radius (config/ball_score.yaml) of the label. Same ball, tighter box: kept with the reviewed box.
+        Nothing is resized: the trainer resizes. Writes `dataset.json` (sources, counts, left-out frames, sha256s).
 Nothing is trained or uploaded here.
 """
 from __future__ import annotations
@@ -27,6 +31,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
+
+import yaml
 
 from spana.dataset.config import DatasetConfig, authorize, load_dataset_config
 from spana.dataset.review_flags import boxes_from_annotation
@@ -147,6 +153,25 @@ def cmd_pull(a: argparse.Namespace) -> int:
 
 
 # ----------------------------------------------------------------------------------------------------- build
+def ball_disagreement(exported: dict, reviewed: dict, ball: str, score_cfg: dict) -> Optional[str]:
+    """Why the reviewed ball boxes of a frame do not agree with the frozen ball label it was pre-drawn from
+    (`exported`: the frame in export.json), or None when they agree."""
+    label = [b["box"] for b in exported["boxes"] if b["class"] == ball]
+    got = [b["box"] for b in reviewed["boxes"] if b["class"] == ball]
+    if len(label) > 1:
+        raise SystemExit(f"refusing: {exported['name']} was exported with more than one ball box")
+    if len(got) > 1:
+        return "more than one ball box"
+    if not label:
+        return "ball box added where the label has no visible ball" if got else None
+    if not got:
+        return "ball box removed"
+    (ax, ay), (bx, by) = rf.centre(label[0]), rf.centre(got[0])
+    if ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5 > rf.hit_radius(label[0], exported["height"], score_cfg):
+        return "ball box at a different place"
+    return None
+
+
 def coco(frames: Sequence[dict], categories: Sequence[str]) -> dict:
     """COCO document in the layout of a Roboflow export: id 0 unused, the classes follow in the given order."""
     ids = {c: i + 1 for i, c in enumerate(categories)}
@@ -200,7 +225,16 @@ def cmd_build(a: argparse.Namespace) -> int:
     g2 = json.loads(g2_raw)
     if (g2.get("schema"), g2.get("schema_version")) != LABELS or g2["match_id"] != cfg.match_id:
         raise SystemExit(f"{a.g2_labels} is not a {LABELS[0]} {LABELS[1]} file of {cfg.match_id}")
-    split_plan = plan(json.loads(labels_path.read_text())["frames"], g2["frames"], cfg.clips(), version["splits"])
+    export_raw = Path(a.export_json).read_bytes()
+    if sha256_bytes(export_raw) != g2["export_sha256"]:
+        raise SystemExit(f"refusing: {a.export_json} is not the export the labels were reviewed from (sha256 differs)")
+    exported = {f["name"]: f for f in json.loads(export_raw)["frames"]}
+    score_cfg = yaml.safe_load(Path(a.score_config).read_text())
+    left_out = {f["name"]: why for f in g2["frames"]
+                if (why := ball_disagreement(exported[f["name"]], f, dcfg.detector.ball_classes[0], score_cfg))}
+    kept = [f for f in g2["frames"] if f["name"] not in left_out]
+    print(f"Game 2 frames: {len(kept)} kept, {len(left_out)} left out (ball box disagrees with the frozen label)")
+    split_plan = plan(json.loads(labels_path.read_text())["frames"], kept, cfg.clips(), version["splits"])
     project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
     listing = {i.id: i for i in list_all(dcfg, project)}
     cache, g2_images = REPO / dcfg.paths.image_cache_dir, Path(a.g2_images).expanduser()
@@ -222,8 +256,9 @@ def cmd_build(a: argparse.Namespace) -> int:
     counts = check_dataset(out, tcfg["categories"])
     doc = {"schema": "spana.retrain_dataset", "schema_version": "1.0.0", "counts": counts,
            "sources": {"version": version["version_id"], "version_labels_sha256": version["labels_sha256"],
-                       "g2_labels_sha256": sha256_bytes(g2_raw), "g2_frames": len(g2["frames"]),
-                       "g2_reviewer": g2["reviewer"], "g2_clips": sorted({f["clip"] for f in g2["frames"]})}}
+                       "g2_labels_sha256": sha256_bytes(g2_raw), "g2_frames": len(kept), "g2_left_out": left_out,
+                       "g2_kinds": {b: sum(b in f["buckets"] for f in kept) for b in rf.BUCKETS},
+                       "g2_reviewer": g2["reviewer"], "g2_clips": sorted({f["clip"] for f in kept})}}
     (out / "dataset.json").write_text(json.dumps(doc, indent=1, sort_keys=True))
     for s in SPLITS:
         print(f"{s:<6} {counts[s]['images']:>5} images  {counts[s]['boxes']}")
@@ -245,6 +280,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             p.add_argument("--train-config", default=str(REPO / "config" / "detector_train.yaml"))
             p.add_argument("--g2-labels", required=True)
             p.add_argument("--g2-images", required=True)
+            p.add_argument("--export-json", required=True)
+            p.add_argument("--score-config", default=str(REPO / "config" / "ball_score.yaml"))
             p.add_argument("--version-record", required=True)
     a = ap.parse_args(argv)
     return {"pull": cmd_pull, "build": cmd_build}[a.cmd](a)
