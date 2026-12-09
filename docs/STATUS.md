@@ -19,6 +19,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, STEP 4 BUILT 2026-12-09** (branch `detection/ball-retrain-modal-v1`;
+`records/ball_retrain_modal_2026-12-09/RECORD.md`). Nothing trained, no GPU time bought.
+- `tools/detector_train.py` (check / train / pick) + `tools/modal_detector.py`; recipe `config/detector_train.yaml`:
+  as detector v1 plus motion blur; checkpoint = best mAP50 on the valid split; seed 20261209.
+- Verified on a made-up dataset with the smallest model on CPU (plumbing only). GPU memory, speed and cost not
+  measured: estimate US$5-15 per run.
+- BEFORE TRAINING: Nathan's box review (step 3); a dataset builder (version 3 + reviewed Game 2 frames -> COCO
+  folder); Nathan's cost go-ahead.
+
 **DETECTOR RETRAINING, STEP 2 DONE 2026-12-09** (branch `detection/ball-retrain-frames-v1`;
 `records/ball_retrain_frames_2026-12-09/RECORD.md`; tool `tools/retrain_frames.py`). Nothing trained.
 - 323 frames from the ten Game 2 TRAIN clips: 89 flight, 90 false-ball-on-a-player, 150 ordinary (13 without a

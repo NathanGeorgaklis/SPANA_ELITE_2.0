@@ -1,0 +1,16 @@
+# SPANA detector retraining on Modal (cloud GPU). Read by tools/modal_detector_plan.py only; the product never reads
+# this file. The recipe is config/detector_train.yaml; this file only says where and on what hardware the run happens.
+schema: spana.modal_detector_config
+schema_version: 1.0.0
+app_name: spana-detector-train
+volume_name: spana-detector     # holds datasets/, runs/ and weights/ (see tools/modal_detector.py)
+gpu: A10G
+python_version: "3.13"
+timeout_minutes: 1440           # Modal's limit for one call; a stopped run continues when the command is repeated
+packages:                       # same pins as requirements-local-detector.lock.txt, plus the library's training extras
+  - numpy==2.5.3
+  - opencv-python-headless==5.0.0.93
+  - PyYAML==6.0.3
+  - torch==2.15.0
+  - torchvision==0.29.2
+  - rfdetr[train,augment]==1.12.1

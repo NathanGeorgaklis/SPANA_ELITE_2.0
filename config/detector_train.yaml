@@ -1,0 +1,40 @@
+# Detector retraining recipe (tools/detector_train.py; run on Modal by tools/modal_detector.py). Read by those tools
+# only: the product never reads this file. Pass rules, split, seed and limits: DECISIONS 2026-12-09 (not changeable
+# after training starts). One file = one recipe: a second or third run with other values is a new commit of this file,
+# and every run records this file's sha256.
+schema: spana.detector_train_config
+schema_version: 1.0.0
+
+# Same model family, size and input as detector v1 (config/roboflow.yaml `detector`), started from the same public
+# COCO checkpoint the rfdetr library downloads and checks itself. Never started from detector v1 or v2a.
+variant: medium
+resolution: 1280
+rfdetr_version: "1.12.1"        # the training call is refused under any other version
+# COCO categories the dataset must have, exactly (the layout of a Roboflow export, which detector v1 was trained on:
+# id 0 is an unused parent, the classes follow in alphabetical order). Keeps the output order of models/rfdetr_v1.json.
+categories: [ball, goalkeeper, player, referee]
+
+seed: 20261209                   # DECISIONS 2026-12-09
+epochs: 100                      # as detector v1
+early_stopping: true             # as detector v1 (Roboflow's default): stop when validation stops improving
+early_stopping_patience: 15
+batch_size: 2                    # fixed, never "auto": 2 x 8 = 16 images per step on any GPU
+grad_accum_steps: 8
+lr: 1.0e-4                       # library default
+num_workers: 4
+
+# Augmentation: Albumentations transform names -> arguments. Geometric and blur only; nothing that changes colour
+# (kit colour is used later for team classification): the loader refuses any other transform.
+#   HorizontalFlip  as detector v1
+#   MotionBlur      NEW: a straight-line blur of the whole picture, as a fast pan or a fast ball gives. Untuned prior:
+#                   in-flight balls are streaks 2-3.5 ball diameters long (records/ball_detector_flight_fp_2026-12-08)
+#                   and the ball is 9-16 px in the source frames.
+augmentations:
+  HorizontalFlip: {p: 0.5}
+  MotionBlur: {blur_limit: [5, 21], p: 0.25}
+
+# Checkpoint of a run (DECISIONS 2026-12-09: best mAP50 on version 3's valid split = the dataset's `valid` folder).
+# The library's own "best" file uses mAP50:95, so every epoch is kept and `pick` takes the epoch with the highest
+# value of this column of the run's metrics.csv (the averaged "EMA" weights, the ones the library ships); a tie goes
+# to the earlier epoch.
+pick_metric: val/ema_mAP_50
