@@ -19,6 +19,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, TRAINING RUN 1 STARTED 2026-12-09** (branch `detection/ball-retrain-run1-v1`;
+`records/ball_retrain_run1_2026-12-09/RECORD.md`). Nathan approved the cost. Run 1 of at most 3.
+- Dataset on Modal volume `spana-detector` (`datasets/g2_retrain_v1`); the check there passes.
+- Run `runs/g2_retrain_v1_run1` on an A10G, detached (app ap-CVFNR2iy2Fx4FqBAg8UcAd). Memory fits. About 3.5 min
+  per epoch, so about 6 hours for 100 epochs (projection).
+- NEXT: when it ends, `pick` (best mAP50 on v3 valid), download weights, ONNX export, model record; then step 6.
+
 **DETECTOR RETRAINING, TRAINING DATASET BUILT 2026-12-09** (branch `detection/ball-retrain-dataset-v1`;
 `records/ball_retrain_dataset_2026-12-09/RECORD.md`; tool `tools/retrain_dataset.py`). Nothing trained.
 - Nathan's review of the 323 Game 2 frames is frozen (referee 1,540 -> 341, player 2,027 -> 3,294).
