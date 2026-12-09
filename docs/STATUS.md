@@ -19,6 +19,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, REVIEW PULLED, DATASET ON HOLD 2026-12-09** (branch `detection/ball-retrain-dataset-v1`;
+`records/ball_retrain_dataset_2026-12-09/RECORD.md`; tool `tools/retrain_dataset.py`).
+- Nathan's review of the 323 Game 2 frames is frozen (referee 1,540 -> 341, player 2,027 -> 3,294).
+- ON HOLD: on 14 frames the reviewed ball box disagrees with the frozen ball label (6 removed, 6 elsewhere, 2 with a
+  second ball box; 3 sit on detector v1's own false box). Nathan decides; then `build`, then the cost go-ahead.
+
 **DETECTOR RETRAINING, STEP 4 BUILT 2026-12-09** (branch `detection/ball-retrain-modal-v1`;
 `records/ball_retrain_modal_2026-12-09/RECORD.md`). Nothing trained, no GPU time bought.
 - `tools/detector_train.py` (check / train / pick) + `tools/modal_detector.py`; recipe `config/detector_train.yaml`:
