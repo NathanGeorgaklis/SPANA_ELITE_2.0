@@ -27,6 +27,7 @@ from tools.target_highlight import (DEFAULT_CONFIG, HighlightConfig, Highlighter
 ROOT = Path(__file__).resolve().parents[1]
 CFG = load_config(ROOT / "config" / "default.yaml")
 HCFG = th.load_config()
+TRAIL_ON = None                                                   # set below: the default config with the trail on
 
 
 def with_cfg(**sections) -> HighlightConfig:
@@ -37,6 +38,9 @@ def with_cfg(**sections) -> HighlightConfig:
         else:
             raw[k] = v
     return check_config(typed_from_dict(HighlightConfig, raw, "target_highlight"))
+
+
+TRAIL_ON = with_cfg(trail={"enabled": True})
 
 
 class Base(unittest.TestCase):
@@ -124,6 +128,13 @@ class MarkerOnlyOnTargetTest(Base):
 
 
 class TrailTest(Base):
+    def test_trail_is_off_by_default(self):
+        self.assertFalse(HCFG.trail.enabled)
+        off = Highlighter(self.doc, with_cfg(trail={"enabled": False}), W, H)
+        dflt = Highlighter(self.doc, HCFG, W, H)
+        for f in self.runs()[0][:6]:
+            np.testing.assert_array_equal(dflt.draw(scene(f), f, self.t[f]), off.draw(scene(f), f, self.t[f]))
+
     def runs(self):
         out, run = [], []
         for fr in self.doc["frames"]:
@@ -135,7 +146,7 @@ class TrailTest(Base):
         return out + ([run] if run else [])
 
     def test_trail_grows_within_a_run_and_is_bounded(self):
-        hl = Highlighter(self.doc, HCFG, W, H)
+        hl = Highlighter(self.doc, TRAIL_ON, W, H)
         run = self.runs()[0]
         for f in run:
             hl.draw(scene(f), f, self.t[f])
@@ -144,7 +155,7 @@ class TrailTest(Base):
         self.assertLessEqual(len(hl.trail), HCFG.trail.length_s * FPS + 2)
 
     def test_trail_resets_after_a_gap(self):
-        hl = Highlighter(self.doc, HCFG, W, H)
+        hl = Highlighter(self.doc, TRAIL_ON, W, H)
         runs = self.runs()
         self.assertGreater(len(runs), 1)
         for f in range(runs[1][0] + 1):
@@ -156,7 +167,7 @@ class TrailTest(Base):
         self.assertLess(gap_s, HCFG.trail.length_s, "the gap must be shorter than the trail to prove the reset")
 
     def test_first_frame_after_a_gap_draws_no_trail(self):
-        on = Highlighter(self.doc, HCFG, W, H)
+        on = Highlighter(self.doc, TRAIL_ON, W, H)
         off = Highlighter(self.doc, with_cfg(trail={"enabled": False}), W, H)
         runs = self.runs()
         for f in range(runs[1][0]):
@@ -172,7 +183,7 @@ class TrailTest(Base):
         for fr in doc["frames"]:
             if fr["frame"] >= run[3]:
                 fr["track_id"] = "OTHER"
-        hl = Highlighter(doc, HCFG, W, H)
+        hl = Highlighter(doc, TRAIL_ON, W, H)
         for f in run[:4]:
             hl.draw(scene(f), f, self.t[f])
         self.assertEqual(len(hl.trail), 1)

@@ -23,6 +23,7 @@ the review renderer (`tools/target_render.py`, unchanged); NOT clip generation (
   rectangle around the TARGET box, padded by `box_pad_box_h`); ring and underline kept. Config 1.1.0. Tests 21 + 8
   pass. Same DEV window re-rendered with the box on the Mac at 01a4ff4: TARGET 257 / 259,
   `runs/highlight_smoke_box/G2_t248_highlight_box.mp4`; two frames checked by eye (box on the player, nothing else).
+- TRAIL OFF BY DEFAULT 2026-12-09 (Nathan): `trail.enabled: false`; the mechanism and its tests stay. Tests 22 + 8.
 - SHOWCASE CLIP RENDER task BLOCKED on the missing validated-event layer: events, outcomes and clips are NOT DEFINED
   in `docs/INTERFACES.md` ("Not yet defined"), so no clip of an event can be rendered. This tool is the re-scoped,
   target-only replacement; nothing event-related is built.

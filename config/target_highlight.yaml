@@ -22,7 +22,9 @@ marker:
   offset_box_h: 0.0         # ring / underline / trail point this far below the box's bottom edge, x box height
 
 trail:
-  enabled: true
+  # Off by default (Nathan, 2026-12-09, after watching the box render). The trail state is still kept, so
+  # switching it on needs nothing else.
+  enabled: false
   # Previous TARGET foot points of the same unbroken TARGET run, at most this far back. Image space: no camera
   # compensation, so keep it short. A non-TARGET frame or a change of the answered track empties the trail.
   length_s: 0.6
