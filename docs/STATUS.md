@@ -13,9 +13,15 @@ the review renderer (`tools/target_render.py`, unchanged); NOT clip generation (
 - Tests: `tests/test_target_highlight.py` 20 passed (synthetic demo scene + real follower, incl. `main()` end to end
   on a synthetic video file); `tests/test_target_render.py` unchanged, 8 passed; full suite 1,028 passed, 16
   skipped, the 2 known `test_botsort_compare` failures.
-- **DEV SMOKE NOT RUN**: the cloud container has no footage, tracks or target documents (never in Git). To do on the
-  Mac on ONE short DEV window (command in the tool's docstring). The 0.6 threshold and the style are unmeasured on
-  real footage; the trail is in image space (no camera compensation), to be looked at on a panning shot.
+- DEV SMOKE RUN 2026-12-09 on the Mac (this tool, unchanged): DEV match G2, `runs/window_f05` target of track
+  T000248 (`G2_w.t248.target.json`), window 5715.0-5723.6 s = frames 171450-171708. RENDERED: TARGET 257 / 259
+  (0.992); marker hidden on 2 ABSTAIN frames at the start. Output `runs/highlight_smoke_v1/G2_t248_highlight.mp4`
+  (259 frames, 1280x720, 30 fps) + `G2_t248_highlight.mp4.json`. Frames checked by eye: only the ring + trail at the
+  player's feet, nothing else drawn. Not checked: the trail on a panning shot (this window has little pan). The
+  player 6 target (T000217) in the same window is LOST after ~7 s and would be refused. Tests on the Mac: 20 + 8 pass.
+- SHOWCASE CLIP RENDER task BLOCKED on the missing validated-event layer: events, outcomes and clips are NOT DEFINED
+  in `docs/INTERFACES.md` ("Not yet defined"), so no clip of an event can be rendered. This tool is the re-scoped,
+  target-only replacement; nothing event-related is built.
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
