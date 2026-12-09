@@ -19,6 +19,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, STEP 2 DONE 2026-12-09** (branch `detection/ball-retrain-frames-v1`;
+`records/ball_retrain_frames_2026-12-09/RECORD.md`; tool `tools/retrain_frames.py`). Nothing trained.
+- 323 frames from the ten Game 2 TRAIN clips: 89 flight, 90 false-ball-on-a-player, 150 ordinary (13 without a
+  ball box). Pre-drawn: 3,704 person boxes (saved detector v1) and 310 ball boxes (the frozen labels).
+- Uploaded unreviewed to the private Roboflow project `spana-elite-g2-retrain` (not the main project).
+- WAITING ON NATHAN (step 3): review the person boxes there. 1,540 are pre-drawn as "referee" (yellow kit):
+  change to player / goalkeeper. Ball boxes are his own labels.
+- NEXT after the review: step 4 Modal training tool (can be built during the review), step 5 training.
+
 **DETECTOR RETRAINING, STEP 1 DONE 2026-12-09** (branch `detection/ball-retrain-rules-v1`;
 `records/ball_retrain_rules_2026-12-09/RECORD.md`; DECISIONS 2026-12-09). Nothing selected, built or trained.
 - Nathan: plan approved; train on Game 2 clips; signed permission checked (training + Modal / Roboflow upload);
