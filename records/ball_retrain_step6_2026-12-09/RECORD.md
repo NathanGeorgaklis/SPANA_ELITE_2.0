@@ -108,5 +108,53 @@ For information, same clips (these are VALIDATION figures, not the test):
   340. Not looked into (it would be looking at VALIDATION beyond the rule); said so the MEASURE figure is read
   with that in mind.
 
-### 4. MEASURE
-(not run yet when this was committed)
+### 4. Rule (e), person detection (run before MEASURE; no MEASURE file involved)
+Persons as one class, confidence 0.50, IoU 0.50, both detectors through the local backend (`persons.py`).
+
+| frames | | detector v1 | candidate | change | limit | |
+|---|---|---|---|---|---|---|
+| Game 1 benchmark (34) | recall | 492 / 516 = 95.3 % | 496 / 516 = 96.1 % | +0.8 | -1.0 | pass |
+| Game 1 benchmark (34) | precision | 492 / 505 = 97.4 % | 496 / 528 = 93.9 % | **-3.5** | -1.0 | **FAIL** |
+| version 3 valid (405) | recall | 3,704 / 3,892 = 95.2 % | 3,716 / 3,892 = 95.5 % | +0.3 | -1.0 | pass |
+| version 3 valid (405) | precision | 3,704 / 3,942 = 94.0 % | 3,716 / 3,914 = 94.9 % | +1.0 | -1.0 | pass |
+| Game 2 benchmark (32), reported only | recall / precision | 93.3 % / 93.0 % | 97.3 % / 93.3 % | | | |
+
+**Rule (e) FAILS** on the Game 1 benchmark frames (precision). All six rules must pass, so by the recorded rules
+this candidate does not go forward.
+
+What the extra boxes are (diagnosis, `persons_diag.py`, `persons_sheet.py`; sheet looked at by Claude, not yet by
+Nathan: `~/spana-ball-run/retrain_g2/step6/persons_fp_cand.jpg`):
+- Not double boxes on one person: after the person view's merge (IoU 0.60) the precision drop is still 3.3 points
+  (97.6 % -> 94.3 %).
+- Boxes with no labelled person: detector v1 13, candidate 32 (28 of them nowhere near a label).
+- Of the candidate's 28: about 15 are stewards in yellow vests standing at the advertising boards, all called
+  "referee" (0.53-0.84); about 6 are other real people the benchmark does not label (staff in white on the pitch
+  at a break, a person at the frame edge); about 4 are boxes cut by the frame edge; 2 are dark shapes on the grass
+  that are not people.
+- So most are real people who are not in the game, not invented ones. The benchmark's labels (and detector v1) leave
+  them out; the candidate has learned to box them. The reviewed Game 2 frames are the likely source (not checked:
+  whether stewards / people behind the boards were boxed in the review).
+- This matters for the product whatever the rule says: a "referee" behind the boards is a person box the tracker
+  would be given.
+
+### 5. MEASURE: NOT RUN (stopped for Nathan's decision)
+MEASURE may be looked at once. The candidate already fails rule (e), so spending the one look on it is Nathan's
+call, not Claude's. Nothing of MEASURE has been run with the candidate.
+
+The fallback (detector v1 at 0.60) on MEASURE, from the saved documents (no new run):
+
+| rule | limit | detector v1 at 0.30 (baseline) | detector v1 at 0.60 (fallback) | |
+|---|---|---|---|---|
+| (a) flight frames found | >= 70 % | 157 / 320 = 49 % | 115 / 320 = 36 % | FAIL |
+| (b) wrong SEEN, pooled | <= 26 | 26 | 3 | pass (per-file part not tabulated) |
+| (c) correct SEEN | >= 3,788 | 3,865 | 3,489 | FAIL |
+| (d) false ball boxes / on a player | < 939 / < 627 | 939 / 627 | 112 / 61 | pass |
+| (e), (f) | | | same detector | pass |
+
+The fallback fails (a) and (c): it does not go forward either.
+
+### Not verified
+- Why the candidate boxes stewards (the review of the Game 2 frames was not re-opened).
+- The candidate on MEASURE: nothing. The VALIDATION figures of section 3 are the only ball evidence, on three
+  clips of the training match.
+- Rule (b)'s per-file part for the fallback.

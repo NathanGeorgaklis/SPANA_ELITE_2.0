@@ -19,6 +19,16 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, STEP 6 STOPPED BEFORE MEASURE 2026-12-09** (branch `detection/ball-retrain-step6-v1`;
+`records/ball_retrain_step6_2026-12-09/RECORD.md`). Candidate = run 1 weights at `ball.score_min` 0.45.
+- VALIDATION clips (threshold chosen by the rule): 0 wrong SEEN, 877 correct SEEN (detector v1: 1 / 686).
+- Rule (f) speed: PASS (ratio 0.999). Rule (e) persons: FAIL on the Game 1 benchmark frames (precision 97.4 % ->
+  93.9 %): the candidate boxes stewards in yellow vests at the boards as "referee".
+- MEASURE NOT RUN: it may be looked at once and the candidate already fails one rule.
+- Fallback (v1 at 0.60) fails (a) and (c) on MEASURE.
+- Tool fix: `tools.local_model_record write --output-classes` (the library's output order differs from v1's).
+- WAITING ON NATHAN: stop this candidate and plan run 2, or spend the MEASURE look on it anyway.
+
 **DETECTOR RETRAINING, TRAINING RUN 1 ENDED 2026-12-09** (branch `detection/ball-retrain-run1-v1`;
 `records/ball_retrain_run1_2026-12-09/RECORD.md`). Stopped early at epoch 28 of 100 after 68 minutes.
 - Chosen checkpoint: the last epoch, mAP50 0.9116 on v3 valid. Weights on Modal `weights/g2_retrain_v1_run1.pth`.
