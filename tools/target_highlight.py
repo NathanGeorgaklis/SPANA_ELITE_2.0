@@ -5,8 +5,8 @@ an input to any layer, and not clip generation: no events, labels or outcomes.
         --out HIGHLIGHT.mp4 [--config config/target_highlight.yaml]
 
 What is drawn (style in config/target_highlight.yaml):
-  TARGET frames                   a ring at the player's feet (or an underline) and a short trail of the previous
-                                  TARGET foot points of the same unbroken run
+  TARGET frames                   a box around the player (or a ring at the feet, or an underline) and a short
+                                  trail of the previous TARGET foot points of the same unbroken run
   CANDIDATE / ABSTAIN / LOST      nothing: plain footage (also on analysed frames before the selection)
   watermark (optional)            a corner image on every frame
 Nothing else is ever drawn: no panel, legend, timeline, other tracks, ids, reasons or text.
@@ -38,9 +38,9 @@ from tools.target_render import encode, playback_fps
 log = logging.getLogger("spana.target_highlight")
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "target_highlight.yaml"
-CONFIG_VERSION = "1.0.0"
+CONFIG_VERSION = "1.1.0"
 SCHEMA, SCHEMA_VERSION = "spana.target_highlight", "1.0.0"
-SHAPES = ("ring", "underline")
+SHAPES = ("box", "ring", "underline")
 POSITIONS = ("top_left", "top_right", "bottom_left", "bottom_right")
 DRAWN_STATE = "TARGET"                                            # the only state a marker is ever drawn for
 NO_ANSWER = "NO_ANSWER"                                           # analysed frame before the selection
@@ -52,6 +52,7 @@ class MarkerConfig:
     shape: str
     colour_bgr: Tuple[int, ...]
     opacity: float
+    box_pad_box_h: float
     width_box_w: float
     ring_flatten: float
     thickness_box_h: float
@@ -112,8 +113,8 @@ def check_config(cfg: HighlightConfig) -> HighlightConfig:
             raise ConfigError(f"target_highlight.{name} must be > 0")
     if m.min_thickness_px < 1 or t.min_thickness_px < 1:
         raise ConfigError("target_highlight min_thickness_px must be >= 1")
-    if m.offset_box_h < 0 or w.margin_frac < 0 or w.width_frac > 1:
-        raise ConfigError("target_highlight: offset_box_h / margin_frac must be >= 0 and width_frac <= 1")
+    if m.offset_box_h < 0 or m.box_pad_box_h < 0 or w.margin_frac < 0 or w.width_frac > 1:
+        raise ConfigError("target_highlight: offset_box_h / box_pad_box_h / margin_frac must be >= 0 and width_frac <= 1")
     if w.position not in POSITIONS:
         raise ConfigError(f"target_highlight.watermark.position must be one of {POSITIONS}")
     return cfg
@@ -234,7 +235,7 @@ class Highlighter:
             self.trail = [(pt, p) for pt, p in self.trail if t - pt <= tc.length_s]
             if tc.enabled and self.trail:
                 self._draw_trail(out, self.trail + [(t, foot)], t, bh)
-            self._draw_marker(out, foot, bw, bh)
+            self._draw_marker(out, box, foot, bw, bh)
             self.trail.append((t, foot))
         if self.mark is not None:
             bgr, alpha, x, y = self.mark
@@ -244,13 +245,17 @@ class Highlighter:
             _blend(out, layer, full)
         return out
 
-    def _draw_marker(self, out: np.ndarray, foot, bw: float, bh: float) -> None:
+    def _draw_marker(self, out: np.ndarray, box, foot, bw: float, bh: float) -> None:
         mc = self.cfg.marker
         thick = max(mc.min_thickness_px, int(round(mc.thickness_box_h * bh)))
         mask = np.zeros(out.shape[:2], np.uint8)
         c = (int(round(foot[0])), int(round(foot[1])))
         half = max(1, int(round(mc.width_box_w * bw / 2)))
-        if mc.shape == "ring":
+        if mc.shape == "box":
+            pad = mc.box_pad_box_h * bh
+            cv2.rectangle(mask, (int(round(box[0] - pad)), int(round(box[1] - pad))),
+                          (int(round(box[2] + pad)), int(round(box[3] + pad))), 255, thick, cv2.LINE_AA)
+        elif mc.shape == "ring":
             cv2.ellipse(mask, c, (half, max(1, int(round(half * mc.ring_flatten)))), 0, 0, 360, 255, thick,
                         cv2.LINE_AA)
         else:

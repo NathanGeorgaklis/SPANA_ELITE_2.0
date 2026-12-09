@@ -86,13 +86,33 @@ class MarkerOnlyOnTargetTest(Base):
 
     def test_marker_stays_at_the_target_feet(self):
         """Only pixels near the ring are touched: no panel, legend, timeline or text anywhere else."""
-        hl = Highlighter(self.doc, with_cfg(trail={"enabled": False}), W, H)
+        hl = Highlighter(self.doc, with_cfg(marker={"shape": "ring"}, trail={"enabled": False}), W, H)
         for f in (fr["frame"] for fr in self.doc["frames"] if fr["state"] == "TARGET"):
             ys, xs = np.nonzero(self.changed(hl, f))
             b = self.answers[f]["box"]
             cx, cy = foot_point(b, HCFG.marker.offset_box_h)
             half = HCFG.marker.width_box_w * (b[2] - b[0]) / 2 + 6
             self.assertTrue(np.all(np.abs(xs - cx) <= half) and np.all(np.abs(ys - cy) <= half), f"frame {f}")
+
+    def test_box_shape_is_the_default_and_frames_the_player(self):
+        """Only a thin rectangle just outside the TARGET box is touched; the player inside it is not painted over."""
+        self.assertEqual(HCFG.marker.shape, "box")
+        hl = Highlighter(self.doc, with_cfg(trail={"enabled": False}), W, H)
+        for f in (fr["frame"] for fr in self.doc["frames"] if fr["state"] == "TARGET"):
+            ys, xs = np.nonzero(self.changed(hl, f))
+            b = self.answers[f]["box"]
+            bh = b[3] - b[1]
+            pad = HCFG.marker.box_pad_box_h * bh
+            thick = max(HCFG.marker.min_thickness_px, round(HCFG.marker.thickness_box_h * bh))
+            out = pad + thick + 2
+            self.assertTrue(xs.min() >= b[0] - out and xs.max() <= b[2] + out, f"frame {f}")
+            self.assertTrue(ys.min() >= b[1] - out and ys.max() <= b[3] + out, f"frame {f}")
+            inside = (xs > b[0] - pad + thick + 2) & (xs < b[2] + pad - thick - 2) & \
+                     (ys > b[1] - pad + thick + 2) & (ys < b[3] + pad - thick - 2)
+            self.assertFalse(inside.any(), f"frame {f}: pixels inside the box were changed")
+            for edge in (abs(xs.min() - (b[0] - pad)), abs(xs.max() - (b[2] + pad)), abs(ys.min() - (b[1] - pad)),
+                         abs(ys.max() - (b[3] + pad))):
+                self.assertLessEqual(edge, thick + 2, f"frame {f}")
 
     def test_underline_shape(self):
         hl = Highlighter(self.doc, with_cfg(marker={"shape": "underline"}, trail={"enabled": False}), W, H)
@@ -210,7 +230,7 @@ class ConfigTest(unittest.TestCase):
             self.assertNotIn(call, src)
 
     def test_bad_values_refused(self):
-        for bad in ({"min_target_coverage": 0.0}, {"marker": {"shape": "box"}}, {"marker": {"colour_bgr": [1, 2]}},
+        for bad in ({"min_target_coverage": 0.0}, {"marker": {"shape": "circle"}}, {"marker": {"box_pad_box_h": -0.1}}, {"marker": {"colour_bgr": [1, 2]}},
                     {"watermark": {"position": "middle"}}, {"trail": {"length_s": 0.0}}, {"schema_version": "9"}):
             with self.assertRaises(ConfigError):
                 with_cfg(**bad)

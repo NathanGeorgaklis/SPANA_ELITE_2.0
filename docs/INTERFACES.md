@@ -522,11 +522,12 @@ Follow the user's chosen player through a clip, and say so when unsure.
     timeline with the review gaps and the user's actions.
   - `tools/target_demo.py` renders a synthetic demo (drawn players, scripted tracks, real follower; no footage).
 - Highlight video (for people, not an input to any layer; not clip generation): `tools/target_highlight.py`
-  (2026-12-09), config `config/target_highlight.yaml` 1.0.0 (own schema; unknown keys refused).
+  (2026-12-09), config `config/target_highlight.yaml` 1.1.0 (own schema; unknown keys refused; 1.1.0: + `marker.shape`
+    `box`, the default, + `marker.box_pad_box_h`).
   - Usage: `--video --tracks --target --start S --end E --out [--config]`; both documents validated
     (`validate_target(target, tracks)`), video sha256 checked; outputs never overwritten.
-  - Renders the tracks frames with `start <= t <= end`. Draws only on `state == TARGET` with a box: ring / underline
-    at the box's bottom centre + a trail of the same unbroken TARGET run on the same `track_id` (<= `trail.length_s`).
+  - Renders the tracks frames with `start <= t <= end`. Draws only on `state == TARGET` with a box: a rectangle
+    around the TARGET box (`box`), or a ring / underline at its bottom centre, + a trail of the same unbroken TARGET run on the same `track_id` (<= `trail.length_s`).
     Every other frame is the source picture untouched (plus the watermark, if configured).
   - Refuses (exit 2, no video) when TARGET frames / window frames < `min_target_coverage`, or the window is empty.
   - Sidecar `<out>.json`, **`spana.target_highlight` 1.0.0**: `{schema, schema_version, provenance, video {sha256},

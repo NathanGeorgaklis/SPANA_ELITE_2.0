@@ -1,23 +1,25 @@
 # Target highlight render (tools/target_highlight.py): a clean video of ONE followed player over a time window.
 # A rendering tool for people; never read by the product and not an input to any layer. Not clip generation: no
 # events, labels or outcomes. Everything here is a presentation prior, not fitted to any footage.
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 
 # Fail closed: the window is rendered only if at least this share of its analysed frames is answered TARGET.
 # Below it the tool refuses (no video) and the sidecar says why. Set before any DEV window was rendered.
 min_target_coverage: 0.6
 
 marker:
-  # "ring": an ellipse on the ground around the player's feet. "underline": a bar under the box.
-  shape: ring
+  # "box": a rectangle around the player (the TARGET box, padded). "ring": an ellipse on the ground around the
+  # player's feet. "underline": a bar under the box.
+  shape: box
   colour_bgr: [255, 255, 255]
   opacity: 0.9
   # Sizes are relative to the TARGET box, so the marker scales with the player in the picture.
-  width_box_w: 1.3          # ring diameter / underline length, x box width
-  ring_flatten: 0.3         # ring height / ring width (ground-plane look); unused by "underline"
+  box_pad_box_h: 0.04       # "box" only: space between the player's box and the rectangle, x box height
+  width_box_w: 1.3          # ring diameter / underline length, x box width; unused by "box"
+  ring_flatten: 0.3         # ring height / ring width (ground-plane look); "ring" only
   thickness_box_h: 0.025    # line thickness, x box height
   min_thickness_px: 2
-  offset_box_h: 0.0         # centre this far below the box's bottom edge, x box height
+  offset_box_h: 0.0         # ring / underline / trail point this far below the box's bottom edge, x box height
 
 trail:
   enabled: true
