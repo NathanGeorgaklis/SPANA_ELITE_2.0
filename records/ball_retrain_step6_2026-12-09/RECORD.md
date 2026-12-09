@@ -49,4 +49,64 @@ saved baseline (ball-bar-v1) was produced. Scripts and their settings live on th
 12. Nothing is re-run to get a better number. A crash is resumed, and said.
 
 ## RESULTS
-(filled in below, in order)
+
+### 0. Baselines reproduce (detector v1, saved ball-bar-v1 documents; nothing run)
+| figure | recorded | got with the step 6 scripts |
+|---|---|---|
+| MEASURE wrong SEEN / correct SEEN (scorer) | 26 / 3,865 | 26 / 3,865 |
+| MEASURE flight frames found | 157 / 320 | 157 / 320 |
+| MEASURE false ball boxes / on a player | 939 / 627 | 939 / 627 |
+
+The long files' baseline is read from the saved ball-bar-v1 score documents (`errclasses/score_both.json`,
+`unseen_g2_random_v2/run/score.json`), as `analyse_threshold.py` did; their older saved path documents carry an
+older schema and are not re-scored.
+
+### 1. A mistake in the set-up, found and corrected before any result was taken
+- First VALIDATION pass: 487 wrong of 488 answers. Not a result: the candidate's goalkeeper output was being read
+  as the ball.
+- Cause: a detector trained with the `rfdetr` library orders its outputs ball, goalkeeper, player, referee,
+  (unused). Detector v1 (trained by Roboflow) has the unused slot FIRST. `local_model_record write --like` copied
+  v1's order into the candidate's record.
+- Shown, not assumed (`classmap.py`, 21 valid frames, raw outputs against labelled boxes): v1 index 1 = ball,
+  2 = goalkeeper, 3 = player, 4 = referee; candidate index 0 = ball, 1 = goalkeeper, 2 = player, 3 = referee.
+- Fix (commit 9ef0fdd): `tools.local_model_record write --output-classes` states the order (same class list as
+  `--like`, refused otherwise); 1 new test, 11 pass. The candidate's record was written again
+  (`models/rfdetr_g2r1.json`, order `ball, goalkeeper, player, referee, ""`).
+- Everything made with the wrong order was set aside (`step6/wrong_class_order/`) and made again: the detector
+  pass, the timing, the tracks, the paths. No MEASURE file had been run.
+
+### 2. Rule (f), speed (three VALIDATION clips, 390 frames each, torch on MPS, alternating)
+| | seconds per frame |
+|---|---|
+| detector v1 | 0.4074 |
+| candidate | 0.4069 |
+| ratio | 0.9986 (limit 1.10) -> **PASS** |
+
+(The pass made with the wrong class order gave 1.0045.)
+
+### 3. Threshold choice on the three VALIDATION clips (FRESH_14, FRESH_15, FRESH_21)
+Detector v1 at 0.30 on these clips: 1 wrong SEEN, 686 correct SEEN. 98 % of 686 = 672.3.
+
+| candidate at `ball.score_min` | wrong SEEN / answers | correct SEEN | keeps >= 672.3 | per clip wrong (14 / 15 / 21) |
+|---|---|---|---|---|
+| 0.30 | 2 / 908 | 906 | yes | 1 / 0 / 1 |
+| 0.35 | 2 / 904 | 902 | yes | 1 / 0 / 1 |
+| 0.40 | 2 / 897 | 895 | yes | 1 / 0 / 1 |
+| **0.45** | **0 / 877** | **877** | yes | 0 / 0 / 0 |
+| 0.50 | 0 / 712 | 712 | yes | 0 / 0 / 0 |
+| 0.55 | 0 / 694 | 694 | yes | 0 / 0 / 0 |
+| 0.60 | 0 / 841 | 841 | yes | 0 / 0 / 0 |
+
+**Chosen by the rule: 0.45** (fewest wrong SEEN among the values that qualify; tie between 0.45, 0.50, 0.55 and
+0.60 goes to the lower value). THE ONE CANDIDATE FOR MEASURE: weights 7888d642... at `ball.score_min` 0.45.
+
+For information, same clips (these are VALIDATION figures, not the test):
+- Detector v1 at 0.60 (the fallback): 1 wrong, 659 correct SEEN.
+- Flight frames found: v1 at 0.30 108 / 156; candidate at 0.45 132 / 156.
+- False ball boxes: v1 at 0.30 222 (33 on a player); candidate at 0.45 54 (10 on a player).
+- Correct SEEN is not smooth in the threshold (877 -> 712 -> 694 -> 841): FRESH_14 alone goes 354 / 186 / 185 /
+  340. Not looked into (it would be looking at VALIDATION beyond the rule); said so the MEASURE figure is read
+  with that in mind.
+
+### 4. MEASURE
+(not run yet when this was committed)
