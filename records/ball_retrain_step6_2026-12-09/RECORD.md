@@ -158,3 +158,36 @@ The fallback fails (a) and (c): it does not go forward either.
 - The candidate on MEASURE: nothing. The VALIDATION figures of section 3 are the only ball evidence, on three
   clips of the training match.
 - Rule (b)'s per-file part for the fallback.
+
+---
+
+## 6. Follow-up (Nathan: "option A, check my review for stewards first") — the review is NOT the source
+
+Candidate stopped; MEASURE unspent. Checked on the Mac (`step6/review_sheet.py`, `review_top.py`, `persons_twin.py`;
+sheets `review_referee.jpg`, `review_top.jpg`; looked at by Claude). Nothing trained, no label edited.
+
+| question | answer |
+|---|---|
+| Are stewards or sideline people boxed in the frozen Game 2 review? | No. 48 of the 341 "referee" boxes viewed (evenly spaced): all are the referee or an assistant referee, except 3 tiles of one clip (FRESH_13) showing a person in dark clothes behind the goal. |
+| The farthest person box of 48 reviewed frames (where sideline people would be) | players, assistant referees, goalkeepers; one doubtful box at a corner flag (FRESH_03 f774). No steward. |
+| Does Game 2 show stewards at all? | Not in the frames viewed: a night match with empty boards. So the new frames carry no example of a steward left unboxed either. |
+| Is boxing Game 1 stewards new? | No. Detector v1 has a box at the same place for 27 of the candidate's 28 unlabelled boxes; 11 of them are already at 0.50 or above in v1. The other 16 sit at 0.10-0.49 in v1 and at 0.50-0.92 in the candidate. |
+
+Reading:
+- The candidate did not learn a new kind of object from the review. It is more confident about people in general
+  (recall is up on all three frame sets), and that lifts boxes detector v1 already half-made over the 0.50 line.
+- Every "referee" box on a steward in the candidate was a "referee" box in v1 too (yellow vest = referee to both).
+- NOT separated: whether the higher confidence comes from the 309 new frames or from the new training recipe
+  (the `rfdetr` library on Modal instead of Roboflow's hosted training: multi-scale, motion blur, 28 epochs). Only a
+  run on version 3 alone with the new recipe would tell them apart.
+- The Game 1 benchmark labels do not include stewards and other people off the pitch, so rule (e) counts each as a
+  false box. That is the rule as recorded; it is not changed.
+
+Possible fixes for run 2 (none done; Nathan decides):
+1. Negatives: add frames with stewards and sideline people from the four TRAIN matches, persons on the pitch boxed
+   and the others left unboxed. Needs frame selection and a short review. Game 1 itself cannot be used: it is the
+   benchmark.
+2. A control run on version 3 alone with the new recipe, to learn whether the recipe or the data moved the scores.
+   Uses one of the two runs left and fixes nothing by itself.
+3. Three FRESH_13 frames with the person behind the goal boxed as "referee": small; could be left out of run 2 the
+   same way the 14 ball frames were.
