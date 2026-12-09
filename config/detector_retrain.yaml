@@ -1,0 +1,55 @@
+# tools/retrain_frames.py: frames of the Game 2 TRAIN clips for the detector retraining (DECISIONS 2026-12-09;
+# split verified in records/ball_retrain_rules_2026-12-09/RECORD.md). Read by that tool only. Nothing here is read by
+# the product or by scoring. Values are untuned priors unless a source is named.
+schema_version: "1.0.0"
+
+match_id: DEV_G2_NWS_SPIRIT_SD_RAIDERS
+# The ONLY clips frames may be taken from ("clip name:frozen ball-label version"). Any other clip is refused:
+# VALIDATION (FRESH_14, 15, 21), MEASURE and FRESH_05 must never give a training frame.
+train_clips:
+  - "FRESH_03_G2_2712_midfield_possession_switch_of_play:v2"
+  - "FRESH_11_G2_0195_goal_kick:v1"
+  - "FRESH_12_G2_0247_free_kick_delivery:v1"
+  - "FRESH_13_G2_0526_throw_in:v1"
+  - "FRESH_16_G2_2248_free_kick_restart:v1"
+  - "FRESH_17_G2_0381_random:v1"
+  - "FRESH_18_G2_1206_random:v1"
+  - "FRESH_19_G2_1522_random:v1"
+  - "FRESH_20_G2_1685_random:v1"
+  - "FRESH_22_G2_2531_random:v1"
+
+# Buckets, in order of priority. A frame is taken once and carries every bucket it belongs to.
+#   flight    labelled VISIBLE and the labelled ball moved >= flight_min_d_per_frame ball diameters per video frame
+#             since the previous labelled frame (the definition of pass rule a)
+#   negative  labelled VISIBLE or OUT, and a saved detector v1 ball box sits on a person box and is not the labelled
+#             ball (the false boxes of pass rule d). No ball box is drawn there
+#   ordinary  labelled VISIBLE, ball slower than ordinary_max_d_per_frame, no false ball box on the frame
+flight_min_d_per_frame: 1.0
+ordinary_max_d_per_frame: 0.5
+# "on a person": inside a person box widened by player_pad_w of its width each side and below_feet_h of its height
+# below the feet (the values of the diagnosis, records/ball_detector_flight_fp_2026-12-08).
+player_pad_w: 0.10
+below_feet_h: 0.08
+# Neighbouring frames are near-duplicates. Within a clip, frames of one bucket are at least this many video frames
+# apart, and never closer than min_gap_any to any frame already taken. Flight: at >= 1 diameter per frame the ball is
+# >= 3 diameters away after 3 frames (same background, different ball position is what the detector learns from:
+# config/detector_select.yaml duplicate_same_ball_px).
+min_gap: ["flight = 3", "negative = 10", "ordinary = 20"]
+min_gap_any: 3
+# Most frames per bucket over all clips; above it the bucket is thinned evenly (deterministic, no randomness).
+caps: ["flight = 150", "negative = 120", "ordinary = 150"]
+
+# Pre-drawn boxes (a starting point for the review, never a label):
+#   persons  the saved detector v1 person boxes of the clip's scored run at detector.confidence (config/roboflow.yaml)
+#   ball     the frozen ball label's box when VISIBLE; nothing else. Spare balls (`other_balls`) are never boxed
+tag_version: "dataset:g2-retrain"
+tag_bucket_prefix: "retrain:"
+tag_prelabel: "prelabel:detector-v1-persons+frozen-ball"
+tag_spare_ball: "has-spare-ball"          # DECISIONS 2026-11-24
+tag_no_ball: "retrain:no-ball-box"
+batch_prefix: "spana_g2_retrain"
+
+# Review project: its own Roboflow project, like the DEV benchmark's. The main project's gates allow a match in one
+# split only and Game 2 stays DEV there; nothing of this project enters a Roboflow dataset version of the main one.
+project: spana-elite-g2-retrain
+roboflow_split: train
