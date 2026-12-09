@@ -19,6 +19,13 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, TRAINING RUN 1 ENDED 2026-12-09** (branch `detection/ball-retrain-run1-v1`;
+`records/ball_retrain_run1_2026-12-09/RECORD.md`). Stopped early at epoch 28 of 100 after 68 minutes.
+- Chosen checkpoint: the last epoch, mAP50 0.9116 on v3 valid. Weights on Modal `weights/g2_retrain_v1_run1.pth`.
+- The early stop watched mAP50:95 (best at epoch 13); the checkpoint rule's mAP50 was still improving slowly.
+- WAITING ON NATHAN: use run 1 as it is for step 6, or spend run 2 on a longer run without early stopping.
+- Not done: ONNX export, model record, step 6.
+
 **DETECTOR RETRAINING, TRAINING RUN 1 STARTED 2026-12-09** (branch `detection/ball-retrain-run1-v1`;
 `records/ball_retrain_run1_2026-12-09/RECORD.md`). Nathan approved the cost. Run 1 of at most 3.
 - Dataset on Modal volume `spana-detector` (`datasets/g2_retrain_v1`); the check there passes.

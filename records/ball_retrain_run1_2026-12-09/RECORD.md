@@ -30,3 +30,30 @@ Rules: DECISIONS 2026-12-09. Recipe: `config/detector_train.yaml` as committed a
 ## Not done yet
 - Run not finished. Checkpoint choice (`pick`, best mAP50 on v3 valid), weights download, ONNX export, model record.
 - Step 6 (threshold on the three VALIDATION clips, then MEASURE once) and step 7.
+
+---
+
+# Run 1 ended (2026-12-09 11:15 UTC) — stopped early at epoch 28 of 100
+
+| item | value |
+|---|---|
+| wall time | 68 minutes on the A10G (about 2.4 min per epoch; the 3.5 min / 6 h figure above was the slow first epoch) |
+| epochs run | 28 (numbered 0-27) |
+| stop reason | library early stopping, patience 15 |
+| chosen checkpoint (rule: best mAP50 on v3 valid, EMA weights) | epoch 27, the last one: mAP50 0.9116, mAP50:95 0.7079 |
+| weights | Modal `weights/g2_retrain_v1_run1.pth`, sha256 `7888d6427ceb2c0c6b86d175cdab861f0961943670566d2a3bd910ccbaa93c15` |
+| epoch files | all 28 kept on the volume (not pruned), so the run can be continued |
+
+## Finding: the early stop watched a different score from the one the checkpoint rule uses
+- The library's early stopping watches mAP50:95. Its best was epoch 12 (0.7093); 15 epochs without a new best
+  stopped the run.
+- The recorded checkpoint rule uses mAP50. That score was still setting new bests when the run stopped:
+  0.9016 (epoch 12), 0.9080 (16), 0.9092 (23), 0.9116 (27, the final epoch).
+- So by the rule's own score the run was cut while still improving, slowly (+0.010 over the last 15 epochs).
+- `config/detector_train.yaml` says "early_stopping: true, patience 15" without naming the score. The library
+  offers no setting to make it watch mAP50.
+- Not changed: no rule or recipe changes after training starts. Decision needed from Nathan (see STATUS).
+
+## Not done
+- No ONNX export, no model record, no step 6. Nothing scored on the VALIDATION clips or MEASURE.
+- Cost not read from the Modal bill.
