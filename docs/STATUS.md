@@ -19,6 +19,23 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**TRACKER UNCERTAINTY: DIAGNOSIS + SETTLE RULE 2026-12-10** (branch `tracking/identity-uncertainty`, based on the
+team roles branch, not merged; `records/track_settle_2026-12-10/RECORD.md`; pass bar in DECISIONS, committed first).
+- Diagnosis: 65 % (DEV) / 77 % (demo) of uncertain track-frames are AMBIGUOUS_SPAWN (a track born next to >= 2
+  hidden players); 112 of 126 DEV episodes and 362 of 390 demo episodes never clear, because colour and re-ID v2
+  cannot separate same-kit rivals. 51 of 54 labelled ambiguous-spawn episodes hold one player throughout.
+- Settle rule built, OFF by default (`tracking.settle_uncertain`, `settle_s` 1.0, `settle_max_overlap_iou` 0.0;
+  config 2.33.0, `spana.tracks` 2.4.0): an uncertain track that stands alone for 1 s is one player from then on.
+  Born uncertain: CERTAIN in place (`resolved_by` SETTLED). With a CERTAIN past: the track ends
+  (`IDENTITY_SETTLED`) and a new CERTAIN track continues, naming the old one and its rivals as predecessors.
+- DEV, rule on vs off, pass bar MET: silent transfers 0 -> 0 (7 transfers both), wrong-player frames 0 / 0 -> 0 / 0,
+  no CERTAIN track holds two players, 0 wrong team / role answers. Uncertain share 0.176 -> 0.138. Team coverage
+  FRESH_07 0.687 -> 0.732, FRESH_08 0.372 -> 0.505. Fragments 101 -> 104. Target correct time unchanged.
+- Demo (looking only): uncertain 0.520 -> 0.359; team / role answers on 34.5 % -> 48.6 % of observed track-frames;
+  first goalkeeper answer (GK_A on the purple keeper's later track, correct by eye). Target answer unchanged.
+- WAITING ON NATHAN: turn the rule on by default (revisits DECISIONS 2026-11-20). OPEN: 36 % of demo track-frames
+  still uncertain (crowds); a looser overlap bound and fewer ambiguous spawns are the next levers.
+
 **TEAM ROLES ON + UNKNOWN DIAGNOSIS 2026-12-10** (branch `team/roles-and-unknown-coverage`, not merged;
 `records/team_roles_2026-12-10/RECORD.md`; decision and pass bar in DECISIONS 2026-12-10, committed first).
 - Roles on: `spana.teams` 1.2.0, config 2.32.0. Labels GK_A / GK_B / REFEREE_OTHER. Only a colour outlier from both

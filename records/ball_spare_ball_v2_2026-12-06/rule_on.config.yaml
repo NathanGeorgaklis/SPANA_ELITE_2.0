@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.32.0"
+schema_version: "2.33.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -130,6 +130,17 @@ tracking:
   # reviewer correct fell to 0.594: most of those marks are a teammate hidden behind the track, which the OCCLUDED /
   # recovery / hidden-rival rules already guard. Off.
   crossing_hidden_rivals: false
+  # Settle rule (DECISIONS 2026-12-10, records/track_settle_2026-12-10). Colour cannot clear same-kit rivals, so
+  # most uncertainty episodes last until the track ends. An IDENTITY_UNCERTAIN track with rivals that is observed,
+  # uncontested, with no new uncertainty trigger, and overlapped by no other live track's box (observed or predicted)
+  # by more than settle_max_overlap_iou, continuously for settle_s, is one player from then on. A track born
+  # uncertain becomes CERTAIN in place (resolved_by SETTLED; possible_predecessors still say who it may have been).
+  # A track with a CERTAIN past is never cleared as the same identity: it ends (IDENTITY_SETTLED) and a new CERTAIN
+  # track continues on the same box, naming the old track and its rivals as possible predecessors.
+  # OFF by default until Nathan decides (it revisits DECISIONS 2026-11-20). Both values are stated priors.
+  settle_uncertain: false
+  settle_s: 1.0
+  settle_max_overlap_iou: 0.0
 
 appearance:
   enabled: true

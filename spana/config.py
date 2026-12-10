@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.32.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.33.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -57,6 +57,8 @@ CONFIG_SCHEMA_VERSION = "2.32.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.32.0: team.roles_enabled ON (decision 2026-12-10; GK_A / GK_B / REFEREE_OTHER, spana.teams 1.2.0);
 #           + team.role_gk_min_players / role_gk_min_team_players / role_gk_side_share / role_gk_team_margin_h
 #           (the goalkeeper's side from the players in the picture)
+#   2.33.0: + tracking.settle_uncertain / settle_s / settle_max_overlap_iou (an uncertain track that stands alone
+#           long enough is one player from then on: cleared in place if born uncertain, else split; tracks 2.4.0)
 
 
 class ConfigError(ValueError):
@@ -189,16 +191,22 @@ class TrackingConfig:
     crossing_uncertain: bool       # a confirmed track whose box holds a similar-looking confirmed track's body
                                    #   (crossing_min_ioa) marks both IDENTITY_UNCERTAIN, contested or not
     crossing_min_ioa: float        # ... share of the other track's box (matched detection, else prediction) inside it
+    settle_uncertain: bool         # an IDENTITY_UNCERTAIN track (with rivals) that stands alone for settle_s is one
+                                   #   player from then on: born uncertain -> CERTAIN in place (resolved_by SETTLED);
+                                   #   with a CERTAIN past -> ends (IDENTITY_SETTLED) and a new CERTAIN track continues
+    settle_s: float                # ... continuously observed, uncontested, no new uncertainty trigger, for this long
+    settle_max_overlap_iou: float  # ... while no other live track's box overlaps it by more than this IoU
     crossing_hidden_rivals: bool   # ... the other track may also be unobserved (its prediction; live or recoverable),
                                    #   not only observed on its own detection on this frame
 
     def validate(self) -> None:
         for n in ("low_score_min_iou", "iou_weight", "contest_margin", "duplicate_iou", "duplicate_ioa",
-                  "occlusion_min_ioa", "confirm_nested_ioa", "appearance_doubt_min_iou", "crossing_min_ioa"):
+                  "occlusion_min_ioa", "confirm_nested_ioa", "appearance_doubt_min_iou", "crossing_min_ioa",
+                  "settle_max_overlap_iou"):
             _unit(f"tracking.{n}", getattr(self, n))
         for n in ("gate_base_h", "max_speed_h_per_s", "gate_max_h", "gate_chi2", "confirm_s", "unconfirmed_max_s", "rematch_max_s",
                   "occlusion_max_s", "max_accel_h_per_s2", "predict_max_s", "lost_max_s", "confidence_window_s", "history_s",
-                  "identity_resolve_s"):
+                  "identity_resolve_s", "settle_s"):
             _pos(f"tracking.{n}", getattr(self, n))
         if self.max_height_ratio < 1.0:
             raise ConfigError("tracking.max_height_ratio must be >= 1")

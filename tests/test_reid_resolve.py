@@ -100,7 +100,7 @@ class TrackerReid(unittest.TestCase):
                "detections_sha256": "0" * 64, "frames": [tracks_frame(f, CFG.output) for f in res.frames],
                "tracklets": tracklet_rows(res.tracker.summaries())}
         validate_tracks(doc)
-        self.assertEqual(TRACKS_SCHEMA[1], "2.3.0")
+        self.assertEqual(TRACKS_SCHEMA[1], "2.4.0")   # 2.4.0 adds SETTLED; resolved_by is unchanged
         bad = copy.deepcopy(doc)
         row = next(t for fr in bad["frames"] for t in fr["tracks"] if t["identity"] == "IDENTITY_UNCERTAIN")
         row["resolved_by"] = "REID"

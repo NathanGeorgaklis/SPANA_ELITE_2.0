@@ -55,7 +55,7 @@ What the tracking layer receives from any detector, the football detector includ
 
 ## Player tracking — `spana/tracking/`
 - In: `spana.detections` (must match video sha256 and current `detection_config`) + video frames.
-- Artifact out: **`spana.tracks` 2.3.0** (2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
+- Artifact out: **`spana.tracks` 2.4.0** (2.3.0, 2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
   detections_sha256, frames, tracklets`; frame `{frame, t, camera{status, affine, inliers, hist_distance},
   tracks[], ended[[track_id, EndReason]]}`; track keys: `track_id, state, confirmed, source, box,
   detection_index, detection_score, confidence, contested, age_frames, missed_frames, time_since_observed_s,
@@ -66,6 +66,15 @@ What the tracking layer receives from any detector, the football detector includ
   rival on every frame of the run and there was no appearance doubt; config `reid_resolve`); tracklet keys: `track_id, epoch,
   first_frame, last_frame, last_observed_frame, observed_frames, confirmed, end_reason, recoveries,
   possible_predecessors`.
+  - 2.4.0 (settle rule, `tracking.settle_uncertain`, OFF by default; `settle_s`, `settle_max_overlap_iou`; config
+    2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
+    trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
+    `SETTLED`: the track was never CERTAIN before (born uncertain) and is CERTAIN in place; it does NOT say which
+    of its `possible_predecessors` it is. `EndReason` may be `IDENTITY_SETTLED`: a track with a CERTAIN past ended
+    and, on the same frame and box, a new track starts confirmed and CERTAIN (age 0), naming the ended track and
+    its rivals in `possible_predecessors`. A track id's CERTAIN rows therefore never join the two sides of a
+    possible swap. Decisions: `identity_resolved` (resolved_by SETTLED, `alone_s`), `identity_settled_split`, and a
+    `spawn` row with `split_of`. Neither value is valid in a 2.3.0 or older document.
   - 2.2.0: `identity_doubt` (bool) = the track continued through an appearance veto on an exclusive motion link
     (`tracking.appearance_doubt_link`, decision `doubt_link`). `identity` is CERTAIN only with no
     `identity_rivals` and no `identity_doubt`, so IDENTITY_UNCERTAIN may have no rivals. 2.1.0 documents still
