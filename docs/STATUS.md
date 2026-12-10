@@ -22,6 +22,10 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   `identity/reentry-after-uncertain`. Re-rendered (`runs/team_uncertain_demo` teams / target with re-ID signatures;
   previous kept as `demo_layers_settle_on_2026-12-10.mp4`): team colour on 60.2 % of observed track-frames, and the
   keeper's new track is shown as an offer after the loss (no user confirmation is simulated).
+- 2026-12-10 (night): branch now also includes `tracking/crowd-continuity`. Re-rendered on the lone-continuation
+  tracks (`runs/crowd_demo`; previous kept as `demo_layers_team_uncertain_2026-12-10.mp4`). The picture barely
+  changes: tracks 799 -> 764, uncertain share 0.359 -> 0.356, team colour on 60.2 % -> 60.4 % of observed
+  track-frames, target answers identical.
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
