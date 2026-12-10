@@ -30,7 +30,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 - 2026-12-09, Nathan: candidate stopped, MEASURE unspent. Review checked: NO stewards boxed in it. Detector v1
   already boxes the same Game 1 stewards (27 of 28 places, 11 at 0.50 or above); the candidate is more confident.
   Not known: whether the new frames or the new training recipe raised the scores.
-- WAITING ON NATHAN: what run 2 is (steward negatives from TRAIN matches, and / or a control run on version 3 alone).
+- 2026-12-10/11: Nathan chose steward negatives. Checked first: the TRAIN matches do NOT show that kind of steward
+  (referees wear yellow there; the candidate already ignores non-participants at those grounds). Not done.
+- WAITING ON NATHAN: run 2 = a control run on version 3 alone with the new recipe (recommended), or new footage.
 
 **DETECTOR RETRAINING, TRAINING RUN 1 ENDED 2026-12-09** (branch `detection/ball-retrain-run1-v1`;
 `records/ball_retrain_run1_2026-12-09/RECORD.md`). Stopped early at epoch 28 of 100 after 68 minutes.

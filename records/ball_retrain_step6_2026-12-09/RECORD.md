@@ -191,3 +191,34 @@ Possible fixes for run 2 (none done; Nathan decides):
    Uses one of the two runs left and fixes nothing by itself.
 3. Three FRESH_13 frames with the person behind the goal boxed as "referee": small; could be left out of run 2 the
    same way the 14 ball frames were.
+
+## 7. Before run 2 (Nathan 2026-12-10: steward negatives + leave out the doubtful FRESH_13 frames): the check
+## that the TRAIN matches show stewards — they do NOT, in useful numbers
+
+Checked on the Mac (`~/spana-ball-run/retrain_g2/run2/`: `train_unlabelled.py`, `probe_offpitch.py`,
+`probe_check.py`, `probe_referee.py`; sheets looked at by Claude). Local detector only, sparse frames (one every
+20 s) of the three TRAIN-split match videos (M002, M003, M004; M001 is the valid match). Nothing trained, selected,
+uploaded or labelled.
+
+| check | result |
+|---|---|
+| Unlabelled people on a third of the existing TRAIN frames (detector v1, floor 0.20) | 75 boxes on 313 frames (M004 47, M002 23, M003 5): substitutes warming up, bench staff, spectators, a few people in orange or hi-vis vests. They are already unboxed (= negatives) in the data both detectors trained on. |
+| Candidate's person boxes off the grass mask, 1,031 sampled frames | M002 0, M003 11, M004 60. BUT this test cannot see the failure: on the Game 1 frames it flags 1 of the 28 unlabelled boxes (stewards stand on grass in front of the boards). Not usable as a selection rule. |
+| Frames with the most "referee" boxes from the candidate, per match (9 each viewed for M002, M003) | real referees and assistants (yellow-green shirts in M002, orange in M003), the referees walking off at half time, one substitute in a yellow bib, bench staff in dark clothes. No steward in a yellow vest at the boards. M004's sheet was not produced (run ended before it). |
+
+Reading:
+- The TRAIN matches do not show the Game 1 kind of steward. In M002 the REFEREES wear yellow-green: "yellow upper
+  body = referee" is what the labels teach, correctly, at those grounds.
+- On the TRAIN grounds the candidate already leaves non-participants alone. Its extra boxes appear at a ground it
+  has never seen. More negatives from the same three grounds are unlikely to change that.
+- So the fix recommended in section 6 (steward negatives from TRAIN matches) cannot be done as described. Said to
+  Nathan; no selection tool was built and no DECISIONS row written.
+
+What is left (Nathan decides):
+1. Control run: version 3 alone with the new recipe (no Game 2 frames). Tells whether the recipe or the new frames
+   raised person confidence. If the control also fails rule (e) the recipe is the cause and the data is not; if it
+   passes, the Game 2 frames are. About 1 hour of GPU, no labelling, MEASURE untouched. Uses run 2 of 3.
+2. Steward footage from a match that is neither a benchmark, EVAL nor Game 3: none is in the project today; it
+   would be a new licensed TRAIN match.
+3. General non-participant negatives from the TRAIN matches (bench staff, substitutes): available, needs a
+   selection tool and a review; no evidence it moves the Game 1 result.
