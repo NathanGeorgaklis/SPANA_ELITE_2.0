@@ -96,7 +96,7 @@ class IsMeTest(unittest.TestCase):
         self.assertEqual(doc, crossing())
         d = target_document(doc, SEL, EPISODE, ["test"], [is_me("c1", "t1", 2)])
         validate_target(d, doc)
-        self.assertEqual(d["schema_version"], "2.10.0")
+        self.assertEqual(d["schema_version"], "2.11.0")
         with self.assertRaises(ArtifactError):           # the same answers are not backed under range scope
             validate_target({**d, "target_config": {**d["target_config"], "confirmation_scope": "range"}}, doc)
 

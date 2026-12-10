@@ -19,6 +19,16 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**RE-ENTRY OFFER AFTER AN UNCERTAIN LOSS 2026-12-10** (branch `identity/reentry-after-uncertain`, based on the team
+branch, not merged; `records/reentry_after_uncertain_2026-12-10/RECORD.md`; config 2.35.0, `spana.target` 2.11.0).
+- Finding: every offer needed the followed track to be CERTAIN at its last observation; a track that turns uncertain
+  in a crowd just before it is hidden (the demo keeper) never got one.
+- `target.reentry_after_uncertain: true`: the re-ID re-entry rule then runs from the track's last TARGET frame.
+  Offer only; TARGET after the user confirms.
+- DEV: wrong frames 0 / 0; unaided re-ID offers 13 right / 0 wrong -> 17 right / 0 wrong; reviewer correct frames
+  2,348 -> 2,425, taps 40 -> 37. Demo (looking only): the keeper's new track is offered 4.6 s after the loss.
+- OPEN: the offered track itself turns uncertain soon after in the next crowd.
+
 **TEAM ANSWERS ON UNCERTAIN TRACKS 2026-12-10** (branch `team/uncertain-track-answers`, based on the tracking
 branch, not merged; `records/team_uncertain_2026-12-10/RECORD.md`; config 2.34.0, `spana.teams` 1.3.0).
 - `team.uncertain_segments: true` (Nathan): IDENTITY_UNCERTAIN stretches are answered from the kit, cut at every new

@@ -367,7 +367,11 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.10.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.11.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.11.0 (`target.reentry_after_uncertain`, ON, config 2.35.0, `records/reentry_after_uncertain_2026-12-10`):
+  + `target_config.reentry_after_uncertain`. A re-ID offer (`relinks[].evidence.kind` reid) may now come from a track
+  that was IDENTITY_UNCERTAIN when it was hidden; its `lost_frame` is then the track's last TARGET frame
+  (TRACK_OBSERVED), not its last observation. Still CANDIDATE only. 2.10.0 documents keep their meaning.
   2.9.0, 2.8.0, 2.7.0, 2.6.0, 2.5.0, 2.4.0, 2.3.0, 2.2.0, 2.1.0, 2.0.0 and 1.0.0 documents still validate with their own meaning.
   - 2.10.0 (player confirmations, `spana/identity/confirmation.py`, config 2.16.0): + user actions
     `player_confirmation` 1.0.0 / `revoke_confirmation` 1.0.0 (below); + top level `crop_features` (meta of the clean
