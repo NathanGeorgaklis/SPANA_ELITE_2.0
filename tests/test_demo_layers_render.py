@@ -65,3 +65,12 @@ def test_draw_produces_frames_with_every_layer_and_without():
         a, b = full.draw(img, f), bare.draw(img, f)
         assert a.shape == (h, w, 3) and b.shape == (h, w, 3)
         assert a.any() and not np.array_equal(a, b)
+
+
+def test_role_labels_have_their_own_colour_and_legend_entry():
+    from tools.demo_layers_render import TEAM_TAG
+    style = load_style(STYLE)
+    cols = style["colours_bgr"]
+    roles = ("GK_A", "GK_B", "REFEREE_OTHER")
+    assert all(r in cols and r in TEAM_TAG for r in roles)
+    assert len({cols[k] for k in ("TEAM_A", "TEAM_B", "UNKNOWN_TEAM") + roles}) == 6

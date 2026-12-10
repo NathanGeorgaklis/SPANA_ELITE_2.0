@@ -5,7 +5,8 @@
 
 Drawn per frame (style in config/demo_layers_render.yaml):
   tracks (spana.tracks)        every OBSERVED box with its track id; OCCLUDED / LOST rows are not drawn
-  teams (spana.teams)          box colour = the team segment covering that frame; UNKNOWN (or no segment) grey
+  teams (spana.teams)          box colour = the team / role segment covering that frame (TEAM_A, TEAM_B, GK_A,
+                               GK_B, REFEREE_OTHER); UNKNOWN (or no segment) grey
   target (spana.target)        TARGET: thick green box "TARGET"; CANDIDATE: dashed amber "offer"; ABSTAIN / LOST:
                                no box on anyone, the state and reason in the status panel
   ball path (spana.ball_path)  SEEN: ring (+ same-stretch trail if trail_s > 0); UNKNOWN: no position, the
@@ -42,10 +43,13 @@ GAP_KIND_TEXT = {"OPEN": "gap between two stretches", "CONFLICT": "gap: rival st
 def load_style(path: str) -> dict:
     with open(path, "r", encoding="utf-8") as fh:
         st = yaml.safe_load(fh)
-    if not isinstance(st, dict) or st.get("schema_version") != "1.0.0":
-        raise SystemExit(f"{path}: not a demo_layers_render 1.0.0 config")
+    if not isinstance(st, dict) or st.get("schema_version") != "1.1.0":
+        raise SystemExit(f"{path}: not a demo_layers_render 1.1.0 config")
     st["colours_bgr"] = {k: tuple(int(c) for c in v) for k, v in st["colours_bgr"].items()}
     return st
+
+
+TEAM_TAG = {"TEAM_A": " A", "TEAM_B": " B", "GK_A": " GK-A", "GK_B": " GK-B", "REFEREE_OTHER": " REF"}
 
 
 class TeamLookup:
@@ -161,7 +165,7 @@ class DemoRenderer:
             cv2.rectangle(out, p, q, colour, max(1, int(2 * s)), cv2.LINE_AA)
             tag = t["track_id"].lstrip("T0") or "0"
             if team:
-                tag += {"TEAM_A": " A", "TEAM_B": " B"}.get(team, " ?")
+                tag += TEAM_TAG.get(team, " ?")
             _text(out, tag, (p[0], p[1] - int(4 * s)), 0.42 * s, (20, 20, 20), 1, colour)
 
     def _draw_target(self, out: np.ndarray, frame: int) -> Tuple[str, Tuple[int, int, int], str]:
@@ -208,6 +212,9 @@ class DemoRenderer:
         if self.teams_doc:
             st = self.teams_doc["model"]["status"]
             rows += [(f"teams ({st}): team A", c["TEAM_A"], "box"), ("teams: team B", c["TEAM_B"], "box"),
+                     ("teams: GK_A (team A's goalkeeper)", c["GK_A"], "box"),
+                     ("teams: GK_B (team B's goalkeeper)", c["GK_B"], "box"),
+                     ("teams: REFEREE / OTHER", c["REFEREE_OTHER"], "box"),
                      ("teams: UNKNOWN (no answer)", c["UNKNOWN_TEAM"], "box")]
         else:
             rows.append(("teams: not shown", GREY, None))

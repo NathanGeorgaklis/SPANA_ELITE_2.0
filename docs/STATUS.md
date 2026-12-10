@@ -11,6 +11,10 @@ Used on the 3-minute DEV Game 2 segment from 2730 s (runs/ball_demo, not committ
 UNKNOWN 167 segments); target selection = a stand-in for a tap (track with most ACTIVE + CERTAIN + confirmed
 frames, at its first such frame), giving TARGET 3,585 / ABSTAIN 129 / LOST 2,691 frames; ball + ball-path re-run
 with main's code (the old path document was schema 1.2.0, refused by main's validator). DEMO, not a measurement.
+- 2026-12-10: role colours and legend entries for GK_A (white), GK_B (red), REFEREE / OTHER (orange), style config
+  1.1.0; branch now includes `team/roles-and-unknown-coverage` (needs `spana.teams` 1.2.0). Re-rendered with roles on
+  (`runs/ball_demo/demo_layers.mp4`; previous kept as `demo_layers_roles_off_2026-12-10.mp4`): 8 referee segments
+  drawn; no GK_A / GK_B answer exists on this segment and the target answer is unchanged. Tests: 4.
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
