@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.33.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.34.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -59,6 +59,8 @@ CONFIG_SCHEMA_VERSION = "2.33.0"   # 2.1.0: + target section; 2.2.0: + target re
 #           (the goalkeeper's side from the players in the picture)
 #   2.33.0: + tracking.settle_uncertain / settle_s / settle_max_overlap_iou (an uncertain track that stands alone
 #           long enough is one player from then on: cleared in place if born uncertain, else split; tracks 2.4.0)
+#   2.34.0: + team.uncertain_segments (team answers on IDENTITY_UNCERTAIN stretches from the kit, decision
+#   2026-12-10, spana.teams 1.3.0).
 
 
 class ConfigError(ValueError):
@@ -453,6 +455,7 @@ class TeamConfig:
     role_gk_min_team_players: int  # ... at least this many of each team
     role_gk_side_share: float      # end-most: this share of those players stand on one side of him (picture x)
     role_gk_team_margin_h: float   # his team's players are on average nearer by this many of his box heights
+    uncertain_segments: bool       # team answers also on IDENTITY_UNCERTAIN stretches, from the kit only (1.3.0)
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 

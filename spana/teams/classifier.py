@@ -24,6 +24,16 @@ known in advance:
      ends: each segment is judged from its own frames, so a change of ends at half time needs no rule. Assumes the
      usual side-on camera, where the length of the pitch runs across the picture.
    With roles off a colour outlier is UNKNOWN (COLOUR_OUTLIER), never the nearest team.
+6. IDENTITY_UNCERTAIN stretches (`team.uncertain_segments`, decision 2026-12-10, spana.teams 1.3.0). The tracker
+   doubts which player the track holds, not which shirt: a teammate swap keeps the team and an opponent swap shows
+   in the kit. A confirmed uncertain stretch is cut at every change of its uncertainty (episode count, rival set)
+   and gives evidence under the same clean-frame rules, sampled apart from the CERTAIN rows. Guards:
+   - its evidence never enters the match model (point 3 is fitted on CERTAIN segments only);
+   - it is cut again at every evidence frame that votes for the other team than the run before it, and each such
+     run covers only the frames from its first to its last voting evidence frame: no answer is carried into the
+     crowd before, between or after, where the kit was not seen clean;
+   - a run gets TEAM_A / TEAM_B or UNKNOWN by rule 4, never a role (a colour outlier is UNKNOWN, COLOUR_OUTLIER).
+   Frames of an uncertain stretch outside its runs are in no segment (label_at: OUTSIDE_SEGMENT).
 
 Fail closed: anything else is UNKNOWN with a reason.
 """
@@ -54,6 +64,7 @@ class Segment:
     role_rows: Dict[str, int] = field(default_factory=dict)   # detector class name -> observed rows
     observed_rows: int = 0
     boxes: Dict[int, Tuple[float, float]] = field(default_factory=dict)   # frame -> (centre x, height), observed rows
+    certain: bool = True      # False: a stretch (or run) of IDENTITY_UNCERTAIN rows (team.uncertain_segments)
 
     @property
     def key(self) -> Tuple[str, int, str]:
@@ -91,7 +102,8 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
     det = {f["frame"]: f["detections"] for f in detections["frames"]}
     open_: Dict[str, Segment] = {}
     done: List[Segment] = []
-    last_sample: Dict[str, int] = {}
+    last_sample: Dict[Tuple[str, bool], int] = {}     # CERTAIN and uncertain rows are sampled apart
+    state: Dict[str, tuple] = {}
     tframes = {fr["frame"]: fr for fr in tracks["frames"]}
     for fi, img in frames:
         fr = tframes.get(fi)
@@ -105,15 +117,18 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
         live = set()
         for r in fr["tracks"]:
             tid = r["track_id"]
-            ok = r["confirmed"] and r["identity"] == IdentityState.CERTAIN.value
+            certain = r["identity"] == IdentityState.CERTAIN.value
+            ok = r["confirmed"] and (certain or tcfg.uncertain_segments)
+            key = (True,) if certain else (False, r["uncertain_episodes"], tuple(r["identity_rivals"]))
+            if tid in open_ and (not ok or state.get(tid) != key):
+                done.append(open_.pop(tid))
             if not ok:
-                if tid in open_:
-                    done.append(open_.pop(tid))
                 continue
+            state[tid] = key
             live.add(tid)
             seg = open_.get(tid)
             if seg is None:
-                seg = open_[tid] = Segment(clip, tid, fi, fi)
+                seg = open_[tid] = Segment(clip, tid, fi, fi, certain=certain)
             seg.frame_end = fi
             if r["source"] != PositionSource.OBSERVED.value or r["detection_index"] is None:
                 continue
@@ -126,12 +141,12 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
                 continue
             if len(rows) > 1 and ious[k].max() > acfg.clean_max_iou:
                 continue
-            if tid in last_sample and fi - last_sample[tid] < step:
+            if (tid, certain) in last_sample and fi - last_sample[(tid, certain)] < step:
                 continue
             h = torso_descriptor(img, rows[k][:4], acfg)
             if h is None:
                 continue
-            last_sample[tid] = fi
+            last_sample[(tid, certain)] = fi
             seg.evidence.append((fi, float(fr["t"]), np.sqrt(h)))
         for tid in [t for t in open_ if t not in live]:   # track ended or left the document
             done.append(open_.pop(tid))
@@ -186,7 +201,7 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     """(model, tracks) parts of a spana.teams document for all segments of one match."""
     r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
     segs = sorted(segments, key=lambda s: s.key)
-    elig = [s for s in segs if s.eligible(tcfg)]
+    elig = [s for s in segs if s.certain and s.eligible(tcfg)]     # the match model is fitted on CERTAIN segments only
     desc = {id(s): s.descriptor() for s in elig}
     model = {"status": "ABSTAIN", "reason": None, "clusters": [], "separation": None, "trimmed_segments": 0,
              "outlier_segments": 0}
@@ -227,7 +242,9 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     tracks: Dict[Tuple[str, str], List[dict]] = {}
     outliers = 0
     elig_ids = {id(s) for s in elig}
-    rows = [_segment_row(s, id(s) in elig_ids, desc.get(id(s)), centres, tcfg, r) for s in segs]
+    segs = [x for s in segs for x in ([s] if s.certain else uncertain_runs(s, centres, tcfg))]
+    rows = [_segment_row(s, id(s) in elig_ids if s.certain else s.eligible(tcfg), desc.get(id(s)), centres, tcfg, r)
+            for s in segs]
     if tcfg.roles_enabled:
         # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels)
         teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]] = {}
@@ -246,7 +263,7 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
                     row["label"] = side
     for s, row in zip(segs, rows):
         row.pop("_gk_candidate", None)
-        outliers += row.pop("_outlier")
+        outliers += row.pop("_outlier") and s.certain        # the model block describes the CERTAIN segments
         tracks.setdefault((s.clip, s.track_id), []).append(row)
     model["outlier_segments"] = outliers
     out = []
@@ -257,18 +274,52 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     return model, out
 
 
+def _vote(u: np.ndarray, centres, tcfg: TeamConfig) -> str:
+    da, db = hellinger(u, centres[0]), hellinger(u, centres[1])
+    return "TEAM_A" if da + tcfg.vote_margin < db else "TEAM_B" if db + tcfg.vote_margin < da else "abstain"
+
+
+def uncertain_runs(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
+    """An IDENTITY_UNCERTAIN stretch as runs of one kit: cut at every evidence frame that votes for the other team
+    than the run before it; each run spans its first to its last voting evidence frame only (abstaining frames
+    inside count as evidence, those before the first or after the last vote are dropped). Without a fitted model or
+    without a vote the stretch stays one UNKNOWN segment."""
+    if centres is None or not s.evidence:
+        return [s]
+    runs: List[Tuple[str, List[Tuple[int, float, np.ndarray]]]] = []
+    pending: List[Tuple[int, float, np.ndarray]] = []
+    for ev in s.evidence:
+        k = _vote(ev[2], centres, tcfg)
+        if k == "abstain":
+            pending.append(ev)
+            continue
+        if runs and runs[-1][0] == k:
+            runs[-1][1].extend(pending + [ev])
+        else:
+            runs.append((k, [ev]))
+        pending = []
+    if not runs:
+        return [s]
+    out = []
+    for _k, evs in runs:
+        f0, f1 = evs[0][0], evs[-1][0]
+        boxes = {f: b for f, b in s.boxes.items() if f0 <= f <= f1}
+        out.append(Segment(s.clip, s.track_id, f0, f1, evidence=evs, observed_rows=len(boxes), boxes=boxes,
+                           certain=False))
+    return out
+
+
 def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, tcfg: TeamConfig, r) -> dict:
     share = {k: r(v / s.observed_rows) for k, v in sorted(s.role_rows.items())} if s.observed_rows else {}
     row = {"frame": s.frame, "frame_end": s.frame_end, "label": TeamLabel.UNKNOWN.value, "reasons": [],
            "evidence_frames": len(s.evidence), "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0},
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None,
+           "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:
-            da, db = hellinger(u, ca), hellinger(u, cb)
-            k = "TEAM_A" if da + tcfg.vote_margin < db else "TEAM_B" if db + tcfg.vote_margin < da else "abstain"
-            row["votes"][k] += 1
+            row["votes"][_vote(u, centres, tcfg)] += 1
         if d is None:
             d = s.descriptor()
         row["dist"] = {"TEAM_A": r(hellinger(d, ca)), "TEAM_B": r(hellinger(d, cb))}
@@ -288,7 +339,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
             row["reasons"] = [TeamReason.LOW_VOTE_SHARE.value]
         return row
     row["_outlier"] = True
-    if not tcfg.roles_enabled:          # v1 (decision 2026-11-22): a colour outlier is never put in the nearest team
+    if not tcfg.roles_enabled or not s.certain:   # never the nearest team; an uncertain run never gets a role
         row["reasons"] = [TeamReason.COLOUR_OUTLIER.value]
         return row
     obs = s.observed_rows

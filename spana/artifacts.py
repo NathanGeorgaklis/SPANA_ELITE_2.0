@@ -1326,11 +1326,13 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.2.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0")  # team_config roles_enabled (no role answer when false).
+TEAMS_SCHEMA = ("spana.teams", "1.3.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0")  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
+#   1.3.0 (decision 2026-12-10): + segment key identity (CERTAIN / UNCERTAIN). An UNCERTAIN segment is a run of
+#   confirmed IDENTITY_UNCERTAIN rows of one episode count and rival set; it is TEAM_A / TEAM_B / UNKNOWN only.
 _TEAMS_ROLES_OLD = ("GOALKEEPER", "REFEREE")
 _TEAMS_ROLES_NEW = ("GK_A", "GK_B", "REFEREE_OTHER")
 _TEAMS_INPUT_KEYS = ("clip", "video_sha256", "tracks_sha256", "detections_sha256")
@@ -1372,7 +1374,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         reasons -= {TeamReason.COLOUR_OUTLIER.value}
     if not v12:
         reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
-    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ())
+    v13 = v12 and version != "1.2.0"
+    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1388,6 +1391,14 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     and prev < sg["frame"] <= sg["frame_end"]):
                 raise ArtifactError(f"{t['track_id']}: segments not ordered / disjoint")
             prev = sg["frame_end"]
+            if v13:
+                if sg["identity"] not in ("CERTAIN", "UNCERTAIN"):
+                    raise ArtifactError(f"{t['track_id']}: bad segment identity {sg['identity']!r}")
+                if sg["identity"] == "UNCERTAIN" and (
+                        sg["label"] not in ("TEAM_A", "TEAM_B", TeamLabel.UNKNOWN.value) or sg["role_position"] is not None
+                        or (sg["label"] != TeamLabel.UNKNOWN.value
+                            and sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0)):
+                    raise ArtifactError(f"{t['track_id']}: an UNCERTAIN segment is one kit's team answer or UNKNOWN")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):
@@ -1441,10 +1452,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     raise ArtifactError(f"teams: {clip} {t['track_id']} not in its tracks document")
                 for sg in t["segments"]:
                     span = [f for f in own if sg["frame"] <= f <= sg["frame_end"]]
-                    if sg["frame"] not in own or sg["frame_end"] not in own or not all(
-                            own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                    if sg["frame"] not in own or sg["frame_end"] not in own:
                         raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}..{sg['frame_end']}"
-                                            " covers a row that is not confirmed and CERTAIN")
+                                            " does not start and end on a row of its track")
+                    if sg.get("identity", "CERTAIN") == "CERTAIN":
+                        if not all(own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                            raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}.."
+                                                f"{sg['frame_end']} covers a row that is not confirmed and CERTAIN")
+                    elif len({(own[f]["confirmed"], own[f]["identity"], own[f]["uncertain_episodes"],
+                               tuple(own[f]["identity_rivals"])) for f in span}) != 1 or \
+                            not own[span[0]]["confirmed"] or own[span[0]]["identity"] == "CERTAIN":
+                        raise ArtifactError(f"teams: {clip} {t['track_id']} UNCERTAIN segment {sg['frame']}.."
+                                            f"{sg['frame_end']} is not one confirmed uncertainty episode")
 
 
 # ----------------------------------------------------------------------------- ball path

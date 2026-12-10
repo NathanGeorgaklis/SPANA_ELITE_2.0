@@ -19,6 +19,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**TEAM ANSWERS ON UNCERTAIN TRACKS 2026-12-10** (branch `team/uncertain-track-answers`, based on the tracking
+branch, not merged; `records/team_uncertain_2026-12-10/RECORD.md`; config 2.34.0, `spana.teams` 1.3.0).
+- `team.uncertain_segments: true` (Nathan): IDENTITY_UNCERTAIN stretches are answered from the kit, cut at every new
+  trigger and every clean frame of the other kit, only between their first and last clean kit frame, never in the
+  model fit, never a role.
+- DEV: 0 wrong team / role answers, model and CERTAIN answers identical. Coverage FRESH_02 0.733 -> 0.800,
+  FRESH_07 0.732 -> 0.760, FRESH_08 0.505 -> 0.538, FRESH_05 unchanged. Only 12 of 148 uncertain stretches get an
+  answer: crowds give no clean kit frame. Keepers re-measured: unchanged, no keeper answer on DEV (position rule).
+- Demo (looking only): team / role answers on 48.6 % -> 60.2 % of observed track-frames.
+- OPEN: kit reading in crowds (uncovered part of a box); goalkeeper position rule; more keeper / referee labels.
+
 **TRACKER UNCERTAINTY: DIAGNOSIS + SETTLE RULE 2026-12-10** (branch `tracking/identity-uncertainty`, based on the
 team roles branch, not merged; `records/track_settle_2026-12-10/RECORD.md`; pass bar in DECISIONS, committed first).
 - Diagnosis: 65 % (DEV) / 77 % (demo) of uncertain track-frames are AMBIGUOUS_SPAWN (a track born next to >= 2

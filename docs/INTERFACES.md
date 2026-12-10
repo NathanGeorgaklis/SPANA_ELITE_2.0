@@ -109,13 +109,19 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.2.0 with roles, 2026-12-10)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.3.0: roles and uncertain stretches, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.2.0** (1.0.0 and 1.1.0 still validate):
+- **Out: `spana.teams` 1.3.0** (1.0.0 - 1.2.0 still validate):
+  - 1.3.0 (`team.uncertain_segments`, ON, config 2.34.0, `records/team_uncertain_2026-12-10`): + segment key
+    `identity` CERTAIN | UNCERTAIN. An UNCERTAIN segment is a run of confirmed IDENTITY_UNCERTAIN rows of one
+    episode count and rival set, between its first and last clean kit frame that voted; it is TEAM_A / TEAM_B (no
+    vote for the other team) or UNKNOWN, never a role, and never in the model fit. It says which kit the track
+    wears there, NOT which player it is: identity consumers keep reading `spana.tracks`. Uncertain frames outside
+    a run are in no segment (`label_at`: OUTSIDE_SEGMENT). `model` describes the CERTAIN segments only.
   - `{schema, schema_version, provenance, match_id, inputs [{clip, video_sha256, tracks_sha256,
     detections_sha256}], team_config, appearance_config, feature: torso_colour_hs_hist_v1, model {status FITTED |
     ABSTAIN, reason None | TOO_FEW_SEGMENTS | CLUSTERS_NOT_SEPARATED | CLUSTERS_OVERLAP | CLUSTER_TOO_SMALL,

@@ -18,6 +18,7 @@ RED, BLUE, YELLOW, GREEN, PURPLE = (0, 0, 220), (220, 0, 0), (0, 220, 220), (0, 
 N = 100   # frames at 25 fps = 4 s
 ROLES_ON = dataclasses.replace(CFG.team, roles_enabled=True)   # the default since the decision of 2026-12-10
 ROLES_OFF = dataclasses.replace(CFG.team, roles_enabled=False)
+CERTAIN_ONLY = dataclasses.replace(CFG.team, uncertain_segments=False)   # the rule before the decision of 2026-12-10
 
 
 def spec(tid, slot, colour, cls=0, identity=lambda f: "CERTAIN", start=0, box=None):
@@ -42,8 +43,10 @@ def clip(specs, n=N):
                 xe = x0 + int(round(frac * (int(b[2]) - int(b[0]))))
                 img[int(b[1]):int(b[3]), x0:max(x0, xe)] = c
                 x0 = xe
+            unsure = s["identity"](f) != "CERTAIN"
             rows.append({"track_id": s["tid"], "confirmed": True, "identity": s["identity"](f), "source": "OBSERVED",
-                         "detection_index": len(dets), "box": b})
+                         "detection_index": len(dets), "box": b, "uncertain_episodes": int(unsure),
+                         "identity_rivals": ["X"] if unsure else []})
             dets.append([*b, 0.9, s["cls"], 0])
         tframes.append({"frame": f, "t": f / 25.0, "camera": {"status": "FIRST" if f == 0 else "OK"},
                         "tracks": rows, "ended": []})
@@ -123,12 +126,73 @@ def test_low_vote_share():
 def test_segments_split_at_uncertainty_and_team_change_flag():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if 40 <= f < 50 else "CERTAIN"   # noqa: E731
     swap = spec("S", 8, lambda f: RED if f < 45 else BLUE, identity=unsure)
-    doc, _ = run(two_kits([swap]))
+    doc, _ = run(two_kits([swap]), CERTAIN_ONLY)
     s = next(t for t in doc["tracks"] if t["track_id"] == "S")
     assert [(g["frame"], g["frame_end"], g["label"]) for g in s["segments"]] == [(0, 39, "TEAM_A"),
                                                                                  (50, 99, "TEAM_B")]
     assert s["flags"] == ["TEAM_CHANGE"]
     assert label_at(doc, "c1", "S", 45) == ("UNKNOWN", "OUTSIDE_SEGMENT")
+    on, _ = run(two_kits([swap]))            # uncertain stretches on: the CERTAIN segments are the same ...
+    s = next(t for t in on["tracks"] if t["track_id"] == "S")
+    assert [(g["frame"], g["frame_end"], g["label"]) for g in s["segments"] if g["identity"] == "CERTAIN"] == \
+        [(0, 39, "TEAM_A"), (50, 99, "TEAM_B")]
+    for g in s["segments"]:                  # ... and the short stretch in between is cut at the kit change
+        if g["identity"] == "UNCERTAIN":
+            assert g["label"] == "UNKNOWN" and (g["frame_end"] < 45 or g["frame"] >= 45)
+
+
+def _colour_at(f, change):
+    return "TEAM_A" if f < change else "TEAM_B"
+
+
+def test_uncertain_stretch_is_answered_from_the_kit():
+    unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
+    doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
+    off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
+    assert doc["schema_version"] == "1.3.0" and doc["model"] == off["model"]     # never in the model fit
+    u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
+    assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
+    assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
+    assert label_at(off, "c1", "U", 60) == ("UNKNOWN", "OUTSIDE_SEGMENT")
+    assert label_at(doc, "c1", "U", 60) == ("TEAM_A", None)
+    strip = lambda d: {t["track_id"]: [{k: v for k, v in g.items() if k != "identity"} for g in t["segments"]   # noqa: E731
+                                       if g["identity"] == "CERTAIN"] for t in d["tracks"]}
+    assert strip(doc) == strip(off)                          # every answer on a CERTAIN stretch is unchanged
+
+
+def test_opponent_swap_inside_an_uncertain_stretch_is_never_carried_over():
+    # Uncertain from frame 10 on; the track sits on a red player and moves to a blue one at frame 55.
+    unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 10 else "CERTAIN"   # noqa: E731
+    doc, _ = run(two_kits([spec("W", 8, lambda f: RED if f < 55 else BLUE, identity=unsure)]))
+    w = [g for g in next(t for t in doc["tracks"] if t["track_id"] == "W")["segments"] if g["identity"] == "UNCERTAIN"]
+    assert [g["label"] for g in w] == ["TEAM_A", "TEAM_B"]
+    assert w[0]["frame_end"] < 55 <= w[1]["frame"]
+    for f in range(10, N):
+        lab, _why = label_at(doc, "c1", "W", f)
+        assert lab in ("UNKNOWN", _colour_at(f, 55))         # no frame carries the other kit's team
+
+
+def test_uncertain_stretch_never_gets_a_role_and_validation_holds_it_to_that():
+    unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 10 else "CERTAIN"   # noqa: E731
+    doc, tracks = run(two_kits([spec("Y", 8, YELLOW, cls=2, identity=unsure), spec("U", 9, RED, identity=unsure)]))
+    y = [g for g in next(t for t in doc["tracks"] if t["track_id"] == "Y")["segments"] if g["identity"] == "UNCERTAIN"]
+    assert y and all(g["label"] == "UNKNOWN" for g in y)
+    assert {r for g in y for r in g["reasons"]} <= {"COLOUR_OUTLIER", "TOO_FEW_CLEAN_FRAMES"}
+    bad = copy.deepcopy(doc)
+    g = [g for g in next(t for t in bad["tracks"] if t["track_id"] == "Y")["segments"] if g["identity"] == "UNCERTAIN"][0]
+    g["label"], g["reasons"] = "REFEREE_OTHER", []
+    with pytest.raises(ArtifactError, match="UNCERTAIN segment"):
+        validate_teams(bad)
+    bad = copy.deepcopy(doc)                 # an uncertain run may not be passed off as a CERTAIN segment
+    g = [g for g in next(t for t in bad["tracks"] if t["track_id"] == "U")["segments"] if g["identity"] == "UNCERTAIN"][0]
+    g["identity"] = "CERTAIN"
+    with pytest.raises(ArtifactError, match="not confirmed and CERTAIN"):
+        validate_teams(bad, {"c1": tracks})
+    bad = copy.deepcopy(doc)                 # ... nor may an uncertain segment reach over CERTAIN rows
+    g = [g for g in next(t for t in bad["tracks"] if t["track_id"] == "U")["segments"] if g["identity"] == "UNCERTAIN"][0]
+    next(t for t in bad["tracks"] if t["track_id"] == "U")["segments"] = [dict(g, frame=5)]
+    with pytest.raises(ArtifactError, match="one confirmed uncertainty episode"):
+        validate_teams(bad, {"c1": tracks})
 
 
 def test_unclean_crops_give_no_evidence():
@@ -262,7 +326,7 @@ def test_goalkeeper_without_position_evidence_stays_unknown():
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.2.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.3.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -275,7 +339,7 @@ def test_role_labels_by_schema_version():
     old["schema_version"] = "1.1.0"
     for t in old["tracks"]:
         for sg in t["segments"]:
-            del sg["role_position"]
+            del sg["role_position"], sg["identity"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"
