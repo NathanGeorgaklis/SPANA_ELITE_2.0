@@ -26,6 +26,11 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   tracks (`runs/crowd_demo`; previous kept as `demo_layers_team_uncertain_2026-12-10.mp4`). The picture barely
   changes: tracks 799 -> 764, uncertain share 0.359 -> 0.356, team colour on 60.2 % -> 60.4 % of observed
   track-frames, target answers identical.
+- 2026-12-10 (night, 2): branch now also includes `team/kit-in-crowds` (merge: config 2.37.0 with both
+  `tracking.lone_continuation` and `team.partial_evidence`; suite 1,047 passed). Re-rendered with everything on
+  (`runs/all_on_demo` teams on the `runs/crowd_demo` tracks; previous kept as
+  `demo_layers_fewer_breaks_2026-12-10.mp4`): team / role answers on 64.7 % of observed track-frames
+  (60.4 % before partial kit evidence).
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
