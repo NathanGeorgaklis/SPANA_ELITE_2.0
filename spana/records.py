@@ -42,6 +42,8 @@ class EndReason(str, Enum):
     CAMERA_CUT = "CAMERA_CUT"
     CAMERA_MOTION_UNKNOWN = "CAMERA_MOTION_UNKNOWN"
     LEFT_FRAME = "LEFT_FRAME"
+    IDENTITY_SETTLED = "IDENTITY_SETTLED"       # tracks 2.4.0 (tracking.settle_uncertain): an uncertain track with a
+                                                #   CERTAIN past settled alone; a new track continues on the same box
 
 
 class TargetState(str, Enum):
@@ -190,7 +192,9 @@ class TrackObservation:
     uncertain_episodes: int = 0             # times the track has entered IDENTITY_UNCERTAIN
     identity_doubt: bool = False            # uncertain because its own appearance disagreed on an exclusive
                                             #   continuation (no rival track to name); tracks 2.2.0
-    resolved_by: Optional[str] = None       # rule that cleared the latest episode: "APPEARANCE" (colour) or "REID"
+    resolved_by: Optional[str] = None       # rule that cleared the latest episode: "APPEARANCE" (colour), "REID" or
+                                            #   "SETTLED" (2.4.0: one player since it stood alone; NOT proven to be
+                                            #   who the track was thought to be before);
                                             #   (every rival cleared by the calibrated re-ID margin); None if none;
                                             #   tracks 2.3.0
 

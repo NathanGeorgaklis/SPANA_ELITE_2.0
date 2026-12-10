@@ -19,6 +19,9 @@ Change log:
         CERTAIN <=> no rivals and no doubt. 2.1.0 documents still validate (validate_tracks) with their meaning.
   2.3.0 tracks: + per-track resolved_by (APPEARANCE / REID / null): how the latest uncertainty episode was cleared
         (config reid_resolve). 2.1.0 / 2.2.0 documents still validate with their meaning.
+  2.4.0 tracks: resolved_by may be SETTLED and a track may end IDENTITY_SETTLED (tracking.settle_uncertain): an
+        uncertain track that stood alone is one player from then on. SETTLED does not say it is who it was thought
+        to be before the episode. 2.1.0 - 2.3.0 documents still validate and may not use either value.
   1.0.0 target: selection (track_at_frame 1.0.0), target_config, track_end, frames {frame, t, state, reason,
         track_id, box}. CANDIDATE reserved (refused in 1.0.0).
   2.0.0 target: relinks. CANDIDATE (RELINK_PREDECESSOR) allowed; TARGET may be on a confirmed relinked track;
@@ -124,8 +127,8 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
                       TargetState, TrackletSummary, TrackState)
 
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
-TRACKS_SCHEMA = ("spana.tracks", "2.3.0")   # 2.1.0 / 2.2.0 documents still validate (validate_tracks)
-TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0")
+TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
+TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
 TARGET_SCHEMA = ("spana.target", "2.10.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
@@ -255,7 +258,7 @@ _TRACK_KEYS = ("track_id", "state", "confirmed", "source", "box", "detection_ind
                "observed_frames", "epoch", "occluder", "max_overlap_iou", "overlap_with", "recoveries",
                "last_gap_s", "possible_predecessors", "identity", "identity_rivals",
                "uncertain_episodes")
-_RESOLVED_BY = (None, "APPEARANCE", "REID")
+_RESOLVED_BY = (None, "APPEARANCE", "REID", "SETTLED")   # SETTLED: tracks 2.4.0 only
 _TRACKLET_KEYS = ("track_id", "epoch", "first_frame", "last_frame", "last_observed_frame", "observed_frames",
                   "confirmed", "end_reason", "recoveries", "possible_predecessors")
 _CAMERA_KEYS = ("status", "affine", "inliers", "hist_distance")
@@ -280,7 +283,7 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
     if not doc["frames"]:
         raise ArtifactError("tracks artifact has no frames")
     cams = {s.value for s in CameraStatus}
-    reasons = {r.value for r in EndReason}
+    reasons = {r.value for r in EndReason} - (set() if version == "2.4.0" else {EndReason.IDENTITY_SETTLED.value})
     prev, prev_t, prev_epoch = -1, -math.inf, 0
     seen: Dict[str, int] = {}       # track id -> epoch
     live_prev: set = set()
@@ -309,6 +312,7 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
             if not (isinstance(e, list) and len(e) == 2 and e[1] in reasons and e[0] in live_prev):
                 raise ArtifactError(f"{where}: bad ended entry {e!r}")
         ended_now = {e[0] for e in fr["ended"]}
+        settled_now = {e[0] for e in fr["ended"] if e[1] == EndReason.IDENTITY_SETTLED.value}
         breaks = cam["status"] in (CameraStatus.CUT.value, CameraStatus.UNKNOWN.value)
         if breaks and ended_now != live_prev:
             raise ArtifactError(f"{where}: {cam['status']} must end every live track")
@@ -374,7 +378,8 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
                     not (isinstance(tr["uncertain_episodes"], int) and tr["uncertain_episodes"] >= 0) or \
                     (tr["identity"] != IdentityState.CERTAIN.value and tr["uncertain_episodes"] < 1):
                 raise ArtifactError(f"{where}: {tid} bad identity fields")
-            if "resolved_by" in tr and (tr["resolved_by"] not in _RESOLVED_BY or (tr["resolved_by"] is not None and (
+            if "resolved_by" in tr and (tr["resolved_by"] not in _RESOLVED_BY or (
+                    tr["resolved_by"] == "SETTLED" and version != "2.4.0") or (tr["resolved_by"] is not None and (
                     tr["identity"] != IdentityState.CERTAIN.value or tr["uncertain_episodes"] < 1))):
                 raise ArtifactError(f"{where}: {tid} bad resolved_by")
             if any(p not in seen for p in tr["possible_predecessors"]):
@@ -382,7 +387,13 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
             if not isinstance(tr["observed_frames"], int) or tr["observed_frames"] < 1:
                 raise ArtifactError(f"{where}: {tid} bad observed_frames")
             if tid not in seen:
-                if not (tr["age_frames"] == 0 and tr["observed_frames"] == 1 and observed and not tr["confirmed"]):
+                # 2.4.0: the track that continues a settled split (it names the track that ended IDENTITY_SETTLED on
+                # this frame) is the same confirmed body, so it starts confirmed and CERTAIN.
+                split = bool(settled_now & set(tr["possible_predecessors"]))
+                if split and not (tr["confirmed"] and tr["identity"] == IdentityState.CERTAIN.value):
+                    raise ArtifactError(f"{where}: {tid} continues a settled split but is not confirmed and CERTAIN")
+                if not (tr["age_frames"] == 0 and tr["observed_frames"] == 1 and observed and
+                        (split or not tr["confirmed"])):
                     raise ArtifactError(f"{where}: new track {tid} does not start as a fresh observation")
                 if breaks and ep <= prev_epoch and n > 0:
                     raise ArtifactError(f"{where}: {tid} after {cam['status']} must be in a new epoch")
