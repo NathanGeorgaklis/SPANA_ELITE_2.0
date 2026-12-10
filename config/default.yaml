@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.35.0"
+schema_version: "2.36.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -138,6 +138,13 @@ tracking:
   # A track with a CERTAIN past is never cleared as the same identity: it ends (IDENTITY_SETTLED) and a new CERTAIN
   # track continues on the same box, naming the old track and its rivals as possible predecessors.
   # ON by default (Nathan, 2026-12-10; revises DECISIONS 2026-11-20). Both values are stated priors.
+  # Lone continuation (DECISIONS 2026-12-10, records/track_breaks_2026-12-10): a track observed on the previous frame on a
+  # single-body box overlapping no other detection (appearance.clean_max_iou), whose ONLY motion-gated detection now is
+  # an exclusive (no other track gates it, hidden ones included), single-body, high-score detection that overlaps no
+  # other detection and overlaps the predicted box by >= appearance_doubt_min_iou, takes it although the torso colour
+  # vetoes the pair: one body alone on two consecutive frames is the same body. Identity state untouched.
+  # No threshold of its own. DEV finding: 26 of 95 track breaks were this veto, each re-spawned on the same box.
+  lone_continuation: true
   settle_uncertain: true
   settle_s: 1.0
   settle_max_overlap_iou: 0.0

@@ -1,0 +1,2609 @@
+{
+ "ambiguous_spawn_follows_by_cause": {
+  "APPEARANCE_VETO": 13,
+  "DETECTOR_MISSED": 4,
+  "GIVEN_TO_OTHER": 3,
+  "MOTION_GATE": 1,
+  "OTHER:no_unmatched_decision": 2,
+  "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK": 3
+ },
+ "breaks": 95,
+ "by_cause": {
+  "APPEARANCE_VETO": 26,
+  "DETECTOR_MERGED": 9,
+  "DETECTOR_MISSED": 15,
+  "GIVEN_TO_OTHER": 7,
+  "MOTION_GATE": 4,
+  "OTHER:no_unmatched_decision": 2,
+  "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK": 6,
+  "TRACK_MOVED": 26
+ },
+ "by_clip": {
+  "F02": {
+   "APPEARANCE_VETO": 6,
+   "DETECTOR_MERGED": 1,
+   "DETECTOR_MISSED": 4,
+   "GIVEN_TO_OTHER": 1,
+   "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK": 1,
+   "TRACK_MOVED": 7
+  },
+  "F05": {
+   "DETECTOR_MISSED": 1
+  },
+  "F07": {
+   "APPEARANCE_VETO": 8,
+   "DETECTOR_MERGED": 3,
+   "DETECTOR_MISSED": 6,
+   "GIVEN_TO_OTHER": 1,
+   "MOTION_GATE": 2,
+   "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK": 3,
+   "TRACK_MOVED": 9
+  },
+  "F08": {
+   "APPEARANCE_VETO": 12,
+   "DETECTOR_MERGED": 5,
+   "DETECTOR_MISSED": 4,
+   "GIVEN_TO_OTHER": 5,
+   "MOTION_GATE": 2,
+   "OTHER:no_unmatched_decision": 2,
+   "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK": 2,
+   "TRACK_MOVED": 10
+  }
+ },
+ "events": [
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 0,
+   "fb": 6,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "4",
+   "track": "T000005",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F02",
+   "detail": {
+    "best_iou": 0.126,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 36,
+   "fb": 42,
+   "g": 38,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "6",
+   "track": "T000001",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:low_score_iou_ok",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 102,
+   "fb": 108,
+   "g": null,
+   "gt_overlap_at_fa": 0.059,
+   "new_track_predecessors": {},
+   "player": "4",
+   "track": "T000005",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 168,
+   "fb": 174,
+   "g": null,
+   "gt_overlap_at_fa": 0.342,
+   "new_track_predecessors": {},
+   "player": "14",
+   "track": "T000011",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F02",
+   "detail": {
+    "best_iou": 0.246,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 174,
+   "fb": 180,
+   "g": 175,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000032": [
+     "T000009",
+     "T000015",
+     "T000024"
+    ]
+   },
+   "player": "15",
+   "track": "T000009",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:height_ok",
+   "tracks_on_player_at_fb": [
+    "T000032"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 7,
+    "dist_h": 0.0273,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.035,
+    "multi_body": false,
+    "score": 0.9333,
+    "taken_by": "T000029",
+    "taker_is_new": true
+   },
+   "fa": 174,
+   "fb": 180,
+   "g": 175,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000029": [
+     "T000025"
+    ]
+   },
+   "player": "5",
+   "track": "T000025",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000029"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 8,
+    "dist_h": 0.0427,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.023,
+    "multi_body": false,
+    "score": 0.9269,
+    "taken_by": "T000033",
+    "taker_is_new": true
+   },
+   "fa": 174,
+   "fb": 180,
+   "g": 178,
+   "gt_overlap_at_fa": 0.545,
+   "new_track_predecessors": {
+    "T000033": [
+     "T000010",
+     "T000012"
+    ]
+   },
+   "player": "8",
+   "track": "T000010",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000033"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F02",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0075,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.994,
+    "multi_body": false,
+    "score": 0.8127,
+    "taken_by": "T000033",
+    "taker_is_new": false
+   },
+   "fa": 186,
+   "fb": 192,
+   "g": 188,
+   "gt_overlap_at_fa": 0.25,
+   "new_track_predecessors": {
+    "T000036": [
+     "T000010",
+     "T000012",
+     "T000034",
+     "T000035"
+    ]
+   },
+   "player": "8",
+   "track": "T000035",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": [
+    "T000036"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 198,
+   "fb": 204,
+   "g": null,
+   "gt_overlap_at_fa": 0.392,
+   "new_track_predecessors": {},
+   "player": "9",
+   "track": "T000014",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 9,
+    "dist_h": 0.0162,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.994,
+    "multi_body": false,
+    "score": 0.9195,
+    "taken_by": "T000040",
+    "taker_is_new": true
+   },
+   "fa": 228,
+   "fb": 234,
+   "g": 232,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000040": [
+     "T000009",
+     "T000039"
+    ]
+   },
+   "player": "17",
+   "track": "T000039",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000040"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 6,
+    "dist_h": 0.0028,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.003,
+    "multi_body": false,
+    "score": 0.9445,
+    "taken_by": "T000043",
+    "taker_is_new": true
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": 243,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000043": [
+     "T000039",
+     "T000040"
+    ]
+   },
+   "player": "17",
+   "track": "T000040",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000043"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 7,
+    "dist_h": 0.0026,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.998,
+    "multi_body": false,
+    "score": 0.9442,
+    "taken_by": "T000047",
+    "taker_is_new": true
+   },
+   "fa": 252,
+   "fb": 258,
+   "g": 256,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000047": [
+     "T000027",
+     "T000032",
+     "T000039",
+     "T000040",
+     "T000043"
+    ]
+   },
+   "player": "17",
+   "track": "T000043",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000047"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F02",
+   "detail": {
+    "best_iou": 0.465,
+    "containing_detections": [
+     13
+    ],
+    "merged": [
+     13
+    ],
+    "taken_by": [
+     "T000033"
+    ]
+   },
+   "fa": 258,
+   "fb": 264,
+   "g": 260,
+   "gt_overlap_at_fa": 0.366,
+   "new_track_predecessors": {},
+   "player": "9",
+   "track": "T000014",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F02",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0488,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.019,
+    "multi_body": false,
+    "score": 0.7886,
+    "taken_by": "T000048",
+    "taker_is_new": true
+   },
+   "fa": 264,
+   "fb": 270,
+   "g": 265,
+   "gt_overlap_at_fa": 0.539,
+   "new_track_predecessors": {},
+   "player": "8",
+   "track": "T000036",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": "10"
+   },
+   "fa": 270,
+   "fb": 276,
+   "g": null,
+   "gt_overlap_at_fa": 0.365,
+   "new_track_predecessors": {},
+   "player": "9",
+   "track": "T000048",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F02",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 276,
+   "fb": 282,
+   "g": 281,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "4",
+   "track": "T000022",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "NO_DETECTION_NEARBY",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F02",
+   "detail": {
+    "detection": 8,
+    "dist_h": 0.0058,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.992,
+    "multi_body": false,
+    "score": 0.9205,
+    "taken_by": "T000049",
+    "taker_is_new": true
+   },
+   "fa": 276,
+   "fb": 282,
+   "g": 279,
+   "gt_overlap_at_fa": 0.332,
+   "new_track_predecessors": {
+    "T000049": [
+     "T000014",
+     "T000033",
+     "T000036"
+    ]
+   },
+   "player": "8",
+   "track": "T000033",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000049"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F02",
+   "detail": {
+    "best_iou": 0.481,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 318,
+   "fb": 324,
+   "g": 322,
+   "gt_overlap_at_fa": 0.239,
+   "new_track_predecessors": {
+    "T000055": [
+     "T000028",
+     "T000050"
+    ]
+   },
+   "player": "15",
+   "track": "T000028",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000055"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 366,
+   "fb": 372,
+   "g": null,
+   "gt_overlap_at_fa": 0.474,
+   "new_track_predecessors": {
+    "T000058": []
+   },
+   "player": "5",
+   "track": "T000029",
+   "tracks_on_player_at_fb": [
+    "T000058"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F02",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 372,
+   "fb": 378,
+   "g": null,
+   "gt_overlap_at_fa": 0.344,
+   "new_track_predecessors": {},
+   "player": "16",
+   "track": "T000042",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F05",
+   "detail": {
+    "best_iou": 0.259,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 420,
+   "fb": 432,
+   "g": 429,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "6",
+   "track": "T000001",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 24,
+   "fb": 30,
+   "g": null,
+   "gt_overlap_at_fa": 0.281,
+   "new_track_predecessors": {},
+   "player": "24",
+   "track": "T000017",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 36,
+   "fb": 42,
+   "g": 41,
+   "gt_overlap_at_fa": 0.044,
+   "new_track_predecessors": {},
+   "player": "15",
+   "track": "T000015",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 48,
+   "fb": 54,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "17",
+   "track": "T000002",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": "15"
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "14",
+   "track": "T000018",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "15",
+   "track": "T000015",
+   "tracks_on_player_at_fb": [
+    "T000018"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.49,
+    "containing_detections": [
+     13
+    ],
+    "merged": [
+     13
+    ],
+    "taken_by": [
+     "T000016"
+    ]
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": 63,
+   "gt_overlap_at_fa": 0.117,
+   "new_track_predecessors": {
+    "T000021": [
+     "T000005"
+    ]
+   },
+   "player": "7",
+   "track": "T000005",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000021"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": "14"
+   },
+   "fa": 66,
+   "fb": 72,
+   "g": null,
+   "gt_overlap_at_fa": 0.522,
+   "new_track_predecessors": {},
+   "player": "15",
+   "track": "T000018",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F07",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0372,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.259,
+    "multi_body": false,
+    "score": 0.8505,
+    "taken_by": "T000023",
+    "taker_is_new": true
+   },
+   "fa": 72,
+   "fb": 78,
+   "g": 75,
+   "gt_overlap_at_fa": 0.263,
+   "new_track_predecessors": {
+    "T000023": [
+     "T000005",
+     "T000013",
+     "T000016"
+    ]
+   },
+   "player": "8",
+   "track": "T000016",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": [
+    "T000023"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 15,
+    "dist_h": 0.0988,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.145,
+    "multi_body": false,
+    "score": 0.7756,
+    "taken_by": "T000016",
+    "taker_is_new": false
+   },
+   "fa": 72,
+   "fb": 78,
+   "g": 74,
+   "gt_overlap_at_fa": 0.263,
+   "new_track_predecessors": {
+    "T000024": [
+     "T000005",
+     "T000013",
+     "T000016"
+    ]
+   },
+   "player": "9",
+   "track": "T000013",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000024"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.288,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 84,
+   "fb": 90,
+   "g": 85,
+   "gt_overlap_at_fa": 0.258,
+   "new_track_predecessors": {},
+   "player": "24",
+   "track": "T000017",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 120,
+   "fb": 126,
+   "g": null,
+   "gt_overlap_at_fa": 0.403,
+   "new_track_predecessors": {},
+   "player": "5",
+   "track": "T000009",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 9,
+    "dist_h": 0.0072,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.974,
+    "multi_body": false,
+    "score": 0.9323,
+    "taken_by": "T000036",
+    "taker_is_new": true
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": 244,
+   "gt_overlap_at_fa": 0.059,
+   "new_track_predecessors": {
+    "T000036": [
+     "T000014"
+    ]
+   },
+   "player": "13",
+   "track": "T000014",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000036"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F07",
+   "detail": {
+    "detection": 14,
+    "dist_h": 0.0568,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.962,
+    "multi_body": true,
+    "score": 0.861,
+    "taken_by": null,
+    "taker_is_new": false
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": 244,
+   "gt_overlap_at_fa": 0.599,
+   "new_track_predecessors": {},
+   "player": "14",
+   "track": "T000018",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 15,
+    "dist_h": 0.0354,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.02,
+    "multi_body": false,
+    "score": 0.8652,
+    "taken_by": "T000035",
+    "taker_is_new": true
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": 243,
+   "gt_overlap_at_fa": 0.001,
+   "new_track_predecessors": {
+    "T000035": [
+     "T000022"
+    ]
+   },
+   "player": "15",
+   "track": "T000022",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000035"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 17,
+    "dist_h": 0.094,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.043,
+    "multi_body": false,
+    "score": 0.8422,
+    "taken_by": "T000018",
+    "taker_is_new": false
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": 243,
+   "gt_overlap_at_fa": 0.599,
+   "new_track_predecessors": {
+    "T000037": [
+     "T000018",
+     "T000024"
+    ]
+   },
+   "player": "9",
+   "track": "T000024",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000037"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 246,
+   "fb": 252,
+   "g": 248,
+   "gt_overlap_at_fa": 0.006,
+   "new_track_predecessors": {},
+   "player": "15",
+   "track": "T000035",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 264,
+   "fb": 270,
+   "g": 270,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "15",
+   "track": "T000040",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0601,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.036,
+    "multi_body": false,
+    "score": 0.9001,
+    "taken_by": "T000042",
+    "taker_is_new": true
+   },
+   "fa": 276,
+   "fb": 282,
+   "g": 282,
+   "gt_overlap_at_fa": 0.11,
+   "new_track_predecessors": {},
+   "player": "5",
+   "track": "T000009",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0204,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.052,
+    "multi_body": false,
+    "score": 0.9001,
+    "taken_by": "T000042",
+    "taker_is_new": true
+   },
+   "fa": 276,
+   "fb": 282,
+   "g": 282,
+   "gt_overlap_at_fa": 0.11,
+   "new_track_predecessors": {
+    "T000042": [
+     "T000009",
+     "T000021"
+    ]
+   },
+   "player": "7",
+   "track": "T000021",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000042"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 15,
+    "dist_h": 0.0396,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.015,
+    "multi_body": false,
+    "score": 0.9127,
+    "taken_by": "T000048",
+    "taker_is_new": true
+   },
+   "fa": 288,
+   "fb": 294,
+   "g": 294,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000048": [
+     "T000014",
+     "T000018",
+     "T000022",
+     "T000024",
+     "T000036",
+     "T000040"
+    ]
+   },
+   "player": "13",
+   "track": "T000036",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000048"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.391,
+    "containing_detections": [
+     10
+    ],
+    "merged": [
+     10
+    ],
+    "taken_by": [
+     "T000034"
+    ]
+   },
+   "fa": 288,
+   "fb": 294,
+   "g": 289,
+   "gt_overlap_at_fa": 0.526,
+   "new_track_predecessors": {},
+   "player": "17",
+   "track": "T000047",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F07",
+   "detail": {
+    "detection": 19,
+    "dist_h": 0.016,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.027,
+    "multi_body": false,
+    "score": 0.6355,
+    "taken_by": "T000049",
+    "taker_is_new": true
+   },
+   "fa": 294,
+   "fb": 300,
+   "g": 298,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000049": [
+     "T000018",
+     "T000022",
+     "T000024",
+     "T000035",
+     "T000040",
+     "T000041"
+    ]
+   },
+   "player": "15",
+   "track": "T000041",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000049"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F07",
+   "detail": {
+    "detection": 17,
+    "dist_h": 0.0444,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.966,
+    "multi_body": true,
+    "score": 0.8688,
+    "taken_by": null,
+    "taker_is_new": false
+   },
+   "fa": 300,
+   "fb": 306,
+   "g": 306,
+   "gt_overlap_at_fa": 0.138,
+   "new_track_predecessors": {},
+   "player": "5",
+   "track": "T000046",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F07",
+   "detail": {
+    "detection": 18,
+    "dist_h": 0.0761,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.101,
+    "multi_body": false,
+    "score": 0.7804,
+    "taken_by": "T000046",
+    "taker_is_new": false
+   },
+   "fa": 300,
+   "fb": 306,
+   "g": 305,
+   "gt_overlap_at_fa": 0.138,
+   "new_track_predecessors": {},
+   "player": "7",
+   "track": "T000042",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 318,
+   "fb": 324,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "19",
+   "track": "T000045",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "MOTION_GATE",
+   "clip": "F07",
+   "detail": {
+    "detection": 16,
+    "dist_h": 0.2481,
+    "failed": [
+     "mahalanobis_ok"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.353,
+    "multi_body": false,
+    "score": 0.9137,
+    "taken_by": "T000053",
+    "taker_is_new": true
+   },
+   "fa": 318,
+   "fb": 324,
+   "g": 321,
+   "gt_overlap_at_fa": 0.255,
+   "new_track_predecessors": {
+    "T000053": [
+     "T000009",
+     "T000021",
+     "T000042",
+     "T000046"
+    ]
+   },
+   "player": "4",
+   "track": "T000004",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:mahalanobis_ok",
+   "tracks_on_player_at_fb": [
+    "T000053"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "MOTION_GATE",
+   "clip": "F07",
+   "detail": {
+    "detection": 17,
+    "dist_h": 0.2175,
+    "failed": [
+     "mahalanobis_ok"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.13,
+    "multi_body": false,
+    "score": 0.8705,
+    "taken_by": "T000054",
+    "taker_is_new": true
+   },
+   "fa": 324,
+   "fb": 330,
+   "g": 325,
+   "gt_overlap_at_fa": 0.189,
+   "new_track_predecessors": {
+    "T000054": []
+   },
+   "player": "17",
+   "track": "T000033",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:mahalanobis_ok",
+   "tracks_on_player_at_fb": [
+    "T000054"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.025,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 330,
+   "fb": 336,
+   "g": 333,
+   "gt_overlap_at_fa": 0.016,
+   "new_track_predecessors": {},
+   "player": "24",
+   "track": "T000028",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.487,
+    "containing_detections": [
+     16
+    ],
+    "merged": [
+     16
+    ],
+    "taken_by": [
+     "T000051"
+    ]
+   },
+   "fa": 336,
+   "fb": 342,
+   "g": 340,
+   "gt_overlap_at_fa": 0.308,
+   "new_track_predecessors": {},
+   "player": "4",
+   "track": "T000053",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": null,
+   "gt_overlap_at_fa": 0.332,
+   "new_track_predecessors": {},
+   "player": "17",
+   "track": "T000054",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F07",
+   "detail": {
+    "best_iou": 0.086,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 354,
+   "fb": 360,
+   "g": 359,
+   "gt_overlap_at_fa": 0.064,
+   "new_track_predecessors": {},
+   "player": "24",
+   "track": "T000057",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F07",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 384,
+   "fb": 390,
+   "g": null,
+   "gt_overlap_at_fa": 0.074,
+   "new_track_predecessors": {},
+   "player": "18",
+   "track": "T000066",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "MOTION_GATE",
+   "clip": "F08",
+   "detail": {
+    "detection": 15,
+    "dist_h": 0.3049,
+    "failed": [
+     "height_ok"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.52,
+    "multi_body": false,
+    "score": 0.873,
+    "taken_by": "T000019",
+    "taker_is_new": true
+   },
+   "fa": 0,
+   "fb": 6,
+   "g": 1,
+   "gt_overlap_at_fa": 0.363,
+   "new_track_predecessors": {
+    "T000019": []
+   },
+   "player": "11",
+   "track": "T000018",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:height_ok",
+   "tracks_on_player_at_fb": [
+    "T000019"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F08",
+   "detail": {
+    "detection": 14,
+    "dist_h": 0.0999,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.195,
+    "multi_body": false,
+    "score": 0.8254,
+    "taken_by": "T000010",
+    "taker_is_new": false
+   },
+   "fa": 6,
+   "fb": 12,
+   "g": 7,
+   "gt_overlap_at_fa": 0.741,
+   "new_track_predecessors": {
+    "T000024": [
+     "T000010",
+     "T000015"
+    ]
+   },
+   "player": "8",
+   "track": "T000015",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": [
+    "T000024"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 12,
+   "fb": 18,
+   "g": null,
+   "gt_overlap_at_fa": 0.256,
+   "new_track_predecessors": {},
+   "player": "10",
+   "track": "T000012",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 18,
+   "fb": 24,
+   "g": null,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "14",
+   "track": "T000011",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0507,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.899,
+    "multi_body": false,
+    "score": 0.8649,
+    "taken_by": "T000025",
+    "taker_is_new": true
+   },
+   "fa": 18,
+   "fb": 24,
+   "g": 20,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000025": [
+     "T000015",
+     "T000016"
+    ]
+   },
+   "player": "15",
+   "track": "T000016",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000025"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.0719,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.117,
+    "multi_body": false,
+    "score": 0.8501,
+    "taken_by": "T000026",
+    "taker_is_new": true
+   },
+   "fa": 24,
+   "fb": 30,
+   "g": 25,
+   "gt_overlap_at_fa": 0.031,
+   "new_track_predecessors": {
+    "T000028": [
+     "T000010",
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000026",
+     "T000027"
+    ]
+   },
+   "player": "15",
+   "track": "T000025",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000028"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 7,
+    "dist_h": 0.0246,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.006,
+    "multi_body": false,
+    "score": 0.9254,
+    "taken_by": "T000029",
+    "taker_is_new": true
+   },
+   "fa": 42,
+   "fb": 48,
+   "g": 45,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000029": [
+     "T000012"
+    ]
+   },
+   "player": "10",
+   "track": "T000012",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000029"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.006,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 42,
+   "fb": 48,
+   "g": 43,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000033": [
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000028"
+    ]
+   },
+   "player": "15",
+   "track": "T000028",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000033"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "MOTION_GATE",
+   "clip": "F08",
+   "detail": {
+    "detection": 13,
+    "dist_h": 0.3233,
+    "failed": [
+     "height_ok"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.598,
+    "multi_body": false,
+    "score": 0.7558,
+    "taken_by": "T000031",
+    "taker_is_new": true
+   },
+   "fa": 42,
+   "fb": 48,
+   "g": 46,
+   "gt_overlap_at_fa": 0.039,
+   "new_track_predecessors": {},
+   "player": "9",
+   "track": "T000004",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:height_ok",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.464,
+    "containing_detections": [
+     15
+    ],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": 63,
+   "gt_overlap_at_fa": 0.008,
+   "new_track_predecessors": {
+    "T000047": [
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000028",
+     "T000033",
+     "T000043"
+    ]
+   },
+   "player": "15",
+   "track": "T000033",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000047"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "OTHER:no_unmatched_decision",
+   "clip": "F08",
+   "detail": {
+    "detection": 1,
+    "dist_h": null,
+    "failed": null,
+    "gate_radius_h": null,
+    "height_ratio": null,
+    "multi_body": false,
+    "score": 0.9555,
+    "taken_by": "T000044",
+    "taker_is_new": true
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": 64,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000044": [
+     "T000014",
+     "T000017"
+    ]
+   },
+   "player": "16",
+   "track": "T000014",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": null,
+   "tracks_on_player_at_fb": [
+    "T000044"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "OTHER:no_unmatched_decision",
+   "clip": "F08",
+   "detail": {
+    "detection": 6,
+    "dist_h": null,
+    "failed": null,
+    "gate_radius_h": null,
+    "height_ratio": null,
+    "multi_body": false,
+    "score": 0.9271,
+    "taken_by": "T000045",
+    "taker_is_new": true
+   },
+   "fa": 60,
+   "fb": 66,
+   "g": 64,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000045": [
+     "T000014",
+     "T000017"
+    ]
+   },
+   "player": "17",
+   "track": "T000017",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": null,
+   "tracks_on_player_at_fb": [
+    "T000045"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 5,
+    "dist_h": 0.0113,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.042,
+    "multi_body": false,
+    "score": 0.9291,
+    "taken_by": "T000050",
+    "taker_is_new": true
+   },
+   "fa": 72,
+   "fb": 78,
+   "g": 78,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000050": [
+     "T000045"
+    ]
+   },
+   "player": "17",
+   "track": "T000045",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000050"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.361,
+    "containing_detections": [
+     6
+    ],
+    "merged": [
+     6
+    ],
+    "taken_by": [
+     "T000008"
+    ]
+   },
+   "fa": 90,
+   "fb": 96,
+   "g": 94,
+   "gt_overlap_at_fa": 0.222,
+   "new_track_predecessors": {},
+   "player": "10",
+   "track": "T000029",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 1,
+    "dist_h": 0.0405,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.977,
+    "multi_body": false,
+    "score": 0.9385,
+    "taken_by": "T000052",
+    "taker_is_new": true
+   },
+   "fa": 108,
+   "fb": 114,
+   "g": 112,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000052": [
+     "T000032"
+    ]
+   },
+   "player": "18",
+   "track": "T000032",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000052"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 132,
+   "fb": 138,
+   "g": 138,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "19",
+   "track": "T000039",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 1,
+    "dist_h": 0.0361,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.061,
+    "multi_body": false,
+    "score": 0.9312,
+    "taken_by": "T000054",
+    "taker_is_new": true
+   },
+   "fa": 144,
+   "fb": 150,
+   "g": 148,
+   "gt_overlap_at_fa": 0.022,
+   "new_track_predecessors": {
+    "T000054": [
+     "T000029"
+    ]
+   },
+   "player": "10",
+   "track": "T000029",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000054"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 0,
+    "dist_h": 0.0155,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.118,
+    "multi_body": false,
+    "score": 0.9423,
+    "taken_by": "T000055",
+    "taker_is_new": true
+   },
+   "fa": 150,
+   "fb": 156,
+   "g": 154,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000055": [
+     "T000053"
+    ]
+   },
+   "player": "12",
+   "track": "T000053",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000055"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MISSED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.0,
+    "containing_detections": [],
+    "merged": [],
+    "taken_by": []
+   },
+   "fa": 174,
+   "fb": 180,
+   "g": 180,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {},
+   "player": "20",
+   "track": "T000041",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:centre_ok+mahalanobis_ok+appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 8,
+    "dist_h": 0.1497,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.09,
+    "multi_body": false,
+    "score": 0.7291,
+    "taken_by": "T000039",
+    "taker_is_new": false
+   },
+   "fa": 228,
+   "fb": 234,
+   "g": 230,
+   "gt_overlap_at_fa": 0.619,
+   "new_track_predecessors": {},
+   "player": "18",
+   "track": "T000052",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 1,
+    "dist_h": 0.101,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.292,
+    "multi_body": false,
+    "score": 0.9258,
+    "taken_by": "T000061",
+    "taker_is_new": true
+   },
+   "fa": 228,
+   "fb": 234,
+   "g": 230,
+   "gt_overlap_at_fa": 0.0,
+   "new_track_predecessors": {
+    "T000061": [
+     "T000060"
+    ]
+   },
+   "player": "8",
+   "track": "T000060",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000061"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 240,
+   "fb": 246,
+   "g": null,
+   "gt_overlap_at_fa": 0.144,
+   "new_track_predecessors": {},
+   "player": "14",
+   "track": "T000011",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": true,
+    "track_on_at_fb": "14"
+   },
+   "fa": 246,
+   "fb": 252,
+   "g": null,
+   "gt_overlap_at_fa": 0.351,
+   "new_track_predecessors": {},
+   "player": "13",
+   "track": "T000057",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": true,
+    "track_on_at_fb": "19"
+   },
+   "fa": 258,
+   "fb": 264,
+   "g": null,
+   "gt_overlap_at_fa": 0.639,
+   "new_track_predecessors": {},
+   "player": "18",
+   "track": "T000067",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 9,
+    "dist_h": 0.0439,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.059,
+    "multi_body": false,
+    "score": 0.5538,
+    "taken_by": "T000061",
+    "taker_is_new": false
+   },
+   "fa": 258,
+   "fb": 264,
+   "g": 263,
+   "gt_overlap_at_fa": 0.216,
+   "new_track_predecessors": {},
+   "player": "25",
+   "track": "T000059",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F08",
+   "detail": {
+    "detection": 11,
+    "dist_h": 0.0125,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.029,
+    "multi_body": false,
+    "score": 0.1656,
+    "taken_by": null,
+    "taker_is_new": false
+   },
+   "fa": 264,
+   "fb": 270,
+   "g": 265,
+   "gt_overlap_at_fa": 0.338,
+   "new_track_predecessors": {
+    "T000077": [
+     "T000057",
+     "T000059",
+     "T000061",
+     "T000076"
+    ]
+   },
+   "player": "8",
+   "track": "T000061",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": [
+    "T000077"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F08",
+   "detail": {
+    "detection": 9,
+    "dist_h": 0.173,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.043,
+    "multi_body": false,
+    "score": 0.8125,
+    "taken_by": "T000067",
+    "taker_is_new": false
+   },
+   "fa": 270,
+   "fb": 276,
+   "g": 272,
+   "gt_overlap_at_fa": 0.531,
+   "new_track_predecessors": {
+    "T000078": [
+     "T000039",
+     "T000052",
+     "T000075"
+    ]
+   },
+   "player": "18",
+   "track": "T000075",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": [
+    "T000078"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.384,
+    "containing_detections": [
+     7,
+     10
+    ],
+    "merged": [
+     7,
+     10
+    ],
+    "taken_by": [
+     "T000072",
+     "T000066"
+    ]
+   },
+   "fa": 270,
+   "fb": 276,
+   "g": 272,
+   "gt_overlap_at_fa": 0.272,
+   "new_track_predecessors": {},
+   "player": "8",
+   "track": "T000077",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F08",
+   "detail": {
+    "detection": 10,
+    "dist_h": 0.0537,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 0.995,
+    "multi_body": false,
+    "score": 0.6537,
+    "taken_by": "T000067",
+    "taker_is_new": false
+   },
+   "fa": 276,
+   "fb": 282,
+   "g": 277,
+   "gt_overlap_at_fa": 0.487,
+   "new_track_predecessors": {},
+   "player": "18",
+   "track": "T000078",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": [
+    "T000067"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.42,
+    "containing_detections": [
+     9
+    ],
+    "merged": [
+     9
+    ],
+    "taken_by": [
+     "T000044"
+    ]
+   },
+   "fa": 300,
+   "fb": 306,
+   "g": 306,
+   "gt_overlap_at_fa": 0.024,
+   "new_track_predecessors": {},
+   "player": "17",
+   "track": "T000050",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "REFUSED:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "clip": "F08",
+   "detail": {
+    "detection": 7,
+    "dist_h": 0.0061,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.05,
+    "multi_body": false,
+    "score": 0.8278,
+    "taken_by": "T000083",
+    "taker_is_new": true
+   },
+   "fa": 306,
+   "fb": 312,
+   "g": 308,
+   "gt_overlap_at_fa": 0.209,
+   "new_track_predecessors": {
+    "T000083": [
+     "T000044",
+     "T000050"
+    ]
+   },
+   "player": "16",
+   "track": "T000044",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "REFUSED:match_refused:AMBIGUOUS_WITH_HIDDEN_TRACK",
+   "tracks_on_player_at_fb": [
+    "T000083"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.407,
+    "containing_detections": [
+     7,
+     8
+    ],
+    "merged": [
+     7,
+     8
+    ],
+    "taken_by": [
+     "T000079",
+     "T000072"
+    ]
+   },
+   "fa": 312,
+   "fb": 318,
+   "g": 316,
+   "gt_overlap_at_fa": 0.337,
+   "new_track_predecessors": {},
+   "player": "10",
+   "track": "T000054",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": true,
+    "track_on_at_fb": "16"
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": null,
+   "gt_overlap_at_fa": 0.159,
+   "new_track_predecessors": {},
+   "player": "13",
+   "track": "T000070",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F08",
+   "detail": {
+    "detection": 10,
+    "dist_h": 0.1195,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.053,
+    "multi_body": false,
+    "score": 0.8914,
+    "taken_by": "T000070",
+    "taker_is_new": false
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": 347,
+   "gt_overlap_at_fa": 0.159,
+   "new_track_predecessors": {},
+   "player": "16",
+   "track": "T000083",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": [
+    "T000070"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": true,
+    "track_on_at_fb": "20"
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": null,
+   "gt_overlap_at_fa": 0.41,
+   "new_track_predecessors": {},
+   "player": "19",
+   "track": "T000081",
+   "tracks_on_player_at_fb": [
+    "T000058"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": true,
+    "track_on_at_fb": "19"
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": null,
+   "gt_overlap_at_fa": 0.41,
+   "new_track_predecessors": {},
+   "player": "20",
+   "track": "T000058",
+   "tracks_on_player_at_fb": [
+    "T000081"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 2,
+    "dist_h": 0.0245,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.144,
+    "multi_body": false,
+    "score": 0.9371,
+    "taken_by": "T000089",
+    "taker_is_new": true
+   },
+   "fa": 342,
+   "fb": 348,
+   "g": 344,
+   "gt_overlap_at_fa": 0.002,
+   "new_track_predecessors": {
+    "T000089": [
+     "T000087"
+    ]
+   },
+   "player": "9",
+   "track": "T000087",
+   "track_identity_at_fa": "CERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000089"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 360,
+   "fb": 366,
+   "g": null,
+   "gt_overlap_at_fa": 0.33,
+   "new_track_predecessors": {},
+   "player": "6",
+   "track": "T000073",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "DETECTOR_MERGED",
+   "clip": "F08",
+   "detail": {
+    "best_iou": 0.484,
+    "containing_detections": [
+     10
+    ],
+    "merged": [
+     10
+    ],
+    "taken_by": [
+     "T000072"
+    ]
+   },
+   "fa": 366,
+   "fb": 372,
+   "g": 368,
+   "gt_overlap_at_fa": 0.271,
+   "new_track_predecessors": {},
+   "player": "10",
+   "track": "T000079",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "GIVEN_TO_OTHER",
+   "clip": "F08",
+   "detail": {
+    "detection": 8,
+    "dist_h": 0.0923,
+    "failed": [],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.079,
+    "multi_body": false,
+    "score": 0.8748,
+    "taken_by": "T000090",
+    "taker_is_new": false
+   },
+   "fa": 372,
+   "fb": 378,
+   "g": 373,
+   "gt_overlap_at_fa": 0.432,
+   "new_track_predecessors": {},
+   "player": "17",
+   "track": "T000085",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "TAKEN_BY_OTHER",
+   "tracks_on_player_at_fb": []
+  },
+  {
+   "ambiguous_spawn_follows": false,
+   "cause": "TRACK_MOVED",
+   "clip": "F08",
+   "detail": {
+    "ambiguous": false,
+    "track_on_at_fb": null
+   },
+   "fa": 378,
+   "fb": 384,
+   "g": null,
+   "gt_overlap_at_fa": 0.236,
+   "new_track_predecessors": {
+    "T000102": [
+     "T000087"
+    ]
+   },
+   "player": "5",
+   "track": "T000094",
+   "tracks_on_player_at_fb": [
+    "T000102"
+   ]
+  },
+  {
+   "ambiguous_spawn_follows": true,
+   "cause": "APPEARANCE_VETO",
+   "clip": "F08",
+   "detail": {
+    "detection": 1,
+    "dist_h": 0.0307,
+    "failed": [
+     "appearance_veto"
+    ],
+    "gate_radius_h": 0.5167,
+    "height_ratio": 1.082,
+    "multi_body": false,
+    "score": 0.9375,
+    "taken_by": "T000101",
+    "taker_is_new": true
+   },
+   "fa": 378,
+   "fb": 384,
+   "g": 383,
+   "gt_overlap_at_fa": 0.122,
+   "new_track_predecessors": {
+    "T000101": [
+     "T000073",
+     "T000087"
+    ]
+   },
+   "player": "6",
+   "track": "T000073",
+   "track_identity_at_fa": "IDENTITY_UNCERTAIN",
+   "tracker_reason": "GATE_FAILED:appearance_veto",
+   "tracks_on_player_at_fb": [
+    "T000101"
+   ]
+  }
+ ],
+ "ioa": 0.5,
+ "iou": 0.5,
+ "labelled_steps_with_a_clear_track": {
+  "F02": 922,
+  "F05": 429,
+  "F07": 1132,
+  "F08": 670
+ }
+}

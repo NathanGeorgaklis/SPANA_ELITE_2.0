@@ -23,9 +23,10 @@ FPS = 30.0
 
 
 def cfg(**tracking):
-    """default.yaml with the doubt link ON (it ships off; these tests exercise the mechanism)."""
+    """default.yaml with the doubt link ON (it ships off; these tests exercise the mechanism) and the lone
+    continuation off (it would take these single-player links first, tests/test_lone_continuation.py)."""
     raw = copy.deepcopy(RAW)
-    raw["tracking"].update({"appearance_doubt_link": True, **tracking})
+    raw["tracking"].update({"appearance_doubt_link": True, "lone_continuation": False, **tracking})
     return config_from_dict(raw)
 
 

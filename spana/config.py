@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.35.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.36.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -63,6 +63,8 @@ CONFIG_SCHEMA_VERSION = "2.35.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2026-12-10, spana.teams 1.3.0).
 #   2.35.0: + target.reentry_after_uncertain (re-ID re-entry offers after a loss while uncertain, spana.target
 #   2.11.0, decision 2026-12-10).
+#   2.36.0: + tracking.lone_continuation (a continuing track alone with one box keeps it through an appearance veto,
+#   decision 2026-12-10, records/track_breaks_2026-12-10).
 
 
 class ConfigError(ValueError):
@@ -195,6 +197,8 @@ class TrackingConfig:
     crossing_uncertain: bool       # a confirmed track whose box holds a similar-looking confirmed track's body
                                    #   (crossing_min_ioa) marks both IDENTITY_UNCERTAIN, contested or not
     crossing_min_ioa: float        # ... share of the other track's box (matched detection, else prediction) inside it
+    lone_continuation: bool        # a continuing track alone with one box on two consecutive frames keeps it through
+                                   # an appearance veto (overlap limit appearance.clean_max_iou, IoU appearance_doubt_min_iou)
     settle_uncertain: bool         # an IDENTITY_UNCERTAIN track (with rivals) that stands alone for settle_s is one
                                    #   player from then on: born uncertain -> CERTAIN in place (resolved_by SETTLED);
                                    #   with a CERTAIN past -> ends (IDENTITY_SETTLED) and a new CERTAIN track continues

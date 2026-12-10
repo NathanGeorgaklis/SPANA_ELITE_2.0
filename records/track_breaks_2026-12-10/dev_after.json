@@ -1,0 +1,135 @@
+{
+ "clips": {
+  "F02": {
+   "identity_transfers": 2,
+   "unflagged_transfers": 0,
+   "fragments": 24,
+   "id_switches": 24,
+   "tracks": 57,
+   "confirmed_observed": 5922,
+   "uncertain": 1218,
+   "uncertain_share": 0.2057,
+   "ambiguous_spawn_tracks": 24,
+   "lone_continuations": 9,
+   "lone_continuation_tracks": 3,
+   "certain_tracks_holding_two_players": []
+  },
+  "F05": {
+   "identity_transfers": 0,
+   "unflagged_transfers": 0,
+   "fragments": 7,
+   "id_switches": 7,
+   "tracks": 28,
+   "confirmed_observed": 5541,
+   "uncertain": 0,
+   "uncertain_share": 0.0,
+   "ambiguous_spawn_tracks": 0,
+   "lone_continuations": 16,
+   "lone_continuation_tracks": 6,
+   "certain_tracks_holding_two_players": []
+  },
+  "F07": {
+   "identity_transfers": 3,
+   "unflagged_transfers": 0,
+   "fragments": 23,
+   "id_switches": 24,
+   "tracks": 64,
+   "confirmed_observed": 7145,
+   "uncertain": 796,
+   "uncertain_share": 0.1114,
+   "ambiguous_spawn_tracks": 15,
+   "lone_continuations": 8,
+   "lone_continuation_tracks": 4,
+   "certain_tracks_holding_two_players": []
+  },
+  "F08": {
+   "identity_transfers": 1,
+   "unflagged_transfers": 0,
+   "fragments": 41,
+   "id_switches": 42,
+   "tracks": 94,
+   "confirmed_observed": 4185,
+   "uncertain": 1150,
+   "uncertain_share": 0.2748,
+   "ambiguous_spawn_tracks": 40,
+   "lone_continuations": 25,
+   "lone_continuation_tracks": 7,
+   "certain_tracks_holding_two_players": []
+  }
+ },
+ "tracks_pooled": {
+  "identity_transfers": 6,
+  "unflagged_transfers": 0,
+  "fragments": 95,
+  "id_switches": 97,
+  "tracks": 243,
+  "confirmed_observed": 22793,
+  "uncertain": 3164,
+  "ambiguous_spawn_tracks": 79,
+  "lone_continuations": 58,
+  "lone_continuation_tracks": 20,
+  "mixed": 0,
+  "uncertain_share": 0.1388
+ },
+ "target_default": {
+  "correct": 1841,
+  "wrong": 0,
+  "abstain": 409,
+  "lost": 859,
+  "candidate_correct": 309,
+  "candidate_wrong": 4,
+  "scored_frames": 3449,
+  "actions": 0,
+  "relinks": {
+   "reid:right": 14,
+   "predecessor:right": 3,
+   "reid:wrong": 2,
+   "predecessor:undecided": 1
+  }
+ },
+ "target_reviewer": {
+  "correct": 2422,
+  "wrong": 0,
+  "abstain": 581,
+  "lost": 418,
+  "candidate_correct": 1,
+  "candidate_wrong": 0,
+  "scored_frames": 3449,
+  "actions": 58,
+  "relinks": {
+   "reid:right": 18,
+   "predecessor:right": 4,
+   "reid:undecided": 2
+  }
+ },
+ "teams": {
+  "FRESH_02": {
+   "answered": 751,
+   "coverage": 0.7981,
+   "wrong": 0,
+   "role_wrong": 0,
+   "wrong_bound_95": 0.00398
+  },
+  "FRESH_05": {
+   "answered": 376,
+   "coverage": 0.8412,
+   "wrong": 0,
+   "role_wrong": 0,
+   "wrong_bound_95": 0.00794
+  },
+  "FRESH_07": {
+   "answered": 874,
+   "coverage": 0.7593,
+   "wrong": 0,
+   "role_wrong": 0,
+   "wrong_bound_95": 0.00342
+  },
+  "FRESH_08": {
+   "answered": 409,
+   "coverage": 0.5876,
+   "wrong": 0,
+   "role_wrong": 0,
+   "wrong_bound_95": 0.0073
+  }
+ }
+}

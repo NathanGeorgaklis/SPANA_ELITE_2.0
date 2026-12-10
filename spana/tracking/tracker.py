@@ -20,6 +20,14 @@ Per frame:
                                      tracks never take low-score boxes (real DEV finding: a new track took its
                                      player's low-score partial box ahead of its own high-score full box in S3)
        S3 remaining high-score   <-> unconfirmed tracks observed on the previous frame
+       S3a lone continuation (tracking.lone_continuation, DECISIONS 2026-12-10): a track observed on the previous
+          frame on a single-body box that overlapped no other detection, still unmatched, whose ONLY motion-gated
+          detection (appearance ignored) is a remaining high-score single-body detection that no other track gates
+          (hidden tracks included), that overlaps no other detection of this frame (appearance.clean_max_iou) and
+          overlaps the predicted box by >= appearance_doubt_min_iou, takes it as an ordinary match although its
+          appearance vetoed the pair: one body alone on two consecutive frames is the same body. The identity state
+          is not touched. Real DEV finding (records/track_breaks_2026-12-10): 26 of 95 track breaks were this veto,
+          most at a similarity just under the limit, each followed by a new track on the same box.
        S3b appearance doubt link (tracking.appearance_doubt_link): a track observed on the previous frame and still
           unmatched whose ONLY motion-gated detection (appearance ignored) is a remaining high-score detection that
           no other track gates, overlapping its predicted box by >= appearance_doubt_min_iou, takes it even though
@@ -187,6 +195,7 @@ class MultiPlayerTracker:
         self._last_frame: Optional[int] = None
         self._summaries: Dict[str, TrackletSummary] = {}
         self._pending_doubt: Dict[str, int] = {}   # S3b links of this frame: track id -> detection index
+        self._lone_prev: Set[str] = set()          # tracks observed last frame on a lone single-body detection (S3a)
         self._pending_extent: Dict[str, int] = {}  # S3c links of this frame: track id -> detection index
 
     # ------------------------------------------------------------------ public
@@ -237,6 +246,7 @@ class MultiPlayerTracker:
         self._stage("S2", [k for k in s1 if k not in matched], low, dets, time_s, matched, out, True, desc)
         rem_high = self._stage("S3", [k for k in s3 if k not in matched], rem_high, dets, time_s, matched, out,
                                False, desc)
+        rem_high = self._lone_links(rem_high, dets, desc, time_s, matched, out)
         rem_high = self._doubt_links(rem_high, dets, desc, time_s, matched, out)
         rem_high = self._extent_links(rem_high, dets, desc, time_s, matched, out)
         rem_high = self._refuse_hidden_rivals(rem_high, dets, desc, time_s, matched, out)
@@ -247,6 +257,8 @@ class MultiPlayerTracker:
         emb = self._embeddings(matched, dets, time_s, reid_embed)
         self._identity_resolution(matched, dets, desc, time_s, out, emb)
 
+        lone = self._lone_detections(dets)
+        self._lone_prev = {self._tracks[k].track_id for k, (i, _c) in matched.items() if i in lone}
         self._apply_matches(matched, dets, desc, frame_index, time_s, emb)
         self._lifecycle(matched, dets, frame_index, time_s, out)
         self._spawn(rem_high, dets, desc, matched, frame_index, time_s, out)
@@ -331,6 +343,46 @@ class MultiPlayerTracker:
                 "contested": contested, "rival_tracks": rival_tracks, "rival_detections": rival_dets,
             })
         return [i for i in det_idx if i not in used]
+
+    def _lone_detections(self, dets: Sequence[Detection]) -> Set[int]:
+        """Single-body detections that overlap no other detection of the frame (appearance.clean_max_iou)."""
+        if not dets:
+            return set()
+        boxes = np.array([d.as_array() for d in dets]).reshape(-1, 4)
+        ov = iou_matrix(boxes, boxes)
+        np.fill_diagonal(ov, 0.0)
+        return {i for i, d in enumerate(dets) if not d.multi_body and float(ov[i].max()) <= self.ac.clean_max_iou}
+
+    def _lone_links(self, rem_high: List[int], dets: Sequence[Detection], desc: Sequence[Optional[np.ndarray]],
+                    time_s: float, matched: Dict[int, Tuple[int, bool]], out: FrameTracks) -> List[int]:
+        """S3a (see module docstring). Only pairs that the appearance veto alone refused, alone on both frames."""
+        if not self.tc.lone_continuation or not rem_high:
+            return rem_high
+        cont = [k for k, t in enumerate(self._tracks)
+                if t.observed_last_frame and k not in matched and t.track_id in self._lone_prev]
+        if not cont:
+            return rem_high
+        lone = self._lone_detections(dets)
+        all_t, all_d = list(range(len(self._tracks))), list(range(len(dets)))
+        cost, ious, _ = self._cost_matrix(all_t, all_d, dets, time_s, iou_only=False)   # motion only
+        gated = cost < _INVALID
+        used: Set[int] = set()
+        for k in cont:
+            t = self._tracks[k]
+            in_gate = [i for i in all_d if gated[k, i]]
+            if len(in_gate) != 1 or in_gate[0] not in rem_high or in_gate[0] in used or in_gate[0] not in lone:
+                continue
+            i = in_gate[0]
+            sim = similarity(desc[i], t.appearance)
+            if sim is None or sim >= self.ac.min_similarity:
+                continue                      # not an appearance veto: the ordinary stages decided
+            if any(gated[j, i] for j in all_t if j != k) or ious[k, i] < self.tc.appearance_doubt_min_iou:
+                continue                      # another track could own it, or too loose to call the same body
+            matched[k] = (i, False)
+            used.add(i)
+            out.decisions.append({"kind": "lone_continuation", "stage": "S3a", "track_id": t.track_id,
+                                  "detection": i, "iou": round(float(ious[k, i]), 4), "similarity": round(sim, 4)})
+        return [i for i in rem_high if i not in used]
 
     def _doubt_links(self, rem_high: List[int], dets: Sequence[Detection], desc: Sequence[Optional[np.ndarray]],
                      time_s: float, matched: Dict[int, Tuple[int, bool]], out: FrameTracks) -> List[int]:

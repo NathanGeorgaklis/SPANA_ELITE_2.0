@@ -40,6 +40,21 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**TRACK BREAKS IN CROWDS 2026-12-10** (branch `tracking/crowd-continuity`, based on
+`identity/reentry-after-uncertain`, not merged; `records/track_breaks_2026-12-10/RECORD.md`; config 2.36.0).
+- Part A (diagnosis, DEV): 95 track breaks. First failing layer: appearance veto 26 (tracker refuses the player's
+  own next box on torso colour, 19 of 26 at similarity 0.60 - 0.70), track off the labelled box 26, detector
+  missed 15, detector merged 9, given to another track 7, hidden-track refusal 6, motion gate 4, other 2.
+- Part B: `tracking.lone_continuation: true` (stage S3a). A track alone with one box on two consecutive frames
+  keeps it through the colour veto as an ordinary match; no threshold of its own; identity state untouched.
+- DEV, one run, pass bar MET: transfers 7 -> 6, silent 0, no CERTAIN track holds two players, wrong TARGET frames
+  0 / 0, wrong team / role 0 / 0, fragments 104 -> 95, tracks 261 -> 243. Unaided target correct 1,753 -> 1,841.
+- NOT improved: uncertain share 0.138 -> 0.139; AMBIGUOUS_SPAWN tracks 83 -> 79.
+- COST: 2 wrong re-ID offers on FRESH_08 (17 right / 0 wrong -> 14 right / 2 wrong). Offers only, never TARGET;
+  cause not established. OPEN for Nathan: accept, or re-measure the offer rule on the new tracks.
+- OPEN: 17 veto breaks remain (not alone); detector misses / merged boxes are now the larger share of breaks.
+- Suite at this commit: 1,039 passed, 14 skipped.
+
 **RE-ENTRY OFFER AFTER AN UNCERTAIN LOSS 2026-12-10** (branch `identity/reentry-after-uncertain`, based on the team
 branch, not merged; `records/reentry_after_uncertain_2026-12-10/RECORD.md`; config 2.35.0, `spana.target` 2.11.0).
 - Finding: every offer needed the followed track to be CERTAIN at its last observation; a track that turns uncertain
