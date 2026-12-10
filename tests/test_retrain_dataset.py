@@ -117,3 +117,13 @@ def test_ball_disagreement_is_left_out_but_a_tighter_box_on_the_same_ball_is_kep
     out = {**e, "boxes": e["boxes"][:1], "state": "OUT"}                 # the label has no visible ball
     assert why(rev(), out) is None
     assert why(rev(("ball", 900, 300, 12, 12)), out) == "ball box added where the label has no visible ball"
+
+
+def test_version_only_plan_holds_the_version_frames_alone():
+    """The control dataset (build --version-only): no reviewed frame is handed to plan()."""
+    p = rd.plan([v3("t.jpg", "train"), v3("v.jpg", "valid"), v3("x.jpg", "test")], [], CFG.clips(),
+                {"train": 1, "valid": 1, "test": 1})
+    assert {s: [f["source"] for f in v] for s, v in p.items()} == {"train": ["version"], "valid": ["version"],
+                                                                    "test": ["version"]}
+    args = rd.main.__code__.co_consts
+    assert "--version-only" in args

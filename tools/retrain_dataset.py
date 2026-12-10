@@ -234,6 +234,9 @@ def cmd_build(a: argparse.Namespace) -> int:
                 if (why := ball_disagreement(exported[f["name"]], f, dcfg.detector.ball_classes[0], score_cfg))}
     kept = [f for f in g2["frames"] if f["name"] not in left_out]
     print(f"Game 2 frames: {len(kept)} kept, {len(left_out)} left out (ball box disagrees with the frozen label)")
+    if a.version_only:                 # control dataset: the dataset version alone, same checks, no reviewed frame
+        kept, left_out = [], {}
+        print("--version-only: no Game 2 frame goes into this dataset (control)")
     split_plan = plan(json.loads(labels_path.read_text())["frames"], kept, cfg.clips(), version["splits"])
     project = open_project(dcfg, load_secret(dcfg.roboflow.api_key_env))
     listing = {i.id: i for i in list_all(dcfg, project)}
@@ -255,6 +258,7 @@ def cmd_build(a: argparse.Namespace) -> int:
         print(f"{split}: {len(frames)} frames", flush=True)
     counts = check_dataset(out, tcfg["categories"])
     doc = {"schema": "spana.retrain_dataset", "schema_version": "1.0.0", "counts": counts,
+           "version_only": bool(a.version_only),
            "sources": {"version": version["version_id"], "version_labels_sha256": version["labels_sha256"],
                        "g2_labels_sha256": sha256_bytes(g2_raw), "g2_frames": len(kept), "g2_left_out": left_out,
                        "g2_kinds": {b: sum(b in f["buckets"] for f in kept) for b in rf.BUCKETS},
@@ -283,6 +287,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             p.add_argument("--export-json", required=True)
             p.add_argument("--score-config", default=str(REPO / "config" / "ball_score.yaml"))
             p.add_argument("--version-record", required=True)
+            p.add_argument("--version-only", action="store_true",
+                           help="control dataset: the dataset version alone, no reviewed Game 2 frame")
     a = ap.parse_args(argv)
     return {"pull": cmd_pull, "build": cmd_build}[a.cmd](a)
 
