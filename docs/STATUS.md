@@ -5,7 +5,7 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 **DEMO LAYERS RENDER 2026-12-09** (branch `render/demo-video-v1`, not merged). `tools/demo_layers_render.py` +
 `config/demo_layers_render.yaml` (style only): one showcase video drawing tracks (OBSERVED boxes + ids), teams
 (segment label colour, UNKNOWN grey), target (TARGET / offer box; ABSTAIN / LOST no box), ball path (SEEN ring +
-same-stretch trail; UNKNOWN reason + gap kind, no position), banner "DEMO, not a measurement", legend, timelines.
+same-stretch trail, off by default since 2026-12-10 at Nathan's request: `ball.trail_s` 0; UNKNOWN reason + gap kind, no position), banner "DEMO, not a measurement", legend, timelines.
 Validates every document against the tracks first. Tests: `tests/test_demo_layers_render.py` (3, synthetic).
 Used on the 3-minute DEV Game 2 segment from 2730 s (runs/ball_demo, not committed): teams FITTED (A 51 / B 44 /
 UNKNOWN 167 segments); target selection = a stand-in for a tap (track with most ACTIVE + CERTAIN + confirmed

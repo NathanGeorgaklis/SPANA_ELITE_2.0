@@ -8,7 +8,7 @@ Drawn per frame (style in config/demo_layers_render.yaml):
   teams (spana.teams)          box colour = the team segment covering that frame; UNKNOWN (or no segment) grey
   target (spana.target)        TARGET: thick green box "TARGET"; CANDIDATE: dashed amber "offer"; ABSTAIN / LOST:
                                no box on anyone, the state and reason in the status panel
-  ball path (spana.ball_path)  SEEN: ring + short trail inside the same stretch; UNKNOWN: no position drawn, the
+  ball path (spana.ball_path)  SEEN: ring (+ same-stretch trail if trail_s > 0); UNKNOWN: no position, the
                                reason (hole / conflict / gap) and, inside a recorded gap, its kind
   banner, status panel, legend, and a timeline strip per layer (target, ball) with a playhead
 A layer whose document is not given is listed as "not shown" in the legend: nothing is drawn for it.
@@ -217,7 +217,8 @@ class DemoRenderer:
         else:
             rows.append(("target: not shown", GREY, None))
         if self.path_doc:
-            rows += [("ball path: SEEN ring + trail", c["ball_seen"], "dot"),
+            trail = " + trail" if self.ball.trail_frames > 0 else ""
+            rows += [(f"ball path: SEEN ring{trail}", c["ball_seen"], "dot"),
                      ("ball path: UNKNOWN = no position", c["ball_unknown"], None)]
         else:
             rows.append(("ball path: not shown", GREY, None))
