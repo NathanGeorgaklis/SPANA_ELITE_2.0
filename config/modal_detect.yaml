@@ -1,0 +1,19 @@
+# SPANA player detection on Modal (cloud GPU). Read by tools/modal_detect_plan.py only; the product never reads this
+# file. Detection settings stay in config/default.yaml; this file only says where and on what hardware the run happens.
+schema: spana.modal_detect_config
+schema_version: 1.0.0
+app_name: spana-detect
+volume_name: spana-dev-footage   # holds models/rfdetr_v1/weights.pt, footage/ and detections/ (see tools/modal_detect.py)
+gpu: A10G
+python_version: "3.13"
+timeout_minutes: 120           # hard Modal limit for one video
+max_parallel: 16               # videos processed side by side
+packages:                      # same pins as requirements.lock.txt / requirements-local-detector.txt
+  - numpy==2.5.3
+  - opencv-python-headless==5.0.0.93
+  - PyYAML==6.0.3
+  - onnx==1.23.2
+  - onnxruntime==1.29.0
+  - torch==2.15.0
+  - torchvision==0.29.2
+  - rfdetr==1.12.1
