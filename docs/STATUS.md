@@ -52,7 +52,17 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
-<<<<<<< HEAD
+**KEEPER SIDE BY KIT + TEAM CARRY SIMULATION 2026-12-10** (branch `team/keeper-by-kit`, on `team/kit-in-crowds`, not
+merged; config 2.38.0, `spana.teams` 1.5.0).
+- Carry simulation (`records/team_carry_2026-12-10`, nothing built): keeping a track's last team answer through a
+  crowd = 7 wrong of 79 new answers on DEV (3 tracks that moved to an opponent); filling a track's start with its
+  first answer = 1 wrong of 149. Nathan to decide on the backward fill.
+- `team.keeper_by_kit` (`records/team_keeper_by_kit_2026-12-10`): built, DEV bar met but the rule never fires on
+  DEV; **default false** because the demo look showed it spreading a wrong side.
+- FOUND, OPEN: on the demo the existing keeper position rule decides BOTH keepers (purple T000586, green T000689)
+  as GK_A. One is wrong. DEV never exercised that rule on a keeper. Nathan to decide whether GK_A / GK_B stays on.
+- Suite at this commit: 1,038 passed, 14 skipped.
+
 **TRACK BREAKS IN CROWDS 2026-12-10** (branch `tracking/crowd-continuity`, based on
 `identity/reentry-after-uncertain`, not merged; `records/track_breaks_2026-12-10/RECORD.md`; config 2.36.0).
 - Part A (diagnosis, DEV): 95 track breaks. First failing layer: appearance veto 26 (tracker refuses the player's
@@ -67,19 +77,6 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   cause not established. OPEN for Nathan: accept, or re-measure the offer rule on the new tracks.
 - OPEN: 17 veto breaks remain (not alone); detector misses / merged boxes are now the larger share of breaks.
 - Suite at this commit: 1,039 passed, 14 skipped.
-=======
-**KEEPER SIDE BY KIT + TEAM CARRY SIMULATION 2026-12-10** (branch `team/keeper-by-kit`, on `team/kit-in-crowds`, not
-merged; config 2.38.0, `spana.teams` 1.5.0).
-- Carry simulation (`records/team_carry_2026-12-10`, nothing built): keeping a track's last team answer through a
-  crowd = 7 wrong of 79 new answers on DEV (3 tracks that moved to an opponent); filling a track's start with its
-  first answer = 1 wrong of 149. Nathan to decide on the backward fill.
-- `team.keeper_by_kit` (`records/team_keeper_by_kit_2026-12-10`): built, DEV bar met but the rule never fires on
-  DEV; **default false** because the demo look showed it spreading a wrong side.
-- FOUND, OPEN: on the demo the existing keeper position rule decides BOTH keepers (purple T000586, green T000689)
-  as GK_A. One is wrong. DEV never exercised that rule on a keeper. Nathan to decide whether GK_A / GK_B stays on.
-- Suite at this commit: 1,038 passed, 14 skipped.
-
->>>>>>> team/keeper-by-kit
 **TEAM KIT READING IN CROWDS 2026-12-10** (branch `team/kit-in-crowds`, based on `identity/reentry-after-uncertain`,
 not merged; `records/team_kit_in_crowds_2026-12-10/RECORD.md`; config 2.37.0, `spana.teams` 1.4.0).
 - Finding: a box that overlaps another detection gave no kit evidence at all, so crowds had none.
