@@ -66,7 +66,7 @@ What the tracking layer receives from any detector, the football detector includ
   rival on every frame of the run and there was no appearance doubt; config `reid_resolve`); tracklet keys: `track_id, epoch,
   first_frame, last_frame, last_observed_frame, observed_frames, confirmed, end_reason, recoveries,
   possible_predecessors`.
-  - 2.4.0 (settle rule, `tracking.settle_uncertain`, OFF by default; `settle_s`, `settle_max_overlap_iou`; config
+  - 2.4.0 (settle rule, `tracking.settle_uncertain`, ON by default since 2026-12-10 (Nathan); `settle_s`, `settle_max_overlap_iou`; config
     2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
     trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
     `SETTLED`: the track was never CERTAIN before (born uncertain) and is CERTAIN in place; it does NOT say which
@@ -109,13 +109,19 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.2.0 with roles, 2026-12-10)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.3.0: roles and uncertain stretches, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.2.0** (1.0.0 and 1.1.0 still validate):
+- **Out: `spana.teams` 1.3.0** (1.0.0 - 1.2.0 still validate):
+  - 1.3.0 (`team.uncertain_segments`, ON, config 2.34.0, `records/team_uncertain_2026-12-10`): + segment key
+    `identity` CERTAIN | UNCERTAIN. An UNCERTAIN segment is a run of confirmed IDENTITY_UNCERTAIN rows of one
+    episode count and rival set, between its first and last clean kit frame that voted; it is TEAM_A / TEAM_B (no
+    vote for the other team) or UNKNOWN, never a role, and never in the model fit. It says which kit the track
+    wears there, NOT which player it is: identity consumers keep reading `spana.tracks`. Uncertain frames outside
+    a run are in no segment (`label_at`: OUTSIDE_SEGMENT). `model` describes the CERTAIN segments only.
   - `{schema, schema_version, provenance, match_id, inputs [{clip, video_sha256, tracks_sha256,
     detections_sha256}], team_config, appearance_config, feature: torso_colour_hs_hist_v1, model {status FITTED |
     ABSTAIN, reason None | TOO_FEW_SEGMENTS | CLUSTERS_NOT_SEPARATED | CLUSTERS_OVERLAP | CLUSTER_TOO_SMALL,
@@ -361,7 +367,11 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.10.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.11.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.11.0 (`target.reentry_after_uncertain`, ON, config 2.35.0, `records/reentry_after_uncertain_2026-12-10`):
+  + `target_config.reentry_after_uncertain`. A re-ID offer (`relinks[].evidence.kind` reid) may now come from a track
+  that was IDENTITY_UNCERTAIN when it was hidden; its `lost_frame` is then the track's last TARGET frame
+  (TRACK_OBSERVED), not its last observation. Still CANDIDATE only. 2.10.0 documents keep their meaning.
   2.9.0, 2.8.0, 2.7.0, 2.6.0, 2.5.0, 2.4.0, 2.3.0, 2.2.0, 2.1.0, 2.0.0 and 1.0.0 documents still validate with their own meaning.
   - 2.10.0 (player confirmations, `spana/identity/confirmation.py`, config 2.16.0): + user actions
     `player_confirmation` 1.0.0 / `revoke_confirmation` 1.0.0 (below); + top level `crop_features` (meta of the clean

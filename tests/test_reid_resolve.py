@@ -25,6 +25,9 @@ from tests.test_target_follow import AU, A, N, tracks_doc
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = load_config(ROOT / "config" / "default.yaml")
+# These tests pin the appearance / re-ID resolution rules on their own: the settle rule (tracking.settle_uncertain,
+# on by default since 2026-12-10, tests/test_track_settle.py) is switched off here.
+CFG = dataclasses.replace(CFG, tracking=dataclasses.replace(CFG.tracking, settle_uncertain=False))
 ON = dataclasses.replace(CFG, reid_resolve=dataclasses.replace(CFG.reid_resolve, enabled=True))
 
 

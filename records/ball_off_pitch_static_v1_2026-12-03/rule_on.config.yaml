@@ -2,7 +2,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.33.0"
+schema_version: "2.35.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -138,8 +138,8 @@ tracking:
   # uncertain becomes CERTAIN in place (resolved_by SETTLED; possible_predecessors still say who it may have been).
   # A track with a CERTAIN past is never cleared as the same identity: it ends (IDENTITY_SETTLED) and a new CERTAIN
   # track continues on the same box, naming the old track and its rivals as possible predecessors.
-  # OFF by default until Nathan decides (it revisits DECISIONS 2026-11-20). Both values are stated priors.
-  settle_uncertain: false
+  # ON by default (Nathan, 2026-12-10; revises DECISIONS 2026-11-20). Both values are stated priors.
+  settle_uncertain: true
   settle_s: 1.0
   settle_max_overlap_iou: 0.0
 
@@ -228,6 +228,10 @@ target:
   # born <= 0.011 from that side; the 3 wrong offers 0.62-0.98. 0.05 = margin over 0.011, not fitted further.
   reentry_exit_edge: true
   reentry_exit_edge_max_frac: 0.05
+  # Re-entry after an uncertain loss (decision 2026-12-10, records/reentry_after_uncertain_2026-12-10): a followed
+  # track that turns IDENTITY_UNCERTAIN in a crowd and is then hidden gets re-ID re-entry offers too, counted from
+  # its last TARGET frame (its signature uses CERTAIN crops only). CANDIDATE only: TARGET after the user confirms.
+  reentry_after_uncertain: true
   # Offer hold (Nathan's FRESH_08 review, player 10: a right offer vanished when its track was hidden for one frame;
   # records/offer_hold_2026-11-19). Keep an offer through a brief hide of its track; 0 = drop at once. First
   # measured OFF (old tracks: no gain). On merged main's tracks (tracking.rival_eligible_only on) 0.2 s: right
@@ -438,6 +442,11 @@ team:
   # team's players are on average nearer to him (his defenders are goal-side of the attackers). Nothing is
   # remembered about ends, so a change of ends at half time needs no rule. Otherwise UNKNOWN with a reason.
   roles_enabled: true
+  # Team answers also on IDENTITY_UNCERTAIN stretches (decision 2026-12-10, spana.teams 1.3.0): the tracker doubts
+  # which player, not which shirt. From the kit only: cut at every new uncertainty trigger and at every clean frame
+  # that votes for the other team; no answer outside the first..last voting clean frame; never in the model fit;
+  # never a role.
+  uncertain_segments: true
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

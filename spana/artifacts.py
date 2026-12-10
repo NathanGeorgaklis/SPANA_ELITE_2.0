@@ -33,6 +33,9 @@ Change log:
   2.2.0 target: + target_config.tap_vouches_doubt; TARGET may carry reason USER_VOUCHED: on an ACTIVE, confirmed
         track uncertain only by an appearance doubt (tracks 2.2.0 identity_doubt, no rivals), tapped by the user
         (selection or re-selection) earlier in the same uncertainty episode. 2.1.0 documents keep their meaning.
+  2.11.0 target: + target_config.reentry_after_uncertain. With it, a re-ID offer's lost_frame may be the followed
+        track's last TARGET frame (TRACK_OBSERVED) instead of its last observation, when the track was
+        IDENTITY_UNCERTAIN from then until it was hidden. 2.0.0 - 2.10.0 documents still validate.
   2.9.0 target: + target_config.resume_after_reid (answer again after an episode the tracker cleared by re-ID,
         tracks 2.3.0 resolved_by REID; config reid_resolve). 2.0.0 - 2.8.0 documents still validate.
   2.8.0 target: + target_config.offer_hold_s (an offer is kept while its track is briefly hidden; CANDIDATE is still
@@ -129,7 +132,7 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
 TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
 TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
-TARGET_SCHEMA = ("spana.target", "2.10.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
+TARGET_SCHEMA = ("spana.target", "2.11.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
 class ArtifactError(ValueError):
@@ -448,7 +451,7 @@ def validate_target(doc: Any, tracks: Optional[dict] = None, embeddings: Optiona
     version = doc.get("schema_version")
     if version == "1.0.0":
         return _validate_target_v1(doc, tracks)
-    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0"):
+    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0"):
         return _validate_target_v2(doc, tracks, version, embeddings)
     raise ArtifactError(f"unsupported spana.target version {version!r}")
 
@@ -579,10 +582,11 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
                         embeddings: Optional[dict] = None) -> None:
     """2.0.0 - 2.9.0. Structure, then (with the source tracks) every answer and every relink against the
     tracks. 2.9.0 = 2.8.0 + target_config.resume_after_reid."""
-    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0")
+    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0")
     since = lambda v: order.index(version) >= order.index(v)      # noqa: E731
     v21, v22, v23, v24, v25 = since("2.1.0"), since("2.2.0"), since("2.3.0"), since("2.4.0"), since("2.5.0")
     v26, v27, v28, v29, v210 = since("2.6.0"), since("2.7.0"), since("2.8.0"), since("2.9.0"), since("2.10.0")
+    v211 = since("2.11.0")
     _header(doc, ("spana.target", version),
             ("schema", "schema_version", "provenance", "video", "tracks_sha256", "selection",
              "user_actions" if v21 else "confirmations", "target_config", "track_ends", "relinks", "frames")
@@ -607,8 +611,11 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
           + (("offer_hold_s",) if v28 else ())
           + (("resume_after_reid",) if v29 else ())
           + (("confirm_contradict_reid_margin", "confirm_contradict_colour_margin", "gallery_reid_resolve",
-              "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ()),
+              "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ())
+          + (("reentry_after_uncertain",) if v211 else ()),
           "target_config")
+    if v211 and not isinstance(tc["reentry_after_uncertain"], bool):
+        raise ArtifactError("bad target_config reentry_after_uncertain")
     if v210 and not (_num(tc["confirm_contradict_reid_margin"]) and _num(tc["confirm_contradict_colour_margin"]) and
                      isinstance(tc["gallery_reid_resolve"], bool) and isinstance(tc["reid_resolve_enabled"], bool) and
                      tc["confirmation_scope"] in ("range", "episode") and
@@ -1326,11 +1333,13 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.2.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0")  # team_config roles_enabled (no role answer when false).
+TEAMS_SCHEMA = ("spana.teams", "1.3.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0")  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
+#   1.3.0 (decision 2026-12-10): + segment key identity (CERTAIN / UNCERTAIN). An UNCERTAIN segment is a run of
+#   confirmed IDENTITY_UNCERTAIN rows of one episode count and rival set; it is TEAM_A / TEAM_B / UNKNOWN only.
 _TEAMS_ROLES_OLD = ("GOALKEEPER", "REFEREE")
 _TEAMS_ROLES_NEW = ("GK_A", "GK_B", "REFEREE_OTHER")
 _TEAMS_INPUT_KEYS = ("clip", "video_sha256", "tracks_sha256", "detections_sha256")
@@ -1372,7 +1381,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         reasons -= {TeamReason.COLOUR_OUTLIER.value}
     if not v12:
         reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
-    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ())
+    v13 = v12 and version != "1.2.0"
+    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1388,6 +1398,14 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     and prev < sg["frame"] <= sg["frame_end"]):
                 raise ArtifactError(f"{t['track_id']}: segments not ordered / disjoint")
             prev = sg["frame_end"]
+            if v13:
+                if sg["identity"] not in ("CERTAIN", "UNCERTAIN"):
+                    raise ArtifactError(f"{t['track_id']}: bad segment identity {sg['identity']!r}")
+                if sg["identity"] == "UNCERTAIN" and (
+                        sg["label"] not in ("TEAM_A", "TEAM_B", TeamLabel.UNKNOWN.value) or sg["role_position"] is not None
+                        or (sg["label"] != TeamLabel.UNKNOWN.value
+                            and sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0)):
+                    raise ArtifactError(f"{t['track_id']}: an UNCERTAIN segment is one kit's team answer or UNKNOWN")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):
@@ -1441,10 +1459,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     raise ArtifactError(f"teams: {clip} {t['track_id']} not in its tracks document")
                 for sg in t["segments"]:
                     span = [f for f in own if sg["frame"] <= f <= sg["frame_end"]]
-                    if sg["frame"] not in own or sg["frame_end"] not in own or not all(
-                            own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                    if sg["frame"] not in own or sg["frame_end"] not in own:
                         raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}..{sg['frame_end']}"
-                                            " covers a row that is not confirmed and CERTAIN")
+                                            " does not start and end on a row of its track")
+                    if sg.get("identity", "CERTAIN") == "CERTAIN":
+                        if not all(own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                            raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}.."
+                                                f"{sg['frame_end']} covers a row that is not confirmed and CERTAIN")
+                    elif len({(own[f]["confirmed"], own[f]["identity"], own[f]["uncertain_episodes"],
+                               tuple(own[f]["identity_rivals"])) for f in span}) != 1 or \
+                            not own[span[0]]["confirmed"] or own[span[0]]["identity"] == "CERTAIN":
+                        raise ArtifactError(f"teams: {clip} {t['track_id']} UNCERTAIN segment {sg['frame']}.."
+                                            f"{sg['frame_end']} is not one confirmed uncertainty episode")
 
 
 # ----------------------------------------------------------------------------- ball path

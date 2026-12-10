@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Settle rule (tracking.settle_uncertain) on DEV FRESH_02 / 05 / 07 / 08: tracker re-run on the cached local-detector
 # detections, scored with tools/benchmark.py (transfers), tools/target_score.py (unaided + simulated reviewer) and
-# tools/team_score.py. CFG selects the config (default.yaml = rule off, settle_on.config.yaml = rule on), OUT the
+# tools/team_score.py. CFG selects the config (settle_on.config.yaml = rule on; rule off was default.yaml at f2eff91, since then
+# default.yaml has the rule on and settle_off.config.yaml is the rule-off copy), OUT the
 # output directory (outside the repo).
 set -euo pipefail
 cd "$(dirname "$0")/../.."

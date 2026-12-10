@@ -6,6 +6,8 @@ so the identity swap was silent. The fixture holds the exact tracker inputs of t
 and the frozen DEV labels of the two players."""
 from __future__ import annotations
 
+import dataclasses
+
 import json
 import unittest
 from pathlib import Path
@@ -21,6 +23,9 @@ from tests.synth import Player, kit, run
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = load_config(ROOT / "config" / "default.yaml")
+# These tests pin the appearance / re-ID resolution rules on their own: the settle rule (tracking.settle_uncertain,
+# on by default since 2026-12-10, tests/test_track_settle.py) is switched off here.
+CFG = dataclasses.replace(CFG, tracking=dataclasses.replace(CFG.tracking, settle_uncertain=False))
 FIXTURE = ROOT / "tests" / "data" / "fresh02_crossing_f120_204.json"
 
 
@@ -70,7 +75,7 @@ class SyntheticIdentity(unittest.TestCase):
         # Two players run through each other along the same line (same depth): only motion separates them.
         a = Player("A", (300, 500), (240, 0), appearance=appearance[0])
         b = Player("B", (700, 500), (-240, 0), appearance=appearance[1])
-        return run([a, b], fps=30, duration_s=3.0, use_appearance=appearance[0] is not None)
+        return run([a, b], fps=30, duration_s=3.0, use_appearance=appearance[0] is not None, config=CFG)
 
     def test_crossing_without_appearance_ends_uncertain(self):
         res = self._crossing((None, None))

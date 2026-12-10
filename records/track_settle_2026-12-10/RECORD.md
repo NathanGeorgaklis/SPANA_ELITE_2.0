@@ -2,7 +2,8 @@
 
 Branch `tracking/identity-uncertainty` (based on `team/roles-and-unknown-coverage`). Decision row and pass bar:
 `docs/DECISIONS.md` 2026-12-10, committed (fddb8b9) before any code or config change. Versions: config 2.33.0,
-`spana.tracks` 2.4.0. `tracking.settle_uncertain` is OFF by default until Nathan decides.
+`spana.tracks` 2.4.0. `tracking.settle_uncertain` was built OFF; Nathan turned it ON by default on 2026-12-10 after the DEV result
+(rule-off copy: `settle_off.config.yaml`).
 
 ## 1. Diagnosis (stored tracks, nothing changed)
 
