@@ -100,37 +100,51 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.1.0 on main)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.2.0 with roles, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
-  made from (`class_names` gives the role hint, used only with roles on). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.1.0** (1.0.0 still validates):
+  made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
+- **Out: `spana.teams` 1.2.0** (1.0.0 and 1.1.0 still validate):
   - `{schema, schema_version, provenance, match_id, inputs [{clip, video_sha256, tracks_sha256,
     detections_sha256}], team_config, appearance_config, feature: torso_colour_hs_hist_v1, model {status FITTED |
     ABSTAIN, reason None | TOO_FEW_SEGMENTS | CLUSTERS_NOT_SEPARATED | CLUSTERS_OVERLAP | CLUSTER_TOO_SMALL,
     clusters [{label, segments, evidence_frames, radius}], separation, trimmed_segments, outlier_segments}, tracks
     [{clip, track_id, segments [{frame, frame_end, label, reasons, evidence_frames, votes {TEAM_A, TEAM_B, abstain},
-    dist {TEAM_A, TEAM_B}, role_hint_share {class: share}}], flags [TEAM_CHANGE]}]}`.
+    dist {TEAM_A, TEAM_B}, role_hint_share {class: share}, role_position (1.2.0) null | {frames, GK_A, GK_B,
+    none}}], flags [TEAM_CHANGE]}]}`.
   - A segment is a maximal run of the track's rows that are confirmed and identity CERTAIN. Frames outside every
     segment read UNKNOWN / OUTSIDE_SEGMENT (`label_at`).
   - A decided label has no reason; UNKNOWN has at least one.
   - `TEAM_CHANGE` is a QA flag when one track has two different decided labels.
-- **Labels** (`TeamLabel`): `TEAM_A, TEAM_B, GOALKEEPER, REFEREE, UNKNOWN`.
-  - **v1 answers TEAM_A / TEAM_B / UNKNOWN only.** `team.roles_enabled` is false (decision 2026-11-22). With it
-    false, a GOALKEEPER / REFEREE answer fails validation, and a colour outlier is UNKNOWN / COLOUR_OUTLIER, never
-    the nearest team.
+- **Labels** (`TeamLabel`): `TEAM_A, TEAM_B, GK_A, GK_B, REFEREE_OTHER, UNKNOWN` (1.2.0). `GOALKEEPER, REFEREE`
+  exist only in documents of 1.1.0 or older and fail validation in 1.2.0; the new role labels fail in older ones.
+  - **Roles are ON** (`team.roles_enabled: true`, decision 2026-12-10, reverses 2026-11-22). Only a colour outlier
+    from both kits can get a role. REFEREE_OTHER = the detector's referee hint holds the majority. GK_A / GK_B = the
+    goalkeeper hint holds the majority AND the position votes agree: per evidence frame, among team-answered
+    observed players (`role_gk_min_players`, `role_gk_min_team_players` per team), the candidate is end-most in
+    picture x (`role_gk_side_share`) and one team is nearer on average by `role_gk_team_margin_h` of his box
+    heights; the segment needs `role_min_frames` votes at `role_min_share` with the other side under
+    `role_conflict_share`. No memory of ends (half-time switch safe). Otherwise UNKNOWN.
+  - With `roles_enabled: false` every role label fails validation and a colour outlier is UNKNOWN / COLOUR_OUTLIER,
+    never the nearest team.
   - A / B are per-match names: TEAM_A is the cluster of the earliest-starting segment, with no home / away meaning.
 - **Reasons** (`TeamReason`): `TOO_FEW_CLEAN_FRAMES, LOW_VOTE_SHARE, COLOUR_OUTLIER (1.1.0), COLOUR_OUTLIER_NO_ROLE,
-  ROLE_HINT_CONFLICT, MATCH_MODEL_ABSTAIN`, plus `OUTSIDE_SEGMENT` (`label_at` only).
+  ROLE_HINT_CONFLICT, ROLE_POSITION_UNSURE (1.2.0: keeper hint, position votes exist but do not decide),
+  MATCH_MODEL_ABSTAIN`, plus `OUTSIDE_SEGMENT` (`label_at` only).
 - **Match abstention:** the whole match is UNKNOWN when the two kit centres are closer than
   `team.min_cluster_separation`, or not farther apart than `team.min_separation_radius_ratio` x the larger cluster
   radius (CLUSTERS_OVERLAP), or a cluster is too small.
-- **Config:** `team` (schema 2.18.0) plus the `appearance` crop geometry.
+- **Config:** `team` (schema 2.32.0: `roles_enabled: true`, `role_gk_*`) plus the `appearance` crop geometry.
 - **Validation:** `validate_teams(doc, tracks_by_clip)`.
 - **Consumers:** none yet. Linking's `teams` input stays unwired.
-- **Scoring:** `tools/team_score.py`, DEV side labels `data/labels/<clip>/teams_v1` (`records/team_score_v11_2026-11-22`).
+- **Scoring:** `tools/team_score.py`, DEV side labels `data/labels/<clip>/teams_v1` (`records/team_score_v11_2026-11-22`,
+  `records/team_roles_2026-12-10`). For 1.2.0 it also reports `role_units, role_answered, role_wrong, role_coverage,
+  team_player_wrong`; a GK_A label is scored through the A / B permutation, REF and OTHER as REFEREE_OTHER.
+- **Review sheets:** `python -m tools.team_review_sheet --video --tracks --teams --clip --out-dir [--groups]
+  [--title]` (`config/team_review.yaml`, presentation only): contact sheets of sample crops per label / UNKNOWN
+  reason, plus `<clip>_summary.json`. Never overwrites. For looking, not a measurement.
 
 ## DEV team side labels (defined 2026-11-22, `evaluation/team-labels-dev`)
 - **`spana.team_sides` 1.0.0** (`tools/team_label_sheet.py` writes the template; Nathan fills it in):

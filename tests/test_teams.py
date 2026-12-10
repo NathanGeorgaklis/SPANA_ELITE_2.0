@@ -16,7 +16,8 @@ CFG = load_config(ROOT / "config" / "default.yaml")
 NAMES = ["player", "goalkeeper", "referee"]
 RED, BLUE, YELLOW, GREEN, PURPLE = (0, 0, 220), (220, 0, 0), (0, 220, 220), (0, 200, 0), (200, 0, 200)
 N = 100   # frames at 25 fps = 4 s
-ROLES_ON = dataclasses.replace(CFG.team, roles_enabled=True)   # the role rule itself (off in v1)
+ROLES_ON = dataclasses.replace(CFG.team, roles_enabled=True)   # the default since the decision of 2026-12-10
+ROLES_OFF = dataclasses.replace(CFG.team, roles_enabled=False)
 
 
 def spec(tid, slot, colour, cls=0, identity=lambda f: "CERTAIN", start=0, box=None):
@@ -82,7 +83,10 @@ def test_two_kits_and_roles():
     assert doc["model"]["status"] == "FITTED" and doc["model"]["separation"] > 0.9
     assert all(lab[f"R{i}"] == ["TEAM_A"] for i in range(4))   # TEAM_A holds the earliest-starting segment
     assert all(lab[f"B{i}"] == ["TEAM_B"] for i in range(4))
-    assert lab["Y"] == ["REFEREE"] and lab["G"] == ["GOALKEEPER"] and lab["P"] == ["UNKNOWN"]
+    # G stands beyond every player, on the blue side: blue's players are nearer, so he keeps TEAM_B's goal
+    assert lab["Y"] == ["REFEREE_OTHER"] and lab["G"] == ["GK_B"] and lab["P"] == ["UNKNOWN"]
+    g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
+    assert g["role_position"]["GK_B"] == g["role_position"]["frames"] > 0 and g["role_position"]["GK_A"] == 0
     p = next(t for t in doc["tracks"] if t["track_id"] == "P")["segments"][0]
     assert p["reasons"] == ["COLOUR_OUTLIER_NO_ROLE"]
     assert label_at(doc, "c1", "R0", 50) == ("TEAM_A", None)
@@ -97,7 +101,7 @@ def test_detector_role_never_overrides_a_team_kit():
 def test_role_hint_conflict():
     doc, _ = run(two_kits([spec("Y", 8, YELLOW, cls=2), spec("Y2", 9, YELLOW, cls=1, box=[830.0, 100, 890, 260])]),
                  ROLES_ON)
-    assert labels(doc)["Y"] == ["REFEREE"] and labels(doc)["Y2"] == ["GOALKEEPER"]
+    assert labels(doc)["Y"] == ["REFEREE_OTHER"] and labels(doc)["Y2"] == ["GK_B"]
     mixed = spec("M", 10, YELLOW, cls=0)
     tracks, det, imgs = clip(two_kits([mixed]))
     for k, fr in enumerate(det["frames"]):          # half referee, half goalkeeper hints
@@ -187,10 +191,11 @@ ORANGE = [(0.3, RED), (1.0, YELLOW)]   # torso 30 % red: nearer red than blue, b
 
 
 def test_roles_off_outliers_stay_unknown_never_nearest_team():
-    """v1 default (decision 2026-11-22): referees / keepers / any colour outlier answer UNKNOWN, even with a strong
-    detector role hint and even when one team is clearly nearer."""
-    assert CFG.team.roles_enabled is False
-    doc, _ = run(two_kits([spec("Y", 8, YELLOW, cls=2), spec("G", 9, GREEN, cls=1), spec("O", 10, ORANGE, cls=0)]))
+    """Roles off (the v1.1 setting, decision 2026-11-22): referees / keepers / any colour outlier answer UNKNOWN, even
+    with a strong detector role hint and even when one team is clearly nearer."""
+    assert CFG.team.roles_enabled is True            # decision 2026-12-10
+    doc, _ = run(two_kits([spec("Y", 8, YELLOW, cls=2), spec("G", 9, GREEN, cls=1), spec("O", 10, ORANGE, cls=0)]),
+                 ROLES_OFF)
     assert doc["model"]["status"] == "FITTED"
     for tid in ("Y", "G", "O"):
         seg = next(t for t in doc["tracks"] if t["track_id"] == tid)["segments"][0]
@@ -201,9 +206,81 @@ def test_roles_off_outliers_stay_unknown_never_nearest_team():
     assert labels(doc)["R0"] == ["TEAM_A"] and labels(doc)["B0"] == ["TEAM_B"]
     bad = copy.deepcopy(doc)
     seg = next(t for t in bad["tracks"] if t["track_id"] == "Y")["segments"][0]
-    seg.update(label="REFEREE", reasons=[])
+    seg.update(label="REFEREE_OTHER", reasons=[])
     with pytest.raises(ArtifactError, match="roles_enabled false"):
         validate_teams(bad)
+
+
+def _at(tid, x, colour, cls=0):
+    return spec(tid, 0, colour, cls=cls, box=[float(x), 100.0, float(x) + 60.0, 260.0])
+
+
+def _sides(keeper_x, keeper_cls=1):
+    """Reds on the left (x 110-380), blues on the right (x 740-1010), a green keeper at keeper_x."""
+    specs = [_at(f"R{i}", 110 + 90 * i, RED) for i in range(4)] + [_at(f"B{i}", 740 + 90 * i, BLUE) for i in range(4)]
+    for s in specs[4:]:
+        s["start"] = 1                      # TEAM_A = red (the earliest-starting segment)
+    return specs + [_at("G", keeper_x, GREEN, cls=keeper_cls)]
+
+
+def test_goalkeeper_goes_to_the_team_whose_players_are_nearer():
+    """Decision 2026-12-10: GK_A / GK_B from a colour outlier with a goalkeeper hint plus position. Nothing is
+    remembered about ends: the same rule gives the other team when the teams stand the other way round."""
+    for x, want in ((10, "GK_A"), (1110, "GK_B")):
+        doc, _ = run(_sides(x))
+        assert labels(doc)["G"] == [want], x
+    swapped = _sides(10)
+    for s in swapped[:8]:                   # the teams change ends; the keeper at the left end is now blue's
+        s["box"] = [1120.0 - s["box"][0], 100.0, 1180.0 - s["box"][0], 260.0]
+    doc, _ = run(swapped)
+    assert labels(doc)["R0"] == ["TEAM_A"] and labels(doc)["G"] == ["GK_B"]
+
+
+def test_goalkeeper_without_position_evidence_stays_unknown():
+    # between the two teams: not end-most
+    doc, _ = run(_sides(560))
+    g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
+    assert g["label"] == "UNKNOWN" and g["reasons"] == ["ROLE_POSITION_UNSURE"]
+    assert g["role_position"]["none"] == g["role_position"]["frames"] > 0
+    # end-most, but both teams equally near (mixed in front of him, as at a corner): no side
+    specs = [_at(f"R{i}", 110 + 180 * i, RED) for i in range(4)] + [_at(f"B{i}", 200 + 180 * i, BLUE) for i in range(4)]
+    for s in specs[4:]:
+        s["start"] = 1
+    doc, _ = run(specs + [_at("G", 10, GREEN, cls=1)])
+    g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
+    assert g["label"] == "UNKNOWN" and g["reasons"] == ["ROLE_POSITION_UNSURE"]
+    # too few team players in the picture: no frame is judged
+    few = dataclasses.replace(CFG.team, role_gk_min_players=20)
+    doc, _ = run(_sides(10), few)
+    g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
+    assert g["label"] == "UNKNOWN" and g["role_position"] == {"frames": 0, "GK_A": 0, "GK_B": 0, "none": 0}
+    # a team kit at the end of the play is a team player, whatever the detector calls it
+    doc, _ = run(_sides(10)[:8] + [_at("Rk", 10, RED, cls=1)])
+    assert labels(doc)["Rk"] == ["TEAM_A"]
+
+
+def test_role_labels_by_schema_version():
+    doc, _ = run(_sides(10))
+    g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
+    assert doc["schema_version"] == "1.2.0" and g["label"] == "GK_A"
+    bad = copy.deepcopy(doc)
+    next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
+    with pytest.raises(ArtifactError, match="bad label"):
+        validate_teams(bad)                 # 1.2.0 no longer writes a keeper without a side
+    bad = copy.deepcopy(doc)
+    next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_B"
+    with pytest.raises(ArtifactError, match="without the position votes"):
+        validate_teams(bad)
+    old = copy.deepcopy(doc)                # a 1.1.0 document keeps its own labels and keys
+    old["schema_version"] = "1.1.0"
+    for t in old["tracks"]:
+        for sg in t["segments"]:
+            del sg["role_position"]
+    next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
+    validate_teams(old)
+    next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"
+    with pytest.raises(ArtifactError, match="bad label"):
+        validate_teams(old)
 
 
 def test_overlapping_clusters_abstain():

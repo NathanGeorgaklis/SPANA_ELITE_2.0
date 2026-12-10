@@ -1,0 +1,12 @@
+# Review contact sheets of a spana.teams document (tools/team_review_sheet.py). Presentation only: nothing here is
+# read by the product or by scoring.
+schema_version: "1.0.0"
+crops_per_row: 8           # crops per segment, spread evenly over its observed frames
+max_rows_per_group: 40     # larger groups are sampled evenly over their segments
+frame_samples: 60          # crops for the groups that have no segment (OUTSIDE_SEGMENT_*), spread evenly
+thumb_height_px: 150
+cell_width_px: 100
+label_width_px: 230
+rows_per_page: 14
+grid_columns: 15
+crop_pad_frac: 0.08        # margin around the box, as a share of its height
