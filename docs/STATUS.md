@@ -19,6 +19,23 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**TARGET RE-ENTRY ON THE DEMO SEGMENT, DIAGNOSIS 2026-12-10** (branch `identity/target-reentry-demo`, not merged;
+`records/target_reentry_demo_2026-12-10/RECORD.md`). Nothing in code or config changed. Demo = looking only.
+- Rerun with track embeddings (`spana.cli embed`, re-ID v2): identical answer, no re-entry or relink offer, empty
+  `reentry_log`. TARGET 3,585 / ABSTAIN 129 / LOST 2,691 frames as before.
+- Blocked by certainty, not by a tuned rule. (1) The followed track T000353 was IDENTITY_UNCERTAIN at its last
+  observation (CONTESTED_MATCH, frame 7980), so the follower never searches. (2) The goalkeeper's next track T000596
+  was born uncertain (AMBIGUOUS_SPAWN, five named predecessors) and is never CERTAIN in 1,316 frames: no signature,
+  never offerable, and an accepted offer would answer on 0 frames. Re-ID itself separates him: 0.80 against his own
+  earlier track (floor 0.65), other candidates 0.19-0.57.
+- Today only a player confirmation IS_ME on T000596 answers: +1,309 TARGET / PLAYER_CONFIRMED frames. A tap gives 0.
+- TRACKING FINDING (for a separate tracking task): the split is a motion-gate refusal at IoU 0.60 during a dive,
+  then a spawn on that detection; 777 tracklets in 180 s; 167 of 401 confirmed tracks start uncertain and only 10
+  ever clear; 52 % of observed confirmed track-frames are IDENTITY_UNCERTAIN. Same pattern on the four DEV clips (44
+  of 53 born-uncertain tracks never clear). The same cause empties team classification (see the team diagnosis).
+- No target rule loosened. A target-side option (offer a spawn-uncertain track, accepted as a player confirmation)
+  is written up with its pass bar; not built, not measured: Nathan's decision after the tracking task.
+
 **BALL DETECTOR DIAGNOSIS 2026-12-08** (branch `detection/ball-flight-and-false-positives`, not merged;
 `records/ball_detector_flight_fp_2026-12-08/RECORD.md`). Nothing in code or config changed.
 - Ball in flight after a kick: a faint streak 2-3.5 diameters long; the detector gives no output (under 0.10 on 24
