@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.36.0"
+schema_version: "2.37.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -456,6 +456,13 @@ team:
   # that votes for the other team; no answer outside the first..last voting clean frame; never in the model fit;
   # never a role.
   uncertain_segments: true
+  # Kit evidence in crowds (decision 2026-12-10, spana.teams 1.4.0): a box that overlaps another detection above
+  # appearance.clean_max_iou gives PARTIAL evidence from the pixels of its torso band that no other detection box of
+  # the frame covers. Never in the model fit; consulted only where clean evidence alone gives no eligible segment;
+  # a segment that used it never gets a role. STATED PRIORS, set before the first DEV score, not tuned:
+  partial_evidence: true
+  partial_min_visible_share: 0.50   # at least half of the torso band
+  partial_min_visible_px: 128       # = hue_bins x sat_bins: one pixel per histogram bin on average
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

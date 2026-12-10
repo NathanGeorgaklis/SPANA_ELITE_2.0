@@ -1333,13 +1333,16 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.3.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0")  # team_config roles_enabled (no role answer when false).
+TEAMS_SCHEMA = ("spana.teams", "1.4.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0")  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
 #   1.3.0 (decision 2026-12-10): + segment key identity (CERTAIN / UNCERTAIN). An UNCERTAIN segment is a run of
 #   confirmed IDENTITY_UNCERTAIN rows of one episode count and rival set; it is TEAM_A / TEAM_B / UNKNOWN only.
+#   1.4.0 (decision 2026-12-10): + segment key partial_evidence_frames (how many of evidence_frames are partial:
+#   read from the part of an overlapped box's torso band that no other detection box covers). A segment that
+#   used partial evidence is TEAM_A / TEAM_B / UNKNOWN only (never a role).
 _TEAMS_ROLES_OLD = ("GOALKEEPER", "REFEREE")
 _TEAMS_ROLES_NEW = ("GK_A", "GK_B", "REFEREE_OTHER")
 _TEAMS_INPUT_KEYS = ("clip", "video_sha256", "tracks_sha256", "detections_sha256")
@@ -1382,7 +1385,9 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     if not v12:
         reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
     v13 = v12 and version != "1.2.0"
-    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ())
+    v14 = v13 and version != "1.3.0"
+    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
+        (("partial_evidence_frames",) if v14 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1406,6 +1411,14 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         or (sg["label"] != TeamLabel.UNKNOWN.value
                             and sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0)):
                     raise ArtifactError(f"{t['track_id']}: an UNCERTAIN segment is one kit's team answer or UNKNOWN")
+            if v14:
+                pe = sg["partial_evidence_frames"]
+                if not (isinstance(pe, int) and 0 <= pe <= sg["evidence_frames"]):
+                    raise ArtifactError(f"{t['track_id']}: bad partial_evidence_frames {pe!r}")
+                if pe and (sg["label"] not in ("TEAM_A", "TEAM_B", TeamLabel.UNKNOWN.value)
+                           or sg["role_position"] is not None
+                           or not doc["team_config"].get("partial_evidence", False)):
+                    raise ArtifactError(f"{t['track_id']}: partial evidence gives a team answer or UNKNOWN, never a role")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):

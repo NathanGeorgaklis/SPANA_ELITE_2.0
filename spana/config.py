@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.36.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.37.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -65,6 +65,8 @@ CONFIG_SCHEMA_VERSION = "2.36.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.11.0, decision 2026-12-10).
 #   2.36.0: + tracking.lone_continuation (a continuing track alone with one box keeps it through an appearance veto,
 #   decision 2026-12-10, records/track_breaks_2026-12-10).
+#   2.37.0: + team.partial_evidence / partial_min_visible_share / partial_min_visible_px (kit evidence from the
+#   uncovered part of an overlapped box, spana.teams 1.4.0, decision 2026-12-10).
 
 
 class ConfigError(ValueError):
@@ -464,6 +466,10 @@ class TeamConfig:
     role_gk_side_share: float      # end-most: this share of those players stand on one side of him (picture x)
     role_gk_team_margin_h: float   # his team's players are on average nearer by this many of his box heights
     uncertain_segments: bool       # team answers also on IDENTITY_UNCERTAIN stretches, from the kit only (1.3.0)
+    partial_evidence: bool         # an overlapped box gives kit evidence from the part of its torso band that no
+                                   #   other detection box covers (never in the model fit, never a role; 1.4.0) ...
+    partial_min_visible_share: float  # ... when that part is at least this share of the band ...
+    partial_min_visible_px: int    # ... and at least this many pixels
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -472,8 +478,11 @@ class TeamConfig:
             raise ConfigError(f"team.feature must be torso_hs, got {self.feature!r}")
         for n in ("sample_every_s", "min_segment_s"):
             _pos(f"team.{n}", getattr(self, n))
+        _unit("team.partial_min_visible_share", self.partial_min_visible_share)
+        if not self.partial_min_visible_share > 0:
+            raise ConfigError("team.partial_min_visible_share must be > 0")
         for n in ("min_segment_frames", "min_cluster_segments", "max_kmeans_iter", "min_votes", "role_min_frames",
-                  "role_gk_min_players", "role_gk_min_team_players"):
+                  "role_gk_min_players", "role_gk_min_team_players", "partial_min_visible_px"):
             _pos_int(f"team.{n}", getattr(self, n))
         _pos_int("team.trim_rounds", self.trim_rounds, allow_zero=True)
         _pos("team.min_separation_radius_ratio", self.min_separation_radius_ratio)

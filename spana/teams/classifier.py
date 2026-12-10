@@ -34,6 +34,15 @@ known in advance:
      crowd before, between or after, where the kit was not seen clean;
    - a run gets TEAM_A / TEAM_B or UNKNOWN by rule 4, never a role (a colour outlier is UNKNOWN, COLOUR_OUTLIER).
    Frames of an uncertain stretch outside its runs are in no segment (label_at: OUTSIDE_SEGMENT).
+7. Partial evidence in crowds (`team.partial_evidence`, decision 2026-12-10, spana.teams 1.4.0). A row whose box
+   overlaps another detection above `appearance.clean_max_iou` gives PARTIAL evidence from the pixels of its torso
+   band that no other detection box of the frame covers, when that part is at least
+   `team.partial_min_visible_share` of the band and `team.partial_min_visible_px` pixels. Guards:
+   - sampled apart and never in the match model (point 3 reads clean evidence only);
+   - consulted only where clean evidence alone gives no eligible segment: a CERTAIN segment with too few clean
+     frames, or an uncertain stretch none of whose clean runs is eligible. Answers from clean evidence are never
+     recomputed;
+   - a segment that used it is TEAM_A / TEAM_B by rule 4 on clean + partial evidence, or UNKNOWN; never a role.
 
 Fail closed: anything else is UNKNOWN with a reason.
 """
@@ -45,7 +54,7 @@ from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ..appearance import torso_descriptor
+from ..appearance import torso_descriptor, torso_descriptor_visible
 from ..config import AppearanceConfig, TeamConfig, frames_for
 from ..geometry import iou_matrix
 from ..records import CameraStatus, IdentityState, PositionSource, TeamLabel, TeamReason
@@ -65,6 +74,15 @@ class Segment:
     observed_rows: int = 0
     boxes: Dict[int, Tuple[float, float]] = field(default_factory=dict)   # frame -> (centre x, height), observed rows
     certain: bool = True      # False: a stretch (or run) of IDENTITY_UNCERTAIN rows (team.uncertain_segments)
+    partial: List[Tuple[int, float, np.ndarray]] = field(default_factory=list)   # partial evidence, kept apart
+    partial_frames: frozenset = frozenset()   # frames of `evidence` that are partial (set by with_partial only)
+
+    def with_partial(self) -> "Segment":
+        """A copy whose evidence is the clean and the partial evidence together, in frame order."""
+        ev = sorted(self.evidence + self.partial, key=lambda e: e[0])
+        return Segment(self.clip, self.track_id, self.frame, self.frame_end, evidence=ev, role_rows=self.role_rows,
+                       observed_rows=self.observed_rows, boxes=self.boxes, certain=self.certain,
+                       partial_frames=frozenset(e[0] for e in self.partial))
 
     @property
     def key(self) -> Tuple[str, int, str]:
@@ -102,7 +120,7 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
     det = {f["frame"]: f["detections"] for f in detections["frames"]}
     open_: Dict[str, Segment] = {}
     done: List[Segment] = []
-    last_sample: Dict[Tuple[str, bool], int] = {}     # CERTAIN and uncertain rows are sampled apart
+    last_sample: Dict[tuple, int] = {}     # CERTAIN and uncertain rows, and clean and partial crops, sampled apart
     state: Dict[str, tuple] = {}
     tframes = {fr["frame"]: fr for fr in tracks["frames"]}
     for fi, img in frames:
@@ -140,6 +158,13 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
             if fr["camera"]["status"] not in _EVIDENCE_CAMERA or bool(rows[k][6]):
                 continue
             if len(rows) > 1 and ious[k].max() > acfg.clean_max_iou:
+                if tcfg.partial_evidence and not (
+                        (tid, certain, "partial") in last_sample and fi - last_sample[(tid, certain, "partial")] < step):
+                    v = torso_descriptor_visible(img, rows[k][:4], [x[:4] for j, x in enumerate(rows) if j != k], acfg,
+                                                 tcfg.partial_min_visible_share, tcfg.partial_min_visible_px)
+                    if v is not None:
+                        last_sample[(tid, certain, "partial")] = fi
+                        seg.partial.append((fi, float(fr["t"]), np.sqrt(v[0])))
                 continue
             if (tid, certain) in last_sample and fi - last_sample[(tid, certain)] < step:
                 continue
@@ -241,10 +266,8 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
             centres = (ca, cb)
     tracks: Dict[Tuple[str, str], List[dict]] = {}
     outliers = 0
-    elig_ids = {id(s) for s in elig}
-    segs = [x for s in segs for x in ([s] if s.certain else uncertain_runs(s, centres, tcfg))]
-    rows = [_segment_row(s, id(s) in elig_ids if s.certain else s.eligible(tcfg), desc.get(id(s)), centres, tcfg, r)
-            for s in segs]
+    segs = [x for s in segs for x in _with_partial_where_needed(s, centres, tcfg)]
+    rows = [_segment_row(s, s.eligible(tcfg), desc.get(id(s)), centres, tcfg, r) for s in segs]
     if tcfg.roles_enabled:
         # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels)
         teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]] = {}
@@ -263,7 +286,8 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
                     row["label"] = side
     for s, row in zip(segs, rows):
         row.pop("_gk_candidate", None)
-        outliers += row.pop("_outlier") and s.certain        # the model block describes the CERTAIN segments
+        # the model block describes the CERTAIN segments judged on clean evidence
+        outliers += row.pop("_outlier") and s.certain and not s.partial_frames
         tracks.setdefault((s.clip, s.track_id), []).append(row)
     model["outlier_segments"] = outliers
     out = []
@@ -272,6 +296,18 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
         out.append({"clip": clip, "track_id": tid, "segments": rows,
                     "flags": ["TEAM_CHANGE"] if len(decided) > 1 else []})
     return model, out
+
+
+def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
+    """The segments to label for one input segment. Partial evidence is consulted only where the clean evidence
+    alone gives no eligible segment (module docstring, point 7)."""
+    use = tcfg.partial_evidence and bool(s.partial)
+    if s.certain:
+        return [s.with_partial()] if use and not s.eligible(tcfg) else [s]
+    runs = uncertain_runs(s, centres, tcfg)
+    if use and not any(x.eligible(tcfg) for x in runs):
+        return uncertain_runs(s.with_partial(), centres, tcfg)
+    return runs
 
 
 def _vote(u: np.ndarray, centres, tcfg: TeamConfig) -> str:
@@ -305,7 +341,7 @@ def uncertain_runs(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
         f0, f1 = evs[0][0], evs[-1][0]
         boxes = {f: b for f, b in s.boxes.items() if f0 <= f <= f1}
         out.append(Segment(s.clip, s.track_id, f0, f1, evidence=evs, observed_rows=len(boxes), boxes=boxes,
-                           certain=False))
+                           certain=False, partial_frames=s.partial_frames))
     return out
 
 
@@ -315,6 +351,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
            "evidence_frames": len(s.evidence), "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0},
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
+           "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
            "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
@@ -339,7 +376,8 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
             row["reasons"] = [TeamReason.LOW_VOTE_SHARE.value]
         return row
     row["_outlier"] = True
-    if not tcfg.roles_enabled or not s.certain:   # never the nearest team; an uncertain run never gets a role
+    if not tcfg.roles_enabled or not s.certain or s.partial_frames:   # never the nearest team; no role for an
+        # uncertain run or from partial evidence
         row["reasons"] = [TeamReason.COLOUR_OUTLIER.value]
         return row
     obs = s.observed_rows
