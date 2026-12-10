@@ -15,6 +15,9 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
   1.1.0; branch now includes `team/roles-and-unknown-coverage` (needs `spana.teams` 1.2.0). Re-rendered with roles on
   (`runs/ball_demo/demo_layers.mp4`; previous kept as `demo_layers_roles_off_2026-12-10.mp4`): 8 referee segments
   drawn; no GK_A / GK_B answer exists on this segment and the target answer is unchanged. Tests: 4.
+- 2026-12-10 (later): branch now also includes `tracking/identity-uncertainty`. Re-rendered with the settle rule on
+  (`runs/track_settle_demo` tracks / teams / target; previous kept as `demo_layers_roles_on_2026-12-10.mp4`): more
+  boxes carry a team colour (34.5 % -> 48.6 % of observed track-frames) and one GK_A stretch is drawn.
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
