@@ -22,6 +22,9 @@ from tests.test_reid_resolve import crossing, same_identity_throughout, unit
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = load_config(ROOT / "config" / "default.yaml")
+# These tests pin the appearance / re-ID resolution rules on their own: the settle rule (tracking.settle_uncertain,
+# on by default since 2026-12-10, tests/test_track_settle.py) is switched off here.
+CFG = dataclasses.replace(CFG, tracking=dataclasses.replace(CFG.tracking, settle_uncertain=False))
 ON = dataclasses.replace(CFG, reid_resolve=dataclasses.replace(CFG.reid_resolve, enabled=True))
 DISTINCT = {"A": unit(1, 0.05), "B": unit(0.05, 1)}
 

@@ -137,7 +137,7 @@ tracking:
   # uncertain becomes CERTAIN in place (resolved_by SETTLED; possible_predecessors still say who it may have been).
   # A track with a CERTAIN past is never cleared as the same identity: it ends (IDENTITY_SETTLED) and a new CERTAIN
   # track continues on the same box, naming the old track and its rivals as possible predecessors.
-  # OFF by default until Nathan decides (it revisits DECISIONS 2026-11-20). Both values are stated priors.
+  # ON by default (Nathan, 2026-12-10; revises DECISIONS 2026-11-20). Both values are stated priors.
   settle_uncertain: true
   settle_s: 1.0
   settle_max_overlap_iou: 0.0

@@ -3,7 +3,7 @@
 An IDENTITY_UNCERTAIN track that stands alone (observed, uncontested, no other live track's box over it, no new
 trigger) for settle_s is one player from then on. A track born uncertain becomes CERTAIN in place (resolved_by
 SETTLED). A track with a CERTAIN past ends IDENTITY_SETTLED and a new CERTAIN track continues on the same box, so
-no track id joins the two sides of a possible swap. Off by default. Generic synthetic scenes only.
+no track id joins the two sides of a possible swap. On by default since 2026-12-10. Generic synthetic scenes only.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ def with_tracking(**kw):
 
 
 ON = with_tracking(settle_uncertain=True)
+OFF = with_tracking(settle_uncertain=False)
 
 
 def _cam(f):
@@ -53,9 +54,9 @@ def _continue(trk, boxes, frames, seconds, start=10):
 
 
 class SettleWithACertainPast(unittest.TestCase):
-    def test_off_by_default_the_pair_stays_uncertain(self):
-        self.assertFalse(CFG.tracking.settle_uncertain)
-        trk, boxes, frames = _crossed_pair(CFG)
+    def test_switched_off_the_pair_stays_uncertain(self):
+        self.assertTrue(CFG.tracking.settle_uncertain)             # on by default (Nathan, 2026-12-10)
+        trk, boxes, frames = _crossed_pair(OFF)
         _continue(trk, boxes, frames, 3.0)
         self.assertTrue(all(o.identity == IdentityState.IDENTITY_UNCERTAIN for o in frames[-1].tracks))
         self.assertEqual({o.track_id for o in frames[-1].tracks}, {"T000001", "T000002"})
@@ -126,7 +127,7 @@ class SettleBornUncertain(unittest.TestCase):
         self.assertTrue(rows and all(d["alone_s"] >= ON.tracking.settle_s - 1e-9 for d in rows))
 
     def test_off_never_settles(self):
-        res = _h1(CFG)
+        res = _h1(OFF)
         self.assertFalse([o for ft in res.frames for o in ft.tracks if o.resolved_by == "SETTLED"])
 
 

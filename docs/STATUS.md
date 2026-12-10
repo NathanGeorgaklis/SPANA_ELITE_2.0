@@ -24,7 +24,7 @@ team roles branch, not merged; `records/track_settle_2026-12-10/RECORD.md`; pass
 - Diagnosis: 65 % (DEV) / 77 % (demo) of uncertain track-frames are AMBIGUOUS_SPAWN (a track born next to >= 2
   hidden players); 112 of 126 DEV episodes and 362 of 390 demo episodes never clear, because colour and re-ID v2
   cannot separate same-kit rivals. 51 of 54 labelled ambiguous-spawn episodes hold one player throughout.
-- Settle rule built, OFF by default (`tracking.settle_uncertain`, `settle_s` 1.0, `settle_max_overlap_iou` 0.0;
+- Settle rule built, ON by default (Nathan, 2026-12-10) (`tracking.settle_uncertain`, `settle_s` 1.0, `settle_max_overlap_iou` 0.0;
   config 2.33.0, `spana.tracks` 2.4.0): an uncertain track that stands alone for 1 s is one player from then on.
   Born uncertain: CERTAIN in place (`resolved_by` SETTLED). With a CERTAIN past: the track ends
   (`IDENTITY_SETTLED`) and a new CERTAIN track continues, naming the old one and its rivals as predecessors.
@@ -33,7 +33,7 @@ team roles branch, not merged; `records/track_settle_2026-12-10/RECORD.md`; pass
   FRESH_07 0.687 -> 0.732, FRESH_08 0.372 -> 0.505. Fragments 101 -> 104. Target correct time unchanged.
 - Demo (looking only): uncertain 0.520 -> 0.359; team / role answers on 34.5 % -> 48.6 % of observed track-frames;
   first goalkeeper answer (GK_A on the purple keeper's later track, correct by eye). Target answer unchanged.
-- WAITING ON NATHAN: turn the rule on by default (revisits DECISIONS 2026-11-20). OPEN: 36 % of demo track-frames
+- DECIDED 2026-12-10 (Nathan): the rule is ON by default. OPEN: 36 % of demo track-frames
   still uncertain (crowds); a looser overlap bound and fewer ambiguous spawns are the next levers.
 
 **TEAM ROLES ON + UNKNOWN DIAGNOSIS 2026-12-10** (branch `team/roles-and-unknown-coverage`, not merged;

@@ -66,7 +66,7 @@ What the tracking layer receives from any detector, the football detector includ
   rival on every frame of the run and there was no appearance doubt; config `reid_resolve`); tracklet keys: `track_id, epoch,
   first_frame, last_frame, last_observed_frame, observed_frames, confirmed, end_reason, recoveries,
   possible_predecessors`.
-  - 2.4.0 (settle rule, `tracking.settle_uncertain`, OFF by default; `settle_s`, `settle_max_overlap_iou`; config
+  - 2.4.0 (settle rule, `tracking.settle_uncertain`, ON by default since 2026-12-10 (Nathan); `settle_s`, `settle_max_overlap_iou`; config
     2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
     trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
     `SETTLED`: the track was never CERTAIN before (born uncertain) and is CERTAIN in place; it does NOT say which
