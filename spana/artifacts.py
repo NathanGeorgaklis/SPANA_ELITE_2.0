@@ -1333,8 +1333,8 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.4.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0")  # team_config roles_enabled (no role answer when false).
+TEAMS_SCHEMA = ("spana.teams", "1.5.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0")  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
@@ -1386,8 +1386,9 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
     v13 = v12 and version != "1.2.0"
     v14 = v13 and version != "1.3.0"
+    v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
-        (("partial_evidence_frames",) if v14 else ())
+        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1438,8 +1439,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     raise ArtifactError(f"{t['track_id']}: bad role_position {rp!r}")
                 if sg["label"] in ("GK_A", "GK_B"):
                     other = "GK_B" if sg["label"] == "GK_A" else "GK_A"
-                    if rp is None or rp[sg["label"]] <= rp[other]:
+                    rk = sg["role_kit"] if v15 else None
+                    if rk is not None:
+                        if not (isinstance(rk, dict) and set(rk) == {"side", "segments", "distance"}
+                                and rk["side"] == sg["label"] and isinstance(rk["segments"], int) and rk["segments"] >= 1
+                                and _num(rk["distance"]) and 0.0 <= rk["distance"] <= 1.0
+                                and doc["team_config"].get("keeper_by_kit", False)
+                                and rp is not None and rp[other] <= rp["frames"] - rp[other]):
+                            raise ArtifactError(f"{t['track_id']}: bad role_kit {rk!r}")
+                    elif rp is None or rp[sg["label"]] <= rp[other]:
                         raise ArtifactError(f"{t['track_id']}: {sg['label']} without the position votes for it")
+                elif v15 and sg["role_kit"] is not None:
+                    raise ArtifactError(f"{t['track_id']}: role_kit on a segment that is not a keeper answer")
                 if (TeamReason.ROLE_POSITION_UNSURE.value in sg["reasons"]) != \
                         (rp is not None and sg["label"] == TeamLabel.UNKNOWN.value):
                     raise ArtifactError(f"{t['track_id']}: ROLE_POSITION_UNSURE exactly when the votes did not decide")

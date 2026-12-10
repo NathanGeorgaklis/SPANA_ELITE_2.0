@@ -112,13 +112,17 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.4.0: roles, uncertain stretches and partial kit evidence, 2026-12-10)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.5.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.4.0** (1.0.0 - 1.3.0 still validate):
+- **Out: `spana.teams` 1.5.0** (1.0.0 - 1.4.0 still validate):
+  - 1.5.0 (`team.keeper_by_kit`, OFF, config 2.38.0, `records/team_keeper_by_kit_2026-12-10`): + segment key
+    `role_kit` (null, or {side, segments, distance} on a GK_A / GK_B segment whose side was taken from the decided
+    keeper candidates of the same kit; the validator needs the key on, the side equal to the label and no
+    majority of own votes for the other side).
   - 1.4.0 (`team.partial_evidence`, ON, config 2.37.0, `records/team_kit_in_crowds_2026-12-10`): + segment key
     `partial_evidence_frames` (how many of `evidence_frames` were read from the part of an overlapped box's torso
     band that no other detection box covers; `team.partial_min_visible_share`, `partial_min_visible_px`). Partial

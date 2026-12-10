@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.37.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.38.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -67,6 +67,7 @@ CONFIG_SCHEMA_VERSION = "2.37.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   decision 2026-12-10, records/track_breaks_2026-12-10).
 #   2.37.0: + team.partial_evidence / partial_min_visible_share / partial_min_visible_px (kit evidence from the
 #   uncovered part of an overlapped box, spana.teams 1.4.0, decision 2026-12-10).
+#   2.38.0: + team.keeper_by_kit (keeper side decided once per kit, spana.teams 1.5.0, decision 2026-12-10).
 
 
 class ConfigError(ValueError):
@@ -470,6 +471,7 @@ class TeamConfig:
                                    #   other detection box covers (never in the model fit, never a role; 1.4.0) ...
     partial_min_visible_share: float  # ... when that part is at least this share of the band ...
     partial_min_visible_px: int    # ... and at least this many pixels
+    keeper_by_kit: bool            # an undecided keeper candidate takes the side of the decided candidates of its kit
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
