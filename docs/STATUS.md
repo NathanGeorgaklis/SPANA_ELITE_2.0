@@ -19,6 +19,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**KEEPER SIDE BY KIT + TEAM CARRY SIMULATION 2026-12-10** (branch `team/keeper-by-kit`, on `team/kit-in-crowds`, not
+merged; config 2.38.0, `spana.teams` 1.5.0).
+- Carry simulation (`records/team_carry_2026-12-10`, nothing built): keeping a track's last team answer through a
+  crowd = 7 wrong of 79 new answers on DEV (3 tracks that moved to an opponent); filling a track's start with its
+  first answer = 1 wrong of 149. Nathan to decide on the backward fill.
+- `team.keeper_by_kit` (`records/team_keeper_by_kit_2026-12-10`): built, DEV bar met but the rule never fires on
+  DEV; **default false** because the demo look showed it spreading a wrong side.
+- FOUND, OPEN: on the demo the existing keeper position rule decides BOTH keepers (purple T000586, green T000689)
+  as GK_A. One is wrong. DEV never exercised that rule on a keeper. Nathan to decide whether GK_A / GK_B stays on.
+- Suite at this commit: 1,038 passed, 14 skipped.
+
 **TEAM KIT READING IN CROWDS 2026-12-10** (branch `team/kit-in-crowds`, based on `identity/reentry-after-uncertain`,
 not merged; `records/team_kit_in_crowds_2026-12-10/RECORD.md`; config 2.37.0, `spana.teams` 1.4.0).
 - Finding: a box that overlaps another detection gave no kit evidence at all, so crowds had none.

@@ -149,7 +149,7 @@ def test_uncertain_stretch_is_answered_from_the_kit():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
     doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
     off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
-    assert doc["schema_version"] == "1.4.0" and doc["model"] == off["model"]     # never in the model fit
+    assert doc["schema_version"] == "1.5.0" and doc["model"] == off["model"]     # never in the model fit
     u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
     assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
     assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
@@ -394,10 +394,84 @@ def test_goalkeeper_without_position_evidence_stays_unknown():
     assert labels(doc)["Rk"] == ["TEAM_A"]
 
 
+KIT_ON = dataclasses.replace(CFG.team, keeper_by_kit=True)
+
+
+def _two_clips(second, tcfg=KIT_ON):
+    """Clip c1: the keeper G decided by position (GK_A). Clip c2: `second`. One match."""
+    segs, tr = [], {}
+    for name, specs in (("c1", _sides(10)), ("c2", second)):
+        tracks, det, imgs = clip(specs)
+        tr[name] = tracks
+        segs += segments_of_clip(name, tracks, det, imgs, CFG.appearance, tcfg)
+    model, rows = classify(segs, tcfg, CFG.output.score_decimals)
+    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
+           "inputs": [{"clip": n, "video_sha256": t["video"]["sha256"], "tracks_sha256": sha256_doc(t),
+                       "detections_sha256": t["detections_sha256"]} for n, t in tr.items()],
+           "team_config": dataclasses.asdict(tcfg), "appearance_config": dataclasses.asdict(CFG.appearance),
+           "feature": "torso_colour_hs_hist_v1", "model": model, "tracks": rows}
+    validate_teams(doc)
+    return doc
+
+
+def _mixed(keeper):
+    """Reds and blues interleaved: an end-most keeper candidate gets no side from position."""
+    specs = [_at(f"R{i}", 110 + 180 * i, RED) for i in range(4)] + [_at(f"B{i}", 200 + 180 * i, BLUE) for i in range(4)]
+    for s in specs[4:]:
+        s["start"] = 1
+    return specs + keeper
+
+
+def _g2(doc):
+    return next(t for t in doc["tracks"] if t["clip"] == "c2" and t["track_id"] == "G2")["segments"][0]
+
+
+def test_keeper_side_is_decided_once_per_kit():
+    """Decision 2026-12-10 (`team.keeper_by_kit`): an undecided keeper candidate takes the side of the decided
+    candidates of the same kit; without the rule, or in another kit, it stays UNKNOWN."""
+    doc = _two_clips(_mixed([_at("G2", 10, GREEN, cls=1)]))
+    g = _g2(doc)
+    assert g["label"] == "GK_A" and g["reasons"] == [] and g["role_kit"]["side"] == "GK_A"
+    assert g["role_kit"]["segments"] == 1 and g["role_position"]["GK_A"] == 0
+    off = _two_clips(_mixed([_at("G2", 10, GREEN, cls=1)]), CFG.team)      # the default: off
+    assert _g2(off)["label"] == "UNKNOWN" and _g2(off)["reasons"] == ["ROLE_POSITION_UNSURE"]
+    assert _g2(off)["role_kit"] is None and off["model"] == doc["model"]
+    other = _two_clips(_mixed([_at("G2", 10, PURPLE, cls=1)]))       # another kit: nothing to take
+    assert _g2(other)["label"] == "UNKNOWN" and _g2(other)["role_kit"] is None
+    # the validator: role_kit only on a keeper answer of that side, and only with the rule on
+    bad = copy.deepcopy(doc)
+    _g2(bad)["role_kit"]["side"] = "GK_B"
+    with pytest.raises(ArtifactError, match="role_kit"):
+        validate_teams(bad)
+    bad = copy.deepcopy(doc)
+    bad["team_config"]["keeper_by_kit"] = False
+    with pytest.raises(ArtifactError, match="role_kit"):
+        validate_teams(bad)
+    bad = copy.deepcopy(doc)
+    r0 = next(t for t in bad["tracks"] if t["track_id"] == "R0")["segments"][0]
+    r0["role_kit"] = {"side": "GK_A", "segments": 1, "distance": 0.0}
+    with pytest.raises(ArtifactError, match="role_kit"):
+        validate_teams(bad)
+
+
+def test_keeper_by_kit_fails_closed():
+    # own position votes for the other side: no side is taken (blues nearer on the right-hand end = GK_B votes
+    # would decide alone, so use a keeper the votes decide for B and check it is never overruled by the kit)
+    doc = _two_clips(_sides(1110)[:8] + [_at("G2", 1110, GREEN, cls=1)])
+    assert _g2(doc)["label"] == "GK_B" and _g2(doc)["role_kit"] is None
+    # two candidates in the same kit in view at once, one decided: the other takes nothing
+    both = _sides(10) + [_at("G2", 560, GREEN, cls=1)]
+    tracks, det, imgs = clip(both)
+    model, rows = classify(segments_of_clip("c1", tracks, det, imgs, CFG.appearance, KIT_ON), KIT_ON,
+                           CFG.output.score_decimals)
+    lab = {t["track_id"]: t["segments"][0] for t in rows}
+    assert lab["G"]["label"] == "GK_A" and lab["G2"]["label"] == "UNKNOWN" and lab["G2"]["role_kit"] is None
+
+
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.4.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.5.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -410,7 +484,7 @@ def test_role_labels_by_schema_version():
     old["schema_version"] = "1.1.0"
     for t in old["tracks"]:
         for sg in t["segments"]:
-            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"]
+            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"

@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.37.0"
+schema_version: "2.38.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -452,6 +452,7 @@ team:
   partial_evidence: true
   partial_min_visible_share: 0.50
   partial_min_visible_px: 128
+  keeper_by_kit: false
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

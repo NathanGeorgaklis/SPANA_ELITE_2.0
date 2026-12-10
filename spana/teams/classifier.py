@@ -45,6 +45,7 @@ known in advance:
    - a segment that used it is TEAM_A / TEAM_B by rule 4 on clean + partial evidence, or UNKNOWN; never a role.
 
 Fail closed: anything else is UNKNOWN with a reason.
+8. Keeper side by kit (`team.keeper_by_kit`, spana.teams 1.5.0): see `_keepers_by_kit`.
 """
 from __future__ import annotations
 
@@ -275,6 +276,7 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
             if row["label"] in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value):
                 for f, (x, _h) in s.boxes.items():
                     teams_at.setdefault((s.clip, f), []).append((x, row["label"]))
+        gk: List[Tuple[Segment, dict]] = []
         for s, row in zip(segs, rows):
             if row.pop("_gk_candidate"):
                 votes = goalkeeper_side(s, teams_at, tcfg)
@@ -284,6 +286,9 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
                     row["reasons"] = [TeamReason.ROLE_POSITION_UNSURE.value]
                 else:
                     row["label"] = side
+                gk.append((s, row))
+        if tcfg.keeper_by_kit:
+            _keepers_by_kit(gk, tcfg, r)
     for s, row in zip(segs, rows):
         row.pop("_gk_candidate", None)
         # the model block describes the CERTAIN segments judged on clean evidence
@@ -349,7 +354,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
     share = {k: r(v / s.observed_rows) for k, v in sorted(s.role_rows.items())} if s.observed_rows else {}
     row = {"frame": s.frame, "frame_end": s.frame_end, "label": TeamLabel.UNKNOWN.value, "reasons": [],
            "evidence_frames": len(s.evidence), "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0},
-           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None,
+           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
            "_outlier": False, "_gk_candidate": False}
@@ -428,6 +433,34 @@ def goalkeeper_side(s: Segment, teams_at: Dict[Tuple[str, int], List[Tuple[float
         else:
             out["none"] += 1
     return out
+
+
+def _keepers_by_kit(gk: List[Tuple[Segment, dict]], tcfg: TeamConfig, r) -> None:
+    """Keeper side by kit (`team.keeper_by_kit`, decision 2026-12-10, spana.teams 1.5.0). A keeper's kit is worn by
+    one person of the match, so a goalkeeper candidate whose own position votes did not decide takes the side of the
+    candidates of the same kit (Hellinger distance at most `outlier_distance`) whose votes did, when
+    1. every such decided candidate has the same side,
+    2. its own votes for the other side stay under `role_conflict_share` of its judged frames,
+    3. it is never observed in the same frame as one of them on another track (two keepers in one kit in view).
+    Otherwise it stays UNKNOWN ROLE_POSITION_UNSURE. The row gets `role_kit` {"side", "segments", "distance"}."""
+    sides = (TeamLabel.GK_A.value, TeamLabel.GK_B.value)
+    decided = [(s, row, s.descriptor()) for s, row in gk if row["label"] in sides]
+    for s, row in gk:
+        if row["label"] in sides or not decided:
+            continue
+        d = s.descriptor()
+        near = [(hellinger(d, dd), ds, drow) for ds, drow, dd in decided if hellinger(d, dd) <= tcfg.outlier_distance]
+        if not near or len({drow["label"] for _x, _s, drow in near}) != 1:
+            continue
+        side = near[0][2]["label"]
+        other = sides[1] if side == sides[0] else sides[0]
+        votes = row["role_position"]
+        if votes["frames"] and votes[other] / votes["frames"] >= tcfg.role_conflict_share:
+            continue
+        if any(ds.clip == s.clip and ds.track_id != s.track_id and set(ds.boxes) & set(s.boxes) for _x, ds, _r in near):
+            continue
+        row["label"], row["reasons"] = side, []
+        row["role_kit"] = {"side": side, "segments": len(near), "distance": r(min(x for x, _s, _r in near))}
 
 
 def _gk_verdict(votes: dict, tcfg: TeamConfig) -> Optional[str]:
