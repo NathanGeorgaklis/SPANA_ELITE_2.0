@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.31.0"
+schema_version: "2.32.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -422,10 +422,21 @@ team:
   vote_margin: 0.05
   min_votes: 5
   min_vote_share: 0.80
-  roles_enabled: false        # decision 2026-11-22: TEAM_A / TEAM_B / UNKNOWN only until pitch context exists
+  # Roles ON (decision 2026-12-10, reverses 2026-11-22): GK_A / GK_B / REFEREE_OTHER (spana.teams 1.2.0). Only a
+  # colour outlier from BOTH team clusters can get a role. REFEREE_OTHER: a detector referee-hint majority.
+  # GK_A / GK_B: a detector goalkeeper-hint majority AND position, judged on each evidence frame from the players in
+  # the picture that have a team answer: he is end-most (role_gk_side_share of them on one side of him) and one
+  # team's players are on average nearer to him (his defenders are goal-side of the attackers). Nothing is
+  # remembered about ends, so a change of ends at half time needs no rule. Otherwise UNKNOWN with a reason.
+  roles_enabled: true
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30
+  # Goalkeeper's side. ALL PRIORS (2026-12-10), set before the first DEV score, not fitted on DEV or on a demo:
+  role_gk_min_players: 4       # team-answered players in the frame for it to be judged ...
+  role_gk_min_team_players: 2  # ... at least this many of each team (one pressing forward is not a team)
+  role_gk_side_share: 0.90     # end-most: with fewer than 10 players this means all of them on one side
+  role_gk_team_margin_h: 2.0   # his team nearer on average by two of his own box heights (about one penalty spot)
   referee_class: referee       # detections class_names (config/roboflow.yaml classes)
   goalkeeper_class: goalkeeper
 

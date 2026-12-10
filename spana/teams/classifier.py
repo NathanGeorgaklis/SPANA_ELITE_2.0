@@ -1,4 +1,4 @@
-"""Team classification v1: TEAM_A / TEAM_B / GOALKEEPER / REFEREE / UNKNOWN per track segment, per match.
+"""Team classification: TEAM_A / TEAM_B / GK_A / GK_B / REFEREE_OTHER / UNKNOWN per track segment, per match.
 
 Design: records/design/TEAM_CLASSIFICATION_V1_DESIGN.md (Nathan's go-ahead 2026-11-22). No kit colour or team is
 known in advance:
@@ -15,9 +15,15 @@ known in advance:
    above `team.min_separation_radius_ratio` x the larger cluster radius), or when a cluster is too small.
 4. Team label: every evidence frame votes; a segment is TEAM_X only with enough votes and vote share for its nearest
    cluster X, and only when it is not a colour outlier.
-5. Roles (`team.roles_enabled`, OFF in v1, decision 2026-11-22): a colour outlier is UNKNOWN (COLOUR_OUTLIER),
-   never the nearest team. With roles on, only a colour outlier (far from both centres) can be REFEREE / GOALKEEPER, and only with a detector
-   role-hint majority. The detector hint alone never decides (it confuses kits with roles on DEV).
+5. Roles (`team.roles_enabled`, ON since the decision of 2026-12-10, spana.teams 1.2.0). Only a colour outlier (far
+   from both centres) can get a role; the detector hint alone never decides (it confuses kits with roles on DEV).
+   - REFEREE_OTHER: a detector referee-hint majority.
+   - GK_A / GK_B: a detector goalkeeper-hint majority AND position (`goalkeeper_side`): on the segment's evidence
+     frames, among the players in the picture that have a team answer, he is end-most and one team's players are
+     on average nearer to him (a keeper's defenders are goal-side of the attackers). Nothing is remembered about
+     ends: each segment is judged from its own frames, so a change of ends at half time needs no rule. Assumes the
+     usual side-on camera, where the length of the pitch runs across the picture.
+   With roles off a colour outlier is UNKNOWN (COLOUR_OUTLIER), never the nearest team.
 
 Fail closed: anything else is UNKNOWN with a reason.
 """
@@ -47,6 +53,7 @@ class Segment:
     evidence: List[Tuple[int, float, np.ndarray]] = field(default_factory=list)  # (frame, t, sqrt-histogram)
     role_rows: Dict[str, int] = field(default_factory=dict)   # detector class name -> observed rows
     observed_rows: int = 0
+    boxes: Dict[int, Tuple[float, float]] = field(default_factory=dict)   # frame -> (centre x, height), observed rows
 
     @property
     def key(self) -> Tuple[str, int, str]:
@@ -114,6 +121,7 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
             seg.observed_rows += 1
             cname = names[rows[k][5]]
             seg.role_rows[cname] = seg.role_rows.get(cname, 0) + 1
+            seg.boxes[fi] = ((float(r["box"][0]) + float(r["box"][2])) / 2.0, float(r["box"][3]) - float(r["box"][1]))
             if fr["camera"]["status"] not in _EVIDENCE_CAMERA or bool(rows[k][6]):
                 continue
             if len(rows) > 1 and ious[k].max() > acfg.clean_max_iou:
@@ -218,8 +226,26 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
             centres = (ca, cb)
     tracks: Dict[Tuple[str, str], List[dict]] = {}
     outliers = 0
-    for s in segs:
-        row = _segment_row(s, s in elig, desc.get(id(s)), centres, tcfg, r)
+    elig_ids = {id(s) for s in elig}
+    rows = [_segment_row(s, id(s) in elig_ids, desc.get(id(s)), centres, tcfg, r) for s in segs]
+    if tcfg.roles_enabled:
+        # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels)
+        teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]] = {}
+        for s, row in zip(segs, rows):
+            if row["label"] in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value):
+                for f, (x, _h) in s.boxes.items():
+                    teams_at.setdefault((s.clip, f), []).append((x, row["label"]))
+        for s, row in zip(segs, rows):
+            if row.pop("_gk_candidate"):
+                votes = goalkeeper_side(s, teams_at, tcfg)
+                row["role_position"] = votes
+                side = _gk_verdict(votes, tcfg)
+                if side is None:
+                    row["reasons"] = [TeamReason.ROLE_POSITION_UNSURE.value]
+                else:
+                    row["label"] = side
+    for s, row in zip(segs, rows):
+        row.pop("_gk_candidate", None)
         outliers += row.pop("_outlier")
         tracks.setdefault((s.clip, s.track_id), []).append(row)
     model["outlier_segments"] = outliers
@@ -235,7 +261,8 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
     share = {k: r(v / s.observed_rows) for k, v in sorted(s.role_rows.items())} if s.observed_rows else {}
     row = {"frame": s.frame, "frame_end": s.frame_end, "label": TeamLabel.UNKNOWN.value, "reasons": [],
            "evidence_frames": len(s.evidence), "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0},
-           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "_outlier": False}
+           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None,
+           "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:
@@ -269,14 +296,61 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
     def strong(c: int) -> bool:
         return c >= tcfg.role_min_frames and c / obs >= tcfg.role_min_share
     if strong(ref) and gk / obs < tcfg.role_conflict_share:
-        row["label"] = TeamLabel.REFEREE.value
+        row["label"] = TeamLabel.REFEREE_OTHER.value
     elif strong(gk) and ref / obs < tcfg.role_conflict_share:
-        row["label"] = TeamLabel.GOALKEEPER.value
+        row["_gk_candidate"] = True     # decided in classify's second pass: the side needs the other segments' teams
     elif (strong(ref) or strong(gk)) or (ref / obs >= tcfg.role_conflict_share and gk / obs >= tcfg.role_conflict_share):
         row["reasons"] = [TeamReason.ROLE_HINT_CONFLICT.value]
     else:
         row["reasons"] = [TeamReason.COLOUR_OUTLIER_NO_ROLE.value]
     return row
+
+
+def goalkeeper_side(s: Segment, teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]], tcfg: TeamConfig) -> dict:
+    """Votes for whose goalkeeper the segment's person is: {"frames", "GK_A", "GK_B", "none"}.
+
+    One vote per evidence frame that holds at least `role_gk_min_players` observed players with a team answer, at
+    least `role_gk_min_team_players` of each team (`frames` counts these judged frames). The frame votes GK_X when
+    he is end-most (at least `role_gk_side_share` of those players on one side of his box centre, picture x) and
+    TEAM_X's players are on average nearer to him than the other team's by `role_gk_team_margin_h` of his own box
+    heights. Any other judged frame votes "none"."""
+    out = {"frames": 0, "GK_A": 0, "GK_B": 0, "none": 0}
+    for f, _t, _u in s.evidence:
+        own = s.boxes.get(f)
+        if own is None:
+            continue
+        x0, h = own
+        others = teams_at.get((s.clip, f), [])
+        a = [abs(x - x0) for x, lab in others if lab == TeamLabel.TEAM_A.value]
+        b = [abs(x - x0) for x, lab in others if lab == TeamLabel.TEAM_B.value]
+        if len(others) < tcfg.role_gk_min_players or min(len(a), len(b)) < tcfg.role_gk_min_team_players or h <= 0:
+            continue
+        out["frames"] += 1
+        right = sum(1 for x, _ in others if x > x0)
+        left = sum(1 for x, _ in others if x < x0)
+        da, db = sum(a) / len(a), sum(b) / len(b)
+        margin = tcfg.role_gk_team_margin_h * h
+        if max(left, right) / len(others) < tcfg.role_gk_side_share:
+            out["none"] += 1
+        elif da + margin < db:
+            out["GK_A"] += 1
+        elif db + margin < da:
+            out["GK_B"] += 1
+        else:
+            out["none"] += 1
+    return out
+
+
+def _gk_verdict(votes: dict, tcfg: TeamConfig) -> Optional[str]:
+    """GK_A / GK_B when one side has enough votes and share of the judged frames and the other stays low."""
+    n = votes["frames"]
+    if n == 0:
+        return None
+    for mine, other in ((TeamLabel.GK_A.value, TeamLabel.GK_B.value), (TeamLabel.GK_B.value, TeamLabel.GK_A.value)):
+        if votes[mine] >= tcfg.role_min_frames and votes[mine] / n >= tcfg.role_min_share and \
+                votes[other] / n < tcfg.role_conflict_share:
+            return mine
+    return None
 
 
 def label_at(doc: dict, clip: str, track_id: str, frame: int) -> Tuple[str, Optional[str]]:

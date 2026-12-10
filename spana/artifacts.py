@@ -1315,8 +1315,13 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.1.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0")       #   team_config roles_enabled (no role answer when false); 1.0.0 still validates
+TEAMS_SCHEMA = ("spana.teams", "1.2.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0")  # team_config roles_enabled (no role answer when false).
+#   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
+#   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
+#   1.0.0 and 1.1.0 still validate with their own labels.
+_TEAMS_ROLES_OLD = ("GOALKEEPER", "REFEREE")
+_TEAMS_ROLES_NEW = ("GK_A", "GK_B", "REFEREE_OTHER")
 _TEAMS_INPUT_KEYS = ("clip", "video_sha256", "tracks_sha256", "detections_sha256")
 _TEAMS_MODEL_KEYS = ("status", "reason", "clusters", "separation", "trimmed_segments", "outlier_segments")
 _TEAMS_MODEL_REASONS = {"FITTED": (None,), "ABSTAIN": ("TOO_FEW_SEGMENTS", "CLUSTERS_NOT_SEPARATED", "CLUSTERS_OVERLAP",
@@ -1325,7 +1330,7 @@ _TEAMS_SEG_KEYS = ("frame", "frame_end", "label", "reasons", "evidence_frames", 
 
 
 def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -> None:
-    """spana.teams 1.1.0 (1.0.0 still validates). With the clips' tracks documents: same hashes, and every segment is a
+    """spana.teams 1.2.0 (1.0.0 and 1.1.0 still validate). With the clips' tracks documents: same hashes, and every segment is a
     run of rows of its track that are all confirmed and identity CERTAIN."""
     from .records import TeamLabel, TeamReason
     if not isinstance(doc, dict) or doc.get("schema_version") not in TEAMS_VERSIONS:
@@ -1349,10 +1354,14 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         raise ArtifactError(f"teams model: bad status / reason {m['status']!r} {m['reason']!r}")
     if m["status"] == "FITTED" and [c.get("label") for c in m["clusters"]] != ["TEAM_A", "TEAM_B"]:
         raise ArtifactError("teams model: a fitted model has clusters TEAM_A, TEAM_B")
-    labels = {v.value for v in TeamLabel}
+    v12 = version not in ("1.0.0", "1.1.0")
+    labels = {v.value for v in TeamLabel} - set(_TEAMS_ROLES_OLD if v12 else _TEAMS_ROLES_NEW)
     reasons = {v.value for v in TeamReason} - {TeamReason.OUTSIDE_SEGMENT.value}
     if version == "1.0.0":
         reasons -= {TeamReason.COLOUR_OUTLIER.value}
+    if not v12:
+        reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
+    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1363,7 +1372,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         prev = -1
         decided = set()
         for sg in t["segments"]:
-            _keys(sg, _TEAMS_SEG_KEYS, "teams segment")
+            _keys(sg, seg_keys, "teams segment")
             if not (isinstance(sg["frame"], int) and isinstance(sg["frame_end"], int)
                     and prev < sg["frame"] <= sg["frame_end"]):
                 raise ArtifactError(f"{t['track_id']}: segments not ordered / disjoint")
@@ -1375,9 +1384,23 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
             if sg["label"] != TeamLabel.UNKNOWN.value:
                 if m["status"] != "FITTED":
                     raise ArtifactError(f"{t['track_id']}: decided label without a fitted match model")
-                if roles_off and sg["label"] in (TeamLabel.GOALKEEPER.value, TeamLabel.REFEREE.value):
+                if roles_off and sg["label"] in _TEAMS_ROLES_OLD + _TEAMS_ROLES_NEW:
                     raise ArtifactError(f"{t['track_id']}: role answer {sg['label']} with roles_enabled false")
                 decided.add(sg["label"])
+            if v12:
+                rp = sg["role_position"]
+                if rp is not None and not (
+                        isinstance(rp, dict) and set(rp) == {"frames", "GK_A", "GK_B", "none"}
+                        and all(isinstance(x, int) and x >= 0 for x in rp.values())
+                        and rp["GK_A"] + rp["GK_B"] + rp["none"] == rp["frames"]):
+                    raise ArtifactError(f"{t['track_id']}: bad role_position {rp!r}")
+                if sg["label"] in ("GK_A", "GK_B"):
+                    other = "GK_B" if sg["label"] == "GK_A" else "GK_A"
+                    if rp is None or rp[sg["label"]] <= rp[other]:
+                        raise ArtifactError(f"{t['track_id']}: {sg['label']} without the position votes for it")
+                if (TeamReason.ROLE_POSITION_UNSURE.value in sg["reasons"]) != \
+                        (rp is not None and sg["label"] == TeamLabel.UNKNOWN.value):
+                    raise ArtifactError(f"{t['track_id']}: ROLE_POSITION_UNSURE exactly when the votes did not decide")
             if set(sg["votes"]) != {"TEAM_A", "TEAM_B", "abstain"} or \
                     sum(sg["votes"].values()) not in (0, sg["evidence_frames"]):
                 raise ArtifactError(f"{t['track_id']}: votes do not add up to the evidence frames")

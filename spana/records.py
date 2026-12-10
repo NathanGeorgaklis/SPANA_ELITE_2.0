@@ -79,8 +79,11 @@ class TeamLabel(str, Enum):
     of the two kit clusters: no home / away meaning, nothing carried across matches."""
     TEAM_A = "TEAM_A"
     TEAM_B = "TEAM_B"
-    GOALKEEPER = "GOALKEEPER"  # v1: no team side (needs pitch context)
-    REFEREE = "REFEREE"
+    GOALKEEPER = "GOALKEEPER"  # spana.teams <= 1.1.0 only: a keeper without a team side
+    REFEREE = "REFEREE"        # spana.teams <= 1.1.0 only
+    GK_A = "GK_A"              # (1.2.0) TEAM_A's goalkeeper: colour outlier, goalkeeper hint, end-most, TEAM_A nearer
+    GK_B = "GK_B"              # (1.2.0) TEAM_B's goalkeeper
+    REFEREE_OTHER = "REFEREE_OTHER"  # (1.2.0) referee, assistant referee or another official: belongs to no team
     UNKNOWN = "UNKNOWN"
 
 
@@ -91,6 +94,8 @@ class TeamReason(str, Enum):
     COLOUR_OUTLIER = "COLOUR_OUTLIER"                # (1.1.0) far from both teams, roles off: never the nearest team
     COLOUR_OUTLIER_NO_ROLE = "COLOUR_OUTLIER_NO_ROLE"  # far from both teams, and no detector role-hint majority
     ROLE_HINT_CONFLICT = "ROLE_HINT_CONFLICT"        # far from both teams, both role hints present
+    ROLE_POSITION_UNSURE = "ROLE_POSITION_UNSURE"    # (1.2.0) goalkeeper by colour and hint, but the players in the
+                                                     #   picture do not show whose goal he keeps
     MATCH_MODEL_ABSTAIN = "MATCH_MODEL_ABSTAIN"      # the match's two-team colour model abstained
     OUTSIDE_SEGMENT = "OUTSIDE_SEGMENT"              # (label_at only) frame not in any segment: track not confirmed,
                                                      #   inside an uncertainty episode, or not a track of the document

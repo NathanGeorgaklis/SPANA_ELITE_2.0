@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.32.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -54,6 +54,9 @@ CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.30.0: + ball_occlusion section (occlusion inference, spana.ball.occlusion: where the unseen ball most likely is)
 #   2.31.0: + ball_occlusion.release_window_s / release_min_frames (seen elsewhere: the inference is withdrawn),
 #           edge_margin_h / edge_margin_d (off the picture), short_gap_s (short gaps tagged)
+#   2.32.0: team.roles_enabled ON (decision 2026-12-10; GK_A / GK_B / REFEREE_OTHER, spana.teams 1.2.0);
+#           + team.role_gk_min_players / role_gk_min_team_players / role_gk_side_share / role_gk_team_margin_h
+#           (the goalkeeper's side from the players in the picture)
 
 
 class ConfigError(ValueError):
@@ -433,10 +436,15 @@ class TeamConfig:
     vote_margin: float             # a frame votes for X when d_X + margin < d_other
     min_votes: int                 # a team label needs this many votes ...
     min_vote_share: float          # ... and this share of the segment's evidence frames (> 0.5)
-    roles_enabled: bool            # REFEREE / GOALKEEPER answers at all (off in v1: colour outliers stay UNKNOWN)
-    role_min_share: float          # an outlier is REFEREE / GOALKEEPER when this share of its observed rows ...
-    role_min_frames: int           # ... (at least this many) carries that detector class ...
-    role_conflict_share: float     # ... and the other role class stays below this share
+    roles_enabled: bool            # GK_A / GK_B / REFEREE_OTHER answers at all (false: colour outliers stay UNKNOWN)
+    role_min_share: float          # an outlier is a referee / goalkeeper candidate when this share of its observed
+    role_min_frames: int           #   rows (at least this many) carries that detector class ...
+    role_conflict_share: float     # ... and the other role class stays below this share. The same three values
+                                   #   judge the goalkeeper's side votes (share of the judged frames)
+    role_gk_min_players: int       # a frame is judged for the keeper's side with this many team players in it ...
+    role_gk_min_team_players: int  # ... at least this many of each team
+    role_gk_side_share: float      # end-most: this share of those players stand on one side of him (picture x)
+    role_gk_team_margin_h: float   # his team's players are on average nearer by this many of his box heights
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -445,7 +453,8 @@ class TeamConfig:
             raise ConfigError(f"team.feature must be torso_hs, got {self.feature!r}")
         for n in ("sample_every_s", "min_segment_s"):
             _pos(f"team.{n}", getattr(self, n))
-        for n in ("min_segment_frames", "min_cluster_segments", "max_kmeans_iter", "min_votes", "role_min_frames"):
+        for n in ("min_segment_frames", "min_cluster_segments", "max_kmeans_iter", "min_votes", "role_min_frames",
+                  "role_gk_min_players", "role_gk_min_team_players"):
             _pos_int(f"team.{n}", getattr(self, n))
         _pos_int("team.trim_rounds", self.trim_rounds, allow_zero=True)
         _pos("team.min_separation_radius_ratio", self.min_separation_radius_ratio)
@@ -454,6 +463,12 @@ class TeamConfig:
             _unit(f"team.{n}", getattr(self, n))
         if not 0.5 < self.min_vote_share <= 1.0:
             raise ConfigError(f"team.min_vote_share must be in (0.5, 1], got {self.min_vote_share}")
+        if not 0.5 < self.role_gk_side_share <= 1.0:
+            raise ConfigError(f"team.role_gk_side_share must be in (0.5, 1], got {self.role_gk_side_share}")
+        if self.role_gk_team_margin_h < 0:
+            raise ConfigError("team.role_gk_team_margin_h must be >= 0")
+        if self.role_gk_min_players < 2 * self.role_gk_min_team_players:
+            raise ConfigError("team.role_gk_min_players must be >= 2 x team.role_gk_min_team_players")
         if not self.role_conflict_share < self.role_min_share:
             raise ConfigError("team.role_conflict_share must be < team.role_min_share")
         if not (self.referee_class and self.goalkeeper_class) or self.referee_class == self.goalkeeper_class:
