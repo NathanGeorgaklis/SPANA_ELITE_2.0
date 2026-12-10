@@ -66,3 +66,76 @@ quality in overlaps first (detection), not a track ending.
 overlapping detection through a colour veto, but always as IDENTITY_UNCERTAIN, and the doubt almost never
 clears. It was measured (fragments 120 to 108, 0 silent transfers) and left OFF because every doubt costs the
 user a tap. Part B therefore does not turn it on; it looks for the subset where the continuation needs no flag.
+
+---
+
+# Part B: lone continuation (`tracking.lone_continuation`), 2026-12-10
+
+Pass bar: `docs/DECISIONS.md` 2026-12-10, committed (ad3d93b) before any code or config change. Config 2.36.0;
+`spana.tracks` stays 2.4.0 (no document change; one new decision-log kind `lone_continuation`).
+
+## Rule (stage S3a, before the doubt link)
+
+A track observed on the previous frame on a single-body box that overlapped no other detection, still unmatched
+after the ordinary stages, whose ONLY motion-gated detection is a remaining high-score single-body detection that
+no other track gates (hidden tracks included), that overlaps no other detection of this frame and overlaps the
+predicted box by >= `appearance_doubt_min_iou`, takes it as an ordinary match although the torso colour vetoes
+the pair. One body alone on two consecutive frames is the same body. The identity state is not touched. No
+threshold of its own: overlap limit = `appearance.clean_max_iou` (0.05), IoU = `appearance_doubt_min_iou` (0.40).
+The 2026-11-18 doubt link is unchanged and stays off.
+
+DISCLOSED: the Part A per-break list was seen before the rule was stated. One DEV run was made with the rule on
+(`run_dev.sh`); nothing was changed after it. Before = the stored runs of the three earlier records on the same
+code path (tracker unchanged since `records/track_settle_2026-12-10`).
+
+## DEV result (`dev_before.json`, `dev_after.json`)
+
+| | before | after |
+|---|---|---|
+| identity transfers / silent (unflagged) | 7 / 0 | 6 / **0** |
+| tracks whose CERTAIN labelled frames hold two players | 0 | **0** |
+| wrong-player TARGET frames, unaided / simulated reviewer | 0 / 0 | **0 / 0** |
+| wrong team / wrong role answers | 0 / 0 | **0 / 0** |
+| fragments / ID switches | 104 / 106 | **95** / 97 |
+| ... fragments FRESH_02 / 05 / 07 / 08 | 24 / 7 / 26 / 47 | 24 / 7 / 23 / 41 |
+| tracks | 261 | 243 |
+| lone continuations (frames / tracks) | 0 | 58 / 20 |
+| uncertain share (pooled) | 3,146 / 22,749 = 0.138 | 3,164 / 22,793 = 0.139 |
+| tracks with an AMBIGUOUS_SPAWN episode | 83 | 79 |
+| Part A breaks / of them appearance veto | 95 / 26 | 86 / 17 |
+| target correct frames, unaided / reviewer | 1,753 / 2,425 | 1,841 / 2,422 |
+| target LOST frames, unaided | 908 | 859 |
+| reviewer actions | 63 | 58 |
+| re-ID offers unaided, right / wrong | 17 / 0 | 14 / **2** |
+| predecessor offers unaided, right / undecided | 5 / 2 | 3 / 1 |
+| team coverage FRESH_02 / 05 / 07 / 08 | 0.800 / 0.841 / 0.760 / 0.538 | 0.798 / 0.841 / 0.759 / 0.588 |
+
+**Pass bar MET** (a) to (e): the key ships ON.
+
+## What the table also says (read before trusting the gain)
+
+1. **Two wrong re-ID offers appeared, both FRESH_08** (player 13: T000005 to T000052, similarity 0.67, on player
+   8, dropped after 4 frames; player 15: T000016 to T000047, similarity 0.78, on player 12, pending). They are
+   offers (CANDIDATE), never TARGET; the simulated reviewer rejects them and its wrong frames stay 0. The bar
+   counted TARGET frames, so it is met, but the offer quality of `records/reentry_after_uncertain_2026-12-10`
+   (17 right / 0 wrong) does not hold on these tracks. The tracks themselves are clean (no CERTAIN track holds
+   two players). Cause not established: the candidate tracks now live longer and carry different signatures. The
+   offer thresholds were fitted on the earlier tracks (DEV, small sample).
+2. **The uncertain share did not move** (0.138 to 0.139). The rule removes 9 breaks and 4 ambiguous births; the
+   other 17 veto breaks fail one of its conditions (another track, often a hidden one, gates the box; or a
+   second detection overlaps). Longer tracks also carry their uncertainty longer.
+3. Unaided target correct time rises 5 % (1,753 to 1,841 frames); with the simulated reviewer it is flat.
+4. FRESH_08 team coverage rises 0.538 to 0.588; the others are flat.
+
+## Remaining break causes after the change (86)
+
+Track off the player's labelled box 26, appearance veto 17, detector missed 15, detector merged 10, given to
+another track 7, hidden-track refusal 5, motion gate 4, other 2. The detection layer (missed + merged + most of
+the box-quality group) is now the larger share; that is not a tracker task.
+
+## Tests
+
+`tests/test_lone_continuation.py` (7): on by default; off reproduces the break; an alone player keeps one CERTAIN
+track; a second detection on this frame, a second detection on the previous frame, a hidden track gating the box,
+and a jump away from the prediction each keep the veto. `tests/test_appearance_doubt_link.py` runs with the rule
+off (it pins the doubt link on single-player scenes). Full suite: 1,039 passed, 14 skipped.
