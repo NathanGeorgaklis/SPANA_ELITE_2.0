@@ -18,6 +18,10 @@ with main's code (the old path document was schema 1.2.0, refused by main's vali
 - 2026-12-10 (later): branch now also includes `tracking/identity-uncertainty`. Re-rendered with the settle rule on
   (`runs/track_settle_demo` tracks / teams / target; previous kept as `demo_layers_roles_on_2026-12-10.mp4`): more
   boxes carry a team colour (34.5 % -> 48.6 % of observed track-frames) and one GK_A stretch is drawn.
+- 2026-12-10 (evening): branch now also includes `team/uncertain-track-answers` and
+  `identity/reentry-after-uncertain`. Re-rendered (`runs/team_uncertain_demo` teams / target with re-ID signatures;
+  previous kept as `demo_layers_settle_on_2026-12-10.mp4`): team colour on 60.2 % of observed track-frames, and the
+  keeper's new track is shown as an offer after the loss (no user confirmation is simulated).
 
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
