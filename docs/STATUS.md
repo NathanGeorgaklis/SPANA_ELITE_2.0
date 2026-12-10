@@ -19,6 +19,22 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**TEAM KIT READING IN CROWDS 2026-12-10** (branch `team/kit-in-crowds`, based on `identity/reentry-after-uncertain`,
+not merged; `records/team_kit_in_crowds_2026-12-10/RECORD.md`; config 2.37.0, `spana.teams` 1.4.0).
+- Finding: a box that overlaps another detection gave no kit evidence at all, so crowds had none.
+- `team.partial_evidence: true`: such a box is read from the part of its torso band that no other detection box
+  covers (at least half the band and 128 px, stated priors). Never in the model fit; only where clean evidence
+  gives no eligible segment; never a role.
+- DEV, one run, pass bar MET: wrong team / role 0 / 0; fitted model identical; no decided label changed. Coverage
+  FRESH_02 0.800 -> 0.860, FRESH_05 0.841, FRESH_07 0.760 -> 0.773, FRESH_08 0.538 -> 0.633; +137 answered units.
+- Demo (looking only, settle-on tracks): team / role answers on 60.2 % -> 64.7 % of observed track-frames;
+  TOO_FEW_CLEAN_FRAMES 16.0 % -> 10.4 %; model identical; no decided frame changed.
+- OPEN: FRESH_08 still 0.63. Partial crops that match neither kit stay UNKNOWN (COLOUR_OUTLIER 12 -> 46 units on
+  FRESH_08). 13 % of demo track-frames lie in no segment (unconfirmed tracks, uncertain stretches outside a run).
+- MERGE NOTE: config 2.36.0 belongs to `tracking/crowd-continuity`; a merge of both = 2.37.0 with both keys
+  (done on `render/demo-video-v1`).
+- Suite at this commit: 1,036 passed, 14 skipped.
+
 **RE-ENTRY OFFER AFTER AN UNCERTAIN LOSS 2026-12-10** (branch `identity/reentry-after-uncertain`, based on the team
 branch, not merged; `records/reentry_after_uncertain_2026-12-10/RECORD.md`; config 2.35.0, `spana.target` 2.11.0).
 - Finding: every offer needed the followed track to be CERTAIN at its last observation; a track that turns uncertain

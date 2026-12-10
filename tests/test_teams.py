@@ -149,7 +149,7 @@ def test_uncertain_stretch_is_answered_from_the_kit():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
     doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
     off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
-    assert doc["schema_version"] == "1.3.0" and doc["model"] == off["model"]     # never in the model fit
+    assert doc["schema_version"] == "1.4.0" and doc["model"] == off["model"]     # never in the model fit
     u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
     assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
     assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
@@ -202,6 +202,77 @@ def test_unclean_crops_give_no_evidence():
     assert lab["O"] == ["UNKNOWN"] and lab["R0"] == ["UNKNOWN"]
     o = next(t for t in doc["tracks"] if t["track_id"] == "O")["segments"][0]
     assert o["reasons"] == ["TOO_FEW_CLEAN_FRAMES"] and o["evidence_frames"] == 0
+
+
+PARTIAL_OFF = dataclasses.replace(CFG.team, partial_evidence=False)   # the rule before the decision of 2026-12-10
+
+
+def _seg(doc, tid, k=0):
+    return next(t for t in doc["tracks"] if t["track_id"] == tid)["segments"][k]
+
+
+def test_overlapped_box_is_read_from_its_uncovered_part():
+    # P (blue) stands half over R0 (red) on every frame: no clean crop for either, but most of each torso band
+    # lies outside the other's box
+    p = spec("P", 0, BLUE, box=[0.0, 100, 36, 260])
+    doc, _ = run(two_kits([p]))
+    off, _ = run(two_kits([p]), PARTIAL_OFF)
+    assert labels(off)["P"] == ["UNKNOWN"] and labels(off)["R0"] == ["UNKNOWN"]
+    assert labels(doc)["P"] == ["TEAM_B"] and labels(doc)["R0"] == ["TEAM_A"]
+    sg = _seg(doc, "P")
+    assert sg["partial_evidence_frames"] == sg["evidence_frames"] > 0
+    assert doc["model"] == off["model"]                        # partial evidence never enters the model fit
+    for t in off["tracks"]:                                    # every answer of the old rule is still there
+        for a, b in zip(t["segments"], _seg_list(doc, t["track_id"])):
+            assert a["label"] in ("UNKNOWN", b["label"])
+
+
+def _seg_list(doc, tid):
+    return next(t for t in doc["tracks"] if t["track_id"] == tid)["segments"]
+
+
+def test_clean_evidence_is_never_recomputed_with_partial_crops():
+    # R0 is clean for 60 frames, then a blue player stands half over it: R0 keeps its clean answer untouched
+    late = spec("L", 0, BLUE, box=[0.0, 100, 36, 260], start=60)
+    doc, _ = run(two_kits([late]))
+    off, _ = run(two_kits([late]), PARTIAL_OFF)
+    assert _seg(doc, "R0") == {**_seg(off, "R0"), "partial_evidence_frames": 0} and _seg(doc, "R0")["label"] == "TEAM_A"
+    assert labels(doc)["L"] == ["TEAM_B"] and labels(off)["L"] == ["UNKNOWN"]
+
+
+def test_partial_evidence_never_gives_a_role():
+    # a yellow goalkeeper-class outlier seen only half covered: with clean crops it could be a role candidate,
+    # from partial crops it stays UNKNOWN
+    g = spec("G", 0, YELLOW, cls=1, box=[0.0, 100, 36, 260])
+    doc, _ = run(two_kits([g]))
+    sg = _seg(doc, "G")
+    assert sg["label"] == "UNKNOWN" and sg["reasons"] == ["COLOUR_OUTLIER"] and sg["partial_evidence_frames"] > 0
+    bad = copy.deepcopy(doc)
+    b = _seg(bad, "G")
+    b["label"], b["reasons"] = "REFEREE_OTHER", []
+    with pytest.raises(ArtifactError, match="never a role"):
+        validate_teams(bad)
+    bad = copy.deepcopy(doc)
+    _seg(bad, "G")["partial_evidence_frames"] = 10 ** 6
+    with pytest.raises(ArtifactError, match="partial_evidence_frames"):
+        validate_teams(bad)
+
+
+def test_visible_part_thresholds():
+    from spana.appearance import torso_descriptor_visible
+    img = np.full((360, 400, 3), 60, np.uint8)
+    box = [100.0, 100, 160, 260]                               # torso band x 112..148, y 124..180
+    full = torso_descriptor_visible(img, box, [], CFG.appearance, 0.5, 128)
+    assert full is not None and full[1] == 1.0 and full[2] == 36 * 56
+    half = torso_descriptor_visible(img, box, [[130.0, 0, 400, 360]], CFG.appearance, 0.5, 128)
+    assert half is not None and half[1] == 0.5
+    assert torso_descriptor_visible(img, box, [[129.0, 0, 400, 360]], CFG.appearance, 0.5, 128) is None   # under half
+    assert torso_descriptor_visible(img, box, [[130.0, 0, 400, 360]], CFG.appearance, 0.5, 2000) is None  # too few px
+    assert torso_descriptor_visible(img, [100.0, 100, 106, 116], [], CFG.appearance, 0.5, 1) is None       # too small
+    with pytest.raises(ConfigError):
+        dataclasses.replace(CFG.team, partial_min_visible_share=0.0).validate()
+    with pytest.raises(ConfigError):
+        dataclasses.replace(CFG.team, partial_min_visible_px=0).validate()
 
 
 def test_one_kit_abstains():
@@ -326,7 +397,7 @@ def test_goalkeeper_without_position_evidence_stays_unknown():
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.3.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.4.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -339,7 +410,7 @@ def test_role_labels_by_schema_version():
     old["schema_version"] = "1.1.0"
     for t in old["tracks"]:
         for sg in t["segments"]:
-            del sg["role_position"], sg["identity"]
+            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"
