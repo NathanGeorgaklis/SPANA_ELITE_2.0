@@ -28,7 +28,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 - For information, VALIDATION clips: the ball gain comes with the Game 2 frames (correct SEEN at 0.45: control
   716, run 1 candidate 877, v1 @ 0.30 686). Speed ratio 0.9991.
 - MEASURE not looked at (unspent). 1 run left of 3. The control's weights are not a candidate.
-- WAITING ON NATHAN: what the last run changes in the recipe (a DECISIONS row is needed before it starts).
+- CORRECTION 2026-12-11 (record section 4, DECISIONS): that reading is WITHDRAWN. v1 was trained on version 2, the
+  control on version 3. v2a (Roboflow training, version 3) also loses 3.5 points on the same check: every detector
+  trained on version 3 fails, with either recipe. Cause = what version 3 added to version 2 (mined hard frames,
+  Auto Label person boxes), not the recipe, not the Game 2 frames. Roboflow run on version 3 + Game 2 NOT started.
+- WAITING ON NATHAN: what the last run trains on (recommended: version 2's train frames + the reviewed Game 2
+  frames, Modal recipe unchanged), or stop and keep v1. A DECISIONS row is needed before it starts.
 
 **DETECTOR RETRAINING, STEP 6 STOPPED BEFORE MEASURE 2026-12-09** (branch `detection/ball-retrain-step6-v1`;
 `records/ball_retrain_step6_2026-12-09/RECORD.md`). Candidate = run 1 weights at `ball.score_min` 0.45.

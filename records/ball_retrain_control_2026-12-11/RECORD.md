@@ -72,3 +72,33 @@ Same three clips, v1 and control alternating: v1 0.3980 s/frame, control 0.3977 
 - MEASURE: not looked at (unspent).
 - Epoch files of both runs are still on the Modal volume (not pruned).
 - Outputs stay on the Mac (`~/spana-ball-run/retrain_g2/run2/persons_ctl2.json`, `step6_ctl/`); not committed.
+
+## 4. Correction, same day: the control could not separate the recipe from dataset version 3
+Found while preparing the last run: detector v1 was trained on dataset VERSION 2; the control was trained on
+VERSION 3. So against v1 the control changed two things (recipe, and version 2 -> 3), and the reading fixed in
+DECISIONS 2026-12-11 ("the recipe is the cause") does not follow from it. The control's design missed this.
+
+Check that separates them, no training (Nathan's go-ahead 2026-12-11, "yes, run the v2a check"): the same
+`persons.py` on v2a = Roboflow's hosted training, v1's recipe, on version 3 (training 065c8d9b3382f94f9bfa,
+2026-12-02; weights sha256 ffbee96d..., record `models/rfdetr_v2a.json`, class order checked with `classmap.py`).
+
+| frames | detector | trained with | on | recall | precision |
+|---|---|---|---|---|---|
+| Game 1 benchmark (34) | v1 | Roboflow | version 2 | 95.35 % | 97.43 % |
+| | v2a | Roboflow | version 3 | 492 / 516 = 95.35 % | **492 / 524 = 93.89 % (-3.5)** |
+| | control | Modal recipe | version 3 | 95.16 % | 94.61 % (-2.8) |
+| | run 1 candidate | Modal recipe | version 3 + Game 2 | 96.12 % | 93.94 % (-3.5) |
+| version 3 valid (405) | v1 | | | 95.17 % | 93.96 % |
+| | v2a | | | 3,745 / 3,892 = 96.22 % | 3,949 boxes, 94.83 % |
+| Game 2 benchmark (32), reported only | v2a | | | 285 / 299 = 95.32 % | 285 / 314 = 90.76 % |
+
+**All three detectors trained on version 3 lose about 3 points of person precision on the Game 1 frames, with
+either recipe. The one trained on version 2 does not. The cause is what version 3 added to version 2, not the
+Modal recipe and not the Game 2 frames.** Roboflow-hosted training on version 3 + Game 2 frames (the option
+chosen before this check) would be expected to fail rule (e) the same way; it was not started.
+
+- Version 3 = version 2 + the mined hard frames (527 frames, three TRAIN clips incl. the new TRAIN_M004). Their
+  person boxes are Auto Label's, "looked over but not checked box by box" (STATUS, task 3). Not checked here:
+  whether those boxes include bystanders, which would teach exactly the extra boxes seen.
+- For the ball, version 3 brought nothing measurable (task 5: v2a about the same as v1).
+- Not known: whether the Modal recipe on version 2 would keep v1's person behaviour. No run has tested that.
