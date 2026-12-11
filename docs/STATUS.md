@@ -19,6 +19,17 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING, RUN 2 (CONTROL) DONE 2026-12-11** (branch `detection/ball-retrain-control-v1`;
+`records/ball_retrain_control_2026-12-11/RECORD.md`; reading fixed before the run, DECISIONS 2026-12-11)
+- Control = new recipe on dataset version 3 alone (no Game 2 frame). Early stop after 34 epochs, epoch 21 picked.
+- Person check, Game 1 benchmark frames: precision v1 97.43 % -> control 94.61 % (-2.8 points; run 1 was -3.5).
+  The control ALSO fails -> by the fixed reading THE RECIPE IS THE CAUSE, not the Game 2 frames.
+  It also loses 1.1 points of recall on version 3 valid.
+- For information, VALIDATION clips: the ball gain comes with the Game 2 frames (correct SEEN at 0.45: control
+  716, run 1 candidate 877, v1 @ 0.30 686). Speed ratio 0.9991.
+- MEASURE not looked at (unspent). 1 run left of 3. The control's weights are not a candidate.
+- WAITING ON NATHAN: what the last run changes in the recipe (a DECISIONS row is needed before it starts).
+
 **DETECTOR RETRAINING, STEP 6 STOPPED BEFORE MEASURE 2026-12-09** (branch `detection/ball-retrain-step6-v1`;
 `records/ball_retrain_step6_2026-12-09/RECORD.md`). Candidate = run 1 weights at `ball.score_min` 0.45.
 - VALIDATION clips (threshold chosen by the rule): 0 wrong SEEN, 877 correct SEEN (detector v1: 1 / 686).
