@@ -19,6 +19,15 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
 
+**DETECTOR RETRAINING STOPPED 2026-12-11, DETECTOR v1 STAYS** (Nathan; DECISIONS 2026-12-11; branch
+`detection/ball-retrain-control-v1`)
+- No third run. `detector.model_id` v1, dataset version 2, `ball.score_min` 0.30: all unchanged.
+- Unspent for a later attempt: 1 training run of 3, and MEASURE.
+- Known for next time: the reviewed Game 2 frames help the ball; every detector trained on dataset version 3 fails
+  the person check on the Game 1 benchmark frames (cause not confirmed: Auto Label person boxes on the mined frames).
+- Open housekeeping (nothing deleted): epoch files of both runs on the Modal volume `spana-detector`; the stacked
+  `detection/ball-retrain-*` branches are pushed, unmerged, no PR.
+
 **DETECTOR RETRAINING, RUN 2 (CONTROL) DONE 2026-12-11** (branch `detection/ball-retrain-control-v1`;
 `records/ball_retrain_control_2026-12-11/RECORD.md`; reading fixed before the run, DECISIONS 2026-12-11)
 - Control = new recipe on dataset version 3 alone (no Game 2 frame). Early stop after 34 epochs, epoch 21 picked.
