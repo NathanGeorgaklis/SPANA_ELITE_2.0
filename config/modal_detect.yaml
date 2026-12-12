@@ -7,7 +7,7 @@ volume_name: spana-dev-footage   # holds models/rfdetr_v1/weights.pt, footage/ a
 gpu: A10G
 python_version: "3.13"
 timeout_minutes: 120           # hard Modal limit for one video
-max_parallel: 16               # videos processed side by side
+max_parallel: 8                # videos processed side by side (the account allows 10 GPUs at once, 2026-12-13)
 packages:                      # same pins as requirements.lock.txt / requirements-local-detector.txt
   - numpy==2.5.3
   - opencv-python-headless==5.0.0.93
