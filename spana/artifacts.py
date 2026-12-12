@@ -1790,3 +1790,89 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
             raise ArtifactError(str(e)) from e
         if frames != doc["frames"] or occs != doc["occlusions"]:
             raise ArtifactError("ball state frames / occlusions differ from a recomputation")
+
+
+# --------------------------------------------------------------------------- keeper slots
+KEEPERS_SCHEMA = ("spana.keepers", "1.0.0")
+_KEEPERS_STATUS = {"ESTABLISHED": ("TWO_GROUPS",),
+                   "UNKNOWN": ("FEWER_THAN_TWO_GROUPS", "TOO_LITTLE_EVIDENCE", "SLOTS_NOT_DISTINCT",
+                               "THIRD_GROUP_TOO_LARGE")}
+_KEEPERS_STATES = {"HELD": ("SLOT_TRACK_OBSERVED",),
+                   "UNCERTAIN": ("SLOT_TRACK_NOT_OBSERVED", "UNPLACED_GOALKEEPER_CLASS_TRACK"),
+                   "OFF_SCREEN": ("NO_SLOT_TRACK_IN_VIEW",)}
+_KEEPERS_UNPLACED = ("NO_SLOTS", "NO_EMBEDDING", "BELOW_LINK_SIMILARITY", "MARGIN", "OVERLAPS_SLOT_TRACK",
+                     "UNREACHABLE")
+_KEEPERS_TRACK_KEYS = ("piece", "track_id", "frame", "frame_end", "observed_frames", "gk_share", "similarity", "margin")
+_KEEPERS_RUN_KEYS = ("piece", "frame", "frame_end", "state", "reason", "track_id")
+
+
+def validate_keepers(doc: Any) -> None:
+    """spana.keepers 1.0.0: two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
+    is on at most one track per frame; a track is in at most one slot; with status UNKNOWN no slot holds anything."""
+    _header(doc, KEEPERS_SCHEMA, ("schema", "schema_version", "provenance", "half", "inputs", "keepers_config",
+                                  "model", "status", "reason", "groups", "candidates", "slots", "unplaced"))
+    if doc["status"] not in _KEEPERS_STATUS or doc["reason"] not in _KEEPERS_STATUS[doc["status"]]:
+        raise ArtifactError(f"keepers: bad status / reason {doc['status']!r} {doc['reason']!r}")
+    span = {}
+    for i in doc["inputs"]:
+        _keys(i, ("piece", "video_sha256", "tracks_sha256", "detections_sha256", "fps", "frame", "frame_end"),
+              "keepers input")
+        if i["piece"] in span:
+            raise ArtifactError(f"keepers: piece {i['piece']} given twice")
+        span[i["piece"]] = (i["frame"], i["frame_end"])
+    if not span:
+        raise ArtifactError("keepers: no inputs")
+    if [s.get("slot") for s in doc["slots"]] != ["S1", "S2"]:
+        raise ArtifactError("keepers: slots must be S1, S2")
+    established = doc["status"] == "ESTABLISHED"
+    owner: Dict[tuple, str] = {}
+    for s in doc["slots"]:
+        _keys(s, ("slot", "evidence_frames", "tracks", "timeline"), "keepers slot")
+        ranges: Dict[str, list] = {}
+        for t in s["tracks"]:
+            _keys(t, _KEEPERS_TRACK_KEYS, "keepers slot track")
+            k = (t["piece"], t["track_id"])
+            if t["piece"] not in span or k in owner:
+                raise ArtifactError(f"keepers: track {k} is in two slots, twice in one, or in an unknown piece")
+            owner[k] = s["slot"]
+            if not (isinstance(t["frame"], int) and isinstance(t["frame_end"], int) and t["frame"] <= t["frame_end"]):
+                raise ArtifactError(f"keepers: bad range of track {k}")
+            for a, b in ranges.setdefault(t["piece"], []):
+                if a <= t["frame_end"] and t["frame"] <= b:
+                    raise ArtifactError(f"keepers: two tracks of slot {s['slot']} overlap in piece {t['piece']}")
+            ranges[t["piece"]].append((t["frame"], t["frame_end"]))
+        if not established and s["tracks"]:
+            raise ArtifactError("keepers: a slot holds tracks although no slot is established")
+        if s["evidence_frames"] != sum(t["observed_frames"] for t in s["tracks"]):
+            raise ArtifactError(f"keepers: evidence_frames of {s['slot']} is not the sum of its tracks")
+        nxt = {p: a for p, (a, _) in span.items()}
+        for r in s["timeline"]:
+            _keys(r, _KEEPERS_RUN_KEYS, "keepers timeline run")
+            p = r["piece"]
+            if p not in span or r["frame"] != nxt[p] or r["frame_end"] < r["frame"] or r["frame_end"] > span[p][1]:
+                raise ArtifactError(f"keepers: timeline of {s['slot']} is not contiguous in piece {p!r} at {r['frame']}")
+            nxt[p] = r["frame_end"] + 1
+            if not established:
+                if (r["state"], r["reason"], r["track_id"]) != ("UNKNOWN", doc["reason"], None):
+                    raise ArtifactError("keepers: without established slots every run is UNKNOWN with the reason")
+                continue
+            if r["state"] not in _KEEPERS_STATES or r["reason"] not in _KEEPERS_STATES[r["state"]]:
+                raise ArtifactError(f"keepers: bad state / reason {r['state']!r} {r['reason']!r}")
+            if (r["state"] == "HELD") != (r["track_id"] is not None):
+                raise ArtifactError("keepers: exactly a HELD run names a track")
+            if r["state"] == "HELD":
+                if owner.get((p, r["track_id"])) != s["slot"]:
+                    raise ArtifactError(f"keepers: {s['slot']} is HELD on a track that is not in the slot")
+                t = next(t for t in s["tracks"] if (t["piece"], t["track_id"]) == (p, r["track_id"]))
+                if r["frame"] < t["frame"] or r["frame_end"] > t["frame_end"]:
+                    raise ArtifactError(f"keepers: a HELD run leaves the range of its track {r['track_id']}")
+        if any(nxt[p] != span[p][1] + 1 for p in span):
+            raise ArtifactError(f"keepers: timeline of {s['slot']} does not cover every piece")
+    for u in doc["unplaced"]:
+        _keys(u, ("piece", "track_id", "frame", "frame_end", "observed_frames", "gk_share", "reason"), "keepers unplaced")
+        if u["reason"] not in _KEEPERS_UNPLACED or (u["piece"], u["track_id"]) in owner:
+            raise ArtifactError(f"keepers: bad unplaced row {u['piece']} {u['track_id']} {u['reason']!r}")
+        if (u["reason"] == "NO_SLOTS") == established:
+            raise ArtifactError("keepers: reason NO_SLOTS exactly when no slot is established")
+    if doc["candidates"] != len(owner) + len(doc["unplaced"]):
+        raise ArtifactError("keepers: candidates != placed + unplaced")

@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.38.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.39.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -67,6 +67,7 @@ CONFIG_SCHEMA_VERSION = "2.38.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.37.0: + team.partial_evidence / partial_min_visible_share / partial_min_visible_px (kit evidence from the
 #   uncovered part of an overlapped box, spana.teams 1.4.0, decision 2026-12-10).
 #   2.38.0: + team.keeper_by_kit (keeper side decided once per kit, spana.teams 1.5.0, decision 2026-12-10).
+#   2.39.0: + keepers section (two keeper slots per half, spana.keepers 1.0.0, decision 2026-12-11; off).
 
 
 class ConfigError(ValueError):
@@ -607,6 +608,40 @@ class BallOcclusionConfig:
 
 
 @dataclass(frozen=True)
+class KeepersConfig:
+    """Keeper slots (spana.identity.keepers): the two goalkeepers of a half, found once and followed. All values
+    are priors (DECISIONS 2026-12-11), similarities are cosine similarities of the pinned re-ID model."""
+    enabled: bool                  # consumers (render, team side) use the slots only when true
+    gate_gk_share: float           # a track is a candidate when the detector calls it goalkeeper this often
+    min_track_s: float             # ... and it has at least this much boxed time
+    samples: int                   # crops averaged into a candidate's embedding
+    min_crop_height_px: int        # crops this tall are preferred for the embedding
+    link_similarity: float         # similarity to a group / slot centre to belong to it
+    margin: float                  # ... and this far ahead of every other group
+    min_evidence_s: float          # boxed time each of the two slot groups needs, else no slot is established
+    min_tracks: int                # tracks each of the two slot groups needs
+    max_third_ratio: float         # a third group with more than this x the second group's time: no slot
+    reach_max_gap_s: float         # the reach test applies to gaps up to this long (camera carry is short-lived)
+    reach_h_per_s: float           # keeper speed limit over such a gap, box heights per second
+    reach_slack_h: float           # allowance for box jitter between two tracks, box heights
+
+    def validate(self) -> None:
+        if not isinstance(self.enabled, bool):
+            raise ConfigError("keepers.enabled must be a boolean")
+        for n in ("gate_gk_share", "link_similarity", "max_third_ratio"):
+            _unit(f"keepers.{n}", getattr(self, n))
+        for n in ("min_track_s", "min_evidence_s", "reach_max_gap_s", "reach_h_per_s"):
+            if not getattr(self, n) > 0:
+                raise ConfigError(f"keepers.{n} must be > 0")
+        if not 0 <= self.margin < 1 or self.reach_slack_h < 0:
+            raise ConfigError("keepers.margin must be in [0, 1) and keepers.reach_slack_h >= 0")
+        _pos_int("keepers.samples", self.samples)
+        _pos_int("keepers.min_crop_height_px", self.min_crop_height_px)
+        if self.min_tracks < 2:
+            raise ConfigError("keepers.min_tracks must be >= 2")
+
+
+@dataclass(frozen=True)
 class OutputConfig:
     box_decimals: int
     score_decimals: int
@@ -632,6 +667,7 @@ class SpanaConfig:
     ball_path: BallPathConfig
     ball_occlusion: BallOcclusionConfig
     team: TeamConfig
+    keepers: KeepersConfig
     output: OutputConfig
 
     def validate(self) -> None:

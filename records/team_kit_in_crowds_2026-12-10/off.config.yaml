@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.38.0"
+schema_version: "2.39.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -467,6 +467,25 @@ team:
   role_gk_team_margin_h: 2.0   # his team nearer on average by two of his own box heights (about one penalty spot)
   referee_class: referee       # detections class_names (config/roboflow.yaml classes)
   goalkeeper_class: goalkeeper
+
+keepers:
+  # Keeper slots (spana/identity/keepers.py, spana.keepers 1.0.0): the two goalkeepers of a half, found once and
+  # followed. Goalkeeper-class tracks grouped by re-ID similarity; two groups with enough evidence and no large
+  # third group become the slots, otherwise nothing is established. No kit colour, no position rule.
+  # ALL VALUES ARE PRIORS (DECISIONS 2026-12-11), set before the first score.
+  enabled: false               # off until Nathan has looked at it
+  gate_gk_share: 0.5
+  min_track_s: 0.5
+  samples: 3
+  min_crop_height_px: 40       # = reid.min_crop_height_px
+  link_similarity: 0.6
+  margin: 0.05
+  min_evidence_s: 60.0
+  min_tracks: 5
+  max_third_ratio: 0.5
+  reach_max_gap_s: 2.0
+  reach_h_per_s: 3.0
+  reach_slack_h: 1.0
 
 output:
   box_decimals: 1

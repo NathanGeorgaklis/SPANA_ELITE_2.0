@@ -109,6 +109,22 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
+## Tracks -> keeper slots (defined 2026-12-13; `spana.keepers` 1.0.0; `keepers.enabled: false`, pass bar not met)
+- **Command:** `spana/identity/keepers.py`, CLI `python -m spana.cli keepers --match-id M --half N --config C
+  --piece VIDEO TRACKS DETECTIONS [--piece ...] --out keepers.json` (pieces of one half in time order).
+- **In:** validated `spana.tracks` + its `spana.detections` per piece, the videos, the pinned re-ID model
+  (`reid_resolve.model_record`). Tracks and detections are read only; track ids are not rewritten.
+- **Out: `spana.keepers` 1.0.0:** `half`, `inputs` (per piece: hashes, fps, frame range), `keepers_config`, `model`,
+  `status` ESTABLISHED (`TWO_GROUPS`) | UNKNOWN (`FEWER_THAN_TWO_GROUPS`, `TOO_LITTLE_EVIDENCE`,
+  `SLOTS_NOT_DISTINCT`, `THIRD_GROUP_TOO_LARGE`), `groups`, `candidates`, `slots` S1 / S2 (two people, no team
+  meaning): `tracks` [{piece, track_id, frame, frame_end, observed_frames, gk_share, similarity, margin}] and
+  `timeline` runs {piece, frame, frame_end, state, reason, track_id} covering every frame of every piece: HELD
+  (`SLOT_TRACK_OBSERVED`), UNCERTAIN (`SLOT_TRACK_NOT_OBSERVED`, `UNPLACED_GOALKEEPER_CLASS_TRACK`), OFF_SCREEN
+  (`NO_SLOT_TRACK_IN_VIEW`), UNKNOWN (the status reason); `unplaced` goalkeeper-class tracks with a reason.
+- **Guarantees (validator):** a track is in at most one slot; a slot is on at most one track per frame; HELD only
+  inside its track's range; with status UNKNOWN no slot holds anything.
+- **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
+
 ## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.5.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across

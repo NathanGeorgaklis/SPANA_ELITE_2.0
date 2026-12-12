@@ -2,6 +2,20 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SLOTS 2026-12-13 (branch `identity/keeper-slots`, NOT merged): built, pass bar NOT met, off.**
+(`records/keeper_slots_diag_2026-12-11/RECORD.md`, `records/keeper_slots_2026-12-11/RECORD.md`)
+- Decision (Nathan 2026-12-11): no kit rule, no nearer-team vote; two keeper slots per half, found once and followed.
+- Part A (DEV Game 2 half 1): each keeper is split into 63 / 73 tracks; most breaks are id changes with no gap and
+  the camera being away. Detector goalkeeper class + re-ID with a margin bridged 61 of 98 breaks, 0 wrong.
+  Position at an end and movement FAIL: the camera estimate drifts; there is no pitch reference.
+- Rule `spana/identity/keepers.py`, `spana.keepers` 1.0.0, CLI `keepers`, config 2.39.0 section `keepers`
+  (`enabled: false`). One run: Game 2 half 1 ESTABLISHED, 338 wrong frames in one slot (bar: 0) -> FAIL;
+  Game 3 half 1 (unseen) UNKNOWN `SLOTS_NOT_DISTINCT`, 0 wrong, nothing held; Game 1 half 1 UNKNOWN, 0 wrong.
+- Keeper labels frozen: `data/labels/DEV_G2_H1/keepers_v1`, `data/labels/DEV_G3_H1/keepers_v1`.
+- First halves of DEV Game 1 and Game 3 are processed outside the repo (`~/spana-half-run-g1`, `~/spana-half-run-g3`).
+- Tests: 7 targeted (`tests/test_keepers.py`), full suite 1,045 passed, 14 skipped.
+- NOT started: `team/keeper-side-from-slot`, demo re-render (both need established slots).
+
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
 - Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.

@@ -1,0 +1,99 @@
+{
+ "status": "ESTABLISHED",
+ "reason": "TWO_GROUPS",
+ "groups": [
+  {
+   "frames": 29489,
+   "seconds": 491.48,
+   "tracks": 74
+  },
+  {
+   "frames": 24548,
+   "seconds": 409.13,
+   "tracks": 62
+  },
+  {
+   "frames": 6566,
+   "seconds": 109.43,
+   "tracks": 15
+  },
+  {
+   "frames": 125,
+   "seconds": 2.08,
+   "tracks": 1
+  },
+  {
+   "frames": 89,
+   "seconds": 1.48,
+   "tracks": 1
+  }
+ ],
+ "slots": {
+  "S1": {
+   "keeper": "K2",
+   "tracks": 72,
+   "held_frames_by_label": {
+    "K2": 28969,
+    "NOT_KEEPER": 338
+   },
+   "wrong_frames": 338,
+   "wrong_tracks": [
+    [
+     "G2_H1_01830",
+     "T000933",
+     232,
+     "NOT_KEEPER"
+    ],
+    [
+     "G2_H1_02190",
+     "T000608",
+     106,
+     "NOT_KEEPER"
+    ]
+   ],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 70,
+   "his_labelled_tracks": 73,
+   "mixed_crop_tracks_in_slot": 4,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2260.1,
+    "UNCERTAIN": 131.5,
+    "HELD": 488.4
+   },
+   "held_runs": 83,
+   "longest_not_held_s_within_a_piece": 180.0,
+   "before_frames_answered_GK_by_team_layer": 5050,
+   "his_labelled_track_span_frames": 29943
+  },
+  "S2": {
+   "keeper": "K1",
+   "tracks": 58,
+   "held_frames_by_label": {
+    "K1": 23580
+   },
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 58,
+   "his_labelled_tracks": 63,
+   "mixed_crop_tracks_in_slot": 5,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2400.4,
+    "HELD": 393.0,
+    "UNCERTAIN": 86.5
+   },
+   "held_runs": 69,
+   "longest_not_held_s_within_a_piece": 180.0,
+   "before_frames_answered_GK_by_team_layer": 1513,
+   "his_labelled_track_span_frames": 24659
+  }
+ },
+ "unplaced_by_label": {
+  "NOT_KEEPER:BELOW_LINK_SIMILARITY": 18,
+  "K1:BELOW_LINK_SIMILARITY": 1,
+  "K1:OVERLAPS_SLOT_TRACK": 4,
+  "K2:OVERLAPS_SLOT_TRACK": 2
+ },
+ "wrong_frames_total": 338,
+ "slots_distinct_keepers": true
+}

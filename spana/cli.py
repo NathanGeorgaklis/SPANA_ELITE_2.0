@@ -334,6 +334,27 @@ def cmd_embed(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_keepers(a: argparse.Namespace) -> int:
+    """Keeper slots of one half (spana.keepers): pieces in time order, each VIDEO TRACKS DETECTIONS."""
+    from .identity.keepers import keepers_document
+    from .identity.reid import ReidEmbedder, load_pinned
+    cfg = load_config(a.config)
+    refuse_existing(a.out)
+    pieces = []
+    for video_path, tracks_path, det_path in a.piece:
+        tdoc, ddoc = read_json(tracks_path), read_json(det_path)
+        validate_detections(ddoc)
+        validate_tracks(tdoc, ddoc)
+        pieces.append({"name": Path(video_path).stem, "tracks": tdoc, "detections": ddoc,
+                       "video": VideoSource(video_path, expected_sha256=tdoc["video"]["sha256"])})
+    embedder = ReidEmbedder(load_pinned(cfg.reid_resolve.model_record, cfg.reid_resolve.model_sha256))
+    doc = keepers_document({"match_id": a.match_id, "half": a.half}, pieces, cfg, embedder, sys.argv)
+    print(write_json_atomic(a.out, doc))
+    print(doc["status"], doc["reason"], doc["groups"][:4],
+          {s["slot"]: (len(s["tracks"]), s["evidence_frames"]) for s in doc["slots"]}, "unplaced", len(doc["unplaced"]))
+    return 0
+
+
 def cmd_crops(a: argparse.Namespace) -> int:
     """Clean crop features of a tracks artifact (spana.identity.confirmation.CropFeatures, .npz): torso colour for
     every clean observed box and, with --reid, the pinned re-ID model's embedding (reid_resolve.model_record /
@@ -546,6 +567,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     e.add_argument("--config", required=True)
     e.add_argument("--model-record", required=True, help="re-ID model record, e.g. models/spana_reid_v2.json")
     e.add_argument("--out", required=True)
+    kp = sub.add_parser("keepers", help="the two keeper slots of one half (spana.keepers)")
+    kp.add_argument("--match-id", required=True)
+    kp.add_argument("--half", type=int, required=True)
+    kp.add_argument("--config", required=True)
+    kp.add_argument("--piece", nargs=3, action="append", required=True, metavar=("VIDEO", "TRACKS", "DETECTIONS"))
+    kp.add_argument("--out", required=True)
     m = sub.add_parser("teams", help="team classification v1 per match (spana.teams)")
     m.add_argument("--match-id", required=True)
     m.add_argument("--config", required=True)
@@ -574,7 +601,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     bs.add_argument("--out", required=True)
     a = p.parse_args(argv)
     return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed,
-            "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams}[a.cmd](a)
+            "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams, "keepers": cmd_keepers}[a.cmd](a)
 
 
 if __name__ == "__main__":
