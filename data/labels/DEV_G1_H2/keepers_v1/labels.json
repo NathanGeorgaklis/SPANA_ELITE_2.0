@@ -1,0 +1,501 @@
+{
+ "fragments": [
+  {
+   "frame": 376,
+   "frame_end": 532,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06310",
+   "tile": 1,
+   "track": "T000063"
+  },
+  {
+   "frame": 3711,
+   "frame_end": 4213,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06310",
+   "tile": 2,
+   "track": "T000591"
+  },
+  {
+   "frame": 5195,
+   "frame_end": 5399,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06310",
+   "tile": 3,
+   "track": "T000862"
+  },
+  {
+   "frame": 2141,
+   "frame_end": 2359,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06490",
+   "tile": 4,
+   "track": "T000411"
+  },
+  {
+   "frame": 1433,
+   "frame_end": 1521,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06670",
+   "tile": 5,
+   "track": "T000235"
+  },
+  {
+   "frame": 3627,
+   "frame_end": 3751,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07030",
+   "tile": 6,
+   "track": "T000622"
+  },
+  {
+   "frame": 859,
+   "frame_end": 919,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07390",
+   "tile": 7,
+   "track": "T000207"
+  },
+  {
+   "frame": 4909,
+   "frame_end": 4940,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07390",
+   "tile": 8,
+   "track": "T000972"
+  },
+  {
+   "frame": 1496,
+   "frame_end": 1866,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05410",
+   "tile": 9,
+   "track": "T000323"
+  },
+  {
+   "frame": 2738,
+   "frame_end": 3100,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05410",
+   "tile": 10,
+   "track": "T000579"
+  },
+  {
+   "frame": 1905,
+   "frame_end": 2473,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05230",
+   "tile": 11,
+   "track": "T000363"
+  },
+  {
+   "frame": 290,
+   "frame_end": 306,
+   "mixed_crop": false,
+   "person": "K1",
+   "piece": "G1_H2_05050",
+   "tile": 12,
+   "track": "T000032"
+  },
+  {
+   "frame": 337,
+   "frame_end": 356,
+   "mixed_crop": false,
+   "person": "K1",
+   "piece": "G1_H2_05050",
+   "tile": 13,
+   "track": "T000036"
+  },
+  {
+   "frame": 2083,
+   "frame_end": 2475,
+   "mixed_crop": false,
+   "person": "K1",
+   "piece": "G1_H2_07030",
+   "tile": 15,
+   "track": "T000386"
+  },
+  {
+   "frame": 657,
+   "frame_end": 1027,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 16,
+   "track": "T000175"
+  },
+  {
+   "frame": 5222,
+   "frame_end": 5321,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 17,
+   "track": "T000911"
+  },
+  {
+   "frame": 3359,
+   "frame_end": 3427,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 18,
+   "track": "T000544"
+  },
+  {
+   "frame": 4011,
+   "frame_end": 4101,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 19,
+   "track": "T000659"
+  },
+  {
+   "frame": 4103,
+   "frame_end": 4204,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 20,
+   "track": "T000671"
+  },
+  {
+   "frame": 3444,
+   "frame_end": 3560,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_06310",
+   "tile": 21,
+   "track": "T000538"
+  },
+  {
+   "frame": 5305,
+   "frame_end": 5346,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05050",
+   "tile": 22,
+   "track": "T000664"
+  },
+  {
+   "frame": 129,
+   "frame_end": 349,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05230",
+   "tile": 23,
+   "track": "T000023"
+  },
+  {
+   "frame": 3455,
+   "frame_end": 3500,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05590",
+   "tile": 24,
+   "track": "T000472"
+  },
+  {
+   "frame": 474,
+   "frame_end": 517,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05770",
+   "tile": 25,
+   "track": "T000161"
+  },
+  {
+   "frame": 2627,
+   "frame_end": 2671,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05950",
+   "tile": 26,
+   "track": "T000392"
+  },
+  {
+   "frame": 3780,
+   "frame_end": 3843,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06130",
+   "tile": 27,
+   "track": "T000492"
+  },
+  {
+   "frame": 3379,
+   "frame_end": 3447,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06670",
+   "tile": 28,
+   "track": "T000702"
+  },
+  {
+   "frame": 382,
+   "frame_end": 572,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_04870",
+   "tile": 29,
+   "track": "T000068"
+  },
+  {
+   "frame": 671,
+   "frame_end": 731,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_04870",
+   "tile": 30,
+   "track": "T000095"
+  },
+  {
+   "frame": 512,
+   "frame_end": 731,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_04870",
+   "tile": 31,
+   "track": "T000073"
+  },
+  {
+   "frame": 1332,
+   "frame_end": 1462,
+   "mixed_crop": false,
+   "person": "K1",
+   "piece": "G1_H2_04870",
+   "tile": 33,
+   "track": "T000152"
+  },
+  {
+   "frame": 3580,
+   "frame_end": 3632,
+   "mixed_crop": false,
+   "person": "K1",
+   "piece": "G1_H2_06670",
+   "tile": 35,
+   "track": "T000726"
+  },
+  {
+   "frame": 1523,
+   "frame_end": 1548,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07210",
+   "tile": 36,
+   "track": "T000335"
+  },
+  {
+   "frame": 1501,
+   "frame_end": 1521,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_04690",
+   "tile": 38,
+   "track": "T000248"
+  },
+  {
+   "frame": 4690,
+   "frame_end": 4762,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05590",
+   "tile": 39,
+   "track": "T000618"
+  },
+  {
+   "frame": 2453,
+   "frame_end": 2544,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_06850",
+   "tile": 40,
+   "track": "T000348"
+  },
+  {
+   "frame": 2980,
+   "frame_end": 3056,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06850",
+   "tile": 41,
+   "track": "T000493"
+  },
+  {
+   "frame": 922,
+   "frame_end": 981,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05410",
+   "tile": 43,
+   "track": "T000230"
+  },
+  {
+   "frame": 1652,
+   "frame_end": 1704,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_05590",
+   "tile": 45,
+   "track": "T000216"
+  },
+  {
+   "frame": 5191,
+   "frame_end": 5219,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_04690",
+   "tile": 46,
+   "track": "T000886"
+  },
+  {
+   "frame": 3380,
+   "frame_end": 3399,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_05050",
+   "tile": 47,
+   "track": "T000391"
+  },
+  {
+   "frame": 4270,
+   "frame_end": 4307,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06310",
+   "tile": 49,
+   "track": "T000647"
+  },
+  {
+   "frame": 94,
+   "frame_end": 130,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06490",
+   "tile": 50,
+   "track": "T000023"
+  },
+  {
+   "frame": 1631,
+   "frame_end": 1645,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07210",
+   "tile": 51,
+   "track": "T000349"
+  },
+  {
+   "frame": 1705,
+   "frame_end": 1723,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07210",
+   "tile": 52,
+   "track": "T000357"
+  },
+  {
+   "frame": 2768,
+   "frame_end": 2796,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_07390",
+   "tile": 53,
+   "track": "T000548"
+  },
+  {
+   "frame": 2264,
+   "frame_end": 2290,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_06490",
+   "tile": 54,
+   "track": "T000454"
+  },
+  {
+   "frame": 2242,
+   "frame_end": 2262,
+   "mixed_crop": false,
+   "person": "NOT_KEEPER",
+   "piece": "G1_H2_04870",
+   "tile": 55,
+   "track": "T000281"
+  },
+  {
+   "frame": 2474,
+   "frame_end": 2490,
+   "mixed_crop": false,
+   "person": "K2",
+   "piece": "G1_H2_05410",
+   "tile": 56,
+   "track": "T000500"
+  }
+ ],
+ "half": 2,
+ "kind": "spana.keeper_fragments",
+ "label_version": 1,
+ "match_id": "DEV_G1",
+ "note": "Every track (>= 0.5 s boxed) the detector calls goalkeeper in at least half of its frames, on the tracks of the second-half run (cloud detections DEV_G1_H2): K1 = the keeper in pink, K2 = the keeper in the dark kit (two people, no team meaning), NOT_KEEPER = anyone else. A label certifies the person at the tile's frame on the contact sheet (tile = its number there). Tiles 14, 32, 34, 37, 42, 44 and 48 could not be called and are left out (not scored).",
+ "pieces": {
+  "G1_H2_04690": {
+   "video_sha256": "524e2d98d12b1961869181d315a32efa40a6370b8d41a57bdad69fa3309f7588"
+  },
+  "G1_H2_04870": {
+   "video_sha256": "7894a0054cc9077b117b9277dd62ed212967e257fcbc741c1e1120391792dc7a"
+  },
+  "G1_H2_05050": {
+   "video_sha256": "1ecad3668561930baf9fc91a1c4469534f34bc355610b0ba9c1bc0cbfe18be4e"
+  },
+  "G1_H2_05230": {
+   "video_sha256": "9881b76da21e505f36262e00fe97c901ca0a83d49e552bbb7589cdd52b859342"
+  },
+  "G1_H2_05410": {
+   "video_sha256": "6d4856c0f8d24c3f82dce448304f54213c686a078203a904305a143bb76e234d"
+  },
+  "G1_H2_05590": {
+   "video_sha256": "c441515c3adb8ca7653186bb1f10a27647675ff812b574cd8b4f5b4c4d6688c6"
+  },
+  "G1_H2_05770": {
+   "video_sha256": "dde63eb996ad3cbed22cac984e2b6c69ba3c0ced7ca4154b54786f3bed53f286"
+  },
+  "G1_H2_05950": {
+   "video_sha256": "d45ae33cba90a0314c0f241f2ad886acee3fab8022412535c09b0881074dc79a"
+  },
+  "G1_H2_06130": {
+   "video_sha256": "a4784678fac0ca38ca856527d29c60bd84c7b3f5f081a255b6ea4eac7e457283"
+  },
+  "G1_H2_06310": {
+   "video_sha256": "de7915313508acf688f1b394f19a27577dcd458b9e61803b907411daa02b9bd9"
+  },
+  "G1_H2_06490": {
+   "video_sha256": "b4478a498bba81e3b1670198ebfefafa79cac203813af65f85158e8481285686"
+  },
+  "G1_H2_06670": {
+   "video_sha256": "91f8a2862b95ce2f8a41e0a34a34bf0353044f4e27bf10152f1ff03e220034de"
+  },
+  "G1_H2_06850": {
+   "video_sha256": "c869ed8961d781bcf5310fd6f9b7524f795a62fbce82738cd6739d1f195f2825"
+  },
+  "G1_H2_07030": {
+   "video_sha256": "692b8304bcbecd731e9bfbd37cd61170d3d55c3c11b6b6471ec16e541ef0a56d"
+  },
+  "G1_H2_07210": {
+   "video_sha256": "554b672fb2c6f706bd78523659a67faf53eda550641d05de52ccc07e3dbb8118"
+  },
+  "G1_H2_07390": {
+   "video_sha256": "34ce0810ac451df96f6d213926fb499da699b39c9580eb288adda453e38e8143"
+  }
+ },
+ "split": "DEV"
+}
