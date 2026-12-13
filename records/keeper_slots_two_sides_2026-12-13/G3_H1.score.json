@@ -1,0 +1,111 @@
+{
+ "status": "ESTABLISHED",
+ "reason": "TWO_ENDS",
+ "groups": [
+  {
+   "end": 0,
+   "frames": 14829,
+   "seconds": 494.3,
+   "tracks": 66
+  },
+  {
+   "end": 0,
+   "frames": 366,
+   "seconds": 12.2,
+   "tracks": 4
+  },
+  {
+   "end": 0,
+   "frames": 113,
+   "seconds": 3.77,
+   "tracks": 2
+  },
+  {
+   "end": 1,
+   "frames": 7833,
+   "seconds": 261.1,
+   "tracks": 26
+  },
+  {
+   "end": 1,
+   "frames": 34,
+   "seconds": 1.13,
+   "tracks": 1
+  }
+ ],
+ "slots": {
+  "S1": {
+   "keeper": "K1",
+   "tracks": 61,
+   "held_frames_by_label": {
+    "K1": 14088,
+    "UNLABELLED": 20
+   },
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [
+    [
+     "G3_H1_01920",
+     "T000917",
+     20
+    ]
+   ],
+   "his_labelled_tracks_in_slot": 60,
+   "his_labelled_tracks": 84,
+   "mixed_crop_tracks_in_slot": 4,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2242.9,
+    "HELD": 470.3,
+    "UNCERTAIN": 76.9
+   },
+   "held_runs": 65,
+   "longest_not_held_s_within_a_piece": 158.6
+  },
+  "S2": {
+   "keeper": "K2",
+   "tracks": 24,
+   "held_frames_by_label": {
+    "K2": 7670,
+    "UNLABELLED": 47
+   },
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [
+    [
+     "G3_H1_03360",
+     "T000144",
+     29
+    ],
+    [
+     "G3_H1_03360",
+     "T000808",
+     18
+    ]
+   ],
+   "his_labelled_tracks_in_slot": 22,
+   "his_labelled_tracks": 48,
+   "mixed_crop_tracks_in_slot": 1,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2453.1,
+    "UNCERTAIN": 79.6,
+    "HELD": 257.2
+   },
+   "held_runs": 34,
+   "longest_not_held_s_within_a_piece": 150.7
+  }
+ },
+ "unplaced_by_label": {
+  "K1:UNREACHABLE": 1,
+  "K1:BELOW_LINK_SIMILARITY": 5,
+  "K1:NOT_AT_ONE_END": 1,
+  "UNLABELLED:CROWDED": 3,
+  "K2:CROWDED": 4,
+  "UNLABELLED:NOT_AT_ONE_END": 1,
+  "K1:CROWDED": 8,
+  "NOT_KEEPER:BELOW_LINK_SIMILARITY": 7,
+  "NOT_KEEPER:CROWDED": 1,
+  "UNLABELLED:BELOW_LINK_SIMILARITY": 1
+ },
+ "wrong_frames_total": 0,
+ "slots_distinct_keepers": true
+}

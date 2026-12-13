@@ -1,0 +1,79 @@
+{
+ "status": "ESTABLISHED",
+ "reason": "TWO_ENDS",
+ "groups": [
+  {
+   "end": 0,
+   "frames": 18278,
+   "seconds": 304.63,
+   "tracks": 29
+  },
+  {
+   "end": 0,
+   "frames": 5991,
+   "seconds": 99.85,
+   "tracks": 13
+  },
+  {
+   "end": 1,
+   "frames": 24495,
+   "seconds": 408.25,
+   "tracks": 39
+  }
+ ],
+ "slots": {
+  "S1": {
+   "keeper": "K1",
+   "tracks": 28,
+   "held_frames_by_label": {
+    "K1": 18183
+   },
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 28,
+   "his_labelled_tracks": 63,
+   "mixed_crop_tracks_in_slot": 1,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2387.4,
+    "HELD": 303.0,
+    "UNCERTAIN": 189.6
+   },
+   "held_runs": 38,
+   "longest_not_held_s_within_a_piece": 180.0
+  },
+  "S2": {
+   "keeper": "K2",
+   "tracks": 37,
+   "held_frames_by_label": {
+    "K2": 24366
+   },
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 37,
+   "his_labelled_tracks": 73,
+   "mixed_crop_tracks_in_slot": 0,
+   "seconds_by_state": {
+    "OFF_SCREEN": 2248.9,
+    "UNCERTAIN": 225.0,
+    "HELD": 406.1
+   },
+   "held_runs": 41,
+   "longest_not_held_s_within_a_piece": 180.0
+  }
+ },
+ "unplaced_by_label": {
+  "NOT_KEEPER:BELOW_LINK_SIMILARITY": 13,
+  "K2:NOT_AT_ONE_END": 13,
+  "K2:CROWDED": 7,
+  "K1:CROWDED": 13,
+  "K1:NOT_AT_ONE_END": 15,
+  "NOT_KEEPER:NOT_AT_ONE_END": 2,
+  "K2:OVERLAPS_SLOT_TRACK": 1,
+  "K1:BELOW_LINK_SIMILARITY": 1,
+  "K2:BELOW_LINK_SIMILARITY": 1
+ },
+ "wrong_frames_total": 0,
+ "slots_distinct_keepers": true
+}

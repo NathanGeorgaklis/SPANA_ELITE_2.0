@@ -2,6 +2,18 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SLOTS BY TWO SIDES OF THE PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, still
+OFF until Nathan has looked.** (`records/keeper_slots_two_sides_2026-12-13/RECORD.md`)
+- Rule: the view groups are joined into two sides of the pitch by the goalkeeper-class tracks that span them;
+  one keeper per side. `spana.keepers` 1.2.0, config 2.41.0 (`keepers.enabled: false`).
+- One scoring run, labels frozen first: DEV Game 1 second half UNKNOWN `ENDS_NOT_FOUND`, 0 wrong frames, nothing
+  held (the keepers are hardly on camera; 15 of 56 goalkeeper-class tracks are a keeper).
+- Committed rule on the four seen halves (not scores): all ESTABLISHED, 0 wrong frames, 65 % to 85 % of each
+  keeper's labelled frames held. Coverage on unseen footage is not yet proven.
+- Labels frozen: `data/labels/DEV_G1_H2/keepers_v1`.
+- Tests: 14 targeted (`tests/test_keepers.py`), full suite 1,052 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; `team/keeper-side-from-slot` and the demo re-render not started.
+
 **KEEPER SLOTS BY END OF PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, one half of two
 gets boxes, still OFF until Nathan has looked.** (`records/keeper_slots_by_end_2026-12-13/RECORD.md`)
 - Rule: view groups per half (DINOv2 whole-frame features, frame + mirror, 4 groups), the two groups where
