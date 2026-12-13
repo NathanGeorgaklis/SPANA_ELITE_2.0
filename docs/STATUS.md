@@ -2,6 +2,18 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SIDE FROM SLOT 2026-12-13 (branch `team/keeper-side-from-slot`, NOT merged): bar met, still OFF until
+Nathan has looked.** (`records/keeper_side_from_slot_2026-12-13/RECORD.md`)
+- Rule: a keeper's team is decided once per half for his slot: which end the slot holds (end-most in the picture)
+  and which outfield team stands toward that end over the half. Not the nearer-team vote, not kit. Per-track keeper
+  answers are withdrawn when it is on. `spana.teams` 1.6.0 (written by `spana/teams/keeper_side.py`, CLI
+  `keeper-sides`), config 2.42.0 (`team.keeper_from_slots: false`).
+- Scored once on DEV Game 2 second half and both halves of Game 3 (Game 2 first half seen): all DECIDED, both
+  keepers on the right team in all four halves, same keeper same team across half time, 0 wrong keeper answers
+  against the frozen keeper labels. Weakest margin 0.75 (prior 0.7).
+- Tests: 4 targeted (`tests/test_keeper_side.py`), full suite 1,056 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; demo re-render; Nathan's look before anything is switched on.
+
 **KEEPER SLOTS BY TWO SIDES OF THE PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, still
 OFF until Nathan has looked.** (`records/keeper_slots_two_sides_2026-12-13/RECORD.md`)
 - Rule: the view groups are joined into two sides of the pitch by the goalkeeper-class tracks that span them;

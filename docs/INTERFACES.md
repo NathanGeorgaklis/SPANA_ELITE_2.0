@@ -649,3 +649,13 @@ Follow the user's chosen player through a clip, and say so when unsure.
 | outcomes | NOT DEFINED | NOT DEFINED |
 | statistics | NOT DEFINED | NOT DEFINED |
 | clips | NOT DEFINED | NOT DEFINED |
+
+### spana.teams 1.6.0 (keeper side from slot, 2026-12-13)
+Written only by `spana.cli keeper-sides` (`spana/teams/keeper_side.py`) from a 1.5.0 teams document of one half, that
+half's `spana.keepers` document and its tracks. Adds the top-level `keeper_slots` block: `status` DECIDED / UNKNOWN,
+`reason` (NO_SLOTS, MATCH_MODEL_ABSTAIN, SLOT_END_UNSURE, SLOTS_SAME_END, TEAM_ORDER_UNSURE), `keepers_sha256`,
+`order` {frames, TEAM_A, TEAM_B, low_team}, `slots` [{slot, end LOW / HIGH / null, label GK_A / GK_B / null, frames,
+LOW, HIGH}]; and the segment key `role_slot` (slot name or null). A segment on a track while a slot holds it carries
+the slot's label, or UNKNOWN `KEEPER_SIDE_UNKNOWN` when the slot has no side. GK_A / GK_B exist only with a
+`role_slot`; any other keeper answer is UNKNOWN `KEEPER_NOT_IN_SLOT`. The two slots get opposite labels or none.
+`spana.cli teams` still writes 1.5.0.
