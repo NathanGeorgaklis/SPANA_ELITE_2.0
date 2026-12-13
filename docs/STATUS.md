@@ -2,6 +2,18 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SLOTS BY END OF PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, one half of two
+gets boxes, still OFF until Nathan has looked.** (`records/keeper_slots_by_end_2026-12-13/RECORD.md`)
+- Rule: view groups per half (DINOv2 whole-frame features, frame + mirror, 4 groups), the two groups where
+  goalkeeper-class tracks concentrate are the ends, one keeper per end. `spana.keepers` 1.1.0, config 2.40.0
+  (`keepers.by_end: true`, `keepers.enabled: false`). Needs `models/dinov2_small` weights locally (not in the repo).
+- One scoring run on unseen halves, labels frozen first: DEV Game 3 second half ESTABLISHED, 0 wrong frames
+  (82 % and 68 % of the two keepers' labelled frames held); DEV Game 2 second half UNKNOWN `ENDS_NOT_FOUND`,
+  0 wrong, nothing held (four view groups all hold keeper time; NOT diagnosed).
+- Labels frozen: `data/labels/DEV_G3_H2/keepers_v1`, `data/labels/DEV_G2_H2/keepers_v1`.
+- Tests: 12 targeted (`tests/test_keepers.py`), full suite 1,050 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; `team/keeper-side-from-slot` and the demo re-render not started.
+
 **KEEPER SLOTS 2026-12-13 (branch `identity/keeper-slots`, NOT merged): built, pass bar NOT met, off.**
 (`records/keeper_slots_diag_2026-12-11/RECORD.md`, `records/keeper_slots_2026-12-11/RECORD.md`)
 - Decision (Nathan 2026-12-11): no kit rule, no nearer-team vote; two keeper slots per half, found once and followed.
