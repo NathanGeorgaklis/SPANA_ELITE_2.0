@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.40.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.41.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -70,6 +70,8 @@ CONFIG_SCHEMA_VERSION = "2.40.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.39.0: + keepers section (two keeper slots per half, spana.keepers 1.0.0, decision 2026-12-11; off).
 #   2.40.0: keepers by end of pitch (by_end, view_*, end_*; spana.keepers 1.1.0), gate_gk_share 0.5 -> 0.8
 #           (priors, DECISIONS 2026-12-13; still off).
+#   2.41.0: + keepers.side_track_min_s / side_min_tie_s / side_max_other_tie (view groups joined into two sides of
+#           the pitch, spana.keepers 1.2.0, DECISIONS 2026-12-13; still off).
 
 
 class ConfigError(ValueError):
@@ -642,6 +644,9 @@ class KeepersConfig:
     crowd_cover: float             # a box covered this much by another track's box is not a one-person crop
     crowd_max_share: float         # ... a track with at least this share of such frames is not placed (by_end)
     member_similarity: float       # similarity to the end's keeper a track needs to join the slot (by_end)
+    side_track_min_s: float        # a track ties two view groups when it has at least this long in each
+    side_min_tie_s: float          # a view group joins a side with at least this much tie to the side's seed group
+    side_max_other_tie: float      # ... and at most this share of that tie to the other side's seed (else middle)
 
     def validate(self) -> None:
         if not isinstance(self.enabled, bool):
@@ -675,6 +680,9 @@ class KeepersConfig:
             _unit(f"keepers.{n}", getattr(self, n))
         if self.member_similarity < self.link_similarity:
             raise ConfigError("keepers.member_similarity must not be below keepers.link_similarity")
+        if not self.side_track_min_s > 0 or not self.side_min_tie_s > 0:
+            raise ConfigError("keepers.side_track_min_s and keepers.side_min_tie_s must be > 0")
+        _unit("keepers.side_max_other_tie", self.side_max_other_tie)
         if not self.end_max_other_share < self.end_min_share:
             raise ConfigError("keepers.end_max_other_share must be below keepers.end_min_share")
 

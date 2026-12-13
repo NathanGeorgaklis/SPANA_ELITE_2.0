@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.40.0"
+schema_version: "2.41.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -504,6 +504,9 @@ keepers:
   crowd_cover: 0.25
   crowd_max_share: 0.5
   member_similarity: 0.75
+  side_track_min_s: 2.0
+  side_min_tie_s: 5.0
+  side_max_other_tie: 0.1
 
 output:
   box_decimals: 1

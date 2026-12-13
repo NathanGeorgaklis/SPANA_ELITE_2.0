@@ -1793,7 +1793,7 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
 
 
 # --------------------------------------------------------------------------- keeper slots
-KEEPERS_SCHEMA = ("spana.keepers", "1.1.0")
+KEEPERS_SCHEMA = ("spana.keepers", "1.2.0")
 _KEEPERS_STATUS = {"ESTABLISHED": ("TWO_GROUPS", "TWO_ENDS"),
                    "UNKNOWN": ("FEWER_THAN_TWO_GROUPS", "TOO_LITTLE_EVIDENCE", "SLOTS_NOT_DISTINCT",
                                "THIRD_GROUP_TOO_LARGE", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")}
@@ -1807,7 +1807,7 @@ _KEEPERS_RUN_KEYS = ("piece", "frame", "frame_end", "state", "reason", "track_id
 
 
 def validate_keepers(doc: Any) -> None:
-    """spana.keepers 1.1.0 (+ views: the end-of-pitch decision): two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
+    """spana.keepers 1.2.0 (+ views: the end-of-pitch decision; 1.2.0: views.sides): two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
     is on at most one track per frame; a track is in at most one slot; with status UNKNOWN no slot holds anything."""
     _header(doc, KEEPERS_SCHEMA, ("schema", "schema_version", "provenance", "half", "inputs", "keepers_config",
                                   "model", "status", "reason", "groups", "views", "candidates", "slots",
@@ -1815,10 +1815,16 @@ def validate_keepers(doc: Any) -> None:
     if (doc["reason"] in ("TWO_ENDS", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")) and doc["views"] is None:
         raise ArtifactError("keepers: a decision by end of pitch without views")
     if doc["views"] is not None:
-        _keys(doc["views"], ("sampled_frames", "frames_per_group", "candidate_seconds_per_group", "ends", "backbone"),
+        _keys(doc["views"], ("sampled_frames", "frames_per_group", "candidate_seconds_per_group", "ends", "sides", "backbone"),
               "keepers views")
         if (doc["views"]["ends"] is None) != (doc["reason"] == "ENDS_NOT_FOUND"):
             raise ArtifactError("keepers: views.ends is null exactly when the ends were not found")
+        sd = doc["views"]["sides"]
+        if (sd is None) != (doc["views"]["ends"] is None):
+            raise ArtifactError("keepers: views.sides is null exactly when views.ends is")
+        if sd is not None and (len(sd) != 2 or set(sd[0]) & set(sd[1]) or not sd[0] or not sd[1]
+                               or doc["views"]["ends"][0] not in sd[0] or doc["views"]["ends"][1] not in sd[1]):
+            raise ArtifactError("keepers: views.sides must be two disjoint non-empty lists of view groups holding the ends")
     if doc["status"] not in _KEEPERS_STATUS or doc["reason"] not in _KEEPERS_STATUS[doc["status"]]:
         raise ArtifactError(f"keepers: bad status / reason {doc['status']!r} {doc['reason']!r}")
     span = {}

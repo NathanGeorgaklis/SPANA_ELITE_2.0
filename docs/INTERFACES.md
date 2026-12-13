@@ -109,7 +109,9 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> keeper slots (defined 2026-12-13; `spana.keepers` 1.1.0; `keepers.enabled: false`)
+## Tracks -> keeper slots (defined 2026-12-13; `spana.keepers` 1.2.0; `keepers.enabled: false`)
+- **1.2.0 (config 2.41.0):** `views` gains `sides`: two disjoint lists of view groups (null exactly when `ends` is
+  null); `ends` are the two seed groups, `ends[i]` lies in `sides[i]`. View groups in neither list are middle.
 - **1.1.0 (`keepers.by_end: true`):** also needs the pinned view backbone (`models/dinov2_small.json`, weights in
   `keepers.view_backbone_dir`, local, hash checked). The document gains `views` {sampled_frames, frames_per_group,
   candidate_seconds_per_group, ends, backbone}; status reasons `TWO_ENDS`, `ENDS_NOT_FOUND`,

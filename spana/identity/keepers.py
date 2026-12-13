@@ -11,7 +11,7 @@ Per half (one or more pieces of video with their tracks and detections):
 4. per frame a slot is HELD (on one track), OFF_SCREEN, UNCERTAIN or UNKNOWN. A slot is never handed to someone
    else on uncertainty: a missing keeper box is acceptable, a keeper box on the wrong person is not.
 
-With `keepers.by_end` (DECISIONS 2026-12-13) the two keepers are told apart by the END OF THE PITCH they stand at,
+With `keepers.by_end` (DECISIONS 2026-12-13; since 1.2.0 an end may be several view groups, see find_ends) the two keepers are told apart by the END OF THE PITCH they stand at,
 not by how alike they look: the sampled frames of the half are grouped by view (spana.identity.views), the two
 groups where goalkeeper-class tracks concentrate are the ends, a candidate belongs to an end only when its frames
 are in that end's group, and within an end the keeper is the person who is there for most of the time (the largest
@@ -220,24 +220,54 @@ def _settle(picks: List[Tuple[Candidate, float, float]], excluded: dict, chains:
 
 
 def find_ends(cands: Sequence[Candidate], kc: KeepersConfig) -> dict:
-    """Which two view groups are the ends of the pitch: where goalkeeper-class tracks spend their time. Sets `end`
-    on every candidate. Returns {"ends": (g0, g1) | None, "seconds": [per group]}; ends[0] holds more time."""
-    sec = np.zeros(kc.view_groups)
-    for c in cands:
+    """Which view groups are the two sides of the pitch: where goalkeeper-class tracks spend their time. A side is
+    one or more view groups TIED together by the tracks themselves (a track with at least side_track_min_s in two
+    groups ties them by the shorter of its two times); a keeper does not play at both ends within a half, so the
+    two sides are not tied to each other. Seeds: the group with the most candidate time and the largest group not
+    tied to it. Another group joins a seed's side when it is tied to that seed (side_min_tie_s) and hardly to the
+    other (side_max_other_tie of its own tie); otherwise it is MIDDLE and nobody in it is placed. Sets `end` on
+    every candidate. Returns {"ends": (seed0, seed1) | None, "sides": ([groups], [groups]) | None, "seconds"}."""
+    k = kc.view_groups
+    cnt = np.zeros((len(cands), k))
+    for i, c in enumerate(cands):
         c.end = None
         if c.view is not None:
-            sec += np.bincount(c.view, minlength=kc.view_groups)[:kc.view_groups] / c.fps
+            cnt[i] = np.bincount(c.view, minlength=k)[:k] / c.fps
+    sec = cnt.sum(0)
+    out = {"ends": None, "sides": None, "seconds": [round(float(x), 2) for x in sec]}
+    tie = np.zeros((k, k))
+    for g in range(k):
+        for h in range(g + 1, k):
+            m = (cnt[:, g] >= kc.side_track_min_s) & (cnt[:, h] >= kc.side_track_min_s)
+            tie[g, h] = tie[h, g] = float(np.minimum(cnt[m, g], cnt[m, h]).sum())
     order = [int(g) for g in np.argsort(-sec, kind="stable")]
-    out = {"ends": None, "seconds": [round(float(x), 2) for x in sec]}
-    if len(order) < 2 or sec[order[1]] < kc.min_evidence_s:
+    a = order[0]
+    free = [g for g in order[1:] if tie[a, g] < kc.side_min_tie_s]
+    if not free:
         return out
-    if len(order) > 2 and sec[order[2]] > kc.max_third_ratio * sec[order[1]]:
+    b = free[0]
+    sides, middle = ([a], [b]), []
+    for g in order:
+        if g in (a, b):
+            continue
+        t = (tie[g, a], tie[g, b])
+        e = 0 if t[0] >= t[1] else 1
+        if t[e] >= kc.side_min_tie_s and t[1 - e] <= kc.side_max_other_tie * t[e]:
+            sides[e].append(g)
+        else:
+            middle.append(g)
+    total = [float(sec[sd].sum()) for sd in sides]
+    if min(total) < kc.min_evidence_s:
         return out
-    out["ends"] = (order[0], order[1])
+    if middle and max(float(sec[g]) for g in middle) > kc.max_third_ratio * min(total):
+        return out
+    if total[1] > total[0]:
+        sides, (a, b) = (sides[1], sides[0]), (b, a)
+    out["ends"], out["sides"] = (a, b), (sorted(sides[0]), sorted(sides[1]))
     for c in cands:
         if c.view is None:
             continue
-        share = [float((c.view == g).mean()) for g in out["ends"]]
+        share = [float(np.isin(c.view, sd).mean()) for sd in out["sides"]]
         for e in (0, 1):
             if share[e] >= kc.end_min_share and share[1 - e] <= kc.end_max_other_share:
                 c.end = e
@@ -428,6 +458,7 @@ def keepers_document(half: dict, pieces: Sequence[dict], cfg: SpanaConfig, embed
                      "frames_per_group": [int(n) for n in np.bincount(allg, minlength=kc.view_groups)] if allg else [],
                      "candidate_seconds_per_group": res["views"]["seconds"],
                      "ends": None if res["views"]["ends"] is None else list(res["views"]["ends"]),
+                     "sides": None if res["views"]["sides"] is None else [list(x) for x in res["views"]["sides"]],
                      "backbone": None if backbone is None else backbone.model_id()}
     else:
         res = decide(cands, kc, chains)

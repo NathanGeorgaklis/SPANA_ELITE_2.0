@@ -211,6 +211,30 @@ def test_without_two_clear_ends_nothing_is_established():
     assert decide_by_end(few, KC)["reason"] in ("ENDS_NOT_FOUND", "TOO_LITTLE_EVIDENCE")
 
 
+def test_view_groups_tied_by_the_tracks_form_one_side():
+    """DECISIONS 2026-12-13 (two sides): each side of the pitch seen as two view groups (A: 2 + 3, B: 0 + 1)."""
+    a2 = [at(cand("P2", f"C{k}", 40000 + k * 800, 720, vec((0, 1.0))), 3, other=2, other_share=0.4) for k in range(5)]
+    b2 = [at(cand("P2", f"D{k}", 50000 + k * 800, 720, vec((0, 1.0)), x=900.0), 1, other=0, other_share=0.4)
+          for k in range(5)]
+    r = decide_by_end(ends_half(extra=a2 + b2), KC)                # 4 groups all hold keeper time
+    assert (r["status"], r["reason"]) == ("ESTABLISHED", "TWO_ENDS")
+    assert sorted(map(tuple, r["views"]["sides"])) == [(0, 1), (2, 3)]
+    assert {c.track_id[0] for c, _, _ in r["slots"]["S1"]} | {c.track_id[0] for c, _, _ in r["slots"]["S2"]} == set("ABCD")
+    for s in ("S1", "S2"):
+        assert {c.track_id[0] for c, _, _ in r["slots"][s]} in ({"A", "C"}, {"B", "D"})
+    untied = [at(cand("P2", f"C{k}", 40000 + k * 800, 720, vec((0, 1.0))), 3) for k in range(5)]   # no track ties 3 to 2
+    assert decide_by_end(ends_half(extra=untied), KC)["reason"] == "ENDS_NOT_FOUND"
+
+
+def test_a_view_group_tied_to_both_sides_is_middle():
+    mid = [at(cand("P2", f"C{k}", 40000 + k * 800, 300, vec((0, 1.0))), 1, other=2, other_share=0.4) for k in range(3)]
+    mid += [at(cand("P2", f"D{k}", 50000 + k * 800, 300, vec((0, 1.0)), x=900.0), 1, other=0, other_share=0.4)
+            for k in range(3)]
+    r = decide_by_end(ends_half(extra=mid), KC)                    # group 1: 9 s from each side's keeper
+    assert r["status"] == "ESTABLISHED" and sorted(map(tuple, r["views"]["sides"])) == [(0,), (2,)]
+    assert all(r["excluded"][c.key] == "NOT_AT_ONE_END" for c in mid)
+
+
 def test_view_groups_are_deterministic_and_use_the_mirror_difference():
     rng = np.random.default_rng(3)
     base, hand = rng.normal(size=(4, 40)), rng.normal(size=40)
