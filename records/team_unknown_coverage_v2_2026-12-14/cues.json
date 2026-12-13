@@ -1,0 +1,1211 @@
+{
+ "DEV_G1": {
+  "fit_crops": 575,
+  "fit_per_team": {
+   "TEAM_A": 246,
+   "TEAM_B": 329
+  },
+  "reid_fit_sim_to_own": {
+   "0.01": 0.067,
+   "0.05": 0.382,
+   "0.5": 0.616
+  },
+  "cue2_reid": {
+   "M0.0_F0.0": {
+    "a:right": 25,
+    "a:wrong": 1,
+    "b:right": 5,
+    "b:wrong": 2,
+    "c_between:right": 4,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 25,
+    "c_start:wrong": 2,
+    "d_certain:right": 6,
+    "d_uncertain:right": 11,
+    "e_certain:right": 10,
+    "e_certain:wrong": 24,
+    "g:wrong": 4
+   },
+   "M0.0_F0.5": {
+    "a:right": 15,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_between:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 18,
+    "c_start:wrong": 1,
+    "d_certain:right": 3,
+    "d_uncertain:right": 10,
+    "e_certain:wrong": 1
+   },
+   "M0.0_F0.6": {
+    "a:right": 10,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 3,
+    "c_start:right": 10,
+    "d_certain:right": 1,
+    "d_uncertain:right": 5
+   },
+   "M0.0_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   },
+   "M0.05_F0.0": {
+    "a:right": 23,
+    "a:wrong": 1,
+    "b:right": 4,
+    "b:wrong": 2,
+    "c_between:right": 3,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 25,
+    "c_start:wrong": 1,
+    "d_certain:right": 6,
+    "d_uncertain:right": 11,
+    "e_certain:right": 7,
+    "e_certain:wrong": 22,
+    "g:wrong": 3
+   },
+   "M0.05_F0.5": {
+    "a:right": 15,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_between:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 18,
+    "c_start:wrong": 1,
+    "d_certain:right": 3,
+    "d_uncertain:right": 10,
+    "e_certain:wrong": 1
+   },
+   "M0.05_F0.6": {
+    "a:right": 10,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 3,
+    "c_start:right": 10,
+    "d_certain:right": 1,
+    "d_uncertain:right": 5
+   },
+   "M0.05_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   },
+   "M0.1_F0.0": {
+    "a:right": 22,
+    "a:wrong": 1,
+    "b:right": 3,
+    "b:wrong": 1,
+    "c_between:right": 1,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_start:right": 24,
+    "c_start:wrong": 1,
+    "d_certain:right": 5,
+    "d_uncertain:right": 11,
+    "e_certain:right": 5,
+    "e_certain:wrong": 18
+   },
+   "M0.1_F0.5": {
+    "a:right": 15,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_start:right": 18,
+    "c_start:wrong": 1,
+    "d_certain:right": 3,
+    "d_uncertain:right": 10
+   },
+   "M0.1_F0.6": {
+    "a:right": 10,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 3,
+    "c_start:right": 10,
+    "d_certain:right": 1,
+    "d_uncertain:right": 5
+   },
+   "M0.1_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   },
+   "M0.15_F0.0": {
+    "a:right": 20,
+    "a:wrong": 1,
+    "b:right": 3,
+    "b:wrong": 1,
+    "c_between:right": 1,
+    "c_end:right": 10,
+    "c_start:right": 22,
+    "c_start:wrong": 1,
+    "d_certain:right": 4,
+    "d_uncertain:right": 11,
+    "e_certain:right": 3,
+    "e_certain:wrong": 10
+   },
+   "M0.15_F0.5": {
+    "a:right": 14,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_start:right": 18,
+    "c_start:wrong": 1,
+    "d_certain:right": 3,
+    "d_uncertain:right": 10
+   },
+   "M0.15_F0.6": {
+    "a:right": 10,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 3,
+    "c_start:right": 10,
+    "d_certain:right": 1,
+    "d_uncertain:right": 5
+   },
+   "M0.15_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   },
+   "M0.2_F0.0": {
+    "a:right": 16,
+    "a:wrong": 1,
+    "b:right": 2,
+    "b:wrong": 1,
+    "c_end:right": 10,
+    "c_start:right": 20,
+    "c_start:wrong": 1,
+    "d_certain:right": 4,
+    "d_uncertain:right": 9,
+    "e_certain:wrong": 8
+   },
+   "M0.2_F0.5": {
+    "a:right": 11,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_start:right": 17,
+    "c_start:wrong": 1,
+    "d_certain:right": 3,
+    "d_uncertain:right": 8
+   },
+   "M0.2_F0.6": {
+    "a:right": 8,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 3,
+    "c_start:right": 10,
+    "d_certain:right": 1,
+    "d_uncertain:right": 5
+   },
+   "M0.2_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   },
+   "M0.3_F0.0": {
+    "a:right": 11,
+    "a:wrong": 1,
+    "b:right": 2,
+    "c_end:right": 7,
+    "c_start:right": 15,
+    "d_certain:right": 1,
+    "d_uncertain:right": 7,
+    "e_certain:wrong": 3
+   },
+   "M0.3_F0.5": {
+    "a:right": 8,
+    "b:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 14,
+    "d_certain:right": 1,
+    "d_uncertain:right": 7
+   },
+   "M0.3_F0.6": {
+    "a:right": 6,
+    "b:right": 1,
+    "c_end:right": 3,
+    "c_start:right": 9,
+    "d_uncertain:right": 5
+   },
+   "M0.3_F0.7": {
+    "a:right": 3,
+    "c_start:right": 1,
+    "d_uncertain:right": 1
+   }
+  },
+  "cue2_on_answered_units": {
+   "right=False_margin>=0.1=False": 19,
+   "right=False_margin>=0.1=True": 7,
+   "right=True_margin>=0.1=False": 31,
+   "right=True_margin>=0.1=True": 696
+  },
+  "lower_fit_frames": 575,
+  "lower_separation": 0.647,
+  "lower_fit_dist_to_own": {
+   "0.5": 0.35,
+   "0.95": 0.551,
+   "0.99": 0.796
+  },
+  "cue1_lower": {
+   "M0.05": {
+    "a:right": 15,
+    "b:right": 2,
+    "c_between:right": 3,
+    "c_end:right": 7,
+    "c_start:right": 13,
+    "d_certain:right": 5,
+    "d_uncertain:right": 6,
+    "e_certain:right": 1
+   },
+   "M0.1": {
+    "a:right": 15,
+    "b:right": 2,
+    "c_between:right": 3,
+    "c_end:right": 7,
+    "c_start:right": 13,
+    "d_certain:right": 5,
+    "d_uncertain:right": 6,
+    "e_certain:right": 1
+   },
+   "M0.2": {
+    "a:right": 14,
+    "b:right": 1,
+    "c_between:right": 3,
+    "c_end:right": 7,
+    "c_start:right": 13,
+    "d_certain:right": 5,
+    "d_uncertain:right": 6,
+    "e_certain:right": 1
+   }
+  },
+  "cue1_units_with_lower_crop": 111,
+  "cue3": {
+   "3a_backfill": {
+    "a:right": 18,
+    "b:right": 1,
+    "c_between:right": 5,
+    "c_end:right": 1,
+    "c_start:right": 21,
+    "c_start:wrong": 1,
+    "d_uncertain:right": 4
+   },
+   "3b_backfill_no_crowd": {
+    "a:right": 15
+   },
+   "3c_join_unique_pred": {},
+   "3d_join_no_crowd": {},
+   "successors_with_one_predecessor": 9,
+   "successors_with_more": 21
+  },
+  "cue4_short": {
+   "K2_W0.05": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K2_W0.1": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K2_W0.2": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 6,
+    "segments": 5
+   },
+   "K2_W0.3": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 4,
+    "segments": 4
+   },
+   "K3_W0.05": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K3_W0.1": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K3_W0.2": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 6,
+    "segments": 5
+   },
+   "K3_W0.3": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 4,
+    "segments": 4
+   },
+   "K4_W0.05": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K4_W0.1": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 7,
+    "segments": 6
+   },
+   "K4_W0.2": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 6,
+    "segments": 5
+   },
+   "K4_W0.3": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 4,
+    "segments": 4
+   },
+   "K5_W0.05": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K5_W0.1": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K5_W0.2": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K5_W0.3": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 3,
+    "segments": 3
+   },
+   "K6_W0.05": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K6_W0.1": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K6_W0.2": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 5,
+    "segments": 4
+   },
+   "K6_W0.3": {
+    "d_certain:right": 4,
+    "d_uncertain:right": 3,
+    "segments": 3
+   }
+  }
+ },
+ "DEV_G2": {
+  "fit_crops": 438,
+  "fit_per_team": {
+   "TEAM_B": 182,
+   "TEAM_A": 256
+  },
+  "reid_fit_sim_to_own": {
+   "0.01": 0.382,
+   "0.05": 0.46,
+   "0.5": 0.711
+  },
+  "cue2_reid": {
+   "M0.0_F0.0": {
+    "a:right": 13,
+    "d_certain:right": 4,
+    "d_certain:wrong": 1,
+    "e_certain:right": 28,
+    "e_certain:wrong": 1,
+    "g:wrong": 24
+   },
+   "M0.0_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.0_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.0_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   },
+   "M0.05_F0.0": {
+    "a:right": 13,
+    "d_certain:right": 4,
+    "d_certain:wrong": 1,
+    "e_certain:right": 28,
+    "e_certain:wrong": 1,
+    "g:wrong": 24
+   },
+   "M0.05_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.05_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.05_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   },
+   "M0.1_F0.0": {
+    "a:right": 13,
+    "d_certain:right": 4,
+    "e_certain:right": 28,
+    "e_certain:wrong": 1,
+    "g:wrong": 24
+   },
+   "M0.1_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.1_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.1_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   },
+   "M0.15_F0.0": {
+    "a:right": 13,
+    "d_certain:right": 2,
+    "e_certain:right": 28,
+    "g:wrong": 24
+   },
+   "M0.15_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.15_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.15_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   },
+   "M0.2_F0.0": {
+    "a:right": 13,
+    "d_certain:right": 2,
+    "e_certain:right": 27,
+    "g:wrong": 24
+   },
+   "M0.2_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.2_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.2_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   },
+   "M0.3_F0.0": {
+    "a:right": 13,
+    "e_certain:right": 20,
+    "g:wrong": 24
+   },
+   "M0.3_F0.5": {
+    "a:right": 11,
+    "e_certain:right": 3,
+    "g:wrong": 24
+   },
+   "M0.3_F0.6": {
+    "a:right": 10,
+    "e_certain:right": 1,
+    "g:wrong": 21
+   },
+   "M0.3_F0.7": {
+    "a:right": 4,
+    "g:wrong": 9
+   }
+  },
+  "cue2_on_answered_units": {
+   "right=True_margin>=0.1=True": 376
+  },
+  "lower_fit_frames": 438,
+  "lower_separation": 0.518,
+  "lower_fit_dist_to_own": {
+   "0.5": 0.317,
+   "0.95": 0.48,
+   "0.99": 0.547
+  },
+  "cue1_lower": {
+   "M0.05": {
+    "a:right": 10,
+    "d_certain:right": 3,
+    "e_certain:right": 18
+   },
+   "M0.1": {
+    "a:right": 7,
+    "d_certain:right": 3,
+    "e_certain:right": 17
+   },
+   "M0.2": {
+    "a:right": 5,
+    "d_certain:right": 1,
+    "e_certain:right": 13
+   }
+  },
+  "cue1_units_with_lower_crop": 70,
+  "cue3": {
+   "3a_backfill": {
+    "a:right": 12
+   },
+   "3b_backfill_no_crowd": {
+    "a:right": 12
+   },
+   "3c_join_unique_pred": {},
+   "3d_join_no_crowd": {},
+   "successors_with_one_predecessor": 7,
+   "successors_with_more": 0
+  },
+  "cue4_short": {
+   "K2_W0.05": {
+    "segments": 0
+   },
+   "K2_W0.1": {
+    "segments": 0
+   },
+   "K2_W0.2": {
+    "segments": 0
+   },
+   "K2_W0.3": {
+    "segments": 0
+   },
+   "K3_W0.05": {
+    "segments": 0
+   },
+   "K3_W0.1": {
+    "segments": 0
+   },
+   "K3_W0.2": {
+    "segments": 0
+   },
+   "K3_W0.3": {
+    "segments": 0
+   },
+   "K4_W0.05": {
+    "segments": 0
+   },
+   "K4_W0.1": {
+    "segments": 0
+   },
+   "K4_W0.2": {
+    "segments": 0
+   },
+   "K4_W0.3": {
+    "segments": 0
+   },
+   "K5_W0.05": {
+    "segments": 0
+   },
+   "K5_W0.1": {
+    "segments": 0
+   },
+   "K5_W0.2": {
+    "segments": 0
+   },
+   "K5_W0.3": {
+    "segments": 0
+   },
+   "K6_W0.05": {
+    "segments": 0
+   },
+   "K6_W0.1": {
+    "segments": 0
+   },
+   "K6_W0.2": {
+    "segments": 0
+   },
+   "K6_W0.3": {
+    "segments": 0
+   }
+  }
+ },
+ "DEV_G3": {
+  "fit_crops": 930,
+  "fit_per_team": {
+   "TEAM_A": 462,
+   "TEAM_B": 468
+  },
+  "reid_fit_sim_to_own": {
+   "0.01": 0.418,
+   "0.05": 0.513,
+   "0.5": 0.686
+  },
+  "cue2_reid": {
+   "M0.0_F0.0": {
+    "a:right": 59,
+    "a:wrong": 8,
+    "b:right": 4,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 19,
+    "c_end:wrong": 1,
+    "c_start:right": 17,
+    "c_start:wrong": 2,
+    "d_certain:right": 35,
+    "d_uncertain:right": 69,
+    "d_uncertain:wrong": 6,
+    "e_certain:right": 71,
+    "e_uncertain:right": 21,
+    "g:wrong": 183
+   },
+   "M0.0_F0.5": {
+    "a:right": 48,
+    "a:wrong": 7,
+    "b:right": 3,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 14,
+    "c_end:wrong": 1,
+    "c_start:right": 13,
+    "c_start:wrong": 1,
+    "d_certain:right": 31,
+    "d_uncertain:right": 62,
+    "d_uncertain:wrong": 5,
+    "e_certain:right": 68,
+    "e_uncertain:right": 18,
+    "g:wrong": 49
+   },
+   "M0.0_F0.6": {
+    "a:right": 29,
+    "a:wrong": 6,
+    "b:right": 3,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 9,
+    "c_start:wrong": 1,
+    "d_certain:right": 25,
+    "d_uncertain:right": 50,
+    "d_uncertain:wrong": 2,
+    "e_certain:right": 59,
+    "e_uncertain:right": 11,
+    "g:wrong": 46
+   },
+   "M0.0_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 3,
+    "d_certain:right": 7,
+    "d_uncertain:right": 26,
+    "e_certain:right": 27,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   },
+   "M0.05_F0.0": {
+    "a:right": 57,
+    "a:wrong": 6,
+    "b:right": 4,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 17,
+    "c_end:wrong": 1,
+    "c_start:right": 17,
+    "c_start:wrong": 2,
+    "d_certain:right": 35,
+    "d_uncertain:right": 69,
+    "d_uncertain:wrong": 3,
+    "e_certain:right": 70,
+    "e_uncertain:right": 21,
+    "g:wrong": 151
+   },
+   "M0.05_F0.5": {
+    "a:right": 48,
+    "a:wrong": 5,
+    "b:right": 3,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 14,
+    "c_end:wrong": 1,
+    "c_start:right": 13,
+    "c_start:wrong": 1,
+    "d_certain:right": 31,
+    "d_uncertain:right": 62,
+    "d_uncertain:wrong": 3,
+    "e_certain:right": 68,
+    "e_uncertain:right": 18,
+    "g:wrong": 49
+   },
+   "M0.05_F0.6": {
+    "a:right": 29,
+    "a:wrong": 5,
+    "b:right": 3,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 9,
+    "c_start:wrong": 1,
+    "d_certain:right": 25,
+    "d_uncertain:right": 50,
+    "d_uncertain:wrong": 1,
+    "e_certain:right": 59,
+    "e_uncertain:right": 11,
+    "g:wrong": 46
+   },
+   "M0.05_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 3,
+    "d_certain:right": 7,
+    "d_uncertain:right": 26,
+    "e_certain:right": 27,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   },
+   "M0.1_F0.0": {
+    "a:right": 53,
+    "a:wrong": 4,
+    "b:right": 4,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 17,
+    "c_end:wrong": 1,
+    "c_start:right": 16,
+    "d_certain:right": 35,
+    "d_uncertain:right": 68,
+    "d_uncertain:wrong": 2,
+    "e_certain:right": 69,
+    "e_uncertain:right": 20,
+    "g:wrong": 116
+   },
+   "M0.1_F0.5": {
+    "a:right": 46,
+    "a:wrong": 4,
+    "b:right": 3,
+    "b:wrong": 6,
+    "c_between:wrong": 1,
+    "c_end:right": 14,
+    "c_end:wrong": 1,
+    "c_start:right": 13,
+    "d_certain:right": 31,
+    "d_uncertain:right": 61,
+    "d_uncertain:wrong": 2,
+    "e_certain:right": 67,
+    "e_uncertain:right": 18,
+    "g:wrong": 49
+   },
+   "M0.1_F0.6": {
+    "a:right": 29,
+    "a:wrong": 4,
+    "b:right": 3,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 9,
+    "d_certain:right": 25,
+    "d_uncertain:right": 49,
+    "e_certain:right": 58,
+    "e_uncertain:right": 11,
+    "g:wrong": 46
+   },
+   "M0.1_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 3,
+    "d_certain:right": 7,
+    "d_uncertain:right": 26,
+    "e_certain:right": 27,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   },
+   "M0.15_F0.0": {
+    "a:right": 51,
+    "a:wrong": 3,
+    "b:right": 4,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 17,
+    "c_end:wrong": 1,
+    "c_start:right": 14,
+    "d_certain:right": 35,
+    "d_uncertain:right": 63,
+    "d_uncertain:wrong": 2,
+    "e_certain:right": 68,
+    "e_uncertain:right": 18,
+    "g:wrong": 93
+   },
+   "M0.15_F0.5": {
+    "a:right": 44,
+    "a:wrong": 3,
+    "b:right": 3,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 14,
+    "c_end:wrong": 1,
+    "c_start:right": 11,
+    "d_certain:right": 31,
+    "d_uncertain:right": 56,
+    "d_uncertain:wrong": 2,
+    "e_certain:right": 67,
+    "e_uncertain:right": 17,
+    "g:wrong": 49
+   },
+   "M0.15_F0.6": {
+    "a:right": 29,
+    "a:wrong": 3,
+    "b:right": 3,
+    "b:wrong": 4,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 8,
+    "d_certain:right": 25,
+    "d_uncertain:right": 47,
+    "e_certain:right": 58,
+    "e_uncertain:right": 11,
+    "g:wrong": 46
+   },
+   "M0.15_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 3,
+    "d_certain:right": 7,
+    "d_uncertain:right": 25,
+    "e_certain:right": 27,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   },
+   "M0.2_F0.0": {
+    "a:right": 47,
+    "a:wrong": 3,
+    "b:right": 4,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 16,
+    "c_end:wrong": 1,
+    "c_start:right": 13,
+    "d_certain:right": 33,
+    "d_uncertain:right": 54,
+    "e_certain:right": 66,
+    "e_uncertain:right": 18,
+    "g:wrong": 73
+   },
+   "M0.2_F0.5": {
+    "a:right": 41,
+    "a:wrong": 3,
+    "b:right": 3,
+    "b:wrong": 5,
+    "c_between:wrong": 1,
+    "c_end:right": 14,
+    "c_end:wrong": 1,
+    "c_start:right": 11,
+    "d_certain:right": 31,
+    "d_uncertain:right": 49,
+    "e_certain:right": 65,
+    "e_uncertain:right": 17,
+    "g:wrong": 49
+   },
+   "M0.2_F0.6": {
+    "a:right": 29,
+    "a:wrong": 3,
+    "b:right": 3,
+    "b:wrong": 4,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 8,
+    "d_certain:right": 25,
+    "d_uncertain:right": 42,
+    "e_certain:right": 57,
+    "e_uncertain:right": 11,
+    "g:wrong": 46
+   },
+   "M0.2_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "b:wrong": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 3,
+    "d_certain:right": 7,
+    "d_uncertain:right": 24,
+    "e_certain:right": 27,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   },
+   "M0.3_F0.0": {
+    "a:right": 34,
+    "a:wrong": 2,
+    "b:right": 3,
+    "b:wrong": 2,
+    "c_between:wrong": 1,
+    "c_end:right": 13,
+    "c_end:wrong": 1,
+    "c_start:right": 11,
+    "d_certain:right": 27,
+    "d_uncertain:right": 45,
+    "e_certain:right": 53,
+    "e_uncertain:right": 12,
+    "g:wrong": 53
+   },
+   "M0.3_F0.5": {
+    "a:right": 30,
+    "a:wrong": 2,
+    "b:right": 3,
+    "b:wrong": 2,
+    "c_between:wrong": 1,
+    "c_end:right": 13,
+    "c_end:wrong": 1,
+    "c_start:right": 9,
+    "d_certain:right": 26,
+    "d_uncertain:right": 43,
+    "e_certain:right": 53,
+    "e_uncertain:right": 12,
+    "g:wrong": 49
+   },
+   "M0.3_F0.6": {
+    "a:right": 24,
+    "a:wrong": 2,
+    "b:right": 3,
+    "b:wrong": 1,
+    "c_between:wrong": 1,
+    "c_end:right": 10,
+    "c_end:wrong": 1,
+    "c_start:right": 6,
+    "d_certain:right": 21,
+    "d_uncertain:right": 37,
+    "e_certain:right": 50,
+    "e_uncertain:right": 10,
+    "g:wrong": 46
+   },
+   "M0.3_F0.7": {
+    "a:right": 15,
+    "a:wrong": 1,
+    "b:right": 1,
+    "c_end:right": 5,
+    "c_end:wrong": 1,
+    "c_start:right": 2,
+    "d_certain:right": 4,
+    "d_uncertain:right": 22,
+    "e_certain:right": 26,
+    "e_uncertain:right": 5,
+    "g:wrong": 20
+   }
+  },
+  "cue2_on_answered_units": {
+   "right=False_margin>=0.1=False": 5,
+   "right=False_margin>=0.1=True": 9,
+   "right=True_margin>=0.1=False": 32,
+   "right=True_margin>=0.1=True": 1285
+  },
+  "lower_fit_frames": 930,
+  "lower_separation": 0.567,
+  "lower_fit_dist_to_own": {
+   "0.5": 0.36,
+   "0.95": 0.565,
+   "0.99": 0.753
+  },
+  "cue1_lower": {
+   "M0.05": {
+    "a:right": 26,
+    "b:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 6,
+    "d_certain:right": 14,
+    "d_uncertain:right": 49,
+    "e_certain:right": 26,
+    "e_certain:wrong": 2,
+    "e_uncertain:right": 6,
+    "g:wrong": 16
+   },
+   "M0.1": {
+    "a:right": 26,
+    "b:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 6,
+    "d_certain:right": 13,
+    "d_uncertain:right": 48,
+    "e_certain:right": 26,
+    "e_certain:wrong": 1,
+    "e_uncertain:right": 6,
+    "g:wrong": 14
+   },
+   "M0.2": {
+    "a:right": 23,
+    "b:right": 1,
+    "c_end:right": 5,
+    "c_start:right": 5,
+    "d_certain:right": 12,
+    "d_uncertain:right": 45,
+    "e_certain:right": 25,
+    "e_uncertain:right": 3,
+    "g:wrong": 7
+   }
+  },
+  "cue1_units_with_lower_crop": 440,
+  "cue3": {
+   "3a_backfill": {
+    "a:right": 44,
+    "b:right": 2,
+    "c_between:right": 1,
+    "c_end:right": 2,
+    "c_start:right": 5,
+    "d_uncertain:right": 22,
+    "e_certain:right": 10
+   },
+   "3b_backfill_no_crowd": {
+    "a:right": 32
+   },
+   "3c_join_unique_pred": {
+    "a:right": 3,
+    "e_certain:right": 16
+   },
+   "3d_join_no_crowd": {
+    "a:right": 1,
+    "e_certain:right": 16
+   },
+   "successors_with_one_predecessor": 35,
+   "successors_with_more": 64
+  },
+  "cue4_short": {
+   "K2_W0.05": {
+    "d_certain:right": 16,
+    "d_uncertain:right": 61,
+    "segments": 32
+   },
+   "K2_W0.1": {
+    "d_certain:right": 16,
+    "d_uncertain:right": 61,
+    "segments": 32
+   },
+   "K2_W0.2": {
+    "d_certain:right": 16,
+    "d_uncertain:right": 61,
+    "segments": 32
+   },
+   "K2_W0.3": {
+    "d_certain:right": 16,
+    "d_uncertain:right": 61,
+    "segments": 32
+   },
+   "K3_W0.05": {
+    "d_certain:right": 15,
+    "d_uncertain:right": 61,
+    "segments": 31
+   },
+   "K3_W0.1": {
+    "d_certain:right": 15,
+    "d_uncertain:right": 61,
+    "segments": 31
+   },
+   "K3_W0.2": {
+    "d_certain:right": 15,
+    "d_uncertain:right": 61,
+    "segments": 31
+   },
+   "K3_W0.3": {
+    "d_certain:right": 15,
+    "d_uncertain:right": 61,
+    "segments": 31
+   },
+   "K4_W0.05": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 60,
+    "segments": 28
+   },
+   "K4_W0.1": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 60,
+    "segments": 28
+   },
+   "K4_W0.2": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 60,
+    "segments": 28
+   },
+   "K4_W0.3": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 60,
+    "segments": 28
+   },
+   "K5_W0.05": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 58,
+    "segments": 26
+   },
+   "K5_W0.1": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 58,
+    "segments": 26
+   },
+   "K5_W0.2": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 58,
+    "segments": 26
+   },
+   "K5_W0.3": {
+    "d_certain:right": 13,
+    "d_uncertain:right": 58,
+    "segments": 26
+   },
+   "K6_W0.05": {
+    "d_certain:right": 12,
+    "d_uncertain:right": 54,
+    "segments": 21
+   },
+   "K6_W0.1": {
+    "d_certain:right": 12,
+    "d_uncertain:right": 54,
+    "segments": 21
+   },
+   "K6_W0.2": {
+    "d_certain:right": 12,
+    "d_uncertain:right": 54,
+    "segments": 21
+   },
+   "K6_W0.3": {
+    "d_certain:right": 12,
+    "d_uncertain:right": 54,
+    "segments": 21
+   }
+  }
+ }
+}

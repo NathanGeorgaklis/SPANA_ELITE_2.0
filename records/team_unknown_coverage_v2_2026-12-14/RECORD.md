@@ -142,3 +142,62 @@ Notes:
 
 `sheets/demo_<group>.jpg` (one crop per track, up to 30 tracks per group) and `sheets/dev_<clip>_<group>.jpg`
 (labelled side under each crop).
+
+# Part B: `team.short_segments` (2026-12-14)
+
+Pass bar and priors: `docs/DECISIONS.md` 2026-12-14, committed (3b1a3f6) before any code or config change.
+
+## Rule
+
+A segment that rule 4 leaves UNKNOWN TOO_FEW_CLEAN_FRAMES (a CERTAIN segment, with or without partial evidence, or
+an uncertain run) is TEAM_X when it has at least `team.min_votes` (5, existing) evidence frames, EVERY one votes X
+(no abstain, none for the other team), its median is within `team.outlier_distance` (existing) of X and farther from
+the other centre by at least `team.short_min_margin` (0.15, new stated prior). Guards: eligibility unchanged (model
+fit, partial-evidence and uncertain-run logic see the same segments); never a role; the answer covers the segment's
+own frames only; segment key `short_evidence: true`; such answers are not positional context for the goalkeeper vote
+or the keeper-side vote. `spana.teams` 1.7.0 (`spana.cli teams`), 1.8.0 (`keeper-sides` on a 1.7.0 document);
+config 2.43.0. Measurement config: `rule_on.config.yaml` (= default with the key on; the default is now on too).
+
+## DEV result: one run, tracks `~/spana-unknown-v2/base` (`before/`, `after/` score files)
+
+| | before | after |
+|---|---|---|
+| wrong team / wrong role answers | 0 / 0 | **0 / 0** |
+| fitted model block, 3 matches | | **identical** |
+| segments with a decided label before that changed | | **0** (every unchanged segment identical apart from the new key) |
+| FRESH_02 answered / coverage | 809 / 0.860 | 818 / 0.869 |
+| FRESH_05 answered / coverage | 376 / 0.841 | 376 / 0.841 |
+| FRESH_07 answered / coverage | 890 / 0.773 | 926 / 0.805 |
+| FRESH_08 answered / coverage | 441 / 0.633 | 476 / 0.683 |
+| answered, all clips | 2,516 | 2,596 (+80, 32 segments) |
+| target records (`tools/target_score`) | | identical apart from config hashes |
+
+TOO_FEW_CLEAN_FRAMES units: FRESH_02 24 -> 15, FRESH_07 60 -> 24, FRESH_08 77 -> 42. 0 wrong on 80 new labelled
+answers: one-sided 95 % bound about 3.7 % on the new answers alone. **Pass bar MET.** `team.short_segments: true`.
+
+## Demo (looking only, nothing fitted on it): today's tracks, half of 17 pieces
+
+| | 12-13 render documents (old demo tracks) | before (today's defaults) | after |
+|---|---|---|---|
+| answered share of observed track-frames | 61.9 % | 64.2 % | **68.4 %** |
+| UNKNOWN box-seconds (all people) | 609.2 s | 571.4 s | **503.8 s** |
+| UNKNOWN box-seconds, proxy non-players left out | 499.3 s | 467.4 s | **417.4 s** |
+| keeper_slots block / fitted model / decided segments of the half | | | identical / identical / 0 changed |
+
+1,727 new segment answers on the half; on the demo piece +4,054 track-frames (d uncertain 2,449, d CERTAIN 547,
+and 1,058 on tracks the (g) proxy counted as non-players). Checked by eye
+(`sheets/demo_after_proxy_g_answered.jpg`, one crop per track, 25 tracks): all 25 are yellow-kit outfield players
+the detector calls "referee"; all got the yellow team. No referee or keeper got a team. The proxy overstates (g).
+
+Biggest remaining group (after): (e) colour outliers, 8,899 track-frames, 148.3 s, 29.4 % of UNKNOWN; then (c)
+crowd frames outside a voting run 7,613 (126.9 s); (g) 5,182; (d) 3,424 (57.1 s).
+
+## Tests
+
+`tests/test_team_short_segments.py` (7): a short unanimous segment gets its team and nothing else changes (model,
+every other segment); too few votes, mixed votes and colour outliers stay UNKNOWN; the margin prior applies; short
+answers are not positional context for the goalkeeper; keeper-sides ignores them and writes 1.8.0; a slot's segment
+is never a short answer; validator and config fail closed. `tests/test_teams.py`: version pins 1.7.0; the uncertain
+stretch cut at a kit change now gets each run's own team (still never across the change; UNKNOWN with the rule off).
+`tests/test_ball_path.py`: the measurement configs predate the rule (`team.short_segments` false there).
+Full suite: 1,068 passed, 14 skipped.

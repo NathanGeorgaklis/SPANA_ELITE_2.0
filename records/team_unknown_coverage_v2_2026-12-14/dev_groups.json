@@ -1,0 +1,338 @@
+{
+ "FRESH_02_G1_3000_midfield_buildup_passing": {
+  "label_step_frames": 6,
+  "fps": 30.0,
+  "answered": {
+   "units": 809,
+   "seconds": 161.8,
+   "share_of_all": 0.8597,
+   "share_of_unknown": null
+  },
+  "a": {
+   "units": 26,
+   "seconds": 5.2,
+   "share_of_all": 0.0276,
+   "share_of_unknown": 0.197
+  },
+  "b": {
+   "units": 7,
+   "seconds": 1.4,
+   "share_of_all": 0.0074,
+   "share_of_unknown": 0.053
+  },
+  "c_start": {
+   "units": 27,
+   "seconds": 5.4,
+   "share_of_all": 0.0287,
+   "share_of_unknown": 0.2045
+  },
+  "c_between": {
+   "units": 5,
+   "seconds": 1.0,
+   "share_of_all": 0.0053,
+   "share_of_unknown": 0.0379
+  },
+  "c_end": {
+   "units": 11,
+   "seconds": 2.2,
+   "share_of_all": 0.0117,
+   "share_of_unknown": 0.0833
+  },
+  "d_certain": {
+   "units": 6,
+   "seconds": 1.2,
+   "share_of_all": 0.0064,
+   "share_of_unknown": 0.0455
+  },
+  "d_uncertain": {
+   "units": 11,
+   "seconds": 2.2,
+   "share_of_all": 0.0117,
+   "share_of_unknown": 0.0833
+  },
+  "e_certain": {
+   "units": 34,
+   "seconds": 6.8,
+   "share_of_all": 0.0361,
+   "share_of_unknown": 0.2576
+  },
+  "e_uncertain": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "f": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "g": {
+   "units": 5,
+   "seconds": 1.0,
+   "share_of_all": 0.0053,
+   "share_of_unknown": 0.0379
+  },
+  "other": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "total": 941,
+  "unknown": 132
+ },
+ "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper": {
+  "label_step_frames": 12,
+  "fps": 60.0,
+  "answered": {
+   "units": 376,
+   "seconds": 75.2,
+   "share_of_all": 0.8412,
+   "share_of_unknown": null
+  },
+  "a": {
+   "units": 13,
+   "seconds": 2.6,
+   "share_of_all": 0.0291,
+   "share_of_unknown": 0.1831
+  },
+  "b": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "c_start": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "c_between": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "c_end": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "d_certain": {
+   "units": 5,
+   "seconds": 1.0,
+   "share_of_all": 0.0112,
+   "share_of_unknown": 0.0704
+  },
+  "d_uncertain": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "e_certain": {
+   "units": 29,
+   "seconds": 5.8,
+   "share_of_all": 0.0649,
+   "share_of_unknown": 0.4085
+  },
+  "e_uncertain": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "f": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "g": {
+   "units": 24,
+   "seconds": 4.8,
+   "share_of_all": 0.0537,
+   "share_of_unknown": 0.338
+  },
+  "other": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "total": 447,
+  "unknown": 71
+ },
+ "FRESH_07_G3_1205_midfield_passing_switch": {
+  "label_step_frames": 6,
+  "fps": 30.0,
+  "answered": {
+   "units": 890,
+   "seconds": 178.0,
+   "share_of_all": 0.7732,
+   "share_of_unknown": null
+  },
+  "a": {
+   "units": 27,
+   "seconds": 5.4,
+   "share_of_all": 0.0235,
+   "share_of_unknown": 0.1034
+  },
+  "b": {
+   "units": 2,
+   "seconds": 0.4,
+   "share_of_all": 0.0017,
+   "share_of_unknown": 0.0077
+  },
+  "c_start": {
+   "units": 6,
+   "seconds": 1.2,
+   "share_of_all": 0.0052,
+   "share_of_unknown": 0.023
+  },
+  "c_between": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "c_end": {
+   "units": 4,
+   "seconds": 0.8,
+   "share_of_all": 0.0035,
+   "share_of_unknown": 0.0153
+  },
+  "d_certain": {
+   "units": 11,
+   "seconds": 2.2,
+   "share_of_all": 0.0096,
+   "share_of_unknown": 0.0421
+  },
+  "d_uncertain": {
+   "units": 45,
+   "seconds": 9.0,
+   "share_of_all": 0.0391,
+   "share_of_unknown": 0.1724
+  },
+  "e_certain": {
+   "units": 47,
+   "seconds": 9.4,
+   "share_of_all": 0.0408,
+   "share_of_unknown": 0.1801
+  },
+  "e_uncertain": {
+   "units": 5,
+   "seconds": 1.0,
+   "share_of_all": 0.0043,
+   "share_of_unknown": 0.0192
+  },
+  "f": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "g": {
+   "units": 114,
+   "seconds": 22.8,
+   "share_of_all": 0.099,
+   "share_of_unknown": 0.4368
+  },
+  "other": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "total": 1151,
+  "unknown": 261
+ },
+ "FRESH_08_G3_2103_attack_into_box_clearance": {
+  "label_step_frames": 6,
+  "fps": 30.0,
+  "answered": {
+   "units": 441,
+   "seconds": 88.2,
+   "share_of_all": 0.6327,
+   "share_of_unknown": null
+  },
+  "a": {
+   "units": 40,
+   "seconds": 8.0,
+   "share_of_all": 0.0574,
+   "share_of_unknown": 0.1562
+  },
+  "b": {
+   "units": 8,
+   "seconds": 1.6,
+   "share_of_all": 0.0115,
+   "share_of_unknown": 0.0312
+  },
+  "c_start": {
+   "units": 13,
+   "seconds": 2.6,
+   "share_of_all": 0.0187,
+   "share_of_unknown": 0.0508
+  },
+  "c_between": {
+   "units": 1,
+   "seconds": 0.2,
+   "share_of_all": 0.0014,
+   "share_of_unknown": 0.0039
+  },
+  "c_end": {
+   "units": 16,
+   "seconds": 3.2,
+   "share_of_all": 0.023,
+   "share_of_unknown": 0.0625
+  },
+  "d_certain": {
+   "units": 24,
+   "seconds": 4.8,
+   "share_of_all": 0.0344,
+   "share_of_unknown": 0.0938
+  },
+  "d_uncertain": {
+   "units": 30,
+   "seconds": 6.0,
+   "share_of_all": 0.043,
+   "share_of_unknown": 0.1172
+  },
+  "e_certain": {
+   "units": 24,
+   "seconds": 4.8,
+   "share_of_all": 0.0344,
+   "share_of_unknown": 0.0938
+  },
+  "e_uncertain": {
+   "units": 16,
+   "seconds": 3.2,
+   "share_of_all": 0.023,
+   "share_of_unknown": 0.0625
+  },
+  "f": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "g": {
+   "units": 84,
+   "seconds": 16.8,
+   "share_of_all": 0.1205,
+   "share_of_unknown": 0.3281
+  },
+  "other": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "total": 697,
+  "unknown": 256
+ }
+}

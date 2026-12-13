@@ -1,0 +1,89 @@
+{
+ "DEV_G2_2730_180s": {
+  "fps": 60.0,
+  "answered": {
+   "units": 59255,
+   "seconds": 987.6,
+   "share_of_all": 0.6185,
+   "share_of_unknown": null
+  },
+  "a": {
+   "units": 2594,
+   "seconds": 43.2,
+   "share_of_all": 0.0271,
+   "share_of_unknown": 0.071
+  },
+  "b": {
+   "units": 1302,
+   "seconds": 21.7,
+   "share_of_all": 0.0136,
+   "share_of_unknown": 0.0356
+  },
+  "c_start": {
+   "units": 4885,
+   "seconds": 81.4,
+   "share_of_all": 0.051,
+   "share_of_unknown": 0.1337
+  },
+  "c_between": {
+   "units": 559,
+   "seconds": 9.3,
+   "share_of_all": 0.0058,
+   "share_of_unknown": 0.0153
+  },
+  "c_end": {
+   "units": 3240,
+   "seconds": 54.0,
+   "share_of_all": 0.0338,
+   "share_of_unknown": 0.0886
+  },
+  "d_certain": {
+   "units": 1564,
+   "seconds": 26.1,
+   "share_of_all": 0.0163,
+   "share_of_unknown": 0.0428
+  },
+  "d_uncertain": {
+   "units": 4393,
+   "seconds": 73.2,
+   "share_of_all": 0.0459,
+   "share_of_unknown": 0.1202
+  },
+  "e_certain": {
+   "units": 6353,
+   "seconds": 105.9,
+   "share_of_all": 0.0663,
+   "share_of_unknown": 0.1738
+  },
+  "e_uncertain": {
+   "units": 2937,
+   "seconds": 49.0,
+   "share_of_all": 0.0307,
+   "share_of_unknown": 0.0804
+  },
+  "f": {
+   "units": 2132,
+   "seconds": 35.5,
+   "share_of_all": 0.0223,
+   "share_of_unknown": 0.0583
+  },
+  "g": {
+   "units": 6590,
+   "seconds": 109.8,
+   "share_of_all": 0.0688,
+   "share_of_unknown": 0.1803
+  },
+  "other": {
+   "units": 0,
+   "seconds": 0.0,
+   "share_of_all": 0.0,
+   "share_of_unknown": 0.0
+  },
+  "total": 95804,
+  "unknown": 36549,
+  "g_proxy": {
+   "keeper_slot_drawn": 6330,
+   "role_class": 6590
+  }
+ }
+}
