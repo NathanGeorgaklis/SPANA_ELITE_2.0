@@ -2,7 +2,10 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
-**KEEPER SLOTS + KEEPER SIDE: ON BY DEFAULT 2026-12-14 (branch `config/keeper-slots-on`, NOT merged to main).**
+**KEEPER SLOTS + KEEPER SIDE: ON BY DEFAULT 2026-12-14, MERGED TO MAIN 2026-12-14 (Nathan: "push to main", "yes").**
+- The merge of `config/keeper-slots-on` also brought to main the earlier branch work it is built on: team roles on,
+  tracker settle rule, team answers on uncertain tracks, re-entry offer, kit evidence in crowds, keeper side by kit
+  (off), demo layers render. Config 2.31.0 -> 2.42.0. Full suite on the merge: 1,061 passed, 14 skipped.
 - Nathan after the demo look: "i believe this is strong enough now". `keepers.enabled: true`,
   `team.keeper_from_slots: true`; no threshold changed. Full suite 1,061 passed, 14 skipped.
 - Carried limits: unseen-footage coverage unproven; keeper-team truth read by Claude; cuda detector DEV benchmark owed.
