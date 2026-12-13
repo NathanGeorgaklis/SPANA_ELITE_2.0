@@ -26,7 +26,7 @@ Bar item (4), the committed rule run on the four halves already seen (not scores
 | DEV Game 3, second half | ESTABLISHED | [0,3] / [1,2] | 0 | pink: 52 of 87 tracks, 17,612 of 21,021 frames (84 %) | purple: 42 of 65 tracks, 12,031 of 15,721 frames (77 %) |
 
 Game 3 second half under the by-end rule (1.1.0) was ESTABLISHED with 82 % / 68 %; it stays ESTABLISHED, no step back.
-Three slots on Game 3 first half hold tracks with no label (1 and 2 tracks); they are listed in the score files, not scored.
+The two slots on Game 3 first half hold 1 and 2 tracks with no label; they are listed in the score files, not scored.
 
 Bar: (1) 0 wrong frames on the scoring half: met. (2) validator: met (documents written by the CLI). (3) fail closed
 when the sides are not found: exercised on Game 1. (4) no step backwards on the seen halves, Game 3 second half
