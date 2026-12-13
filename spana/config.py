@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.41.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.42.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -72,6 +72,8 @@ CONFIG_SCHEMA_VERSION = "2.41.0"   # 2.1.0: + target section; 2.2.0: + target re
 #           (priors, DECISIONS 2026-12-13; still off).
 #   2.41.0: + keepers.side_track_min_s / side_min_tie_s / side_max_other_tie (view groups joined into two sides of
 #           the pitch, spana.keepers 1.2.0, DECISIONS 2026-12-13; still off).
+#   2.42.0: + team.keeper_from_slots / keeper_side_* (a keeper's team from his slot, spana.teams 1.6.0, decision
+#           2026-12-13).
 
 
 class ConfigError(ValueError):
@@ -474,6 +476,12 @@ class TeamConfig:
     partial_min_visible_share: float  # ... when that part is at least this share of the band ...
     partial_min_visible_px: int    # ... and at least this many pixels
     keeper_by_kit: bool            # an undecided keeper candidate takes the side of the decided candidates of its kit
+    keeper_from_slots: bool        # a keeper's team comes from his slot only (spana.teams.keeper_side, 1.6.0)
+    keeper_side_sample_every_s: float   # frames judged for the slot ends and the team order, at most this often
+    keeper_side_min_team_players: int   # a frame votes on the team order with this many answered players of each team
+    keeper_side_order_margin_w: float   # ... when the teams' mean picture x differ by this share of the frame width
+    keeper_side_min_frames: int    # a slot's end and the team order each need this many voting frames ...
+    keeper_side_min_share: float   # ... and this share of them for one answer (> 0.5)
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -497,6 +505,13 @@ class TeamConfig:
             raise ConfigError(f"team.min_vote_share must be in (0.5, 1], got {self.min_vote_share}")
         if not 0.5 < self.role_gk_side_share <= 1.0:
             raise ConfigError(f"team.role_gk_side_share must be in (0.5, 1], got {self.role_gk_side_share}")
+        _pos("team.keeper_side_sample_every_s", self.keeper_side_sample_every_s)
+        if self.keeper_side_min_team_players < 1 or self.keeper_side_min_frames < 1:
+            raise ConfigError("team.keeper_side_min_team_players / keeper_side_min_frames must be >= 1")
+        if not 0 <= self.keeper_side_order_margin_w < 1:
+            raise ConfigError("team.keeper_side_order_margin_w must be in [0, 1)")
+        if not 0.5 < self.keeper_side_min_share <= 1:
+            raise ConfigError("team.keeper_side_min_share must be in (0.5, 1]")
         if self.role_gk_team_margin_h < 0:
             raise ConfigError("team.role_gk_team_margin_h must be >= 0")
         if self.role_gk_min_players < 2 * self.role_gk_min_team_players:

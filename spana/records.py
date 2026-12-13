@@ -98,6 +98,8 @@ class TeamReason(str, Enum):
     ROLE_HINT_CONFLICT = "ROLE_HINT_CONFLICT"        # far from both teams, both role hints present
     ROLE_POSITION_UNSURE = "ROLE_POSITION_UNSURE"    # (1.2.0) goalkeeper by colour and hint, but the players in the
                                                      #   picture do not show whose goal he keeps
+    KEEPER_NOT_IN_SLOT = "KEEPER_NOT_IN_SLOT"        # (1.6.0) a per-track keeper answer withdrawn: keepers come from slots
+    KEEPER_SIDE_UNKNOWN = "KEEPER_SIDE_UNKNOWN"      # (1.6.0) in a keeper slot, but the slot's team was not decided
     MATCH_MODEL_ABSTAIN = "MATCH_MODEL_ABSTAIN"      # the match's two-team colour model abstained
     OUTSIDE_SEGMENT = "OUTSIDE_SEGMENT"              # (label_at only) frame not in any segment: track not confirmed,
                                                      #   inside an uncertainty episode, or not a track of the document

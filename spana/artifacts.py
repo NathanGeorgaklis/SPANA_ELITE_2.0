@@ -1334,7 +1334,8 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 # ----------------------------------------------------------------------------- teams
 TEAMS_SCHEMA = ("spana.teams", "1.5.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0")  # team_config roles_enabled (no role answer when false).
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0")
+TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot)  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
@@ -1360,8 +1361,33 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         raise ArtifactError(f"teams: schema_version {doc.get('schema_version') if isinstance(doc, dict) else None!r} "
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
+    v16 = version == TEAMS_SLOTS_VERSION    # 1.6.0 (decision 2026-12-13): + keeper_slots block, segment key role_slot
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
-                                              "team_config", "appearance_config", "feature", "model", "tracks"))
+                                              "team_config", "appearance_config", "feature", "model", "tracks")
+            + (("keeper_slots",) if v16 else ()))
+    slot_label: Dict[str, Optional[str]] = {}
+    if v16:
+        ks = doc["keeper_slots"]
+        _keys(ks, ("status", "reason", "keepers_sha256", "order", "slots"), "teams keeper_slots")
+        _keys(ks["order"], ("frames", "TEAM_A", "TEAM_B", "low_team"), "teams keeper_slots order")
+        for row in ks["slots"]:
+            _keys(row, ("slot", "end", "label", "frames", "LOW", "HIGH"), "teams keeper_slots slot")
+            if row["end"] not in (None, "LOW", "HIGH") or row["label"] not in (None, "GK_A", "GK_B"):
+                raise ArtifactError(f"teams keeper_slots: bad slot row {row!r}")
+            slot_label[row["slot"]] = row["label"]
+        got = sorted(x for x in slot_label.values() if x is not None)
+        reasons_ok = {"DECIDED": (None,), "UNKNOWN": ("NO_SLOTS", "MATCH_MODEL_ABSTAIN", "SLOT_END_UNSURE",
+                                                      "SLOTS_SAME_END", "TEAM_ORDER_UNSURE")}
+        if ks["status"] not in reasons_ok or ks["reason"] not in reasons_ok[ks["status"]]:
+            raise ArtifactError(f"teams keeper_slots: bad status / reason {ks['status']!r} {ks['reason']!r}")
+        if got != (["GK_A", "GK_B"] if ks["status"] == "DECIDED" else []):
+            raise ArtifactError("teams keeper_slots: the two slots get opposite sides or neither gets one")
+        if ks["status"] == "DECIDED" and (
+                sorted(r["end"] for r in ks["slots"]) != ["HIGH", "LOW"] or ks["order"]["low_team"] not in ("TEAM_A", "TEAM_B")
+                or any((r["label"] == "GK_" + ks["order"]["low_team"][-1]) != (r["end"] == "LOW") for r in ks["slots"])):
+            raise ArtifactError("teams keeper_slots: labels do not follow the ends and the team order")
+        if not doc["team_config"].get("keeper_from_slots", False):
+            raise ArtifactError("teams 1.6.0 needs team_config.keeper_from_slots")
     if not (isinstance(doc["match_id"], str) and doc["match_id"]):
         raise ArtifactError("teams: match_id missing")
     clips = []
@@ -1380,6 +1406,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v12 = version not in ("1.0.0", "1.1.0")
     labels = {v.value for v in TeamLabel} - set(_TEAMS_ROLES_OLD if v12 else _TEAMS_ROLES_NEW)
     reasons = {v.value for v in TeamReason} - {TeamReason.OUTSIDE_SEGMENT.value}
+    if not v16:
+        reasons -= {TeamReason.KEEPER_NOT_IN_SLOT.value, TeamReason.KEEPER_SIDE_UNKNOWN.value}
     if version == "1.0.0":
         reasons -= {TeamReason.COLOUR_OUTLIER.value}
     if not v12:
@@ -1388,7 +1416,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v14 = v13 and version != "1.3.0"
     v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
-        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ())
+        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1404,7 +1432,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     and prev < sg["frame"] <= sg["frame_end"]):
                 raise ArtifactError(f"{t['track_id']}: segments not ordered / disjoint")
             prev = sg["frame_end"]
-            if v13:
+            slot = sg["role_slot"] if v16 else None
+            if v16:
+                if slot is not None and slot not in slot_label:
+                    raise ArtifactError(f"{t['track_id']}: unknown role_slot {slot!r}")
+                want = None if slot is None else (slot_label[slot] or TeamLabel.UNKNOWN.value)
+                if (slot is not None and (sg["label"] != want or sg["role_position"] is not None)) or \
+                        (slot is None and sg["label"] in ("GK_A", "GK_B")) or \
+                        ((TeamReason.KEEPER_SIDE_UNKNOWN.value in sg["reasons"]) != (slot is not None and slot_label[slot] is None)):
+                    raise ArtifactError(f"{t['track_id']}: a keeper answer comes from its slot and only from it")
+            if slot is not None:
+                pass        # the slot decides: the kit rules below do not apply to a slot's segment
+            elif v13:
                 if sg["identity"] not in ("CERTAIN", "UNCERTAIN"):
                     raise ArtifactError(f"{t['track_id']}: bad segment identity {sg['identity']!r}")
                 if sg["identity"] == "UNCERTAIN" and (
@@ -1412,7 +1451,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         or (sg["label"] != TeamLabel.UNKNOWN.value
                             and sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0)):
                     raise ArtifactError(f"{t['track_id']}: an UNCERTAIN segment is one kit's team answer or UNKNOWN")
-            if v14:
+            if v14 and slot is None:
                 pe = sg["partial_evidence_frames"]
                 if not (isinstance(pe, int) and 0 <= pe <= sg["evidence_frames"]):
                     raise ArtifactError(f"{t['track_id']}: bad partial_evidence_frames {pe!r}")
@@ -1437,7 +1476,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         and all(isinstance(x, int) and x >= 0 for x in rp.values())
                         and rp["GK_A"] + rp["GK_B"] + rp["none"] == rp["frames"]):
                     raise ArtifactError(f"{t['track_id']}: bad role_position {rp!r}")
-                if sg["label"] in ("GK_A", "GK_B"):
+                if sg["label"] in ("GK_A", "GK_B") and slot is None:
                     other = "GK_B" if sg["label"] == "GK_A" else "GK_A"
                     rk = sg["role_kit"] if v15 else None
                     if rk is not None:

@@ -359,6 +359,39 @@ def cmd_keepers(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_keeper_sides(a: argparse.Namespace) -> int:
+    """Keeper side from slot (spana.teams 1.6.0): one half's teams document + its keepers document + the tracks of
+    every clip (read one at a time) -> the teams document with each slot's GK_A / GK_B, or neither."""
+    from .artifacts import TEAMS_SLOTS_VERSION, validate_keepers, validate_teams
+    from .teams.keeper_side import apply_keeper_sides, keeper_sides
+    cfg = load_config(a.config)
+    refuse_existing(a.out)
+    teams, keepers = read_json(a.teams), read_json(a.keepers)
+    validate_teams(teams)
+    validate_keepers(keepers)
+    of_clip = {i["clip"]: i["tracks_sha256"] for i in teams["inputs"]}
+    if {i["piece"]: i["tracks_sha256"] for i in keepers["inputs"]} != of_clip:
+        raise ArtifactError("keeper-sides: the teams and keepers documents were not made from the same tracks")
+    paths = {Path(p).name.split(".")[0]: p for p in a.tracks}
+    if set(paths) != set(of_clip):
+        raise ArtifactError("keeper-sides: --tracks must name the tracks document of every clip")
+
+    def tracks():
+        for clip in sorted(paths):
+            tdoc = read_json(paths[clip])
+            if sha256_doc(tdoc) != of_clip[clip]:
+                raise ArtifactError(f"keeper-sides: {clip} tracks differ from the ones the teams document was made from")
+            yield clip, tdoc
+    block = keeper_sides(keepers, teams, tracks(), cfg.team, sha256_doc(keepers))
+    doc, changes = apply_keeper_sides(teams, keepers, block, cfg.team, TEAMS_SLOTS_VERSION)
+    validate_teams(doc)
+    print(write_json_atomic(a.out, doc))
+    if a.changes:
+        print(write_json_atomic(a.changes, {"keeper_slots": block, "changes": changes}))
+    print(block["status"], block["reason"], block["order"], block["slots"], "changed segments", len(changes))
+    return 0
+
+
 def cmd_crops(a: argparse.Namespace) -> int:
     """Clean crop features of a tracks artifact (spana.identity.confirmation.CropFeatures, .npz): torso colour for
     every clean observed box and, with --reid, the pinned re-ID model's embedding (reid_resolve.model_record /
@@ -577,6 +610,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     kp.add_argument("--config", required=True)
     kp.add_argument("--piece", nargs=3, action="append", required=True, metavar=("VIDEO", "TRACKS", "DETECTIONS"))
     kp.add_argument("--out", required=True)
+    m = sub.add_parser("keeper-sides", help="keeper side from slot: GK_A / GK_B per keeper slot of one half (spana.teams 1.6.0)")
+    m.add_argument("--teams", required=True)
+    m.add_argument("--keepers", required=True)
+    m.add_argument("--tracks", nargs="+", required=True)
+    m.add_argument("--config", required=True)
+    m.add_argument("--changes")
+    m.add_argument("--out", required=True)
     m = sub.add_parser("teams", help="team classification v1 per match (spana.teams)")
     m.add_argument("--match-id", required=True)
     m.add_argument("--config", required=True)
@@ -605,7 +645,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     bs.add_argument("--out", required=True)
     a = p.parse_args(argv)
     return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed,
-            "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams, "keepers": cmd_keepers}[a.cmd](a)
+            "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams, "keepers": cmd_keepers,
+            "keeper-sides": cmd_keeper_sides}[a.cmd](a)
 
 
 if __name__ == "__main__":

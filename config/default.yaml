@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.41.0"
+schema_version: "2.42.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -460,6 +460,17 @@ team:
   # candidates of the same kit (distance <= outlier_distance). No new threshold. OFF: on the demo it spread a wrong
   # side given by the position rule (records/team_keeper_by_kit_2026-12-10).
   keeper_by_kit: false
+  # Keeper side from slot (decision 2026-12-13, spana.teams 1.6.0, spana/teams/keeper_side.py): a keeper's team is
+  # decided once per half for his keeper slot: which end the slot holds (he is end-most in the picture, judged with
+  # role_gk_min_players / role_gk_side_share) and which outfield team stands toward that end over the half. With it
+  # on, per-track goalkeeper_side answers are withdrawn. OFF until Nathan has looked. STATED PRIORS, set before the
+  # scoring run, not tuned afterwards:
+  keeper_from_slots: false
+  keeper_side_sample_every_s: 0.1
+  keeper_side_min_team_players: 3   # of each team in the frame
+  keeper_side_order_margin_w: 0.05  # of the frame width between the two teams' mean picture x
+  keeper_side_min_frames: 100       # voting frames (10 s of sampled play)
+  keeper_side_min_share: 0.7
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30
