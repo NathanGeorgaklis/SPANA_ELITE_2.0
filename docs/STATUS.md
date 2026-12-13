@@ -20,6 +20,9 @@ votes, ON by default (bar met).** (`records/team_unknown_coverage_v2_2026-12-14/
 - Demo (looking only): answered 64.2 % -> 68.4 %; keeper slots / sides identical. UNKNOWN box-seconds 609.2 s
   (12-13 video) -> 571.4 s (today's tracks) -> 503.8 s. Biggest remaining group: (e) colour outliers, 148 s.
 - Tests: 7 targeted (`tests/test_team_short_segments.py`); full suite 1,068 passed, 14 skipped.
+- Demo re-rendered (`--keepers`, ball trail off, "DEMO, not a measurement"; today's demo tracks; no target layer:
+  the old target document belongs to the old tracks): `runs/ball_demo/demo_layers_short_segments_2026-12-14.mp4`,
+  small copy `demo_short_segments_small_2026-12-14.mp4` (17.6 MB); the 12-13 video kept as it was.
 - NEXT (not built): kit reading without background pixels for (e); backward fill of unconfirmed starts (cue 3b,
   59 right / 0 wrong on DEV); group (c) crowd frames belongs to tracking.
 
