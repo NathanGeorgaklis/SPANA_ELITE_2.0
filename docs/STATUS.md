@@ -2,6 +2,15 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**DEMO VIDEO WITH KEEPER SLOTS 2026-12-13 (branch `render/demo-keeper-slots`, NOT merged): a look, not a measurement.**
+- `tools/demo_layers_render.py --keepers` (style config 1.2.0): a thick GK box on every frame a keeper slot HOLDS a
+  track, in the slot's GK_A / GK_B colour from the teams 1.6.0 `keeper_slots` block; UNCERTAIN / OFF_SCREEN in the
+  status panel, legend and a timeline strip per slot. 5 targeted tests; full suite 1,057 passed, 14 skipped.
+- Rendered on the 3-minute DEV Game 2 segment from 2730 s, with slots and sides found on the first half plus that
+  segment (17 pieces; outside the repo, `runs/ball_demo/demo_layers_keeper_slots_2026-12-13.mp4`). Keeper boxed as a
+  goalkeeper: purple keeper 97.7 s (previous video 12.1 s), green keeper 7.8 s (previous 2.9 s); the previous video
+  called both GK_A, now they are on opposite teams. Both rules stay default OFF.
+
 **KEEPER SIDE FROM SLOT 2026-12-13 (branch `team/keeper-side-from-slot`, NOT merged): bar met, still OFF until
 Nathan has looked.** (`records/keeper_side_from_slot_2026-12-13/RECORD.md`)
 - Rule: a keeper's team is decided once per half for his slot: which end the slot holds (end-most in the picture)
