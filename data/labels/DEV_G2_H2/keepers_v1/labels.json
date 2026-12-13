@@ -1706,55 +1706,55 @@
  "kind": "spana.keeper_fragments",
  "label_version": 1,
  "match_id": "DEV_G2",
- "note": "Every track (>= 0.5 s boxed) the detector calls goalkeeper in at least half of its frames, on the tracks of the second-half run (cloud detections DEV_G3_H2): K1 = the keeper in pink, K2 = the keeper in purple (two people, no team meaning), NOT_KEEPER = anyone else. A label certifies the person at the tile's frame on the contact sheet (tile = its number there). Tiles 99, 117, 119, 158 are left out (crowd / two people in the box / too dark).",
+ "note": "Every track (>= 0.5 s boxed) the detector calls goalkeeper in at least half of its frames, on the tracks of the second-half run (cloud detections DEV_G2_H2): K1 = the keeper in green, K2 = the keeper in purple (two people, no team meaning), NOT_KEEPER = anyone else. A label certifies the person at the tile's frame on the contact sheet (tile = its number there). No tile is left out.",
  "pieces": {
-  "G3_H2_04670": {
-   "video_sha256": "b1bae3029ae98f644bcba8e36f46e58731d5db1572cfcdab4d856d2b2a67dcd6"
+  "G2_H2_04050": {
+   "video_sha256": "dba35bd5f38287f7e94d4e15ac50d631cbd0707a75d8f61df66293ed8bc106c3"
   },
-  "G3_H2_04850": {
-   "video_sha256": "9f68a592da3116938757a4cdd36c806fd7544ec07b7bec7dccb67295511d1a04"
+  "G2_H2_04230": {
+   "video_sha256": "f57258cd4a8a052e3b012299b266e862c90647a566d23d502d5f7215111c8143"
   },
-  "G3_H2_05030": {
-   "video_sha256": "48a8975747e5760ad4f8b0c514f3d39365f7396cc9bc43bf153ac3ff47955486"
+  "G2_H2_04410": {
+   "video_sha256": "f688c2e63930cac154d90d62d4bbbb983781f4b44e53bd6726cce86477c7e2e4"
   },
-  "G3_H2_05210": {
-   "video_sha256": "b2e22e604b57059e66386c2f763b2ad644598cd6cc81614e5752e0f1855f361c"
+  "G2_H2_04590": {
+   "video_sha256": "ebbf4f92671740f658856fe529d905c6678d399c80a4349e13b58d113e4a3eeb"
   },
-  "G3_H2_05390": {
-   "video_sha256": "50fb9e9034c359aacf2dd2eb0a6d7e8ee93396e8f33663fbfcca8f7478fb97b7"
+  "G2_H2_04770": {
+   "video_sha256": "196187a48c309f39f7d62bd723bf02c0f703381df7315942b4fa31ecd7ad09a3"
   },
-  "G3_H2_05570": {
-   "video_sha256": "a4387b9848133e6440b22014a1866d84780eb9bc66e22727dbd8cd420ec8609b"
+  "G2_H2_04950": {
+   "video_sha256": "44c97ac779f2a74202135bd4848cdaf7d7f4d84da0a26aadf0713886ab1b7173"
   },
-  "G3_H2_05750": {
-   "video_sha256": "1f9ea45963a1fec6b87a651a78f73fae1f3662f3ff042c089a0f97932e041e33"
+  "G2_H2_05130": {
+   "video_sha256": "3e15df5b2c7ac078ccabba65baf74f42df8d16319dc9b77b70d308c33cbaf94f"
   },
-  "G3_H2_05930": {
-   "video_sha256": "a1421bd577ea992fb217d8e42ad08c62170e4ababd002fb5a553117d864c2f96"
+  "G2_H2_05310": {
+   "video_sha256": "55be3ad255304a783ee3e40af062b5cc1607365a42d9dcd89d550524f74ae200"
   },
-  "G3_H2_06110": {
-   "video_sha256": "ef637e9618875487fcb27ab4581d7c76f6f36bcb589bc494b4b91b787df33729"
+  "G2_H2_05490": {
+   "video_sha256": "6a8c841c552836f658351b3c08c1de7bd20f344fd2f4e4467ea24dec41a3d057"
   },
-  "G3_H2_06290": {
-   "video_sha256": "4dabba5e24979293230c5a40b73f169cfd846eb55c49cffb52c8d8d9bae16968"
+  "G2_H2_05670": {
+   "video_sha256": "58c3a0b65d1c3f93c44025af0e1f39f286ab3cae7b37d2962a1d8579956f0d78"
   },
-  "G3_H2_06470": {
-   "video_sha256": "eb70ed0eefa6f0f096f3aba06b1dd0790d135af0701dc8fb201d2df37b9823e5"
+  "G2_H2_05850": {
+   "video_sha256": "c1e43a95cb3a1771956ee3f9bf713f37ce70cc785ff2beacd526c87598709cca"
   },
-  "G3_H2_06650": {
-   "video_sha256": "a110cf8b11fac29be934ec2f720c45078f7295f21b94906894aa944c95b9fc0a"
+  "G2_H2_06030": {
+   "video_sha256": "0ba51fb78dfc13e670d041a975e1b6a1b3f513d6261614c395f30b6ce005be32"
   },
-  "G3_H2_06830": {
-   "video_sha256": "dd2a842dc6ec8de679d580a886fabcb701a5c17f132955f79b537448529d0faf"
+  "G2_H2_06210": {
+   "video_sha256": "c317691ca93991901cd91f3653d61cf2862568f9a632dbef26424f7d068af60d"
   },
-  "G3_H2_07010": {
-   "video_sha256": "2ff2c73019b6c871e4761a2e5f4fc738f9fee26f31507e2248329691fd6b9beb"
+  "G2_H2_06390": {
+   "video_sha256": "72763bd10a93c565fa7b018d4833c921a09fcae0a29c075e110bb8e301419786"
   },
-  "G3_H2_07190": {
-   "video_sha256": "f17babf99317943657f174b0ec7a3fb8022f9427fd81b685f276dbeef1673228"
+  "G2_H2_06570": {
+   "video_sha256": "eebc4fa13f04cae341da96e93703c6628c87cd593b6d03000473a2d343d80f7d"
   },
-  "G3_H2_07370": {
-   "video_sha256": "441a3990998efdb9de30cc1c81661896fbac55cd8854a3e1e1dc15c1205e50a1"
+  "G2_H2_06750": {
+   "video_sha256": "fef63ab3115772286bab7d8d28f1065c11acb051c8a84d82704ec54bef510e53"
   }
  },
  "split": "DEV"
