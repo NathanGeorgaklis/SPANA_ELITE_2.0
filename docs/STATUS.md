@@ -9,7 +9,8 @@ gets boxes, still OFF until Nathan has looked.** (`records/keeper_slots_by_end_2
   (`keepers.by_end: true`, `keepers.enabled: false`). Needs `models/dinov2_small` weights locally (not in the repo).
 - One scoring run on unseen halves, labels frozen first: DEV Game 3 second half ESTABLISHED, 0 wrong frames
   (82 % and 68 % of the two keepers' labelled frames held); DEV Game 2 second half UNKNOWN `ENDS_NOT_FOUND`,
-  0 wrong, nothing held (four view groups all hold keeper time; NOT diagnosed).
+  0 wrong, nothing held. Diagnosed (looking only): the views separate the keepers, but each side of the pitch
+  came out as two view groups (stand in the foreground or not); `find_ends` assumes two end groups and fails closed.
 - Labels frozen: `data/labels/DEV_G3_H2/keepers_v1`, `data/labels/DEV_G2_H2/keepers_v1`.
 - Tests: 12 targeted (`tests/test_keepers.py`), full suite 1,050 passed, 14 skipped.
 - OWED: DEV benchmark of the cuda (cloud) detector; `team/keeper-side-from-slot` and the demo re-render not started.
