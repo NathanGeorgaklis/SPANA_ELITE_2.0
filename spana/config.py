@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.39.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.40.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -68,6 +68,8 @@ CONFIG_SCHEMA_VERSION = "2.39.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   uncovered part of an overlapped box, spana.teams 1.4.0, decision 2026-12-10).
 #   2.38.0: + team.keeper_by_kit (keeper side decided once per kit, spana.teams 1.5.0, decision 2026-12-10).
 #   2.39.0: + keepers section (two keeper slots per half, spana.keepers 1.0.0, decision 2026-12-11; off).
+#   2.40.0: keepers by end of pitch (by_end, view_*, end_*; spana.keepers 1.1.0), gate_gk_share 0.5 -> 0.8
+#           (priors, DECISIONS 2026-12-13; still off).
 
 
 class ConfigError(ValueError):
@@ -624,6 +626,22 @@ class KeepersConfig:
     reach_max_gap_s: float         # the reach test applies to gaps up to this long (camera carry is short-lived)
     reach_h_per_s: float           # keeper speed limit over such a gap, box heights per second
     reach_slack_h: float           # allowance for box jitter between two tracks, box heights
+    by_end: bool                   # tell the two keepers apart by the end of the pitch (views), not by look alone
+    view_step_s: float             # one frame every this many seconds is grouped by view
+    view_width_px: int             # ... resized to this size for the backbone (multiples of 14 * 4 wide)
+    view_height_px: int
+    view_groups: int               # view groups per half (k-means)
+    view_components: int           # principal components of the frame / mirror mean
+    view_mirror_components: int    # ... and of the frame-minus-mirror difference
+    view_restarts: int             # k-means restarts
+    view_seed: int                 # ... with this seed (deterministic)
+    view_backbone_record: str      # models/*.json pinning the image backbone
+    view_backbone_dir: str         # directory with its weights (not in git)
+    end_min_share: float           # a track is at an end with at least this share of its frames in that group
+    end_max_other_share: float     # ... and at most this share in the other end's group
+    crowd_cover: float             # a box covered this much by another track's box is not a one-person crop
+    crowd_max_share: float         # ... a track with at least this share of such frames is not placed (by_end)
+    member_similarity: float       # similarity to the end's keeper a track needs to join the slot (by_end)
 
     def validate(self) -> None:
         if not isinstance(self.enabled, bool):
@@ -639,6 +657,26 @@ class KeepersConfig:
         _pos_int("keepers.min_crop_height_px", self.min_crop_height_px)
         if self.min_tracks < 2:
             raise ConfigError("keepers.min_tracks must be >= 2")
+        if not isinstance(self.by_end, bool):
+            raise ConfigError("keepers.by_end must be a boolean")
+        if not self.view_step_s > 0:
+            raise ConfigError("keepers.view_step_s must be > 0")
+        for n in ("view_width_px", "view_height_px", "view_components", "view_mirror_components", "view_restarts"):
+            _pos_int(f"keepers.{n}", getattr(self, n))
+        if self.view_width_px % 56 or self.view_height_px % 14:
+            raise ConfigError("keepers.view_width_px must be a multiple of 56 and view_height_px of 14")
+        if not isinstance(self.view_groups, int) or self.view_groups < 3:
+            raise ConfigError("keepers.view_groups must be an integer >= 3")
+        if not isinstance(self.view_seed, int) or not self.view_backbone_record or not self.view_backbone_dir:
+            raise ConfigError("keepers.view_seed must be an integer and the view backbone must be named")
+        _unit("keepers.end_min_share", self.end_min_share)
+        _unit("keepers.end_max_other_share", self.end_max_other_share)
+        for n in ("crowd_cover", "crowd_max_share", "member_similarity"):
+            _unit(f"keepers.{n}", getattr(self, n))
+        if self.member_similarity < self.link_similarity:
+            raise ConfigError("keepers.member_similarity must not be below keepers.link_similarity")
+        if not self.end_max_other_share < self.end_min_share:
+            raise ConfigError("keepers.end_max_other_share must be below keepers.end_min_share")
 
 
 @dataclass(frozen=True)

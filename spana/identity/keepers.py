@@ -11,6 +11,12 @@ Per half (one or more pieces of video with their tracks and detections):
 4. per frame a slot is HELD (on one track), OFF_SCREEN, UNCERTAIN or UNKNOWN. A slot is never handed to someone
    else on uncertainty: a missing keeper box is acceptable, a keeper box on the wrong person is not.
 
+With `keepers.by_end` (DECISIONS 2026-12-13) the two keepers are told apart by the END OF THE PITCH they stand at,
+not by how alike they look: the sampled frames of the half are grouped by view (spana.identity.views), the two
+groups where goalkeeper-class tracks concentrate are the ends, a candidate belongs to an end only when its frames
+are in that end's group, and within an end the keeper is the person who is there for most of the time (the largest
+re-ID group of that end, with a clear gap to the next). Without clear ends or a clear keeper: UNKNOWN.
+
 Kit colour is not used. Track ids are not rewritten; tracks and detections are read only. Slots are named S1 / S2
 (most evidence first): two people, no team meaning (the side is the team layer's job).
 All thresholds: config `keepers` (priors, DECISIONS 2026-12-11)."""
@@ -39,6 +45,9 @@ class Candidate:
     gk_share: float
     fps: float
     emb: Optional[np.ndarray] = None   # L2-normalised mean re-ID embedding, None when no crop could be cut
+    view: Optional[np.ndarray] = None  # view group of each observed frame (by_end), None when views are unknown
+    covered: float = 0.0               # share of its frames with another track's box over >= crowd_cover of its box
+    end: Optional[int] = None          # 0 / 1: the end of the pitch this track is at (by_end), None: not at one end
 
     @property
     def key(self) -> Tuple[str, str]:
@@ -68,20 +77,35 @@ def piece_candidates(name: str, tracks_doc: dict, det_doc: dict, kc: KeepersConf
     dets = {f["frame"]: f["detections"] for f in det_doc["frames"]}
     rows: Dict[str, list] = {}
     for fr in tracks_doc["frames"]:
+        boxed = [(r["track_id"], r["box"]) for r in fr["tracks"] if r.get("box")]
         for r in fr["tracks"]:
             if r["source"] == "OBSERVED" and r["detection_index"] is not None:
                 cls = dets[fr["frame"]][r["detection_index"]][5]
-                rows.setdefault(r["track_id"], []).append((fr["frame"], r["box"], cls == gk))
+                rows.setdefault(r["track_id"], []).append((fr["frame"], r["box"], cls == gk,
+                                                           _cover(r["track_id"], r["box"], boxed)))
     out = []
     for tid in sorted(rows):
         rr = rows[tid]
         if len(rr) / fps < kc.min_track_s:
             continue
-        share = sum(1 for _, _, g in rr if g) / len(rr)
+        share = sum(1 for r in rr if r[2]) / len(rr)
         if share >= kc.gate_gk_share:
-            out.append(Candidate(name, tid, np.array([f for f, _, _ in rr]), np.array([b for _, b, _ in rr], float),
-                                 round(share, 4), fps))
+            out.append(Candidate(name, tid, np.array([r[0] for r in rr]), np.array([r[1] for r in rr], float),
+                                 round(share, 4), fps,
+                                 covered=round(sum(1 for r in rr if r[3] >= kc.crowd_cover) / len(rr), 4)))
     return out
+
+
+def _cover(tid: str, box, boxed) -> float:
+    """Largest share of `box` lying inside another track's box in the same frame."""
+    area = max((box[2] - box[0]) * (box[3] - box[1]), 1e-9)
+    best = 0.0
+    for o, b in boxed:
+        if o != tid:
+            w, h = min(box[2], b[2]) - max(box[0], b[0]), min(box[3], b[3]) - max(box[1], b[1])
+            if w > 0 and h > 0:
+                best = max(best, w * h / area)
+    return best
 
 
 def sample_rows(c: Candidate, kc: KeepersConfig) -> List[int]:
@@ -169,6 +193,109 @@ def _groups(cands: Sequence[Candidate], kc: KeepersConfig) -> List[dict]:
     return groups
 
 
+def _settle(picks: List[Tuple[Candidate, float, float]], excluded: dict, chains: Optional[Dict[str, dict]],
+            kc: KeepersConfig) -> List[Tuple[Candidate, float, float]]:
+    """The members of one slot: most similar first, never two at once, never unreachable over a short gap."""
+    kept: List[Tuple[Candidate, float, float]] = []
+    for c, s, m in sorted(picks, key=lambda x: (-x[1], x[0].piece, x[0].track_id)):
+        if any(o.piece == c.piece and int(o.frames[0]) <= int(c.frames[-1]) and int(c.frames[0]) <= int(o.frames[-1])
+               for o, _, _ in kept):
+            excluded[c.key] = "OVERLAPS_SLOT_TRACK"
+        else:
+            kept.append((c, s, m))
+    changed = True
+    while changed:       # reach over short gaps: the less similar of an unreachable pair leaves
+        changed = False
+        kept.sort(key=lambda x: (x[0].piece, int(x[0].frames[0])))
+        for (c1, s1, _), (c2, s2, _) in zip(kept[:-1], kept[1:]):
+            if c1.piece != c2.piece:
+                continue
+            if _reachable(c1, c2, (chains or {}).get(c1.piece), kc) is False:
+                drop = c1 if s1 < s2 else c2
+                excluded[drop.key] = "UNREACHABLE"
+                kept = [x for x in kept if x[0] is not drop]
+                changed = True
+                break
+    return kept
+
+
+def find_ends(cands: Sequence[Candidate], kc: KeepersConfig) -> dict:
+    """Which two view groups are the ends of the pitch: where goalkeeper-class tracks spend their time. Sets `end`
+    on every candidate. Returns {"ends": (g0, g1) | None, "seconds": [per group]}; ends[0] holds more time."""
+    sec = np.zeros(kc.view_groups)
+    for c in cands:
+        c.end = None
+        if c.view is not None:
+            sec += np.bincount(c.view, minlength=kc.view_groups)[:kc.view_groups] / c.fps
+    order = [int(g) for g in np.argsort(-sec, kind="stable")]
+    out = {"ends": None, "seconds": [round(float(x), 2) for x in sec]}
+    if len(order) < 2 or sec[order[1]] < kc.min_evidence_s:
+        return out
+    if len(order) > 2 and sec[order[2]] > kc.max_third_ratio * sec[order[1]]:
+        return out
+    out["ends"] = (order[0], order[1])
+    for c in cands:
+        if c.view is None:
+            continue
+        share = [float((c.view == g).mean()) for g in out["ends"]]
+        for e in (0, 1):
+            if share[e] >= kc.end_min_share and share[1 - e] <= kc.end_max_other_share:
+                c.end = e
+    return out
+
+
+def decide_by_end(cands: Sequence[Candidate], kc: KeepersConfig, chains: Optional[Dict[str, dict]] = None) -> dict:
+    """The slot decision with the two keepers told apart by the end of the pitch (pure; `view` must be set on the
+    candidates). Same result shape as decide(), plus "views"."""
+    ends = find_ends(cands, kc)
+    excluded: Dict[Tuple[str, str], str] = {}
+    for c in cands:
+        if c.end is None:
+            excluded[c.key] = "NOT_AT_ONE_END"
+        elif c.covered >= kc.crowd_max_share:
+            excluded[c.key] = "CROWDED"
+        elif c.emb is None:
+            excluded[c.key] = "NO_EMBEDDING"
+    res = {"status": "UNKNOWN", "reason": None, "groups": [], "slots": {s: [] for s in SLOTS}, "excluded": excluded,
+           "views": ends}
+    if ends["ends"] is None:
+        res["reason"] = "ENDS_NOT_FOUND"
+        return res
+    per_end, picks = [], {}
+    for e in (0, 1):
+        groups = _groups([c for c in cands if c.end == e and c.key not in excluded], kc)
+        res["groups"] += [{"end": e, "tracks": g["n"], "frames": g["rows"], "seconds": round(g["seconds"], 2)}
+                          for g in groups]
+        per_end.append(groups)
+    for e in (0, 1):
+        groups = per_end[e]
+        if not groups or groups[0]["seconds"] < kc.min_evidence_s or groups[0]["n"] < kc.min_tracks:
+            res["reason"] = "TOO_LITTLE_EVIDENCE"
+            return res
+        if len(groups) > 1 and groups[1]["seconds"] > kc.max_third_ratio * groups[0]["seconds"]:
+            res["reason"] = "END_HAS_NO_CLEAR_KEEPER"
+            return res
+    for e in (0, 1):
+        centres = np.array([g["centre"] for g in per_end[e]])
+        picks[e] = []
+        for c in cands:
+            if c.end != e or c.key in excluded:
+                continue
+            sims = centres @ c.emb
+            s = float(sims[0])
+            margin = s - float(np.max(sims[1:])) if len(sims) > 1 else s
+            if s < kc.member_similarity:
+                excluded[c.key] = "BELOW_LINK_SIMILARITY"
+            elif margin < kc.margin:
+                excluded[c.key] = "MARGIN"
+            else:
+                picks[e].append((c, s, margin))
+    for e, slot in enumerate(SLOTS):
+        res["slots"][slot] = _settle(picks[e], excluded, chains, kc)
+    res["status"], res["reason"] = "ESTABLISHED", "TWO_ENDS"
+    return res
+
+
 def decide(cands: Sequence[Candidate], kc: KeepersConfig, chains: Optional[Dict[str, dict]] = None) -> dict:
     """The slot decision over the candidates of a half (pure: no video, no documents).
     Returns {"status", "reason", "groups", "slots": {S: [(Candidate, similarity, margin)]}, "excluded": {key: reason}}."""
@@ -205,27 +332,7 @@ def decide(cands: Sequence[Candidate], kc: KeepersConfig, chains: Optional[Dict[
         else:
             picks[SLOTS[k]].append((c, s, margin))
     for slot in SLOTS:
-        kept: List[Tuple[Candidate, float, float]] = []
-        for c, s, m in sorted(picks[slot], key=lambda x: (-x[1], x[0].piece, x[0].track_id)):
-            if any(o.piece == c.piece and int(o.frames[0]) <= int(c.frames[-1]) and int(c.frames[0]) <= int(o.frames[-1])
-                   for o, _, _ in kept):
-                excluded[c.key] = "OVERLAPS_SLOT_TRACK"
-            else:
-                kept.append((c, s, m))
-        changed = True
-        while changed:       # reach over short gaps: the less similar of an unreachable pair leaves
-            changed = False
-            kept.sort(key=lambda x: (x[0].piece, int(x[0].frames[0])))
-            for (c1, s1, _), (c2, s2, _) in zip(kept[:-1], kept[1:]):
-                if c1.piece != c2.piece:
-                    continue
-                if _reachable(c1, c2, (chains or {}).get(c1.piece), kc) is False:
-                    drop = c1 if s1 < s2 else c2
-                    excluded[drop.key] = "UNREACHABLE"
-                    kept = [x for x in kept if x[0] is not drop]
-                    changed = True
-                    break
-        res["slots"][slot] = kept
+        res["slots"][slot] = _settle(picks[slot], excluded, chains, kc)
     res["status"], res["reason"] = "ESTABLISHED", "TWO_GROUPS"
     return res
 
@@ -268,10 +375,11 @@ def timeline(piece: str, frames: List[int], members: Sequence[Candidate], unplac
 
 
 def keepers_document(half: dict, pieces: Sequence[dict], cfg: SpanaConfig, embedder=None,
-                     argv: Sequence[str] = ()) -> dict:
+                     argv: Sequence[str] = (), backbone=None) -> dict:
     """Validated spana.keepers document for one half.
     half: {"match_id", "half"}; pieces: [{"name", "tracks": doc, "detections": doc, "video": VideoSource | None,
-    "embeddings": {track_id: vector} | None}] in time order. A piece needs a video (and `embedder`) or embeddings."""
+    "embeddings": {track_id: vector} | None, "views": {"frames": [...], "groups": [...]} | None}] in time order.
+    A piece needs a video (and `embedder`) or embeddings; with keepers.by_end also a video (and `backbone`) or views."""
     kc = cfg.keepers
     cands: List[Candidate] = []
     chains, inputs, frames_of = {}, [], {}
@@ -296,7 +404,33 @@ def keepers_document(half: dict, pieces: Sequence[dict], cfg: SpanaConfig, embed
         inputs.append({"piece": p["name"], "video_sha256": t["video"]["sha256"], "tracks_sha256": sha256_doc(t),
                        "detections_sha256": t["detections_sha256"], "fps": float(t["video"]["fps"]),
                        "frame": frames_of[p["name"]][0], "frame_end": frames_of[p["name"]][-1]})
-    res = decide(cands, kc, chains)
+    views_doc = None
+    if kc.by_end:
+        from .views import group_views, groups_of_frames, piece_view_features, sample_frames
+        given = [p.get("views") for p in pieces]
+        if any(v is None for v in given):
+            if backbone is None or any(p.get("video") is None for p in pieces):
+                raise ValueError("keepers.by_end needs views for every piece, or a video for every piece and a backbone")
+            feats = [piece_view_features(p["video"], sample_frames(frames_of[p["name"]], float(p["tracks"]["video"]["fps"]), kc),
+                                         backbone, kc) for p in pieces]
+            labels = group_views(np.vstack([x for _, x, _ in feats]), np.vstack([f for _, _, f in feats]), kc)
+            given, at = [], 0
+            for fr, _, _ in feats:
+                given.append({"frames": fr, "groups": [int(g) for g in labels[at:at + len(fr)]]})
+                at += len(fr)
+        by_piece = {p["name"]: v for p, v in zip(pieces, given)}
+        for c in cands:
+            v = by_piece[c.piece]
+            c.view = groups_of_frames(c.frames, v["frames"], v["groups"]) if len(v["frames"]) else None
+        res = decide_by_end(cands, kc, chains)
+        allg = [g for v in given for g in v["groups"]]
+        views_doc = {"sampled_frames": len(allg),
+                     "frames_per_group": [int(n) for n in np.bincount(allg, minlength=kc.view_groups)] if allg else [],
+                     "candidate_seconds_per_group": res["views"]["seconds"],
+                     "ends": None if res["views"]["ends"] is None else list(res["views"]["ends"]),
+                     "backbone": None if backbone is None else backbone.model_id()}
+    else:
+        res = decide(cands, kc, chains)
     ok = res["status"] == "ESTABLISHED"
     placed = {c.key for s in SLOTS for c, _, _ in res["slots"][s]}
     unplaced = [c for c in cands if c.key not in placed]
@@ -318,11 +452,11 @@ def keepers_document(half: dict, pieces: Sequence[dict], cfg: SpanaConfig, embed
                                           inputs={i["piece"]: i["tracks_sha256"] for i in inputs}),
            "half": dict(half), "inputs": inputs, "keepers_config": dataclasses.asdict(kc),
            "model": None if embedder is None else embedder.model_id(),
-           "status": res["status"], "reason": res["reason"], "groups": res["groups"],
+           "status": res["status"], "reason": res["reason"], "groups": res["groups"], "views": views_doc,
            "candidates": len(cands), "slots": slots,
            "unplaced": [{"piece": c.piece, "track_id": c.track_id, "frame": int(c.frames[0]),
                          "frame_end": int(c.frames[-1]), "observed_frames": c.rows, "gk_share": c.gk_share,
-                         "reason": res["excluded"].get(c.key, "NO_SLOTS")}
+                         "reason": res["excluded"][c.key] if ok else "NO_SLOTS"}
                         for c in sorted(unplaced, key=lambda c: (c.piece, int(c.frames[0]), c.track_id))]}
     validate_keepers(doc)
     return doc

@@ -1793,24 +1793,32 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
 
 
 # --------------------------------------------------------------------------- keeper slots
-KEEPERS_SCHEMA = ("spana.keepers", "1.0.0")
-_KEEPERS_STATUS = {"ESTABLISHED": ("TWO_GROUPS",),
+KEEPERS_SCHEMA = ("spana.keepers", "1.1.0")
+_KEEPERS_STATUS = {"ESTABLISHED": ("TWO_GROUPS", "TWO_ENDS"),
                    "UNKNOWN": ("FEWER_THAN_TWO_GROUPS", "TOO_LITTLE_EVIDENCE", "SLOTS_NOT_DISTINCT",
-                               "THIRD_GROUP_TOO_LARGE")}
+                               "THIRD_GROUP_TOO_LARGE", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")}
 _KEEPERS_STATES = {"HELD": ("SLOT_TRACK_OBSERVED",),
                    "UNCERTAIN": ("SLOT_TRACK_NOT_OBSERVED", "UNPLACED_GOALKEEPER_CLASS_TRACK"),
                    "OFF_SCREEN": ("NO_SLOT_TRACK_IN_VIEW",)}
-_KEEPERS_UNPLACED = ("NO_SLOTS", "NO_EMBEDDING", "BELOW_LINK_SIMILARITY", "MARGIN", "OVERLAPS_SLOT_TRACK",
+_KEEPERS_UNPLACED = ("NO_SLOTS", "NOT_AT_ONE_END", "CROWDED", "NO_EMBEDDING", "BELOW_LINK_SIMILARITY", "MARGIN", "OVERLAPS_SLOT_TRACK",
                      "UNREACHABLE")
 _KEEPERS_TRACK_KEYS = ("piece", "track_id", "frame", "frame_end", "observed_frames", "gk_share", "similarity", "margin")
 _KEEPERS_RUN_KEYS = ("piece", "frame", "frame_end", "state", "reason", "track_id")
 
 
 def validate_keepers(doc: Any) -> None:
-    """spana.keepers 1.0.0: two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
+    """spana.keepers 1.1.0 (+ views: the end-of-pitch decision): two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
     is on at most one track per frame; a track is in at most one slot; with status UNKNOWN no slot holds anything."""
     _header(doc, KEEPERS_SCHEMA, ("schema", "schema_version", "provenance", "half", "inputs", "keepers_config",
-                                  "model", "status", "reason", "groups", "candidates", "slots", "unplaced"))
+                                  "model", "status", "reason", "groups", "views", "candidates", "slots",
+                                  "unplaced"))
+    if (doc["reason"] in ("TWO_ENDS", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")) and doc["views"] is None:
+        raise ArtifactError("keepers: a decision by end of pitch without views")
+    if doc["views"] is not None:
+        _keys(doc["views"], ("sampled_frames", "frames_per_group", "candidate_seconds_per_group", "ends", "backbone"),
+              "keepers views")
+        if (doc["views"]["ends"] is None) != (doc["reason"] == "ENDS_NOT_FOUND"):
+            raise ArtifactError("keepers: views.ends is null exactly when the ends were not found")
     if doc["status"] not in _KEEPERS_STATUS or doc["reason"] not in _KEEPERS_STATUS[doc["status"]]:
         raise ArtifactError(f"keepers: bad status / reason {doc['status']!r} {doc['reason']!r}")
     span = {}

@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.39.0"
+schema_version: "2.40.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -477,7 +477,7 @@ keepers:
   # third group become the slots, otherwise nothing is established. No kit colour, no position rule.
   # ALL VALUES ARE PRIORS (DECISIONS 2026-12-11), set before the first score.
   enabled: false               # off until Nathan has looked at it
-  gate_gk_share: 0.5
+  gate_gk_share: 0.8
   min_track_s: 0.5
   samples: 3
   min_crop_height_px: 40       # = reid.min_crop_height_px
@@ -489,6 +489,24 @@ keepers:
   reach_max_gap_s: 2.0
   reach_h_per_s: 3.0
   reach_slack_h: 1.0
+  # By end of pitch (DECISIONS 2026-12-13, priors): the frames of a half are grouped by view without labels
+  # (spana/identity/views.py); the two groups where goalkeeper-class tracks concentrate are the two ends.
+  by_end: true
+  view_step_s: 5.0
+  view_width_px: 448
+  view_height_px: 252
+  view_groups: 4
+  view_components: 6
+  view_mirror_components: 4
+  view_restarts: 30
+  view_seed: 0
+  view_backbone_record: models/dinov2_small.json
+  view_backbone_dir: models/dinov2_small     # weights are not in git
+  end_min_share: 0.5
+  end_max_other_share: 0.1
+  crowd_cover: 0.25
+  crowd_max_share: 0.5
+  member_similarity: 0.75
 
 output:
   box_decimals: 1

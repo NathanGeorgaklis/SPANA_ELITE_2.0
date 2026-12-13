@@ -348,9 +348,13 @@ def cmd_keepers(a: argparse.Namespace) -> int:
         pieces.append({"name": Path(video_path).stem, "tracks": tdoc, "detections": ddoc,
                        "video": VideoSource(video_path, expected_sha256=tdoc["video"]["sha256"])})
     embedder = ReidEmbedder(load_pinned(cfg.reid_resolve.model_record, cfg.reid_resolve.model_sha256))
-    doc = keepers_document({"match_id": a.match_id, "half": a.half}, pieces, cfg, embedder, sys.argv)
+    backbone = None
+    if cfg.keepers.by_end:
+        from .identity.views import ViewBackbone
+        backbone = ViewBackbone(cfg.keepers.view_backbone_record, cfg.keepers.view_backbone_dir)
+    doc = keepers_document({"match_id": a.match_id, "half": a.half}, pieces, cfg, embedder, sys.argv, backbone)
     print(write_json_atomic(a.out, doc))
-    print(doc["status"], doc["reason"], doc["groups"][:4],
+    print(doc["status"], doc["reason"], doc["views"], doc["groups"][:6],
           {s["slot"]: (len(s["tracks"]), s["evidence_frames"]) for s in doc["slots"]}, "unplaced", len(doc["unplaced"]))
     return 0
 
