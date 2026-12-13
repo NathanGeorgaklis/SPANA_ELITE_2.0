@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.31.0"
+schema_version: "2.42.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -130,6 +130,17 @@ tracking:
   # reviewer correct fell to 0.594: most of those marks are a teammate hidden behind the track, which the OCCLUDED /
   # recovery / hidden-rival rules already guard. Off.
   crossing_hidden_rivals: false
+  # Settle rule (DECISIONS 2026-12-10, records/track_settle_2026-12-10). Colour cannot clear same-kit rivals, so
+  # most uncertainty episodes last until the track ends. An IDENTITY_UNCERTAIN track with rivals that is observed,
+  # uncontested, with no new uncertainty trigger, and overlapped by no other live track's box (observed or predicted)
+  # by more than settle_max_overlap_iou, continuously for settle_s, is one player from then on. A track born
+  # uncertain becomes CERTAIN in place (resolved_by SETTLED; possible_predecessors still say who it may have been).
+  # A track with a CERTAIN past is never cleared as the same identity: it ends (IDENTITY_SETTLED) and a new CERTAIN
+  # track continues on the same box, naming the old track and its rivals as possible predecessors.
+  # ON by default (Nathan, 2026-12-10; revises DECISIONS 2026-11-20). Both values are stated priors.
+  settle_uncertain: true
+  settle_s: 1.0
+  settle_max_overlap_iou: 0.0
 
 appearance:
   enabled: true
@@ -216,6 +227,10 @@ target:
   # born <= 0.011 from that side; the 3 wrong offers 0.62-0.98. 0.05 = margin over 0.011, not fitted further.
   reentry_exit_edge: true
   reentry_exit_edge_max_frac: 0.05
+  # Re-entry after an uncertain loss (decision 2026-12-10, records/reentry_after_uncertain_2026-12-10): a followed
+  # track that turns IDENTITY_UNCERTAIN in a crowd and is then hidden gets re-ID re-entry offers too, counted from
+  # its last TARGET frame (its signature uses CERTAIN crops only). CANDIDATE only: TARGET after the user confirms.
+  reentry_after_uncertain: true
   # Offer hold (Nathan's FRESH_08 review, player 10: a right offer vanished when its track was hidden for one frame;
   # records/offer_hold_2026-11-19). Keep an offer through a brief hide of its track; 0 = drop at once. First
   # measured OFF (old tracks: no gain). On merged main's tracks (tracking.rival_eligible_only on) 0.2 s: right
@@ -422,12 +437,78 @@ team:
   vote_margin: 0.05
   min_votes: 5
   min_vote_share: 0.80
-  roles_enabled: false        # decision 2026-11-22: TEAM_A / TEAM_B / UNKNOWN only until pitch context exists
+  # Roles ON (decision 2026-12-10, reverses 2026-11-22): GK_A / GK_B / REFEREE_OTHER (spana.teams 1.2.0). Only a
+  # colour outlier from BOTH team clusters can get a role. REFEREE_OTHER: a detector referee-hint majority.
+  # GK_A / GK_B: a detector goalkeeper-hint majority AND position, judged on each evidence frame from the players in
+  # the picture that have a team answer: he is end-most (role_gk_side_share of them on one side of him) and one
+  # team's players are on average nearer to him (his defenders are goal-side of the attackers). Nothing is
+  # remembered about ends, so a change of ends at half time needs no rule. Otherwise UNKNOWN with a reason.
+  roles_enabled: true
+  # Team answers also on IDENTITY_UNCERTAIN stretches (decision 2026-12-10, spana.teams 1.3.0): the tracker doubts
+  # which player, not which shirt. From the kit only: cut at every new uncertainty trigger and at every clean frame
+  # that votes for the other team; no answer outside the first..last voting clean frame; never in the model fit;
+  # never a role.
+  uncertain_segments: true
+  partial_evidence: true
+  partial_min_visible_share: 0.50
+  partial_min_visible_px: 128
+  keeper_by_kit: false
+  keeper_from_slots: false
+  keeper_side_sample_every_s: 0.1
+  keeper_side_min_team_players: 3
+  keeper_side_order_margin_w: 0.05
+  keeper_side_min_frames: 100
+  keeper_side_min_share: 0.7
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30
+  # Goalkeeper's side. ALL PRIORS (2026-12-10), set before the first DEV score, not fitted on DEV or on a demo:
+  role_gk_min_players: 4       # team-answered players in the frame for it to be judged ...
+  role_gk_min_team_players: 2  # ... at least this many of each team (one pressing forward is not a team)
+  role_gk_side_share: 0.90     # end-most: with fewer than 10 players this means all of them on one side
+  role_gk_team_margin_h: 2.0   # his team nearer on average by two of his own box heights (about one penalty spot)
   referee_class: referee       # detections class_names (config/roboflow.yaml classes)
   goalkeeper_class: goalkeeper
+
+keepers:
+  # Keeper slots (spana/identity/keepers.py, spana.keepers 1.0.0): the two goalkeepers of a half, found once and
+  # followed. Goalkeeper-class tracks grouped by re-ID similarity; two groups with enough evidence and no large
+  # third group become the slots, otherwise nothing is established. No kit colour, no position rule.
+  # ALL VALUES ARE PRIORS (DECISIONS 2026-12-11), set before the first score.
+  enabled: false               # off until Nathan has looked at it
+  gate_gk_share: 0.8
+  min_track_s: 0.5
+  samples: 3
+  min_crop_height_px: 40       # = reid.min_crop_height_px
+  link_similarity: 0.6
+  margin: 0.05
+  min_evidence_s: 60.0
+  min_tracks: 5
+  max_third_ratio: 0.5
+  reach_max_gap_s: 2.0
+  reach_h_per_s: 3.0
+  reach_slack_h: 1.0
+  # By end of pitch (DECISIONS 2026-12-13, priors): the frames of a half are grouped by view without labels
+  # (spana/identity/views.py); the two groups where goalkeeper-class tracks concentrate are the two ends.
+  by_end: true
+  view_step_s: 5.0
+  view_width_px: 448
+  view_height_px: 252
+  view_groups: 4
+  view_components: 6
+  view_mirror_components: 4
+  view_restarts: 30
+  view_seed: 0
+  view_backbone_record: models/dinov2_small.json
+  view_backbone_dir: models/dinov2_small     # weights are not in git
+  end_min_share: 0.5
+  end_max_other_share: 0.1
+  crowd_cover: 0.25
+  crowd_max_share: 0.5
+  member_similarity: 0.75
+  side_track_min_s: 2.0
+  side_min_tie_s: 5.0
+  side_max_other_tie: 0.1
 
 output:
   box_decimals: 1

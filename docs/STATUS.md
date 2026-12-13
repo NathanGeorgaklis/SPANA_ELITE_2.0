@@ -2,6 +2,72 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SLOTS + KEEPER SIDE: ON BY DEFAULT 2026-12-14 (branch `config/keeper-slots-on`, NOT merged to main).**
+- Nathan after the demo look: "i believe this is strong enough now". `keepers.enabled: true`,
+  `team.keeper_from_slots: true`; no threshold changed. Full suite 1,061 passed, 14 skipped.
+- Carried limits: unseen-footage coverage unproven; keeper-team truth read by Claude; cuda detector DEV benchmark owed.
+- The branch stacks `identity/keeper-slots`, `team/keeper-side-from-slot` and `render/demo-keeper-slots`.
+
+**DEMO VIDEO WITH KEEPER SLOTS 2026-12-13 (branch `render/demo-keeper-slots`, NOT merged): a look, not a measurement.**
+- `tools/demo_layers_render.py --keepers` (style config 1.2.0): a thick GK box on every frame a keeper slot HOLDS a
+  track, in the slot's GK_A / GK_B colour from the teams 1.6.0 `keeper_slots` block; UNCERTAIN / OFF_SCREEN in the
+  status panel, legend and a timeline strip per slot. 5 targeted tests; full suite 1,061 passed, 14 skipped.
+- Rendered on the 3-minute DEV Game 2 segment from 2730 s, with slots and sides found on the first half plus that
+  segment (17 pieces; outside the repo, `runs/ball_demo/demo_layers_keeper_slots_2026-12-13.mp4`). Keeper boxed as a
+  goalkeeper: purple keeper 97.7 s (previous video 12.1 s), green keeper 7.8 s (previous 2.9 s); the previous video
+  called both GK_A, now they are on opposite teams. Both rules stay default OFF.
+
+**KEEPER SIDE FROM SLOT 2026-12-13 (branch `team/keeper-side-from-slot`, NOT merged): bar met, still OFF until
+Nathan has looked.** (`records/keeper_side_from_slot_2026-12-13/RECORD.md`)
+- Rule: a keeper's team is decided once per half for his slot: which end the slot holds (end-most in the picture)
+  and which outfield team stands toward that end over the half. Not the nearer-team vote, not kit. Per-track keeper
+  answers are withdrawn when it is on. `spana.teams` 1.6.0 (written by `spana/teams/keeper_side.py`, CLI
+  `keeper-sides`), config 2.42.0 (`team.keeper_from_slots: false`).
+- Scored once on DEV Game 2 second half and both halves of Game 3 (Game 2 first half seen): all DECIDED, both
+  keepers on the right team in all four halves, same keeper same team across half time, 0 wrong keeper answers
+  against the frozen keeper labels. Weakest margin 0.75 (prior 0.7).
+- Tests: 4 targeted (`tests/test_keeper_side.py`), full suite 1,056 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; demo re-render; Nathan's look before anything is switched on.
+
+**KEEPER SLOTS BY TWO SIDES OF THE PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, still
+OFF until Nathan has looked.** (`records/keeper_slots_two_sides_2026-12-13/RECORD.md`)
+- Rule: the view groups are joined into two sides of the pitch by the goalkeeper-class tracks that span them;
+  one keeper per side. `spana.keepers` 1.2.0, config 2.41.0 (`keepers.enabled: false`).
+- One scoring run, labels frozen first: DEV Game 1 second half UNKNOWN `ENDS_NOT_FOUND`, 0 wrong frames, nothing
+  held (the keepers are hardly on camera; 15 of 56 goalkeeper-class tracks are a keeper).
+- Committed rule on the four seen halves (not scores): all ESTABLISHED, 0 wrong frames, 65 % to 85 % of each
+  keeper's labelled frames held. Coverage on unseen footage is not yet proven.
+- Labels frozen: `data/labels/DEV_G1_H2/keepers_v1`.
+- Tests: 14 targeted (`tests/test_keepers.py`), full suite 1,052 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; `team/keeper-side-from-slot` and the demo re-render not started.
+
+**KEEPER SLOTS BY END OF PITCH 2026-12-13 (branch `identity/keeper-slots`, NOT merged): bar met, one half of two
+gets boxes, still OFF until Nathan has looked.** (`records/keeper_slots_by_end_2026-12-13/RECORD.md`)
+- Rule: view groups per half (DINOv2 whole-frame features, frame + mirror, 4 groups), the two groups where
+  goalkeeper-class tracks concentrate are the ends, one keeper per end. `spana.keepers` 1.1.0, config 2.40.0
+  (`keepers.by_end: true`, `keepers.enabled: false`). Needs `models/dinov2_small` weights locally (not in the repo).
+- One scoring run on unseen halves, labels frozen first: DEV Game 3 second half ESTABLISHED, 0 wrong frames
+  (82 % and 68 % of the two keepers' labelled frames held); DEV Game 2 second half UNKNOWN `ENDS_NOT_FOUND`,
+  0 wrong, nothing held. Diagnosed (looking only): the views separate the keepers, but each side of the pitch
+  came out as two view groups (stand in the foreground or not); `find_ends` assumes two end groups and fails closed.
+- Labels frozen: `data/labels/DEV_G3_H2/keepers_v1`, `data/labels/DEV_G2_H2/keepers_v1`.
+- Tests: 12 targeted (`tests/test_keepers.py`), full suite 1,050 passed, 14 skipped.
+- OWED: DEV benchmark of the cuda (cloud) detector; `team/keeper-side-from-slot` and the demo re-render not started.
+
+**KEEPER SLOTS 2026-12-13 (branch `identity/keeper-slots`, NOT merged): built, pass bar NOT met, off.**
+(`records/keeper_slots_diag_2026-12-11/RECORD.md`, `records/keeper_slots_2026-12-11/RECORD.md`)
+- Decision (Nathan 2026-12-11): no kit rule, no nearer-team vote; two keeper slots per half, found once and followed.
+- Part A (DEV Game 2 half 1): each keeper is split into 63 / 73 tracks; most breaks are id changes with no gap and
+  the camera being away. Detector goalkeeper class + re-ID with a margin bridged 61 of 98 breaks, 0 wrong.
+  Position at an end and movement FAIL: the camera estimate drifts; there is no pitch reference.
+- Rule `spana/identity/keepers.py`, `spana.keepers` 1.0.0, CLI `keepers`, config 2.39.0 section `keepers`
+  (`enabled: false`). One run: Game 2 half 1 ESTABLISHED, 338 wrong frames in one slot (bar: 0) -> FAIL;
+  Game 3 half 1 (unseen) UNKNOWN `SLOTS_NOT_DISTINCT`, 0 wrong, nothing held; Game 1 half 1 UNKNOWN, 0 wrong.
+- Keeper labels frozen: `data/labels/DEV_G2_H1/keepers_v1`, `data/labels/DEV_G3_H1/keepers_v1`.
+- First halves of DEV Game 1 and Game 3 are processed outside the repo (`~/spana-half-run-g1`, `~/spana-half-run-g3`).
+- Tests: 7 targeted (`tests/test_keepers.py`), full suite 1,045 passed, 14 skipped.
+- NOT started: `team/keeper-side-from-slot`, demo re-render (both need established slots).
+
 **RELEASE `ball-bar-v1` (2026-12-08): the ball bar is MET and all ball work is on main at tag `ball-bar-v1`**
 (`records/release_ball_bar_v1_2026-12-08/RECORD.md`).
 - Bar: 23 wrong SEEN / 2,161 = 1.06 %, one-sided 95 % upper bound 1.51 % (< 2 %), frozen unseen draw v2.
@@ -18,6 +84,89 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   and item 3 (8 OUT inferences) not met. (3) Outlier quirk (an outlier frame still counts toward `move_d`)
   left in. (4) FRESH_27 frame 26 label left as frozen. (5) About 32 min of Game 2 still unseen.
   (6) Hypothesis-link removal, if wanted: separate task (schema bump, new config hash).
+
+**KEEPER SIDE BY KIT + TEAM CARRY SIMULATION 2026-12-10** (branch `team/keeper-by-kit`, on `team/kit-in-crowds`, not
+merged; config 2.38.0, `spana.teams` 1.5.0).
+- Carry simulation (`records/team_carry_2026-12-10`, nothing built): keeping a track's last team answer through a
+  crowd = 7 wrong of 79 new answers on DEV (3 tracks that moved to an opponent); filling a track's start with its
+  first answer = 1 wrong of 149. Nathan to decide on the backward fill.
+- `team.keeper_by_kit` (`records/team_keeper_by_kit_2026-12-10`): built, DEV bar met but the rule never fires on
+  DEV; **default false** because the demo look showed it spreading a wrong side.
+- FOUND, OPEN: on the demo the existing keeper position rule decides BOTH keepers (purple T000586, green T000689)
+  as GK_A. One is wrong. DEV never exercised that rule on a keeper. Nathan to decide whether GK_A / GK_B stays on.
+- Suite at this commit: 1,038 passed, 14 skipped.
+
+**TEAM KIT READING IN CROWDS 2026-12-10** (branch `team/kit-in-crowds`, based on `identity/reentry-after-uncertain`,
+not merged; `records/team_kit_in_crowds_2026-12-10/RECORD.md`; config 2.37.0, `spana.teams` 1.4.0).
+- Finding: a box that overlaps another detection gave no kit evidence at all, so crowds had none.
+- `team.partial_evidence: true`: such a box is read from the part of its torso band that no other detection box
+  covers (at least half the band and 128 px, stated priors). Never in the model fit; only where clean evidence
+  gives no eligible segment; never a role.
+- DEV, one run, pass bar MET: wrong team / role 0 / 0; fitted model identical; no decided label changed. Coverage
+  FRESH_02 0.800 -> 0.860, FRESH_05 0.841, FRESH_07 0.760 -> 0.773, FRESH_08 0.538 -> 0.633; +137 answered units.
+- Demo (looking only, settle-on tracks): team / role answers on 60.2 % -> 64.7 % of observed track-frames;
+  TOO_FEW_CLEAN_FRAMES 16.0 % -> 10.4 %; model identical; no decided frame changed.
+- OPEN: FRESH_08 still 0.63. Partial crops that match neither kit stay UNKNOWN (COLOUR_OUTLIER 12 -> 46 units on
+  FRESH_08). 13 % of demo track-frames lie in no segment (unconfirmed tracks, uncertain stretches outside a run).
+- MERGE NOTE: config 2.36.0 belongs to `tracking/crowd-continuity`; a merge of both = 2.37.0 with both keys
+  (done on `render/demo-video-v1`).
+- Suite at this commit: 1,036 passed, 14 skipped.
+
+**RE-ENTRY OFFER AFTER AN UNCERTAIN LOSS 2026-12-10** (branch `identity/reentry-after-uncertain`, based on the team
+branch, not merged; `records/reentry_after_uncertain_2026-12-10/RECORD.md`; config 2.35.0, `spana.target` 2.11.0).
+- Finding: every offer needed the followed track to be CERTAIN at its last observation; a track that turns uncertain
+  in a crowd just before it is hidden (the demo keeper) never got one.
+- `target.reentry_after_uncertain: true`: the re-ID re-entry rule then runs from the track's last TARGET frame.
+  Offer only; TARGET after the user confirms.
+- DEV: wrong frames 0 / 0; unaided re-ID offers 13 right / 0 wrong -> 17 right / 0 wrong; reviewer correct frames
+  2,348 -> 2,425, taps 40 -> 37. Demo (looking only): the keeper's new track is offered 4.6 s after the loss.
+- OPEN: the offered track itself turns uncertain soon after in the next crowd.
+
+**TEAM ANSWERS ON UNCERTAIN TRACKS 2026-12-10** (branch `team/uncertain-track-answers`, based on the tracking
+branch, not merged; `records/team_uncertain_2026-12-10/RECORD.md`; config 2.34.0, `spana.teams` 1.3.0).
+- `team.uncertain_segments: true` (Nathan): IDENTITY_UNCERTAIN stretches are answered from the kit, cut at every new
+  trigger and every clean frame of the other kit, only between their first and last clean kit frame, never in the
+  model fit, never a role.
+- DEV: 0 wrong team / role answers, model and CERTAIN answers identical. Coverage FRESH_02 0.733 -> 0.800,
+  FRESH_07 0.732 -> 0.760, FRESH_08 0.505 -> 0.538, FRESH_05 unchanged. Only 12 of 148 uncertain stretches get an
+  answer: crowds give no clean kit frame. Keepers re-measured: unchanged, no keeper answer on DEV (position rule).
+- Demo (looking only): team / role answers on 48.6 % -> 60.2 % of observed track-frames.
+- OPEN: kit reading in crowds (uncovered part of a box); goalkeeper position rule; more keeper / referee labels.
+
+**TRACKER UNCERTAINTY: DIAGNOSIS + SETTLE RULE 2026-12-10** (branch `tracking/identity-uncertainty`, based on the
+team roles branch, not merged; `records/track_settle_2026-12-10/RECORD.md`; pass bar in DECISIONS, committed first).
+- Diagnosis: 65 % (DEV) / 77 % (demo) of uncertain track-frames are AMBIGUOUS_SPAWN (a track born next to >= 2
+  hidden players); 112 of 126 DEV episodes and 362 of 390 demo episodes never clear, because colour and re-ID v2
+  cannot separate same-kit rivals. 51 of 54 labelled ambiguous-spawn episodes hold one player throughout.
+- Settle rule built, ON by default (Nathan, 2026-12-10) (`tracking.settle_uncertain`, `settle_s` 1.0, `settle_max_overlap_iou` 0.0;
+  config 2.33.0, `spana.tracks` 2.4.0): an uncertain track that stands alone for 1 s is one player from then on.
+  Born uncertain: CERTAIN in place (`resolved_by` SETTLED). With a CERTAIN past: the track ends
+  (`IDENTITY_SETTLED`) and a new CERTAIN track continues, naming the old one and its rivals as predecessors.
+- DEV, rule on vs off, pass bar MET: silent transfers 0 -> 0 (7 transfers both), wrong-player frames 0 / 0 -> 0 / 0,
+  no CERTAIN track holds two players, 0 wrong team / role answers. Uncertain share 0.176 -> 0.138. Team coverage
+  FRESH_07 0.687 -> 0.732, FRESH_08 0.372 -> 0.505. Fragments 101 -> 104. Target correct time unchanged.
+- Demo (looking only): uncertain 0.520 -> 0.359; team / role answers on 34.5 % -> 48.6 % of observed track-frames;
+  first goalkeeper answer (GK_A on the purple keeper's later track, correct by eye). Target answer unchanged.
+- DECIDED 2026-12-10 (Nathan): the rule is ON by default. OPEN: 36 % of demo track-frames
+  still uncertain (crowds); a looser overlap bound and fewer ambiguous spawns are the next levers.
+
+**TEAM ROLES ON + UNKNOWN DIAGNOSIS 2026-12-10** (branch `team/roles-and-unknown-coverage`, not merged;
+`records/team_roles_2026-12-10/RECORD.md`; decision and pass bar in DECISIONS 2026-12-10, committed first).
+- Roles on: `spana.teams` 1.2.0, config 2.32.0. Labels GK_A / GK_B / REFEREE_OTHER. Only a colour outlier from both
+  kits gets a role; referee from the detector hint; keeper from the hint AND position votes (end-most, his team
+  nearer), no memory of ends. Four new `team.role_gk_*` priors, not fitted; one DEV run.
+- DEV pass bar MET: 0 wrong role, 0 wrong team of 2,108 answered; no v1.1 team answer changed. The former wrong
+  GOALKEEPER on FRESH_08 T000049 is refused.
+- Role coverage: FRESH_02 referee 0 -> 56 / 61. Goalkeepers 0 -> 0 (ROLE_POSITION_UNSURE on FRESH_05 and 08).
+  FRESH_07 referees 0 (detector says player). Role ground truth is thin: 2 keeper ids, 5 referee ids.
+- Demo diagnosis (looking only), 95,804 observed track-frames: no segment 53.8 % (confirmed but
+  IDENTITY_UNCERTAIN 50.1 %, unconfirmed 3.6 %); TOO_FEW_CLEAN_FRAMES 3.5 %; COLOUR_OUTLIER 11.9 % (keepers 6
+  segments, referees 8, odd pose / blur 7, off-pitch people 5, lighting 0); LOW_VOTE_SHARE 0.5 %; answered 30.4 %.
+- TRACKING FINDING (for a separate task): the biggest UNKNOWN group is the tracker's own uncertainty, so no team
+  rule was loosened and no outfield fix was built. It also starves the keeper position check (demo T000353: 23
+  of about 1,188 frames judged). See also `records/target_reentry_demo_2026-12-10`.
+- NEEDED: tracking fix for uncertainty; pitch context for "near his goal"; more role labels on DEV; detector
+  class for referees on G3.
 
 **BALL DETECTOR DIAGNOSIS 2026-12-08** (branch `detection/ball-flight-and-false-positives`, not merged;
 `records/ball_detector_flight_fp_2026-12-08/RECORD.md`). Nothing in code or config changed.
@@ -518,7 +667,7 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
    - On main, answers TEAM_A / TEAM_B / UNKNOWN only. DEV held out 0 wrong of 2,052, bound 0.146 %.
    - Coverage: FRESH_02 0.67, FRESH_05 0.84, FRESH_07 0.69, FRESH_08 0.37.
    - Nothing consumes `spana.teams` yet. Linking's team input stays unwired until decided.
-   - Roles stay off until pitch context exists (`records/team_score_v11_2026-11-22`).
+   - Roles ON since 2026-12-10 (`records/team_roles_2026-12-10`); goalkeepers still unanswered on DEV.
 4. **Target identity: parked** at the reviewer baseline of 0.879 correct, 0 wrong, 6.48 actions / min, until re-ID
    separates same-kit teammates.
    - `tracking.appearance_doubt_link` stays off, and transitive predecessors are not built (DECISIONS 2026-11-22).
@@ -645,7 +794,7 @@ is unsafe (2 right vetoes at 0.62 / 0.67). The two-way re-entry check prevented 
 | tracklet linking (tracking post-processing) | BUILT, on main (separate stage, not in a default pipeline) | `spana/tracking/linking.py`, `config/tracking/linking.yaml` 1.1.0, `spana.cli link` | `tests/test_tracklet_linking.py` | Offline stage after the tracker, same `spana.tracks` contract + link log (`records/tracklet_linking_v1_2026-11-20`). Uncertainty / rival appearance clearance OFF (`allow_uncertain_clearance`, decision 2026-11-20; with it on, FRESH_02 player 8 was linked to teammate 10). DEV 4 clips, clearance off: fragments 105 -> 85, ID switches 107 -> 88, 0 transfers on linked tracks, 0 silent, wrong-player time unchanged (1 / 2 frames, same frames), correct time unaided 0.535 -> 0.606, reviewer 0.783 -> 0.785 at 5.50 -> 4.18 actions per min. |
 | target identity | PARTIAL | `spana/identity/follower.py`, `spana/identity/confirmation.py` | `tests/test_target_follow.py`, `tests/test_target_relink.py`, `tests/test_player_confirmation.py` | Player confirmations (merged 2026-11-22, spana.target 2.10.0): range-scoped IS_ME / NOT_ME, conflict rule, gallery, undo; DEV reviewer 0.870 / 0 wrong (`records/player_confirmation_2026-11-20`). Follows one tapped track (selection `track_at_frame` 1.0.0) into `spana.target` 2.0.0 (TARGET / CANDIDATE / ABSTAIN / LOST). Fails closed (v1 rules). Relink v1: after a loss, proposes CANDIDATE on the tracker's unique predecessor link (gap ≤ `target.relink_max_gap_s` 0.5); TARGET only after the user confirms (`confirm_candidate` 1.0.0) or with `relink_auto_confirm` (off). DEV, 4 clips (`records/target_relink_v1_2026-11-16`): correct-time 0.509 without confirmation (= v1, wrong 1 frame) → **0.597 with a simulated user (wrong 2 frames: +1 from a tracker identity change after a correct confirmation)**; auto-confirm 0.597, wrong 3. Ceiling 0.853. Recovery inputs (`spana.target` 2.1.0): confirm / reject offers, tap to re-select, gap list. **Simulated after-match reviewer: correct-time 0.779, wrong 2 frames (the two known ones), but about 6.3 user actions per followed player-minute** (`records/target_recovery_v1_2026-11-17`). Long re-entries unsolved. Re-ID model: pilot trained on TRAIN_M001 only (`tools/reid_crops.py`, `tools/reid_train.py`, `config/reid_train.yaml`); DEV rival test 0.888 vs shirt colour 0.902, but 2–4× colour's true accepts at 1 % false accepts on hard pairs; not used by the product (`records/reid_pilot_v1_2026-11-18`). Colour + re-ID combined (DEV eval only, `tools/dev/cue_fusion.py`): pooled TAR @ 0.5 % FAR on hard pairs 0.172 vs re-ID 0.146 / colour 0.061, but below colour on FRESH_05 (0.717 vs 1.000) → not promising under the decision rule (`records/reid_fusion_dev_2026-11-18`). |
 | ball tracking | PARTIAL (v1 built, UNMEASURED) | `spana/ball/tracker.py`, `spana/detection/ball_view.py` | `tests/test_ball_tracker.py` | v1 2026-11-19: ball view of the football detector from the same detector pass (`detect --ball-out`, `detector.ball_classes`), ball tracker over several hypotheses with camera compensation, speed-bound gate, confirmation (3 obs / 0.30 s), fail-closed answer OBSERVED / PREDICTED / LOST / AMBIGUOUS (`spana.ball` 1.0.0, `spana.cli ball`, decision log). All `ball` config values are priors: **no DEV ball-track labels exist, so nothing is measured**. Synthetic tests only (pan, cut, kick, hidden ball, static false positive, two balls). |
-| team classification | BUILT (v1.1: TEAM_A / TEAM_B / UNKNOWN; passes DEV acceptance) | `spana/teams/classifier.py`, `spana.teams` 1.1.0 (`validate_teams`), CLI `teams`, config `team` 2.18.0 (`roles_enabled: false`, `min_separation_radius_ratio: 1.0`) | `tests/test_teams.py`, `tests/test_team_labels.py`, `tests/test_team_score.py` | DEV held out (`records/team_score_v11_2026-11-22`): 0 wrong of 2,052 answered, bound 0.146 %, no role answers. Coverage FRESH_02 0.67, FRESH_05 0.84, FRESH_07 0.69, FRESH_08 0.37. Roles off until pitch context exists; referees / keepers are UNKNOWN. TRAIN: M001 abstains (clusters overlap), M002 / M003 0 wrong. No consumer yet. |
+| team classification | BUILT (v1.2: TEAM_A / TEAM_B / GK_A / GK_B / REFEREE_OTHER / UNKNOWN; roles ON 2026-12-10; branch `team/roles-and-unknown-coverage`, not merged) | `spana/teams/classifier.py`, `spana.teams` 1.2.0 (`validate_teams`), CLI `teams`, config `team` 2.32.0 (`roles_enabled: true`, `role_gk_*` priors), `tools/team_review_sheet.py` | `tests/test_teams.py`, `tests/test_team_labels.py`, `tests/test_team_score.py` | DEV held out (`records/team_roles_2026-12-10`): 0 wrong team, 0 wrong role of 2,108 answered (bound 0.142 %), no v1.1 team answer changed. Role coverage: referee FRESH_02 56 / 61; NO goalkeeper answered (FRESH_05 / 08 ROLE_POSITION_UNSURE); FRESH_07 referees boxed as player. Team coverage unchanged (0.67 / 0.84 / 0.69 / 0.37). Blocked by tracking: on the demo 54 % of observed track-frames have no segment (50 % confirmed but IDENTITY_UNCERTAIN). No consumer yet. |
 | pitch context | NOT BUILT | none | none | Grass mask in `spana/dataset/prefilter.py` filters pre-labels only; no pitch model / homography. |
 | possession/touches | NOT BUILT | none | none | |
 | event segmentation | NOT BUILT | none | none | |

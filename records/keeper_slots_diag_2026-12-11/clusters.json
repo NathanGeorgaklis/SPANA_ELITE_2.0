@@ -1,0 +1,165 @@
+{
+ "0.5": [
+  {
+   "tracks": 106,
+   "rows": 52081,
+   "pieces": 15,
+   "who": {
+    "K1": 22999,
+    "K2": 27858,
+    "MIX": 992,
+    "OTHER": 232
+   }
+  },
+  {
+   "tracks": 16,
+   "rows": 6675,
+   "pieces": 9,
+   "who": {
+    "OTHER": 6566,
+    "MIX": 109
+   }
+  },
+  {
+   "tracks": 22,
+   "rows": 1524,
+   "pieces": 13,
+   "who": {
+    "OTHER": 231,
+    "K2": 1106,
+    "MIX": 187
+   }
+  },
+  {
+   "tracks": 8,
+   "rows": 448,
+   "pieces": 5,
+   "who": {
+    "K1": 448
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 89,
+   "pieces": 1,
+   "who": {
+    "OTHER": 89
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 77,
+   "pieces": 1,
+   "who": {
+    "OTHER": 77
+   }
+  }
+ ],
+ "0.6": [
+  {
+   "tracks": 74,
+   "rows": 29489,
+   "pieces": 15,
+   "who": {
+    "K2": 28964,
+    "OTHER": 338,
+    "MIX": 187
+   }
+  },
+  {
+   "tracks": 62,
+   "rows": 24548,
+   "pieces": 13,
+   "who": {
+    "K1": 23447,
+    "MIX": 1101
+   }
+  },
+  {
+   "tracks": 15,
+   "rows": 6566,
+   "pieces": 9,
+   "who": {
+    "OTHER": 6566
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 125,
+   "pieces": 1,
+   "who": {
+    "OTHER": 125
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 89,
+   "pieces": 1,
+   "who": {
+    "OTHER": 89
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 77,
+   "pieces": 1,
+   "who": {
+    "OTHER": 77
+   }
+  }
+ ],
+ "0.7": [
+  {
+   "tracks": 70,
+   "rows": 29324,
+   "pieces": 15,
+   "who": {
+    "K2": 28863,
+    "OTHER": 338,
+    "MIX": 123
+   }
+  },
+  {
+   "tracks": 56,
+   "rows": 24165,
+   "pieces": 13,
+   "who": {
+    "K1": 23132,
+    "MIX": 1033
+   }
+  },
+  {
+   "tracks": 15,
+   "rows": 6566,
+   "pieces": 9,
+   "who": {
+    "OTHER": 6566
+   }
+  },
+  {
+   "tracks": 3,
+   "rows": 155,
+   "pieces": 1,
+   "who": {
+    "K1": 155
+   }
+  },
+  {
+   "tracks": 2,
+   "rows": 151,
+   "pieces": 1,
+   "who": {
+    "K1": 83,
+    "MIX": 68
+   }
+  },
+  {
+   "tracks": 1,
+   "rows": 125,
+   "pieces": 1,
+   "who": {
+    "OTHER": 125
+   }
+  }
+ ]
+}

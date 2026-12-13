@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.42.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -54,6 +54,26 @@ CONFIG_SCHEMA_VERSION = "2.31.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.30.0: + ball_occlusion section (occlusion inference, spana.ball.occlusion: where the unseen ball most likely is)
 #   2.31.0: + ball_occlusion.release_window_s / release_min_frames (seen elsewhere: the inference is withdrawn),
 #           edge_margin_h / edge_margin_d (off the picture), short_gap_s (short gaps tagged)
+#   2.32.0: team.roles_enabled ON (decision 2026-12-10; GK_A / GK_B / REFEREE_OTHER, spana.teams 1.2.0);
+#           + team.role_gk_min_players / role_gk_min_team_players / role_gk_side_share / role_gk_team_margin_h
+#           (the goalkeeper's side from the players in the picture)
+#   2.33.0: + tracking.settle_uncertain / settle_s / settle_max_overlap_iou (an uncertain track that stands alone
+#           long enough is one player from then on: cleared in place if born uncertain, else split; tracks 2.4.0)
+#   2.34.0: + team.uncertain_segments (team answers on IDENTITY_UNCERTAIN stretches from the kit, decision
+#   2026-12-10, spana.teams 1.3.0).
+#   2.35.0: + target.reentry_after_uncertain (re-ID re-entry offers after a loss while uncertain, spana.target
+#   2.11.0, decision 2026-12-10).
+#   2.36.0: used by the unmerged tracking/crowd-continuity (tracking.lone_continuation); not on this branch.
+#   2.37.0: + team.partial_evidence / partial_min_visible_share / partial_min_visible_px (kit evidence from the
+#   uncovered part of an overlapped box, spana.teams 1.4.0, decision 2026-12-10).
+#   2.38.0: + team.keeper_by_kit (keeper side decided once per kit, spana.teams 1.5.0, decision 2026-12-10).
+#   2.39.0: + keepers section (two keeper slots per half, spana.keepers 1.0.0, decision 2026-12-11; off).
+#   2.40.0: keepers by end of pitch (by_end, view_*, end_*; spana.keepers 1.1.0), gate_gk_share 0.5 -> 0.8
+#           (priors, DECISIONS 2026-12-13; still off).
+#   2.41.0: + keepers.side_track_min_s / side_min_tie_s / side_max_other_tie (view groups joined into two sides of
+#           the pitch, spana.keepers 1.2.0, DECISIONS 2026-12-13; still off).
+#   2.42.0: + team.keeper_from_slots / keeper_side_* (a keeper's team from his slot, spana.teams 1.6.0, decision
+#           2026-12-13).
 
 
 class ConfigError(ValueError):
@@ -186,16 +206,22 @@ class TrackingConfig:
     crossing_uncertain: bool       # a confirmed track whose box holds a similar-looking confirmed track's body
                                    #   (crossing_min_ioa) marks both IDENTITY_UNCERTAIN, contested or not
     crossing_min_ioa: float        # ... share of the other track's box (matched detection, else prediction) inside it
+    settle_uncertain: bool         # an IDENTITY_UNCERTAIN track (with rivals) that stands alone for settle_s is one
+                                   #   player from then on: born uncertain -> CERTAIN in place (resolved_by SETTLED);
+                                   #   with a CERTAIN past -> ends (IDENTITY_SETTLED) and a new CERTAIN track continues
+    settle_s: float                # ... continuously observed, uncontested, no new uncertainty trigger, for this long
+    settle_max_overlap_iou: float  # ... while no other live track's box overlaps it by more than this IoU
     crossing_hidden_rivals: bool   # ... the other track may also be unobserved (its prediction; live or recoverable),
                                    #   not only observed on its own detection on this frame
 
     def validate(self) -> None:
         for n in ("low_score_min_iou", "iou_weight", "contest_margin", "duplicate_iou", "duplicate_ioa",
-                  "occlusion_min_ioa", "confirm_nested_ioa", "appearance_doubt_min_iou", "crossing_min_ioa"):
+                  "occlusion_min_ioa", "confirm_nested_ioa", "appearance_doubt_min_iou", "crossing_min_ioa",
+                  "settle_max_overlap_iou"):
             _unit(f"tracking.{n}", getattr(self, n))
         for n in ("gate_base_h", "max_speed_h_per_s", "gate_max_h", "gate_chi2", "confirm_s", "unconfirmed_max_s", "rematch_max_s",
                   "occlusion_max_s", "max_accel_h_per_s2", "predict_max_s", "lost_max_s", "confidence_window_s", "history_s",
-                  "identity_resolve_s"):
+                  "identity_resolve_s", "settle_s"):
             _pos(f"tracking.{n}", getattr(self, n))
         if self.max_height_ratio < 1.0:
             raise ConfigError("tracking.max_height_ratio must be >= 1")
@@ -276,6 +302,8 @@ class TargetConfig:
                                    #   offers that track
     reentry_exit_edge: bool        # a player who left the picture is only offered tracks born at the side they left by
     reentry_exit_edge_max_frac: float  # ... within this share of the frame width / height of that side
+    reentry_after_uncertain: bool  # re-ID re-entry offers also after a loss while IDENTITY_UNCERTAIN, counted from
+                                   #   the track's last TARGET frame (spana.target 2.11.0)
     offer_hold_s: float            # keep an offer whose track is briefly hidden (OCCLUDED / LOST, still CERTAIN) this
                                    #   long after its last usable frame (0 = drop at once, the behaviour before)
     resume_after_reid: bool        # answer again after an IDENTITY_UNCERTAIN episode that the calibrated re-ID margin
@@ -433,10 +461,27 @@ class TeamConfig:
     vote_margin: float             # a frame votes for X when d_X + margin < d_other
     min_votes: int                 # a team label needs this many votes ...
     min_vote_share: float          # ... and this share of the segment's evidence frames (> 0.5)
-    roles_enabled: bool            # REFEREE / GOALKEEPER answers at all (off in v1: colour outliers stay UNKNOWN)
-    role_min_share: float          # an outlier is REFEREE / GOALKEEPER when this share of its observed rows ...
-    role_min_frames: int           # ... (at least this many) carries that detector class ...
-    role_conflict_share: float     # ... and the other role class stays below this share
+    roles_enabled: bool            # GK_A / GK_B / REFEREE_OTHER answers at all (false: colour outliers stay UNKNOWN)
+    role_min_share: float          # an outlier is a referee / goalkeeper candidate when this share of its observed
+    role_min_frames: int           #   rows (at least this many) carries that detector class ...
+    role_conflict_share: float     # ... and the other role class stays below this share. The same three values
+                                   #   judge the goalkeeper's side votes (share of the judged frames)
+    role_gk_min_players: int       # a frame is judged for the keeper's side with this many team players in it ...
+    role_gk_min_team_players: int  # ... at least this many of each team
+    role_gk_side_share: float      # end-most: this share of those players stand on one side of him (picture x)
+    role_gk_team_margin_h: float   # his team's players are on average nearer by this many of his box heights
+    uncertain_segments: bool       # team answers also on IDENTITY_UNCERTAIN stretches, from the kit only (1.3.0)
+    partial_evidence: bool         # an overlapped box gives kit evidence from the part of its torso band that no
+                                   #   other detection box covers (never in the model fit, never a role; 1.4.0) ...
+    partial_min_visible_share: float  # ... when that part is at least this share of the band ...
+    partial_min_visible_px: int    # ... and at least this many pixels
+    keeper_by_kit: bool            # an undecided keeper candidate takes the side of the decided candidates of its kit
+    keeper_from_slots: bool        # a keeper's team comes from his slot only (spana.teams.keeper_side, 1.6.0)
+    keeper_side_sample_every_s: float   # frames judged for the slot ends and the team order, at most this often
+    keeper_side_min_team_players: int   # a frame votes on the team order with this many answered players of each team
+    keeper_side_order_margin_w: float   # ... when the teams' mean picture x differ by this share of the frame width
+    keeper_side_min_frames: int    # a slot's end and the team order each need this many voting frames ...
+    keeper_side_min_share: float   # ... and this share of them for one answer (> 0.5)
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -445,7 +490,11 @@ class TeamConfig:
             raise ConfigError(f"team.feature must be torso_hs, got {self.feature!r}")
         for n in ("sample_every_s", "min_segment_s"):
             _pos(f"team.{n}", getattr(self, n))
-        for n in ("min_segment_frames", "min_cluster_segments", "max_kmeans_iter", "min_votes", "role_min_frames"):
+        _unit("team.partial_min_visible_share", self.partial_min_visible_share)
+        if not self.partial_min_visible_share > 0:
+            raise ConfigError("team.partial_min_visible_share must be > 0")
+        for n in ("min_segment_frames", "min_cluster_segments", "max_kmeans_iter", "min_votes", "role_min_frames",
+                  "role_gk_min_players", "role_gk_min_team_players", "partial_min_visible_px"):
             _pos_int(f"team.{n}", getattr(self, n))
         _pos_int("team.trim_rounds", self.trim_rounds, allow_zero=True)
         _pos("team.min_separation_radius_ratio", self.min_separation_radius_ratio)
@@ -454,6 +503,19 @@ class TeamConfig:
             _unit(f"team.{n}", getattr(self, n))
         if not 0.5 < self.min_vote_share <= 1.0:
             raise ConfigError(f"team.min_vote_share must be in (0.5, 1], got {self.min_vote_share}")
+        if not 0.5 < self.role_gk_side_share <= 1.0:
+            raise ConfigError(f"team.role_gk_side_share must be in (0.5, 1], got {self.role_gk_side_share}")
+        _pos("team.keeper_side_sample_every_s", self.keeper_side_sample_every_s)
+        if self.keeper_side_min_team_players < 1 or self.keeper_side_min_frames < 1:
+            raise ConfigError("team.keeper_side_min_team_players / keeper_side_min_frames must be >= 1")
+        if not 0 <= self.keeper_side_order_margin_w < 1:
+            raise ConfigError("team.keeper_side_order_margin_w must be in [0, 1)")
+        if not 0.5 < self.keeper_side_min_share <= 1:
+            raise ConfigError("team.keeper_side_min_share must be in (0.5, 1]")
+        if self.role_gk_team_margin_h < 0:
+            raise ConfigError("team.role_gk_team_margin_h must be >= 0")
+        if self.role_gk_min_players < 2 * self.role_gk_min_team_players:
+            raise ConfigError("team.role_gk_min_players must be >= 2 x team.role_gk_min_team_players")
         if not self.role_conflict_share < self.role_min_share:
             raise ConfigError("team.role_conflict_share must be < team.role_min_share")
         if not (self.referee_class and self.goalkeeper_class) or self.referee_class == self.goalkeeper_class:
@@ -565,6 +627,82 @@ class BallOcclusionConfig:
 
 
 @dataclass(frozen=True)
+class KeepersConfig:
+    """Keeper slots (spana.identity.keepers): the two goalkeepers of a half, found once and followed. All values
+    are priors (DECISIONS 2026-12-11), similarities are cosine similarities of the pinned re-ID model."""
+    enabled: bool                  # consumers (render, team side) use the slots only when true
+    gate_gk_share: float           # a track is a candidate when the detector calls it goalkeeper this often
+    min_track_s: float             # ... and it has at least this much boxed time
+    samples: int                   # crops averaged into a candidate's embedding
+    min_crop_height_px: int        # crops this tall are preferred for the embedding
+    link_similarity: float         # similarity to a group / slot centre to belong to it
+    margin: float                  # ... and this far ahead of every other group
+    min_evidence_s: float          # boxed time each of the two slot groups needs, else no slot is established
+    min_tracks: int                # tracks each of the two slot groups needs
+    max_third_ratio: float         # a third group with more than this x the second group's time: no slot
+    reach_max_gap_s: float         # the reach test applies to gaps up to this long (camera carry is short-lived)
+    reach_h_per_s: float           # keeper speed limit over such a gap, box heights per second
+    reach_slack_h: float           # allowance for box jitter between two tracks, box heights
+    by_end: bool                   # tell the two keepers apart by the end of the pitch (views), not by look alone
+    view_step_s: float             # one frame every this many seconds is grouped by view
+    view_width_px: int             # ... resized to this size for the backbone (multiples of 14 * 4 wide)
+    view_height_px: int
+    view_groups: int               # view groups per half (k-means)
+    view_components: int           # principal components of the frame / mirror mean
+    view_mirror_components: int    # ... and of the frame-minus-mirror difference
+    view_restarts: int             # k-means restarts
+    view_seed: int                 # ... with this seed (deterministic)
+    view_backbone_record: str      # models/*.json pinning the image backbone
+    view_backbone_dir: str         # directory with its weights (not in git)
+    end_min_share: float           # a track is at an end with at least this share of its frames in that group
+    end_max_other_share: float     # ... and at most this share in the other end's group
+    crowd_cover: float             # a box covered this much by another track's box is not a one-person crop
+    crowd_max_share: float         # ... a track with at least this share of such frames is not placed (by_end)
+    member_similarity: float       # similarity to the end's keeper a track needs to join the slot (by_end)
+    side_track_min_s: float        # a track ties two view groups when it has at least this long in each
+    side_min_tie_s: float          # a view group joins a side with at least this much tie to the side's seed group
+    side_max_other_tie: float      # ... and at most this share of that tie to the other side's seed (else middle)
+
+    def validate(self) -> None:
+        if not isinstance(self.enabled, bool):
+            raise ConfigError("keepers.enabled must be a boolean")
+        for n in ("gate_gk_share", "link_similarity", "max_third_ratio"):
+            _unit(f"keepers.{n}", getattr(self, n))
+        for n in ("min_track_s", "min_evidence_s", "reach_max_gap_s", "reach_h_per_s"):
+            if not getattr(self, n) > 0:
+                raise ConfigError(f"keepers.{n} must be > 0")
+        if not 0 <= self.margin < 1 or self.reach_slack_h < 0:
+            raise ConfigError("keepers.margin must be in [0, 1) and keepers.reach_slack_h >= 0")
+        _pos_int("keepers.samples", self.samples)
+        _pos_int("keepers.min_crop_height_px", self.min_crop_height_px)
+        if self.min_tracks < 2:
+            raise ConfigError("keepers.min_tracks must be >= 2")
+        if not isinstance(self.by_end, bool):
+            raise ConfigError("keepers.by_end must be a boolean")
+        if not self.view_step_s > 0:
+            raise ConfigError("keepers.view_step_s must be > 0")
+        for n in ("view_width_px", "view_height_px", "view_components", "view_mirror_components", "view_restarts"):
+            _pos_int(f"keepers.{n}", getattr(self, n))
+        if self.view_width_px % 56 or self.view_height_px % 14:
+            raise ConfigError("keepers.view_width_px must be a multiple of 56 and view_height_px of 14")
+        if not isinstance(self.view_groups, int) or self.view_groups < 3:
+            raise ConfigError("keepers.view_groups must be an integer >= 3")
+        if not isinstance(self.view_seed, int) or not self.view_backbone_record or not self.view_backbone_dir:
+            raise ConfigError("keepers.view_seed must be an integer and the view backbone must be named")
+        _unit("keepers.end_min_share", self.end_min_share)
+        _unit("keepers.end_max_other_share", self.end_max_other_share)
+        for n in ("crowd_cover", "crowd_max_share", "member_similarity"):
+            _unit(f"keepers.{n}", getattr(self, n))
+        if self.member_similarity < self.link_similarity:
+            raise ConfigError("keepers.member_similarity must not be below keepers.link_similarity")
+        if not self.side_track_min_s > 0 or not self.side_min_tie_s > 0:
+            raise ConfigError("keepers.side_track_min_s and keepers.side_min_tie_s must be > 0")
+        _unit("keepers.side_max_other_tie", self.side_max_other_tie)
+        if not self.end_max_other_share < self.end_min_share:
+            raise ConfigError("keepers.end_max_other_share must be below keepers.end_min_share")
+
+
+@dataclass(frozen=True)
 class OutputConfig:
     box_decimals: int
     score_decimals: int
@@ -590,6 +728,7 @@ class SpanaConfig:
     ball_path: BallPathConfig
     ball_occlusion: BallOcclusionConfig
     team: TeamConfig
+    keepers: KeepersConfig
     output: OutputConfig
 
     def validate(self) -> None:

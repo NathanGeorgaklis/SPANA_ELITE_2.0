@@ -161,7 +161,9 @@ class _Track:
     reid_run_since_t: Optional[float] = None   # start of the current re-ID run (config reid_resolve)
     reid_run_frames: int = 0                   # clean frames in that run on which re-ID cleared every rival
     reid_run_pred: Optional[str] = None        # ambiguous spawn: the predecessor re-ID picked in that run
-    resolved_by: Optional[str] = None          # rule that cleared the latest episode (APPEARANCE / REID)
+    resolved_by: Optional[str] = None          # rule that cleared the latest episode (APPEARANCE / REID / SETTLED)
+    settle_since_t: Optional[float] = None     # start of the current run of frames standing alone while uncertain
+    was_certain: bool = False                  # observed at least once while CERTAIN (a past a swap could confuse)
     reid_ref: Optional[np.ndarray] = None      # re-ID reference (clean, uncontested, CERTAIN observation)
     reid_ref_t: Optional[float] = None
     scores: Deque[Tuple[float, float]] = field(default_factory=deque)      # (time, score or 0)
@@ -248,6 +250,7 @@ class MultiPlayerTracker:
         self._apply_matches(matched, dets, desc, frame_index, time_s, emb)
         self._lifecycle(matched, dets, frame_index, time_s, out)
         self._spawn(rem_high, dets, desc, matched, frame_index, time_s, out)
+        self._settle(matched, dets, desc, frame_index, time_s, out)
         out.tracks = self._emit(matched, dets, frame_index, time_s)
         return out
 
@@ -505,7 +508,7 @@ class MultiPlayerTracker:
             snap = prev.appearance if prev is not None else (None if b.appearance is None else b.appearance.copy())
             rsnap = prev.reid if prev is not None else (None if b.reid_ref is None else b.reid_ref.copy())
             a.identity_rivals[b.track_id] = _Rival(snap, time_s, rsnap)
-            a.resolve_since_t, a.resolved_by = None, None
+            a.resolve_since_t, a.resolved_by, a.settle_since_t = None, None, None   # a new contest restarts both
             self._reset_reid_run(a)
 
     def _recoverable_or_live(self, t: _Track, time_s: float) -> bool:
@@ -667,6 +670,7 @@ class MultiPlayerTracker:
 
     def _clear_episode(self, t: _Track, by: str) -> None:
         t.identity_rivals, t.resolve_since_t, t.appearance_doubt_since = {}, None, None
+        t.settle_since_t = None
         t.doubt_appearance, t.resolved_by = None, by
         self._reset_reid_run(t)
         self._pending_doubt.pop(t.track_id, None)   # this frame's doubt link is what just resolved
@@ -1185,6 +1189,66 @@ class MultiPlayerTracker:
         if ioa.max() >= self.tc.duplicate_ioa:
             return {"reason": "INSIDE_OBSERVED_BOX", "ioa": round(float(ioa.max()), 4)}
         return None
+
+    def _settle(self, matched: Dict[int, Tuple[int, bool]], dets: Sequence[Detection],
+                desc: Sequence[Optional[np.ndarray]], frame_index: int, time_s: float, out: FrameTracks) -> None:
+        """tracking.settle_uncertain (DECISIONS 2026-12-10). Colour cannot clear same-kit rivals, so an uncertain track
+        usually stays uncertain until it ends. Standing alone is evidence that needs no appearance: a track that is
+        observed, uncontested, not named by any uncertainty trigger, and overlapped by no other live track's box
+        (observed or predicted) by more than settle_max_overlap_iou, continuously for settle_s, cannot have changed
+        player during that run. What that proves is "one player from now on", never "the player it was before":
+          - a track that was never CERTAIN (born uncertain) becomes CERTAIN in place, resolved_by SETTLED; its
+            possible_predecessors still say who it may have been;
+          - a track with a CERTAIN past ends (IDENTITY_SETTLED) and a new CERTAIN track starts on the same box, naming
+            the old track and its rivals as possible predecessors. No track id joins the two sides of a possible swap.
+        An appearance doubt (no rival) is not settled here. Runs last, on this frame's final boxes."""
+        for t in self._tracks:
+            if not self._uncertain(t):
+                t.settle_since_t = None
+        if not self.tc.settle_uncertain or not self._tracks:
+            for k, t in enumerate(self._tracks):
+                t.was_certain = t.was_certain or (k in matched and not self._uncertain(t))
+            return
+        boxes = np.array([dets[matched[k][0]].as_array() if k in matched else t.box()
+                          for k, t in enumerate(self._tracks)], dtype=float).reshape(-1, 4)
+        ov = iou_matrix(boxes, boxes)
+        np.fill_diagonal(ov, 0.0)
+        for k, t in enumerate(self._tracks):
+            if not self._uncertain(t):
+                t.was_certain = t.was_certain or k in matched
+                continue
+            alone = k in matched and not matched[k][1] and t.confirmed and t.appearance_doubt_since is None and \
+                bool(t.identity_rivals) and float(ov[k].max()) <= self.tc.settle_max_overlap_iou + _EPS and \
+                all(r.since_t < time_s - _EPS for r in t.identity_rivals.values())
+            if not alone:
+                t.settle_since_t = None
+                continue
+            if t.settle_since_t is None:
+                t.settle_since_t = time_s
+            if time_s - t.settle_since_t < self.tc.settle_s - _EPS:
+                continue
+            i, rivals = matched[k][0], sorted(t.identity_rivals)
+            if not t.was_certain:
+                out.decisions.append({"kind": "identity_resolved", "track_id": t.track_id, "detection": i,
+                                      "rivals": {r: "STOOD_ALONE" for r in rivals}, "own_similarity": None,
+                                      "resolved_by": "SETTLED", "alone_s": round(time_s - t.settle_since_t, 6)})
+                self._clear_episode(t, "SETTLED")
+                t.was_certain = True
+                continue
+            old = t.track_id
+            out.decisions.append({"kind": "identity_settled_split", "track_id": old, "detection": i,
+                                  "rivals": rivals, "alone_s": round(time_s - t.settle_since_t, 6)})
+            self._end(t, EndReason.IDENTITY_SETTLED, frame_index, out)
+            tid = f"T{self._next_id:06d}"
+            self._next_id += 1
+            preds = tuple(sorted({old, *rivals}))
+            n = _Track(tid, t.kf, t.epoch, frame_index, time_s, time_s, frame_index, time_s, predecessors=preds)
+            n.confirmed, n.was_certain = True, True      # the same body, already confirmed; CERTAIN from here
+            if self._clean(i, dets, matched):
+                self._update_appearance(n, desc[i], time_s)
+            self._tracks[k] = n
+            out.decisions.append({"kind": "spawn", "track_id": tid, "detection": i,
+                                  "possible_predecessors": list(preds), "split_of": old})
 
     # ------------------------------------------------------------------ output
     def _confidence(self, t: _Track, time_s: float, score: Optional[float]) -> float:

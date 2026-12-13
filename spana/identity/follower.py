@@ -65,6 +65,14 @@ reject_candidate); never promoted without the user, whatever relink_auto_confirm
 offer is not repeated for that loss; another track may still be offered. Signatures use the track's first crops,
 which may lie after the proposal frame: the offer is meant for the after-match review.
 
+Re-entry after an uncertain loss (spana.target 2.11.0, target.reentry_after_uncertain; decision 2026-12-10). A
+followed track that turns IDENTITY_UNCERTAIN in a crowd and is then hidden was not CERTAIN at its last observation,
+so no offer above applies. When its last CERTAIN observation was a TARGET frame (TRACK_OBSERVED: the user's player,
+not tainted), the re-ID re-entry rule runs from THAT frame: the relink's lost_frame is the last TARGET frame, the
+candidates are the tracks born after it, and the lost signature is the track's last CERTAIN crops (signatures never
+use uncertain rows). No predecessor relink is made from an uncertain loss. CANDIDATE only; TARGET after the user
+confirms.
+
 Offer hold (spana.target 2.8.0, target.offer_hold_s; Nathan's FRESH_08 review, records/offer_hold_2026-11-19). An
 offer (predecessor or re-ID) whose track is briefly hidden - still live, confirmed and CERTAIN, but OCCLUDED or LOST
 (predicted box) - is kept for up to offer_hold_s after its last usable frame instead of being dropped. While held no
@@ -324,6 +332,8 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
     vouch: Optional[Tuple[str, int]] = None   # (track, uncertainty episode) the user tapped during a doubt
     last_obs: Optional[int] = None         # index of cur's last observation
     relinkable = False                     # cur was confirmed, CERTAIN and untainted at its last observation
+    sure_obs: Optional[int] = None         # index of cur's last TARGET (TRACK_OBSERVED) frame, while no CERTAIN
+                                           #   observation of cur since was anything else (reentry_after_uncertain)
     search_done = False                    # this loss of cur gets no (further) proposal
     pending: Optional[dict] = None         # relink log entry of the current CANDIDATE
     reid_done: set = set()                 # tracks already offered by re-ID for this loss (never offered again)
@@ -367,11 +377,11 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
 
     def answer_on(tid: str, why: str, tapped: Optional[dict] = None) -> None:
         """Make tid the answered track from this frame on (a confirmed relink or a re-selection)."""
-        nonlocal cur, cur_ended, tainted, episodes0, last_obs, relinkable, search_done, vouch, anchored
+        nonlocal cur, cur_ended, tainted, episodes0, last_obs, relinkable, search_done, vouch, anchored, sure_obs
         if pending is not None:
             drop(why)
         cur, cur_ended, tainted, episodes0, anchored = tid, False, False, None, None
-        last_obs, relinkable, search_done = None, False, False
+        last_obs, relinkable, search_done, sure_obs = None, False, False, None
         reid_done.clear()
         vouch = None if tapped is None else vouch_for(tapped)
 
@@ -640,14 +650,23 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                     drop("ORIGINAL_OBSERVED")
                 last_obs = n
                 relinkable = tr["confirmed"] and not uncertain and not (tainted and not resolved) and not blocked
+                if state is TargetState.TARGET and reason is TargetReason.TRACK_OBSERVED:
+                    sure_obs = n
+                elif not raw_unc:
+                    sure_obs = None                # CERTAIN but not answered TARGET: its CERTAIN crops are not vouched
                 search_done = False
                 reid_done.clear()
         answer = {"frame": f, "t": t, "state": state.value, "reason": reason.value, "track_id": cur, "box": box}
 
         # ---------------------------------------------------------------- relink search while cur is not observed
-        if not observed and last_obs is not None and relinkable:
-            t0 = frames[last_obs]["t"]
+        after_unc = tc.reentry_after_uncertain and not relinkable and sure_obs is not None and not observed \
+            and last_obs is not None and bool(sig)
+        if after_unc or (not observed and last_obs is not None and relinkable):
+            src = sure_obs if after_unc else last_obs       # the frame the re-entry rule counts the loss from
+            t0 = frames[src]["t"]
             reid_pending = pending is not None and pending["evidence"]["kind"] == "reid"
+            if after_unc and not search_done and not reid_pending:
+                search_done = True                     # an uncertain loss gets no predecessor relink
             if search_done or reid_pending:
                 pass                                   # the predecessor search is over for this loss
             elif any(frames[k]["camera"]["status"] in _BREAKS for k in range(last_obs + 1, n + 1)):
@@ -677,20 +696,20 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                 # longer makes for that track is withdrawn, and the search below may offer another track
                 from .reid import reentry_choice
                 b = pending["to_track"]
-                again = reentry_choice(cur, last_obs, n, rctx, sig, tc, cfg.tracking,
+                again = reentry_choice(cur, src, n, rctx, sig, tc, cfg.tracking,
                                        allowed=lambda c: (c == b or c not in reid_done) and usable_cand(live.get(c)),
                                        causal=True)
                 if not (again["offer"] and again["track"] == b):
                     reentry_log.append(_log_row(f, cur, again))
-                    log_key = (cur, last_obs, again["offer"], again["reason"], again["track"])
+                    log_key = (cur, src, again["offer"], again["reason"], again["track"])
                     drop("WITHDRAWN")
                     search_done = True
             if pending is None and sig and (search_done or fr["t"] - t0 > tc.relink_max_gap_s + _EPS):
                 if rctx is None:
                     from .reid import ReentryContext
                     rctx = ReentryContext.of(tracks_doc)
-                pending, decision = _reentry_offer(cur, last_obs, n, rctx, sig, reid_done, live, cfg, rejected)
-                key = (cur, last_obs, decision["offer"], decision["reason"], decision["track"])
+                pending, decision = _reentry_offer(cur, src, n, rctx, sig, reid_done, live, cfg, rejected)
+                key = (cur, src, decision["offer"], decision["reason"], decision["track"])
                 if key != log_key:
                     reentry_log.append(_log_row(f, cur, decision))
                     log_key = key
@@ -728,7 +747,7 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                     cur, cur_ended, pending, vouch = b, False, None, None
                     tainted, episodes0 = False, live[b]["uncertain_episodes"]
                     anchored = live[b]["identity"] == IdentityState.CERTAIN.value
-                    last_obs, relinkable, search_done = n, True, False
+                    last_obs, relinkable, search_done, sure_obs = n, True, False, n
                     reid_done.clear()
                     answer.update(state=TargetState.TARGET.value, reason=TargetReason.TRACK_OBSERVED.value)
         out.append(answer)
@@ -805,6 +824,7 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
                           "reentry_withdraw": cfg.target.reentry_withdraw,
                           "reentry_exit_edge": cfg.target.reentry_exit_edge,
                           "reentry_exit_edge_max_frac": cfg.target.reentry_exit_edge_max_frac,
+                          "reentry_after_uncertain": cfg.target.reentry_after_uncertain,
                           "offer_hold_s": cfg.target.offer_hold_s,
                           "resume_after_reid": cfg.target.resume_after_reid,
                           "confirm_contradict_reid_margin": cfg.target.confirm_contradict_reid_margin,

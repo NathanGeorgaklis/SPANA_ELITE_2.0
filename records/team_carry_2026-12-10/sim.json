@@ -1,0 +1,325 @@
+{
+ "baseline": {
+  "F02:answered": 809,
+  "F02:units": 941,
+  "F05:answered": 376,
+  "F05:units": 447,
+  "F07:answered": 890,
+  "F07:units": 1151,
+  "F08:answered": 441,
+  "F08:units": 697
+ },
+ "variants": {
+  "between": {
+   "cases": [],
+   "new": {
+    "F02": 1,
+    "F07": 5
+   },
+   "new_total": 6,
+   "wrong": {},
+   "wrong_total": 0
+  },
+  "forward": {
+   "cases": [
+    {
+     "carried": "TEAM_A",
+     "clip": "F02",
+     "confirmed": true,
+     "frame": 276,
+     "from_segment": [
+      194,
+      260,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 16,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "8",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "A",
+     "track": "T000033",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F02",
+     "confirmed": true,
+     "frame": 282,
+     "from_segment": [
+      177,
+      245,
+      "CERTAIN"
+     ],
+     "gap_frames": 37,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "15",
+     "reason": "OUTSIDE_SEGMENT",
+     "side": "A",
+     "track": "T000028",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 366,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 36,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 372,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 42,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 378,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 48,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 384,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 54,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 390,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 60,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "OUTSIDE_SEGMENT",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    }
+   ],
+   "new": {
+    "F02": 24,
+    "F07": 33,
+    "F08": 22
+   },
+   "new_total": 79,
+   "wrong": {
+    "F02": 2,
+    "F07": 5
+   },
+   "wrong_total": 7
+  },
+  "forward+backward": {
+   "cases": [
+    {
+     "carried": "TEAM_A",
+     "clip": "F02",
+     "confirmed": true,
+     "frame": 270,
+     "from_segment": [
+      319,
+      355,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 49,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "9",
+     "reason": "OUTSIDE_SEGMENT",
+     "side": "A",
+     "track": "T000048",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F02",
+     "confirmed": true,
+     "frame": 276,
+     "from_segment": [
+      194,
+      260,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 16,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "8",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "A",
+     "track": "T000033",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F02",
+     "confirmed": true,
+     "frame": 282,
+     "from_segment": [
+      177,
+      245,
+      "CERTAIN"
+     ],
+     "gap_frames": 37,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "15",
+     "reason": "OUTSIDE_SEGMENT",
+     "side": "A",
+     "track": "T000028",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 366,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 36,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 372,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 42,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 378,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 48,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 384,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 54,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    },
+    {
+     "carried": "TEAM_A",
+     "clip": "F07",
+     "confirmed": true,
+     "frame": 390,
+     "from_segment": [
+      278,
+      330,
+      "UNCERTAIN"
+     ],
+     "gap_frames": 60,
+     "identity": "IDENTITY_UNCERTAIN",
+     "player": "17",
+     "reason": "OUTSIDE_SEGMENT",
+     "side": "B",
+     "track": "T000034",
+     "truth": "TEAM_B"
+    }
+   ],
+   "new": {
+    "F02": 75,
+    "F05": 12,
+    "F07": 87,
+    "F08": 54
+   },
+   "new_total": 228,
+   "wrong": {
+    "F02": 3,
+    "F07": 5
+   },
+   "wrong_total": 8
+  }
+ }
+}

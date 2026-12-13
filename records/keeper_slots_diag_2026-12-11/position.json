@@ -1,0 +1,30 @@
+{
+ "window_10s": {
+  "keeper_seconds_deepest_share": 0.046,
+  "keeper_seconds": 884,
+  "other_tracks_deepest_ge_0.5": 11,
+  "other_tracks_deepest_ge_0.8": 4,
+  "other_seconds_deepest": 213,
+  "other_tracks": 2073,
+  "keeper_tracks_deepest_ge_0.5": 2,
+  "keeper_tracks": 53,
+  "camera_scale_drift_over_window_q50_q90": [
+   1.13,
+   2.23
+  ]
+ },
+ "window_30s": {
+  "keeper_seconds_deepest_share": 0.014,
+  "keeper_seconds": 884,
+  "other_tracks_deepest_ge_0.5": 6,
+  "other_tracks_deepest_ge_0.8": 4,
+  "other_seconds_deepest": 77,
+  "other_tracks": 2073,
+  "keeper_tracks_deepest_ge_0.5": 1,
+  "keeper_tracks": 53,
+  "camera_scale_drift_over_window_q50_q90": [
+   1.36,
+   3.7
+  ]
+ }
+}

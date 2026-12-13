@@ -42,6 +42,8 @@ class EndReason(str, Enum):
     CAMERA_CUT = "CAMERA_CUT"
     CAMERA_MOTION_UNKNOWN = "CAMERA_MOTION_UNKNOWN"
     LEFT_FRAME = "LEFT_FRAME"
+    IDENTITY_SETTLED = "IDENTITY_SETTLED"       # tracks 2.4.0 (tracking.settle_uncertain): an uncertain track with a
+                                                #   CERTAIN past settled alone; a new track continues on the same box
 
 
 class TargetState(str, Enum):
@@ -79,8 +81,11 @@ class TeamLabel(str, Enum):
     of the two kit clusters: no home / away meaning, nothing carried across matches."""
     TEAM_A = "TEAM_A"
     TEAM_B = "TEAM_B"
-    GOALKEEPER = "GOALKEEPER"  # v1: no team side (needs pitch context)
-    REFEREE = "REFEREE"
+    GOALKEEPER = "GOALKEEPER"  # spana.teams <= 1.1.0 only: a keeper without a team side
+    REFEREE = "REFEREE"        # spana.teams <= 1.1.0 only
+    GK_A = "GK_A"              # (1.2.0) TEAM_A's goalkeeper: colour outlier, goalkeeper hint, end-most, TEAM_A nearer
+    GK_B = "GK_B"              # (1.2.0) TEAM_B's goalkeeper
+    REFEREE_OTHER = "REFEREE_OTHER"  # (1.2.0) referee, assistant referee or another official: belongs to no team
     UNKNOWN = "UNKNOWN"
 
 
@@ -91,6 +96,10 @@ class TeamReason(str, Enum):
     COLOUR_OUTLIER = "COLOUR_OUTLIER"                # (1.1.0) far from both teams, roles off: never the nearest team
     COLOUR_OUTLIER_NO_ROLE = "COLOUR_OUTLIER_NO_ROLE"  # far from both teams, and no detector role-hint majority
     ROLE_HINT_CONFLICT = "ROLE_HINT_CONFLICT"        # far from both teams, both role hints present
+    ROLE_POSITION_UNSURE = "ROLE_POSITION_UNSURE"    # (1.2.0) goalkeeper by colour and hint, but the players in the
+                                                     #   picture do not show whose goal he keeps
+    KEEPER_NOT_IN_SLOT = "KEEPER_NOT_IN_SLOT"        # (1.6.0) a per-track keeper answer withdrawn: keepers come from slots
+    KEEPER_SIDE_UNKNOWN = "KEEPER_SIDE_UNKNOWN"      # (1.6.0) in a keeper slot, but the slot's team was not decided
     MATCH_MODEL_ABSTAIN = "MATCH_MODEL_ABSTAIN"      # the match's two-team colour model abstained
     OUTSIDE_SEGMENT = "OUTSIDE_SEGMENT"              # (label_at only) frame not in any segment: track not confirmed,
                                                      #   inside an uncertainty episode, or not a track of the document
@@ -185,7 +194,9 @@ class TrackObservation:
     uncertain_episodes: int = 0             # times the track has entered IDENTITY_UNCERTAIN
     identity_doubt: bool = False            # uncertain because its own appearance disagreed on an exclusive
                                             #   continuation (no rival track to name); tracks 2.2.0
-    resolved_by: Optional[str] = None       # rule that cleared the latest episode: "APPEARANCE" (colour) or "REID"
+    resolved_by: Optional[str] = None       # rule that cleared the latest episode: "APPEARANCE" (colour), "REID" or
+                                            #   "SETTLED" (2.4.0: one player since it stood alone; NOT proven to be
+                                            #   who the track was thought to be before);
                                             #   (every rival cleared by the calibrated re-ID margin); None if none;
                                             #   tracks 2.3.0
 

@@ -1,4 +1,4 @@
-"""Team classification v1: TEAM_A / TEAM_B / GOALKEEPER / REFEREE / UNKNOWN per track segment, per match.
+"""Team classification: TEAM_A / TEAM_B / GK_A / GK_B / REFEREE_OTHER / UNKNOWN per track segment, per match.
 
 Design: records/design/TEAM_CLASSIFICATION_V1_DESIGN.md (Nathan's go-ahead 2026-11-22). No kit colour or team is
 known in advance:
@@ -15,11 +15,37 @@ known in advance:
    above `team.min_separation_radius_ratio` x the larger cluster radius), or when a cluster is too small.
 4. Team label: every evidence frame votes; a segment is TEAM_X only with enough votes and vote share for its nearest
    cluster X, and only when it is not a colour outlier.
-5. Roles (`team.roles_enabled`, OFF in v1, decision 2026-11-22): a colour outlier is UNKNOWN (COLOUR_OUTLIER),
-   never the nearest team. With roles on, only a colour outlier (far from both centres) can be REFEREE / GOALKEEPER, and only with a detector
-   role-hint majority. The detector hint alone never decides (it confuses kits with roles on DEV).
+5. Roles (`team.roles_enabled`, ON since the decision of 2026-12-10, spana.teams 1.2.0). Only a colour outlier (far
+   from both centres) can get a role; the detector hint alone never decides (it confuses kits with roles on DEV).
+   - REFEREE_OTHER: a detector referee-hint majority.
+   - GK_A / GK_B: a detector goalkeeper-hint majority AND position (`goalkeeper_side`): on the segment's evidence
+     frames, among the players in the picture that have a team answer, he is end-most and one team's players are
+     on average nearer to him (a keeper's defenders are goal-side of the attackers). Nothing is remembered about
+     ends: each segment is judged from its own frames, so a change of ends at half time needs no rule. Assumes the
+     usual side-on camera, where the length of the pitch runs across the picture.
+   With roles off a colour outlier is UNKNOWN (COLOUR_OUTLIER), never the nearest team.
+6. IDENTITY_UNCERTAIN stretches (`team.uncertain_segments`, decision 2026-12-10, spana.teams 1.3.0). The tracker
+   doubts which player the track holds, not which shirt: a teammate swap keeps the team and an opponent swap shows
+   in the kit. A confirmed uncertain stretch is cut at every change of its uncertainty (episode count, rival set)
+   and gives evidence under the same clean-frame rules, sampled apart from the CERTAIN rows. Guards:
+   - its evidence never enters the match model (point 3 is fitted on CERTAIN segments only);
+   - it is cut again at every evidence frame that votes for the other team than the run before it, and each such
+     run covers only the frames from its first to its last voting evidence frame: no answer is carried into the
+     crowd before, between or after, where the kit was not seen clean;
+   - a run gets TEAM_A / TEAM_B or UNKNOWN by rule 4, never a role (a colour outlier is UNKNOWN, COLOUR_OUTLIER).
+   Frames of an uncertain stretch outside its runs are in no segment (label_at: OUTSIDE_SEGMENT).
+7. Partial evidence in crowds (`team.partial_evidence`, decision 2026-12-10, spana.teams 1.4.0). A row whose box
+   overlaps another detection above `appearance.clean_max_iou` gives PARTIAL evidence from the pixels of its torso
+   band that no other detection box of the frame covers, when that part is at least
+   `team.partial_min_visible_share` of the band and `team.partial_min_visible_px` pixels. Guards:
+   - sampled apart and never in the match model (point 3 reads clean evidence only);
+   - consulted only where clean evidence alone gives no eligible segment: a CERTAIN segment with too few clean
+     frames, or an uncertain stretch none of whose clean runs is eligible. Answers from clean evidence are never
+     recomputed;
+   - a segment that used it is TEAM_A / TEAM_B by rule 4 on clean + partial evidence, or UNKNOWN; never a role.
 
 Fail closed: anything else is UNKNOWN with a reason.
+8. Keeper side by kit (`team.keeper_by_kit`, spana.teams 1.5.0): see `_keepers_by_kit`.
 """
 from __future__ import annotations
 
@@ -29,7 +55,7 @@ from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ..appearance import torso_descriptor
+from ..appearance import torso_descriptor, torso_descriptor_visible
 from ..config import AppearanceConfig, TeamConfig, frames_for
 from ..geometry import iou_matrix
 from ..records import CameraStatus, IdentityState, PositionSource, TeamLabel, TeamReason
@@ -47,6 +73,17 @@ class Segment:
     evidence: List[Tuple[int, float, np.ndarray]] = field(default_factory=list)  # (frame, t, sqrt-histogram)
     role_rows: Dict[str, int] = field(default_factory=dict)   # detector class name -> observed rows
     observed_rows: int = 0
+    boxes: Dict[int, Tuple[float, float]] = field(default_factory=dict)   # frame -> (centre x, height), observed rows
+    certain: bool = True      # False: a stretch (or run) of IDENTITY_UNCERTAIN rows (team.uncertain_segments)
+    partial: List[Tuple[int, float, np.ndarray]] = field(default_factory=list)   # partial evidence, kept apart
+    partial_frames: frozenset = frozenset()   # frames of `evidence` that are partial (set by with_partial only)
+
+    def with_partial(self) -> "Segment":
+        """A copy whose evidence is the clean and the partial evidence together, in frame order."""
+        ev = sorted(self.evidence + self.partial, key=lambda e: e[0])
+        return Segment(self.clip, self.track_id, self.frame, self.frame_end, evidence=ev, role_rows=self.role_rows,
+                       observed_rows=self.observed_rows, boxes=self.boxes, certain=self.certain,
+                       partial_frames=frozenset(e[0] for e in self.partial))
 
     @property
     def key(self) -> Tuple[str, int, str]:
@@ -84,7 +121,8 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
     det = {f["frame"]: f["detections"] for f in detections["frames"]}
     open_: Dict[str, Segment] = {}
     done: List[Segment] = []
-    last_sample: Dict[str, int] = {}
+    last_sample: Dict[tuple, int] = {}     # CERTAIN and uncertain rows, and clean and partial crops, sampled apart
+    state: Dict[str, tuple] = {}
     tframes = {fr["frame"]: fr for fr in tracks["frames"]}
     for fi, img in frames:
         fr = tframes.get(fi)
@@ -98,15 +136,18 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
         live = set()
         for r in fr["tracks"]:
             tid = r["track_id"]
-            ok = r["confirmed"] and r["identity"] == IdentityState.CERTAIN.value
+            certain = r["identity"] == IdentityState.CERTAIN.value
+            ok = r["confirmed"] and (certain or tcfg.uncertain_segments)
+            key = (True,) if certain else (False, r["uncertain_episodes"], tuple(r["identity_rivals"]))
+            if tid in open_ and (not ok or state.get(tid) != key):
+                done.append(open_.pop(tid))
             if not ok:
-                if tid in open_:
-                    done.append(open_.pop(tid))
                 continue
+            state[tid] = key
             live.add(tid)
             seg = open_.get(tid)
             if seg is None:
-                seg = open_[tid] = Segment(clip, tid, fi, fi)
+                seg = open_[tid] = Segment(clip, tid, fi, fi, certain=certain)
             seg.frame_end = fi
             if r["source"] != PositionSource.OBSERVED.value or r["detection_index"] is None:
                 continue
@@ -114,16 +155,24 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
             seg.observed_rows += 1
             cname = names[rows[k][5]]
             seg.role_rows[cname] = seg.role_rows.get(cname, 0) + 1
+            seg.boxes[fi] = ((float(r["box"][0]) + float(r["box"][2])) / 2.0, float(r["box"][3]) - float(r["box"][1]))
             if fr["camera"]["status"] not in _EVIDENCE_CAMERA or bool(rows[k][6]):
                 continue
             if len(rows) > 1 and ious[k].max() > acfg.clean_max_iou:
+                if tcfg.partial_evidence and not (
+                        (tid, certain, "partial") in last_sample and fi - last_sample[(tid, certain, "partial")] < step):
+                    v = torso_descriptor_visible(img, rows[k][:4], [x[:4] for j, x in enumerate(rows) if j != k], acfg,
+                                                 tcfg.partial_min_visible_share, tcfg.partial_min_visible_px)
+                    if v is not None:
+                        last_sample[(tid, certain, "partial")] = fi
+                        seg.partial.append((fi, float(fr["t"]), np.sqrt(v[0])))
                 continue
-            if tid in last_sample and fi - last_sample[tid] < step:
+            if (tid, certain) in last_sample and fi - last_sample[(tid, certain)] < step:
                 continue
             h = torso_descriptor(img, rows[k][:4], acfg)
             if h is None:
                 continue
-            last_sample[tid] = fi
+            last_sample[(tid, certain)] = fi
             seg.evidence.append((fi, float(fr["t"]), np.sqrt(h)))
         for tid in [t for t in open_ if t not in live]:   # track ended or left the document
             done.append(open_.pop(tid))
@@ -178,7 +227,7 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     """(model, tracks) parts of a spana.teams document for all segments of one match."""
     r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
     segs = sorted(segments, key=lambda s: s.key)
-    elig = [s for s in segs if s.eligible(tcfg)]
+    elig = [s for s in segs if s.certain and s.eligible(tcfg)]     # the match model is fitted on CERTAIN segments only
     desc = {id(s): s.descriptor() for s in elig}
     model = {"status": "ABSTAIN", "reason": None, "clusters": [], "separation": None, "trimmed_segments": 0,
              "outlier_segments": 0}
@@ -218,9 +267,32 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
             centres = (ca, cb)
     tracks: Dict[Tuple[str, str], List[dict]] = {}
     outliers = 0
-    for s in segs:
-        row = _segment_row(s, s in elig, desc.get(id(s)), centres, tcfg, r)
-        outliers += row.pop("_outlier")
+    segs = [x for s in segs for x in _with_partial_where_needed(s, centres, tcfg)]
+    rows = [_segment_row(s, s.eligible(tcfg), desc.get(id(s)), centres, tcfg, r) for s in segs]
+    if tcfg.roles_enabled:
+        # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels)
+        teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]] = {}
+        for s, row in zip(segs, rows):
+            if row["label"] in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value):
+                for f, (x, _h) in s.boxes.items():
+                    teams_at.setdefault((s.clip, f), []).append((x, row["label"]))
+        gk: List[Tuple[Segment, dict]] = []
+        for s, row in zip(segs, rows):
+            if row.pop("_gk_candidate"):
+                votes = goalkeeper_side(s, teams_at, tcfg)
+                row["role_position"] = votes
+                side = _gk_verdict(votes, tcfg)
+                if side is None:
+                    row["reasons"] = [TeamReason.ROLE_POSITION_UNSURE.value]
+                else:
+                    row["label"] = side
+                gk.append((s, row))
+        if tcfg.keeper_by_kit:
+            _keepers_by_kit(gk, tcfg, r)
+    for s, row in zip(segs, rows):
+        row.pop("_gk_candidate", None)
+        # the model block describes the CERTAIN segments judged on clean evidence
+        outliers += row.pop("_outlier") and s.certain and not s.partial_frames
         tracks.setdefault((s.clip, s.track_id), []).append(row)
     model["outlier_segments"] = outliers
     out = []
@@ -231,17 +303,65 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     return model, out
 
 
+def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
+    """The segments to label for one input segment. Partial evidence is consulted only where the clean evidence
+    alone gives no eligible segment (module docstring, point 7)."""
+    use = tcfg.partial_evidence and bool(s.partial)
+    if s.certain:
+        return [s.with_partial()] if use and not s.eligible(tcfg) else [s]
+    runs = uncertain_runs(s, centres, tcfg)
+    if use and not any(x.eligible(tcfg) for x in runs):
+        return uncertain_runs(s.with_partial(), centres, tcfg)
+    return runs
+
+
+def _vote(u: np.ndarray, centres, tcfg: TeamConfig) -> str:
+    da, db = hellinger(u, centres[0]), hellinger(u, centres[1])
+    return "TEAM_A" if da + tcfg.vote_margin < db else "TEAM_B" if db + tcfg.vote_margin < da else "abstain"
+
+
+def uncertain_runs(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
+    """An IDENTITY_UNCERTAIN stretch as runs of one kit: cut at every evidence frame that votes for the other team
+    than the run before it; each run spans its first to its last voting evidence frame only (abstaining frames
+    inside count as evidence, those before the first or after the last vote are dropped). Without a fitted model or
+    without a vote the stretch stays one UNKNOWN segment."""
+    if centres is None or not s.evidence:
+        return [s]
+    runs: List[Tuple[str, List[Tuple[int, float, np.ndarray]]]] = []
+    pending: List[Tuple[int, float, np.ndarray]] = []
+    for ev in s.evidence:
+        k = _vote(ev[2], centres, tcfg)
+        if k == "abstain":
+            pending.append(ev)
+            continue
+        if runs and runs[-1][0] == k:
+            runs[-1][1].extend(pending + [ev])
+        else:
+            runs.append((k, [ev]))
+        pending = []
+    if not runs:
+        return [s]
+    out = []
+    for _k, evs in runs:
+        f0, f1 = evs[0][0], evs[-1][0]
+        boxes = {f: b for f, b in s.boxes.items() if f0 <= f <= f1}
+        out.append(Segment(s.clip, s.track_id, f0, f1, evidence=evs, observed_rows=len(boxes), boxes=boxes,
+                           certain=False, partial_frames=s.partial_frames))
+    return out
+
+
 def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, tcfg: TeamConfig, r) -> dict:
     share = {k: r(v / s.observed_rows) for k, v in sorted(s.role_rows.items())} if s.observed_rows else {}
     row = {"frame": s.frame, "frame_end": s.frame_end, "label": TeamLabel.UNKNOWN.value, "reasons": [],
            "evidence_frames": len(s.evidence), "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0},
-           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "_outlier": False}
+           "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
+           "identity": "CERTAIN" if s.certain else "UNCERTAIN",
+           "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
+           "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:
-            da, db = hellinger(u, ca), hellinger(u, cb)
-            k = "TEAM_A" if da + tcfg.vote_margin < db else "TEAM_B" if db + tcfg.vote_margin < da else "abstain"
-            row["votes"][k] += 1
+            row["votes"][_vote(u, centres, tcfg)] += 1
         if d is None:
             d = s.descriptor()
         row["dist"] = {"TEAM_A": r(hellinger(d, ca)), "TEAM_B": r(hellinger(d, cb))}
@@ -261,7 +381,8 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
             row["reasons"] = [TeamReason.LOW_VOTE_SHARE.value]
         return row
     row["_outlier"] = True
-    if not tcfg.roles_enabled:          # v1 (decision 2026-11-22): a colour outlier is never put in the nearest team
+    if not tcfg.roles_enabled or not s.certain or s.partial_frames:   # never the nearest team; no role for an
+        # uncertain run or from partial evidence
         row["reasons"] = [TeamReason.COLOUR_OUTLIER.value]
         return row
     obs = s.observed_rows
@@ -269,14 +390,89 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
     def strong(c: int) -> bool:
         return c >= tcfg.role_min_frames and c / obs >= tcfg.role_min_share
     if strong(ref) and gk / obs < tcfg.role_conflict_share:
-        row["label"] = TeamLabel.REFEREE.value
+        row["label"] = TeamLabel.REFEREE_OTHER.value
     elif strong(gk) and ref / obs < tcfg.role_conflict_share:
-        row["label"] = TeamLabel.GOALKEEPER.value
+        row["_gk_candidate"] = True     # decided in classify's second pass: the side needs the other segments' teams
     elif (strong(ref) or strong(gk)) or (ref / obs >= tcfg.role_conflict_share and gk / obs >= tcfg.role_conflict_share):
         row["reasons"] = [TeamReason.ROLE_HINT_CONFLICT.value]
     else:
         row["reasons"] = [TeamReason.COLOUR_OUTLIER_NO_ROLE.value]
     return row
+
+
+def goalkeeper_side(s: Segment, teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]], tcfg: TeamConfig) -> dict:
+    """Votes for whose goalkeeper the segment's person is: {"frames", "GK_A", "GK_B", "none"}.
+
+    One vote per evidence frame that holds at least `role_gk_min_players` observed players with a team answer, at
+    least `role_gk_min_team_players` of each team (`frames` counts these judged frames). The frame votes GK_X when
+    he is end-most (at least `role_gk_side_share` of those players on one side of his box centre, picture x) and
+    TEAM_X's players are on average nearer to him than the other team's by `role_gk_team_margin_h` of his own box
+    heights. Any other judged frame votes "none"."""
+    out = {"frames": 0, "GK_A": 0, "GK_B": 0, "none": 0}
+    for f, _t, _u in s.evidence:
+        own = s.boxes.get(f)
+        if own is None:
+            continue
+        x0, h = own
+        others = teams_at.get((s.clip, f), [])
+        a = [abs(x - x0) for x, lab in others if lab == TeamLabel.TEAM_A.value]
+        b = [abs(x - x0) for x, lab in others if lab == TeamLabel.TEAM_B.value]
+        if len(others) < tcfg.role_gk_min_players or min(len(a), len(b)) < tcfg.role_gk_min_team_players or h <= 0:
+            continue
+        out["frames"] += 1
+        right = sum(1 for x, _ in others if x > x0)
+        left = sum(1 for x, _ in others if x < x0)
+        da, db = sum(a) / len(a), sum(b) / len(b)
+        margin = tcfg.role_gk_team_margin_h * h
+        if max(left, right) / len(others) < tcfg.role_gk_side_share:
+            out["none"] += 1
+        elif da + margin < db:
+            out["GK_A"] += 1
+        elif db + margin < da:
+            out["GK_B"] += 1
+        else:
+            out["none"] += 1
+    return out
+
+
+def _keepers_by_kit(gk: List[Tuple[Segment, dict]], tcfg: TeamConfig, r) -> None:
+    """Keeper side by kit (`team.keeper_by_kit`, decision 2026-12-10, spana.teams 1.5.0). A keeper's kit is worn by
+    one person of the match, so a goalkeeper candidate whose own position votes did not decide takes the side of the
+    candidates of the same kit (Hellinger distance at most `outlier_distance`) whose votes did, when
+    1. every such decided candidate has the same side,
+    2. its own votes for the other side stay under `role_conflict_share` of its judged frames,
+    3. it is never observed in the same frame as one of them on another track (two keepers in one kit in view).
+    Otherwise it stays UNKNOWN ROLE_POSITION_UNSURE. The row gets `role_kit` {"side", "segments", "distance"}."""
+    sides = (TeamLabel.GK_A.value, TeamLabel.GK_B.value)
+    decided = [(s, row, s.descriptor()) for s, row in gk if row["label"] in sides]
+    for s, row in gk:
+        if row["label"] in sides or not decided:
+            continue
+        d = s.descriptor()
+        near = [(hellinger(d, dd), ds, drow) for ds, drow, dd in decided if hellinger(d, dd) <= tcfg.outlier_distance]
+        if not near or len({drow["label"] for _x, _s, drow in near}) != 1:
+            continue
+        side = near[0][2]["label"]
+        other = sides[1] if side == sides[0] else sides[0]
+        votes = row["role_position"]
+        if votes["frames"] and votes[other] / votes["frames"] >= tcfg.role_conflict_share:
+            continue
+        if any(ds.clip == s.clip and ds.track_id != s.track_id and set(ds.boxes) & set(s.boxes) for _x, ds, _r in near):
+            continue
+        row["label"], row["reasons"] = side, []
+        row["role_kit"] = {"side": side, "segments": len(near), "distance": r(min(x for x, _s, _r in near))}
+
+
+def _gk_verdict(votes: dict, tcfg: TeamConfig) -> Optional[str]:
+    """GK_A / GK_B when one side has enough votes and share of the judged frames and the other stays low."""
+    n = votes["frames"]
+    if n == 0:
+        return None
+    for mine, other in ((TeamLabel.GK_A.value, TeamLabel.GK_B.value), (TeamLabel.GK_B.value, TeamLabel.GK_A.value)):
+        if votes[mine] >= tcfg.role_min_frames and votes[mine] / n >= tcfg.role_min_share and \
+                votes[other] / n < tcfg.role_conflict_share:
+            return mine
+    return None
 
 
 def label_at(doc: dict, clip: str, track_id: str, frame: int) -> Tuple[str, Optional[str]]:

@@ -1,0 +1,47 @@
+{
+ "status": "UNKNOWN",
+ "reason": "ENDS_NOT_FOUND",
+ "groups": [],
+ "slots": {
+  "S1": {
+   "keeper": null,
+   "tracks": 0,
+   "held_frames_by_label": {},
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 0,
+   "his_labelled_tracks": 0,
+   "mixed_crop_tracks_in_slot": 0,
+   "seconds_by_state": {
+    "UNKNOWN": 2880.0
+   },
+   "held_runs": 0,
+   "longest_not_held_s_within_a_piece": 180.0
+  },
+  "S2": {
+   "keeper": null,
+   "tracks": 0,
+   "held_frames_by_label": {},
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 0,
+   "his_labelled_tracks": 0,
+   "mixed_crop_tracks_in_slot": 0,
+   "seconds_by_state": {
+    "UNKNOWN": 2880.0
+   },
+   "held_runs": 0,
+   "longest_not_held_s_within_a_piece": 180.0
+  }
+ },
+ "unplaced_by_label": {
+  "K2:NO_SLOTS": 3,
+  "NOT_KEEPER:NO_SLOTS": 19,
+  "K1:NO_SLOTS": 1,
+  "UNLABELLED:NO_SLOTS": 1
+ },
+ "wrong_frames_total": 0,
+ "slots_distinct_keepers": null
+}

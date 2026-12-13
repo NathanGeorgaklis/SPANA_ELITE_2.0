@@ -25,6 +25,9 @@ from tests.test_target_follow import AU, A, N, tracks_doc
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = load_config(ROOT / "config" / "default.yaml")
+# These tests pin the appearance / re-ID resolution rules on their own: the settle rule (tracking.settle_uncertain,
+# on by default since 2026-12-10, tests/test_track_settle.py) is switched off here.
+CFG = dataclasses.replace(CFG, tracking=dataclasses.replace(CFG.tracking, settle_uncertain=False))
 ON = dataclasses.replace(CFG, reid_resolve=dataclasses.replace(CFG.reid_resolve, enabled=True))
 
 
@@ -100,7 +103,7 @@ class TrackerReid(unittest.TestCase):
                "detections_sha256": "0" * 64, "frames": [tracks_frame(f, CFG.output) for f in res.frames],
                "tracklets": tracklet_rows(res.tracker.summaries())}
         validate_tracks(doc)
-        self.assertEqual(TRACKS_SCHEMA[1], "2.3.0")
+        self.assertEqual(TRACKS_SCHEMA[1], "2.4.0")   # 2.4.0 adds SETTLED; resolved_by is unchanged
         bad = copy.deepcopy(doc)
         row = next(t for fr in bad["frames"] for t in fr["tracks"] if t["identity"] == "IDENTITY_UNCERTAIN")
         row["resolved_by"] = "REID"

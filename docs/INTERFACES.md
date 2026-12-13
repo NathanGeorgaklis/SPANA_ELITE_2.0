@@ -55,7 +55,7 @@ What the tracking layer receives from any detector, the football detector includ
 
 ## Player tracking — `spana/tracking/`
 - In: `spana.detections` (must match video sha256 and current `detection_config`) + video frames.
-- Artifact out: **`spana.tracks` 2.3.0** (2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
+- Artifact out: **`spana.tracks` 2.4.0** (2.3.0, 2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
   detections_sha256, frames, tracklets`; frame `{frame, t, camera{status, affine, inliers, hist_distance},
   tracks[], ended[[track_id, EndReason]]}`; track keys: `track_id, state, confirmed, source, box,
   detection_index, detection_score, confidence, contested, age_frames, missed_frames, time_since_observed_s,
@@ -66,6 +66,15 @@ What the tracking layer receives from any detector, the football detector includ
   rival on every frame of the run and there was no appearance doubt; config `reid_resolve`); tracklet keys: `track_id, epoch,
   first_frame, last_frame, last_observed_frame, observed_frames, confirmed, end_reason, recoveries,
   possible_predecessors`.
+  - 2.4.0 (settle rule, `tracking.settle_uncertain`, ON by default since 2026-12-10 (Nathan); `settle_s`, `settle_max_overlap_iou`; config
+    2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
+    trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
+    `SETTLED`: the track was never CERTAIN before (born uncertain) and is CERTAIN in place; it does NOT say which
+    of its `possible_predecessors` it is. `EndReason` may be `IDENTITY_SETTLED`: a track with a CERTAIN past ended
+    and, on the same frame and box, a new track starts confirmed and CERTAIN (age 0), naming the ended track and
+    its rivals in `possible_predecessors`. A track id's CERTAIN rows therefore never join the two sides of a
+    possible swap. Decisions: `identity_resolved` (resolved_by SETTLED, `alone_s`), `identity_settled_split`, and a
+    `spawn` row with `split_of`. Neither value is valid in a 2.3.0 or older document.
   - 2.2.0: `identity_doubt` (bool) = the track continued through an appearance veto on an exclusive motion link
     (`tracking.appearance_doubt_link`, decision `doubt_link`). `identity` is CERTAIN only with no
     `identity_rivals` and no `identity_doubt`, so IDENTITY_UNCERTAIN may have no rivals. 2.1.0 documents still
@@ -100,37 +109,88 @@ What the tracking layer receives from any detector, the football detector includ
   `aggregate(vecs)`, `similarity(a, b) -> [0,1]|None`. CLI: `python -m spana.cli link --video --config
   --linking-config --tracks --decisions --out`.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.1.0 on main)
+## Tracks -> keeper slots (defined 2026-12-13; `spana.keepers` 1.2.0; `keepers.enabled: false`)
+- **1.2.0 (config 2.41.0):** `views` gains `sides`: two disjoint lists of view groups (null exactly when `ends` is
+  null); `ends` are the two seed groups, `ends[i]` lies in `sides[i]`. View groups in neither list are middle.
+- **1.1.0 (`keepers.by_end: true`):** also needs the pinned view backbone (`models/dinov2_small.json`, weights in
+  `keepers.view_backbone_dir`, local, hash checked). The document gains `views` {sampled_frames, frames_per_group,
+  candidate_seconds_per_group, ends, backbone}; status reasons `TWO_ENDS`, `ENDS_NOT_FOUND`,
+  `END_HAS_NO_CLEAR_KEEPER`; unplaced reasons `NOT_AT_ONE_END`, `CROWDED`. The 1.0.0 fields below are unchanged.
+- **Command:** `spana/identity/keepers.py`, CLI `python -m spana.cli keepers --match-id M --half N --config C
+  --piece VIDEO TRACKS DETECTIONS [--piece ...] --out keepers.json` (pieces of one half in time order).
+- **In:** validated `spana.tracks` + its `spana.detections` per piece, the videos, the pinned re-ID model
+  (`reid_resolve.model_record`). Tracks and detections are read only; track ids are not rewritten.
+- **Out: `spana.keepers` 1.0.0:** `half`, `inputs` (per piece: hashes, fps, frame range), `keepers_config`, `model`,
+  `status` ESTABLISHED (`TWO_GROUPS`) | UNKNOWN (`FEWER_THAN_TWO_GROUPS`, `TOO_LITTLE_EVIDENCE`,
+  `SLOTS_NOT_DISTINCT`, `THIRD_GROUP_TOO_LARGE`), `groups`, `candidates`, `slots` S1 / S2 (two people, no team
+  meaning): `tracks` [{piece, track_id, frame, frame_end, observed_frames, gk_share, similarity, margin}] and
+  `timeline` runs {piece, frame, frame_end, state, reason, track_id} covering every frame of every piece: HELD
+  (`SLOT_TRACK_OBSERVED`), UNCERTAIN (`SLOT_TRACK_NOT_OBSERVED`, `UNPLACED_GOALKEEPER_CLASS_TRACK`), OFF_SCREEN
+  (`NO_SLOT_TRACK_IN_VIEW`), UNKNOWN (the status reason); `unplaced` goalkeeper-class tracks with a reason.
+- **Guarantees (validator):** a track is in at most one slot; a slot is on at most one track per frame; HELD only
+  inside its track's range; with status UNKNOWN no slot holds anything.
+- **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
+
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.5.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
-  made from (`class_names` gives the role hint, used only with roles on). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.1.0** (1.0.0 still validates):
+  made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
+- **Out: `spana.teams` 1.5.0** (1.0.0 - 1.4.0 still validate):
+  - 1.5.0 (`team.keeper_by_kit`, OFF, config 2.38.0, `records/team_keeper_by_kit_2026-12-10`): + segment key
+    `role_kit` (null, or {side, segments, distance} on a GK_A / GK_B segment whose side was taken from the decided
+    keeper candidates of the same kit; the validator needs the key on, the side equal to the label and no
+    majority of own votes for the other side).
+  - 1.4.0 (`team.partial_evidence`, ON, config 2.37.0, `records/team_kit_in_crowds_2026-12-10`): + segment key
+    `partial_evidence_frames` (how many of `evidence_frames` were read from the part of an overlapped box's torso
+    band that no other detection box covers; `team.partial_min_visible_share`, `partial_min_visible_px`). Partial
+    evidence is never in the model fit and is used only where clean evidence gives no eligible segment; a segment
+    with `partial_evidence_frames` > 0 is TEAM_A / TEAM_B / UNKNOWN only (the validator refuses a role).
+  - 1.3.0 (`team.uncertain_segments`, ON, config 2.34.0, `records/team_uncertain_2026-12-10`): + segment key
+    `identity` CERTAIN | UNCERTAIN. An UNCERTAIN segment is a run of confirmed IDENTITY_UNCERTAIN rows of one
+    episode count and rival set, between its first and last clean kit frame that voted; it is TEAM_A / TEAM_B (no
+    vote for the other team) or UNKNOWN, never a role, and never in the model fit. It says which kit the track
+    wears there, NOT which player it is: identity consumers keep reading `spana.tracks`. Uncertain frames outside
+    a run are in no segment (`label_at`: OUTSIDE_SEGMENT). `model` describes the CERTAIN segments only.
   - `{schema, schema_version, provenance, match_id, inputs [{clip, video_sha256, tracks_sha256,
     detections_sha256}], team_config, appearance_config, feature: torso_colour_hs_hist_v1, model {status FITTED |
     ABSTAIN, reason None | TOO_FEW_SEGMENTS | CLUSTERS_NOT_SEPARATED | CLUSTERS_OVERLAP | CLUSTER_TOO_SMALL,
     clusters [{label, segments, evidence_frames, radius}], separation, trimmed_segments, outlier_segments}, tracks
     [{clip, track_id, segments [{frame, frame_end, label, reasons, evidence_frames, votes {TEAM_A, TEAM_B, abstain},
-    dist {TEAM_A, TEAM_B}, role_hint_share {class: share}}], flags [TEAM_CHANGE]}]}`.
+    dist {TEAM_A, TEAM_B}, role_hint_share {class: share}, role_position (1.2.0) null | {frames, GK_A, GK_B,
+    none}}], flags [TEAM_CHANGE]}]}`.
   - A segment is a maximal run of the track's rows that are confirmed and identity CERTAIN. Frames outside every
     segment read UNKNOWN / OUTSIDE_SEGMENT (`label_at`).
   - A decided label has no reason; UNKNOWN has at least one.
   - `TEAM_CHANGE` is a QA flag when one track has two different decided labels.
-- **Labels** (`TeamLabel`): `TEAM_A, TEAM_B, GOALKEEPER, REFEREE, UNKNOWN`.
-  - **v1 answers TEAM_A / TEAM_B / UNKNOWN only.** `team.roles_enabled` is false (decision 2026-11-22). With it
-    false, a GOALKEEPER / REFEREE answer fails validation, and a colour outlier is UNKNOWN / COLOUR_OUTLIER, never
-    the nearest team.
+- **Labels** (`TeamLabel`): `TEAM_A, TEAM_B, GK_A, GK_B, REFEREE_OTHER, UNKNOWN` (1.2.0). `GOALKEEPER, REFEREE`
+  exist only in documents of 1.1.0 or older and fail validation in 1.2.0; the new role labels fail in older ones.
+  - **Roles are ON** (`team.roles_enabled: true`, decision 2026-12-10, reverses 2026-11-22). Only a colour outlier
+    from both kits can get a role. REFEREE_OTHER = the detector's referee hint holds the majority. GK_A / GK_B = the
+    goalkeeper hint holds the majority AND the position votes agree: per evidence frame, among team-answered
+    observed players (`role_gk_min_players`, `role_gk_min_team_players` per team), the candidate is end-most in
+    picture x (`role_gk_side_share`) and one team is nearer on average by `role_gk_team_margin_h` of his box
+    heights; the segment needs `role_min_frames` votes at `role_min_share` with the other side under
+    `role_conflict_share`. No memory of ends (half-time switch safe). Otherwise UNKNOWN.
+  - With `roles_enabled: false` every role label fails validation and a colour outlier is UNKNOWN / COLOUR_OUTLIER,
+    never the nearest team.
   - A / B are per-match names: TEAM_A is the cluster of the earliest-starting segment, with no home / away meaning.
 - **Reasons** (`TeamReason`): `TOO_FEW_CLEAN_FRAMES, LOW_VOTE_SHARE, COLOUR_OUTLIER (1.1.0), COLOUR_OUTLIER_NO_ROLE,
-  ROLE_HINT_CONFLICT, MATCH_MODEL_ABSTAIN`, plus `OUTSIDE_SEGMENT` (`label_at` only).
+  ROLE_HINT_CONFLICT, ROLE_POSITION_UNSURE (1.2.0: keeper hint, position votes exist but do not decide),
+  MATCH_MODEL_ABSTAIN`, plus `OUTSIDE_SEGMENT` (`label_at` only).
 - **Match abstention:** the whole match is UNKNOWN when the two kit centres are closer than
   `team.min_cluster_separation`, or not farther apart than `team.min_separation_radius_ratio` x the larger cluster
   radius (CLUSTERS_OVERLAP), or a cluster is too small.
-- **Config:** `team` (schema 2.18.0) plus the `appearance` crop geometry.
+- **Config:** `team` (schema 2.32.0: `roles_enabled: true`, `role_gk_*`) plus the `appearance` crop geometry.
 - **Validation:** `validate_teams(doc, tracks_by_clip)`.
 - **Consumers:** none yet. Linking's `teams` input stays unwired.
-- **Scoring:** `tools/team_score.py`, DEV side labels `data/labels/<clip>/teams_v1` (`records/team_score_v11_2026-11-22`).
+- **Scoring:** `tools/team_score.py`, DEV side labels `data/labels/<clip>/teams_v1` (`records/team_score_v11_2026-11-22`,
+  `records/team_roles_2026-12-10`). For 1.2.0 it also reports `role_units, role_answered, role_wrong, role_coverage,
+  team_player_wrong`; a GK_A label is scored through the A / B permutation, REF and OTHER as REFEREE_OTHER.
+- **Review sheets:** `python -m tools.team_review_sheet --video --tracks --teams --clip --out-dir [--groups]
+  [--title]` (`config/team_review.yaml`, presentation only): contact sheets of sample crops per label / UNKNOWN
+  reason, plus `<clip>_summary.json`. Never overwrites. For looking, not a measurement.
 
 ## DEV team side labels (defined 2026-11-22, `evaluation/team-labels-dev`)
 - **`spana.team_sides` 1.0.0** (`tools/team_label_sheet.py` writes the template; Nathan fills it in):
@@ -338,7 +398,11 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.10.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.11.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.11.0 (`target.reentry_after_uncertain`, ON, config 2.35.0, `records/reentry_after_uncertain_2026-12-10`):
+  + `target_config.reentry_after_uncertain`. A re-ID offer (`relinks[].evidence.kind` reid) may now come from a track
+  that was IDENTITY_UNCERTAIN when it was hidden; its `lost_frame` is then the track's last TARGET frame
+  (TRACK_OBSERVED), not its last observation. Still CANDIDATE only. 2.10.0 documents keep their meaning.
   2.9.0, 2.8.0, 2.7.0, 2.6.0, 2.5.0, 2.4.0, 2.3.0, 2.2.0, 2.1.0, 2.0.0 and 1.0.0 documents still validate with their own meaning.
   - 2.10.0 (player confirmations, `spana/identity/confirmation.py`, config 2.16.0): + user actions
     `player_confirmation` 1.0.0 / `revoke_confirmation` 1.0.0 (below); + top level `crop_features` (meta of the clean
@@ -585,3 +649,13 @@ Follow the user's chosen player through a clip, and say so when unsure.
 | outcomes | NOT DEFINED | NOT DEFINED |
 | statistics | NOT DEFINED | NOT DEFINED |
 | clips | NOT DEFINED | NOT DEFINED |
+
+### spana.teams 1.6.0 (keeper side from slot, 2026-12-13)
+Written only by `spana.cli keeper-sides` (`spana/teams/keeper_side.py`) from a 1.5.0 teams document of one half, that
+half's `spana.keepers` document and its tracks. Adds the top-level `keeper_slots` block: `status` DECIDED / UNKNOWN,
+`reason` (NO_SLOTS, MATCH_MODEL_ABSTAIN, SLOT_END_UNSURE, SLOTS_SAME_END, TEAM_ORDER_UNSURE), `keepers_sha256`,
+`order` {frames, TEAM_A, TEAM_B, low_team}, `slots` [{slot, end LOW / HIGH / null, label GK_A / GK_B / null, frames,
+LOW, HIGH}]; and the segment key `role_slot` (slot name or null). A segment on a track while a slot holds it carries
+the slot's label, or UNKNOWN `KEEPER_SIDE_UNKNOWN` when the slot has no side. GK_A / GK_B exist only with a
+`role_slot`; any other keeper answer is UNKNOWN `KEEPER_NOT_IN_SLOT`. The two slots get opposite labels or none.
+`spana.cli teams` still writes 1.5.0.

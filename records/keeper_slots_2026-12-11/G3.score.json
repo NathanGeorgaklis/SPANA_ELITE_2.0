@@ -1,0 +1,73 @@
+{
+ "status": "UNKNOWN",
+ "reason": "SLOTS_NOT_DISTINCT",
+ "groups": [
+  {
+   "frames": 16604,
+   "seconds": 553.47,
+   "tracks": 89
+  },
+  {
+   "frames": 12547,
+   "seconds": 418.23,
+   "tracks": 65
+  },
+  {
+   "frames": 600,
+   "seconds": 20.0,
+   "tracks": 1
+  },
+  {
+   "frames": 588,
+   "seconds": 19.6,
+   "tracks": 7
+  },
+  {
+   "frames": 270,
+   "seconds": 9.0,
+   "tracks": 2
+  }
+ ],
+ "slots": {
+  "S1": {
+   "keeper": null,
+   "tracks": 0,
+   "held_frames_by_label": {},
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 0,
+   "his_labelled_tracks": 0,
+   "mixed_crop_tracks_in_slot": 0,
+   "seconds_by_state": {
+    "UNKNOWN": 2790.0
+   },
+   "held_runs": 0,
+   "longest_not_held_s_within_a_piece": 180.0
+  },
+  "S2": {
+   "keeper": null,
+   "tracks": 0,
+   "held_frames_by_label": {},
+   "wrong_frames": 0,
+   "wrong_tracks": [],
+   "unlabelled_tracks": [],
+   "his_labelled_tracks_in_slot": 0,
+   "his_labelled_tracks": 0,
+   "mixed_crop_tracks_in_slot": 0,
+   "seconds_by_state": {
+    "UNKNOWN": 2790.0
+   },
+   "held_runs": 0,
+   "longest_not_held_s_within_a_piece": 180.0
+  }
+ },
+ "unplaced_by_label": {
+  "NOT_KEEPER:NO_SLOTS": 17,
+  "K1:NO_SLOTS": 84,
+  "K2:NO_SLOTS": 48,
+  "UNLABELLED:NO_SLOTS": 18
+ },
+ "wrong_frames_total": 0,
+ "slots_distinct_keepers": null
+}

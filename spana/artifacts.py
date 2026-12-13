@@ -19,6 +19,9 @@ Change log:
         CERTAIN <=> no rivals and no doubt. 2.1.0 documents still validate (validate_tracks) with their meaning.
   2.3.0 tracks: + per-track resolved_by (APPEARANCE / REID / null): how the latest uncertainty episode was cleared
         (config reid_resolve). 2.1.0 / 2.2.0 documents still validate with their meaning.
+  2.4.0 tracks: resolved_by may be SETTLED and a track may end IDENTITY_SETTLED (tracking.settle_uncertain): an
+        uncertain track that stood alone is one player from then on. SETTLED does not say it is who it was thought
+        to be before the episode. 2.1.0 - 2.3.0 documents still validate and may not use either value.
   1.0.0 target: selection (track_at_frame 1.0.0), target_config, track_end, frames {frame, t, state, reason,
         track_id, box}. CANDIDATE reserved (refused in 1.0.0).
   2.0.0 target: relinks. CANDIDATE (RELINK_PREDECESSOR) allowed; TARGET may be on a confirmed relinked track;
@@ -30,6 +33,9 @@ Change log:
   2.2.0 target: + target_config.tap_vouches_doubt; TARGET may carry reason USER_VOUCHED: on an ACTIVE, confirmed
         track uncertain only by an appearance doubt (tracks 2.2.0 identity_doubt, no rivals), tapped by the user
         (selection or re-selection) earlier in the same uncertainty episode. 2.1.0 documents keep their meaning.
+  2.11.0 target: + target_config.reentry_after_uncertain. With it, a re-ID offer's lost_frame may be the followed
+        track's last TARGET frame (TRACK_OBSERVED) instead of its last observation, when the track was
+        IDENTITY_UNCERTAIN from then until it was hidden. 2.0.0 - 2.10.0 documents still validate.
   2.9.0 target: + target_config.resume_after_reid (answer again after an episode the tracker cleared by re-ID,
         tracks 2.3.0 resolved_by REID; config reid_resolve). 2.0.0 - 2.8.0 documents still validate.
   2.8.0 target: + target_config.offer_hold_s (an offer is kept while its track is briefly hidden; CANDIDATE is still
@@ -124,9 +130,9 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
                       TargetState, TrackletSummary, TrackState)
 
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
-TRACKS_SCHEMA = ("spana.tracks", "2.3.0")   # 2.1.0 / 2.2.0 documents still validate (validate_tracks)
-TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0")
-TARGET_SCHEMA = ("spana.target", "2.10.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
+TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
+TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
+TARGET_SCHEMA = ("spana.target", "2.11.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
 class ArtifactError(ValueError):
@@ -255,7 +261,7 @@ _TRACK_KEYS = ("track_id", "state", "confirmed", "source", "box", "detection_ind
                "observed_frames", "epoch", "occluder", "max_overlap_iou", "overlap_with", "recoveries",
                "last_gap_s", "possible_predecessors", "identity", "identity_rivals",
                "uncertain_episodes")
-_RESOLVED_BY = (None, "APPEARANCE", "REID")
+_RESOLVED_BY = (None, "APPEARANCE", "REID", "SETTLED")   # SETTLED: tracks 2.4.0 only
 _TRACKLET_KEYS = ("track_id", "epoch", "first_frame", "last_frame", "last_observed_frame", "observed_frames",
                   "confirmed", "end_reason", "recoveries", "possible_predecessors")
 _CAMERA_KEYS = ("status", "affine", "inliers", "hist_distance")
@@ -280,7 +286,7 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
     if not doc["frames"]:
         raise ArtifactError("tracks artifact has no frames")
     cams = {s.value for s in CameraStatus}
-    reasons = {r.value for r in EndReason}
+    reasons = {r.value for r in EndReason} - (set() if version == "2.4.0" else {EndReason.IDENTITY_SETTLED.value})
     prev, prev_t, prev_epoch = -1, -math.inf, 0
     seen: Dict[str, int] = {}       # track id -> epoch
     live_prev: set = set()
@@ -309,6 +315,7 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
             if not (isinstance(e, list) and len(e) == 2 and e[1] in reasons and e[0] in live_prev):
                 raise ArtifactError(f"{where}: bad ended entry {e!r}")
         ended_now = {e[0] for e in fr["ended"]}
+        settled_now = {e[0] for e in fr["ended"] if e[1] == EndReason.IDENTITY_SETTLED.value}
         breaks = cam["status"] in (CameraStatus.CUT.value, CameraStatus.UNKNOWN.value)
         if breaks and ended_now != live_prev:
             raise ArtifactError(f"{where}: {cam['status']} must end every live track")
@@ -374,7 +381,8 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
                     not (isinstance(tr["uncertain_episodes"], int) and tr["uncertain_episodes"] >= 0) or \
                     (tr["identity"] != IdentityState.CERTAIN.value and tr["uncertain_episodes"] < 1):
                 raise ArtifactError(f"{where}: {tid} bad identity fields")
-            if "resolved_by" in tr and (tr["resolved_by"] not in _RESOLVED_BY or (tr["resolved_by"] is not None and (
+            if "resolved_by" in tr and (tr["resolved_by"] not in _RESOLVED_BY or (
+                    tr["resolved_by"] == "SETTLED" and version != "2.4.0") or (tr["resolved_by"] is not None and (
                     tr["identity"] != IdentityState.CERTAIN.value or tr["uncertain_episodes"] < 1))):
                 raise ArtifactError(f"{where}: {tid} bad resolved_by")
             if any(p not in seen for p in tr["possible_predecessors"]):
@@ -382,7 +390,13 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
             if not isinstance(tr["observed_frames"], int) or tr["observed_frames"] < 1:
                 raise ArtifactError(f"{where}: {tid} bad observed_frames")
             if tid not in seen:
-                if not (tr["age_frames"] == 0 and tr["observed_frames"] == 1 and observed and not tr["confirmed"]):
+                # 2.4.0: the track that continues a settled split (it names the track that ended IDENTITY_SETTLED on
+                # this frame) is the same confirmed body, so it starts confirmed and CERTAIN.
+                split = bool(settled_now & set(tr["possible_predecessors"]))
+                if split and not (tr["confirmed"] and tr["identity"] == IdentityState.CERTAIN.value):
+                    raise ArtifactError(f"{where}: {tid} continues a settled split but is not confirmed and CERTAIN")
+                if not (tr["age_frames"] == 0 and tr["observed_frames"] == 1 and observed and
+                        (split or not tr["confirmed"])):
                     raise ArtifactError(f"{where}: new track {tid} does not start as a fresh observation")
                 if breaks and ep <= prev_epoch and n > 0:
                     raise ArtifactError(f"{where}: {tid} after {cam['status']} must be in a new epoch")
@@ -437,7 +451,7 @@ def validate_target(doc: Any, tracks: Optional[dict] = None, embeddings: Optiona
     version = doc.get("schema_version")
     if version == "1.0.0":
         return _validate_target_v1(doc, tracks)
-    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0"):
+    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0"):
         return _validate_target_v2(doc, tracks, version, embeddings)
     raise ArtifactError(f"unsupported spana.target version {version!r}")
 
@@ -568,10 +582,11 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
                         embeddings: Optional[dict] = None) -> None:
     """2.0.0 - 2.9.0. Structure, then (with the source tracks) every answer and every relink against the
     tracks. 2.9.0 = 2.8.0 + target_config.resume_after_reid."""
-    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0")
+    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0")
     since = lambda v: order.index(version) >= order.index(v)      # noqa: E731
     v21, v22, v23, v24, v25 = since("2.1.0"), since("2.2.0"), since("2.3.0"), since("2.4.0"), since("2.5.0")
     v26, v27, v28, v29, v210 = since("2.6.0"), since("2.7.0"), since("2.8.0"), since("2.9.0"), since("2.10.0")
+    v211 = since("2.11.0")
     _header(doc, ("spana.target", version),
             ("schema", "schema_version", "provenance", "video", "tracks_sha256", "selection",
              "user_actions" if v21 else "confirmations", "target_config", "track_ends", "relinks", "frames")
@@ -596,8 +611,11 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
           + (("offer_hold_s",) if v28 else ())
           + (("resume_after_reid",) if v29 else ())
           + (("confirm_contradict_reid_margin", "confirm_contradict_colour_margin", "gallery_reid_resolve",
-              "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ()),
+              "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ())
+          + (("reentry_after_uncertain",) if v211 else ()),
           "target_config")
+    if v211 and not isinstance(tc["reentry_after_uncertain"], bool):
+        raise ArtifactError("bad target_config reentry_after_uncertain")
     if v210 and not (_num(tc["confirm_contradict_reid_margin"]) and _num(tc["confirm_contradict_colour_margin"]) and
                      isinstance(tc["gallery_reid_resolve"], bool) and isinstance(tc["reid_resolve_enabled"], bool) and
                      tc["confirmation_scope"] in ("range", "episode") and
@@ -1315,8 +1333,19 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.1.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0")       #   team_config roles_enabled (no role answer when false); 1.0.0 still validates
+TEAMS_SCHEMA = ("spana.teams", "1.5.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0")
+TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot)  # team_config roles_enabled (no role answer when false).
+#   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
+#   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
+#   1.0.0 and 1.1.0 still validate with their own labels.
+#   1.3.0 (decision 2026-12-10): + segment key identity (CERTAIN / UNCERTAIN). An UNCERTAIN segment is a run of
+#   confirmed IDENTITY_UNCERTAIN rows of one episode count and rival set; it is TEAM_A / TEAM_B / UNKNOWN only.
+#   1.4.0 (decision 2026-12-10): + segment key partial_evidence_frames (how many of evidence_frames are partial:
+#   read from the part of an overlapped box's torso band that no other detection box covers). A segment that
+#   used partial evidence is TEAM_A / TEAM_B / UNKNOWN only (never a role).
+_TEAMS_ROLES_OLD = ("GOALKEEPER", "REFEREE")
+_TEAMS_ROLES_NEW = ("GK_A", "GK_B", "REFEREE_OTHER")
 _TEAMS_INPUT_KEYS = ("clip", "video_sha256", "tracks_sha256", "detections_sha256")
 _TEAMS_MODEL_KEYS = ("status", "reason", "clusters", "separation", "trimmed_segments", "outlier_segments")
 _TEAMS_MODEL_REASONS = {"FITTED": (None,), "ABSTAIN": ("TOO_FEW_SEGMENTS", "CLUSTERS_NOT_SEPARATED", "CLUSTERS_OVERLAP",
@@ -1325,15 +1354,40 @@ _TEAMS_SEG_KEYS = ("frame", "frame_end", "label", "reasons", "evidence_frames", 
 
 
 def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -> None:
-    """spana.teams 1.1.0 (1.0.0 still validates). With the clips' tracks documents: same hashes, and every segment is a
+    """spana.teams 1.2.0 (1.0.0 and 1.1.0 still validate). With the clips' tracks documents: same hashes, and every segment is a
     run of rows of its track that are all confirmed and identity CERTAIN."""
     from .records import TeamLabel, TeamReason
     if not isinstance(doc, dict) or doc.get("schema_version") not in TEAMS_VERSIONS:
         raise ArtifactError(f"teams: schema_version {doc.get('schema_version') if isinstance(doc, dict) else None!r} "
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
+    v16 = version == TEAMS_SLOTS_VERSION    # 1.6.0 (decision 2026-12-13): + keeper_slots block, segment key role_slot
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
-                                              "team_config", "appearance_config", "feature", "model", "tracks"))
+                                              "team_config", "appearance_config", "feature", "model", "tracks")
+            + (("keeper_slots",) if v16 else ()))
+    slot_label: Dict[str, Optional[str]] = {}
+    if v16:
+        ks = doc["keeper_slots"]
+        _keys(ks, ("status", "reason", "keepers_sha256", "order", "slots"), "teams keeper_slots")
+        _keys(ks["order"], ("frames", "TEAM_A", "TEAM_B", "low_team"), "teams keeper_slots order")
+        for row in ks["slots"]:
+            _keys(row, ("slot", "end", "label", "frames", "LOW", "HIGH"), "teams keeper_slots slot")
+            if row["end"] not in (None, "LOW", "HIGH") or row["label"] not in (None, "GK_A", "GK_B"):
+                raise ArtifactError(f"teams keeper_slots: bad slot row {row!r}")
+            slot_label[row["slot"]] = row["label"]
+        got = sorted(x for x in slot_label.values() if x is not None)
+        reasons_ok = {"DECIDED": (None,), "UNKNOWN": ("NO_SLOTS", "MATCH_MODEL_ABSTAIN", "SLOT_END_UNSURE",
+                                                      "SLOTS_SAME_END", "TEAM_ORDER_UNSURE")}
+        if ks["status"] not in reasons_ok or ks["reason"] not in reasons_ok[ks["status"]]:
+            raise ArtifactError(f"teams keeper_slots: bad status / reason {ks['status']!r} {ks['reason']!r}")
+        if got != (["GK_A", "GK_B"] if ks["status"] == "DECIDED" else []):
+            raise ArtifactError("teams keeper_slots: the two slots get opposite sides or neither gets one")
+        if ks["status"] == "DECIDED" and (
+                sorted(r["end"] for r in ks["slots"]) != ["HIGH", "LOW"] or ks["order"]["low_team"] not in ("TEAM_A", "TEAM_B")
+                or any((r["label"] == "GK_" + ks["order"]["low_team"][-1]) != (r["end"] == "LOW") for r in ks["slots"])):
+            raise ArtifactError("teams keeper_slots: labels do not follow the ends and the team order")
+        if not doc["team_config"].get("keeper_from_slots", False):
+            raise ArtifactError("teams 1.6.0 needs team_config.keeper_from_slots")
     if not (isinstance(doc["match_id"], str) and doc["match_id"]):
         raise ArtifactError("teams: match_id missing")
     clips = []
@@ -1349,10 +1403,20 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         raise ArtifactError(f"teams model: bad status / reason {m['status']!r} {m['reason']!r}")
     if m["status"] == "FITTED" and [c.get("label") for c in m["clusters"]] != ["TEAM_A", "TEAM_B"]:
         raise ArtifactError("teams model: a fitted model has clusters TEAM_A, TEAM_B")
-    labels = {v.value for v in TeamLabel}
+    v12 = version not in ("1.0.0", "1.1.0")
+    labels = {v.value for v in TeamLabel} - set(_TEAMS_ROLES_OLD if v12 else _TEAMS_ROLES_NEW)
     reasons = {v.value for v in TeamReason} - {TeamReason.OUTSIDE_SEGMENT.value}
+    if not v16:
+        reasons -= {TeamReason.KEEPER_NOT_IN_SLOT.value, TeamReason.KEEPER_SIDE_UNKNOWN.value}
     if version == "1.0.0":
         reasons -= {TeamReason.COLOUR_OUTLIER.value}
+    if not v12:
+        reasons -= {TeamReason.ROLE_POSITION_UNSURE.value}
+    v13 = v12 and version != "1.2.0"
+    v14 = v13 and version != "1.3.0"
+    v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
+    seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
+        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1363,11 +1427,38 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         prev = -1
         decided = set()
         for sg in t["segments"]:
-            _keys(sg, _TEAMS_SEG_KEYS, "teams segment")
+            _keys(sg, seg_keys, "teams segment")
             if not (isinstance(sg["frame"], int) and isinstance(sg["frame_end"], int)
                     and prev < sg["frame"] <= sg["frame_end"]):
                 raise ArtifactError(f"{t['track_id']}: segments not ordered / disjoint")
             prev = sg["frame_end"]
+            slot = sg["role_slot"] if v16 else None
+            if v16:
+                if slot is not None and slot not in slot_label:
+                    raise ArtifactError(f"{t['track_id']}: unknown role_slot {slot!r}")
+                want = None if slot is None else (slot_label[slot] or TeamLabel.UNKNOWN.value)
+                if (slot is not None and (sg["label"] != want or sg["role_position"] is not None)) or \
+                        (slot is None and sg["label"] in ("GK_A", "GK_B")) or \
+                        ((TeamReason.KEEPER_SIDE_UNKNOWN.value in sg["reasons"]) != (slot is not None and slot_label[slot] is None)):
+                    raise ArtifactError(f"{t['track_id']}: a keeper answer comes from its slot and only from it")
+            if slot is not None:
+                pass        # the slot decides: the kit rules below do not apply to a slot's segment
+            elif v13:
+                if sg["identity"] not in ("CERTAIN", "UNCERTAIN"):
+                    raise ArtifactError(f"{t['track_id']}: bad segment identity {sg['identity']!r}")
+                if sg["identity"] == "UNCERTAIN" and (
+                        sg["label"] not in ("TEAM_A", "TEAM_B", TeamLabel.UNKNOWN.value) or sg["role_position"] is not None
+                        or (sg["label"] != TeamLabel.UNKNOWN.value
+                            and sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0)):
+                    raise ArtifactError(f"{t['track_id']}: an UNCERTAIN segment is one kit's team answer or UNKNOWN")
+            if v14 and slot is None:
+                pe = sg["partial_evidence_frames"]
+                if not (isinstance(pe, int) and 0 <= pe <= sg["evidence_frames"]):
+                    raise ArtifactError(f"{t['track_id']}: bad partial_evidence_frames {pe!r}")
+                if pe and (sg["label"] not in ("TEAM_A", "TEAM_B", TeamLabel.UNKNOWN.value)
+                           or sg["role_position"] is not None
+                           or not doc["team_config"].get("partial_evidence", False)):
+                    raise ArtifactError(f"{t['track_id']}: partial evidence gives a team answer or UNKNOWN, never a role")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):
@@ -1375,9 +1466,33 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
             if sg["label"] != TeamLabel.UNKNOWN.value:
                 if m["status"] != "FITTED":
                     raise ArtifactError(f"{t['track_id']}: decided label without a fitted match model")
-                if roles_off and sg["label"] in (TeamLabel.GOALKEEPER.value, TeamLabel.REFEREE.value):
+                if roles_off and sg["label"] in _TEAMS_ROLES_OLD + _TEAMS_ROLES_NEW:
                     raise ArtifactError(f"{t['track_id']}: role answer {sg['label']} with roles_enabled false")
                 decided.add(sg["label"])
+            if v12:
+                rp = sg["role_position"]
+                if rp is not None and not (
+                        isinstance(rp, dict) and set(rp) == {"frames", "GK_A", "GK_B", "none"}
+                        and all(isinstance(x, int) and x >= 0 for x in rp.values())
+                        and rp["GK_A"] + rp["GK_B"] + rp["none"] == rp["frames"]):
+                    raise ArtifactError(f"{t['track_id']}: bad role_position {rp!r}")
+                if sg["label"] in ("GK_A", "GK_B") and slot is None:
+                    other = "GK_B" if sg["label"] == "GK_A" else "GK_A"
+                    rk = sg["role_kit"] if v15 else None
+                    if rk is not None:
+                        if not (isinstance(rk, dict) and set(rk) == {"side", "segments", "distance"}
+                                and rk["side"] == sg["label"] and isinstance(rk["segments"], int) and rk["segments"] >= 1
+                                and _num(rk["distance"]) and 0.0 <= rk["distance"] <= 1.0
+                                and doc["team_config"].get("keeper_by_kit", False)
+                                and rp is not None and rp[other] <= rp["frames"] - rp[other]):
+                            raise ArtifactError(f"{t['track_id']}: bad role_kit {rk!r}")
+                    elif rp is None or rp[sg["label"]] <= rp[other]:
+                        raise ArtifactError(f"{t['track_id']}: {sg['label']} without the position votes for it")
+                elif v15 and sg["role_kit"] is not None:
+                    raise ArtifactError(f"{t['track_id']}: role_kit on a segment that is not a keeper answer")
+                if (TeamReason.ROLE_POSITION_UNSURE.value in sg["reasons"]) != \
+                        (rp is not None and sg["label"] == TeamLabel.UNKNOWN.value):
+                    raise ArtifactError(f"{t['track_id']}: ROLE_POSITION_UNSURE exactly when the votes did not decide")
             if set(sg["votes"]) != {"TEAM_A", "TEAM_B", "abstain"} or \
                     sum(sg["votes"].values()) not in (0, sg["evidence_frames"]):
                 raise ArtifactError(f"{t['track_id']}: votes do not add up to the evidence frames")
@@ -1407,10 +1522,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     raise ArtifactError(f"teams: {clip} {t['track_id']} not in its tracks document")
                 for sg in t["segments"]:
                     span = [f for f in own if sg["frame"] <= f <= sg["frame_end"]]
-                    if sg["frame"] not in own or sg["frame_end"] not in own or not all(
-                            own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                    if sg["frame"] not in own or sg["frame_end"] not in own:
                         raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}..{sg['frame_end']}"
-                                            " covers a row that is not confirmed and CERTAIN")
+                                            " does not start and end on a row of its track")
+                    if sg.get("identity", "CERTAIN") == "CERTAIN":
+                        if not all(own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
+                            raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}.."
+                                                f"{sg['frame_end']} covers a row that is not confirmed and CERTAIN")
+                    elif len({(own[f]["confirmed"], own[f]["identity"], own[f]["uncertain_episodes"],
+                               tuple(own[f]["identity_rivals"])) for f in span}) != 1 or \
+                            not own[span[0]]["confirmed"] or own[span[0]]["identity"] == "CERTAIN":
+                        raise ArtifactError(f"teams: {clip} {t['track_id']} UNCERTAIN segment {sg['frame']}.."
+                                            f"{sg['frame_end']} is not one confirmed uncertainty episode")
 
 
 # ----------------------------------------------------------------------------- ball path
@@ -1706,3 +1829,103 @@ def validate_ball_state(doc: Any, path: Optional[dict] = None, tracks: Optional[
             raise ArtifactError(str(e)) from e
         if frames != doc["frames"] or occs != doc["occlusions"]:
             raise ArtifactError("ball state frames / occlusions differ from a recomputation")
+
+
+# --------------------------------------------------------------------------- keeper slots
+KEEPERS_SCHEMA = ("spana.keepers", "1.2.0")
+_KEEPERS_STATUS = {"ESTABLISHED": ("TWO_GROUPS", "TWO_ENDS"),
+                   "UNKNOWN": ("FEWER_THAN_TWO_GROUPS", "TOO_LITTLE_EVIDENCE", "SLOTS_NOT_DISTINCT",
+                               "THIRD_GROUP_TOO_LARGE", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")}
+_KEEPERS_STATES = {"HELD": ("SLOT_TRACK_OBSERVED",),
+                   "UNCERTAIN": ("SLOT_TRACK_NOT_OBSERVED", "UNPLACED_GOALKEEPER_CLASS_TRACK"),
+                   "OFF_SCREEN": ("NO_SLOT_TRACK_IN_VIEW",)}
+_KEEPERS_UNPLACED = ("NO_SLOTS", "NOT_AT_ONE_END", "CROWDED", "NO_EMBEDDING", "BELOW_LINK_SIMILARITY", "MARGIN", "OVERLAPS_SLOT_TRACK",
+                     "UNREACHABLE")
+_KEEPERS_TRACK_KEYS = ("piece", "track_id", "frame", "frame_end", "observed_frames", "gk_share", "similarity", "margin")
+_KEEPERS_RUN_KEYS = ("piece", "frame", "frame_end", "state", "reason", "track_id")
+
+
+def validate_keepers(doc: Any) -> None:
+    """spana.keepers 1.2.0 (+ views: the end-of-pitch decision; 1.2.0: views.sides): two keeper slots of one half (spana.identity.keepers). Every state has a reason; a slot
+    is on at most one track per frame; a track is in at most one slot; with status UNKNOWN no slot holds anything."""
+    _header(doc, KEEPERS_SCHEMA, ("schema", "schema_version", "provenance", "half", "inputs", "keepers_config",
+                                  "model", "status", "reason", "groups", "views", "candidates", "slots",
+                                  "unplaced"))
+    if (doc["reason"] in ("TWO_ENDS", "ENDS_NOT_FOUND", "END_HAS_NO_CLEAR_KEEPER")) and doc["views"] is None:
+        raise ArtifactError("keepers: a decision by end of pitch without views")
+    if doc["views"] is not None:
+        _keys(doc["views"], ("sampled_frames", "frames_per_group", "candidate_seconds_per_group", "ends", "sides", "backbone"),
+              "keepers views")
+        if (doc["views"]["ends"] is None) != (doc["reason"] == "ENDS_NOT_FOUND"):
+            raise ArtifactError("keepers: views.ends is null exactly when the ends were not found")
+        sd = doc["views"]["sides"]
+        if (sd is None) != (doc["views"]["ends"] is None):
+            raise ArtifactError("keepers: views.sides is null exactly when views.ends is")
+        if sd is not None and (len(sd) != 2 or set(sd[0]) & set(sd[1]) or not sd[0] or not sd[1]
+                               or doc["views"]["ends"][0] not in sd[0] or doc["views"]["ends"][1] not in sd[1]):
+            raise ArtifactError("keepers: views.sides must be two disjoint non-empty lists of view groups holding the ends")
+    if doc["status"] not in _KEEPERS_STATUS or doc["reason"] not in _KEEPERS_STATUS[doc["status"]]:
+        raise ArtifactError(f"keepers: bad status / reason {doc['status']!r} {doc['reason']!r}")
+    span = {}
+    for i in doc["inputs"]:
+        _keys(i, ("piece", "video_sha256", "tracks_sha256", "detections_sha256", "fps", "frame", "frame_end"),
+              "keepers input")
+        if i["piece"] in span:
+            raise ArtifactError(f"keepers: piece {i['piece']} given twice")
+        span[i["piece"]] = (i["frame"], i["frame_end"])
+    if not span:
+        raise ArtifactError("keepers: no inputs")
+    if [s.get("slot") for s in doc["slots"]] != ["S1", "S2"]:
+        raise ArtifactError("keepers: slots must be S1, S2")
+    established = doc["status"] == "ESTABLISHED"
+    owner: Dict[tuple, str] = {}
+    for s in doc["slots"]:
+        _keys(s, ("slot", "evidence_frames", "tracks", "timeline"), "keepers slot")
+        ranges: Dict[str, list] = {}
+        for t in s["tracks"]:
+            _keys(t, _KEEPERS_TRACK_KEYS, "keepers slot track")
+            k = (t["piece"], t["track_id"])
+            if t["piece"] not in span or k in owner:
+                raise ArtifactError(f"keepers: track {k} is in two slots, twice in one, or in an unknown piece")
+            owner[k] = s["slot"]
+            if not (isinstance(t["frame"], int) and isinstance(t["frame_end"], int) and t["frame"] <= t["frame_end"]):
+                raise ArtifactError(f"keepers: bad range of track {k}")
+            for a, b in ranges.setdefault(t["piece"], []):
+                if a <= t["frame_end"] and t["frame"] <= b:
+                    raise ArtifactError(f"keepers: two tracks of slot {s['slot']} overlap in piece {t['piece']}")
+            ranges[t["piece"]].append((t["frame"], t["frame_end"]))
+        if not established and s["tracks"]:
+            raise ArtifactError("keepers: a slot holds tracks although no slot is established")
+        if s["evidence_frames"] != sum(t["observed_frames"] for t in s["tracks"]):
+            raise ArtifactError(f"keepers: evidence_frames of {s['slot']} is not the sum of its tracks")
+        nxt = {p: a for p, (a, _) in span.items()}
+        for r in s["timeline"]:
+            _keys(r, _KEEPERS_RUN_KEYS, "keepers timeline run")
+            p = r["piece"]
+            if p not in span or r["frame"] != nxt[p] or r["frame_end"] < r["frame"] or r["frame_end"] > span[p][1]:
+                raise ArtifactError(f"keepers: timeline of {s['slot']} is not contiguous in piece {p!r} at {r['frame']}")
+            nxt[p] = r["frame_end"] + 1
+            if not established:
+                if (r["state"], r["reason"], r["track_id"]) != ("UNKNOWN", doc["reason"], None):
+                    raise ArtifactError("keepers: without established slots every run is UNKNOWN with the reason")
+                continue
+            if r["state"] not in _KEEPERS_STATES or r["reason"] not in _KEEPERS_STATES[r["state"]]:
+                raise ArtifactError(f"keepers: bad state / reason {r['state']!r} {r['reason']!r}")
+            if (r["state"] == "HELD") != (r["track_id"] is not None):
+                raise ArtifactError("keepers: exactly a HELD run names a track")
+            if r["state"] == "HELD":
+                if owner.get((p, r["track_id"])) != s["slot"]:
+                    raise ArtifactError(f"keepers: {s['slot']} is HELD on a track that is not in the slot")
+                t = next(t for t in s["tracks"] if (t["piece"], t["track_id"]) == (p, r["track_id"]))
+                if r["frame"] < t["frame"] or r["frame_end"] > t["frame_end"]:
+                    raise ArtifactError(f"keepers: a HELD run leaves the range of its track {r['track_id']}")
+        if any(nxt[p] != span[p][1] + 1 for p in span):
+            raise ArtifactError(f"keepers: timeline of {s['slot']} does not cover every piece")
+    for u in doc["unplaced"]:
+        _keys(u, ("piece", "track_id", "frame", "frame_end", "observed_frames", "gk_share", "reason"), "keepers unplaced")
+        if u["reason"] not in _KEEPERS_UNPLACED or (u["piece"], u["track_id"]) in owner:
+            raise ArtifactError(f"keepers: bad unplaced row {u['piece']} {u['track_id']} {u['reason']!r}")
+        if (u["reason"] == "NO_SLOTS") == established:
+            raise ArtifactError("keepers: reason NO_SLOTS exactly when no slot is established")
+    if doc["candidates"] != len(owner) + len(doc["unplaced"]):
+        raise ArtifactError("keepers: candidates != placed + unplaced")

@@ -56,3 +56,18 @@ def test_load_sides_checks_hash(tmp_path):
     (t / "FROZEN.json").write_text(json.dumps({"split": "EVAL", "sides_sha256": "x"}))
     with pytest.raises(Exception):
         load_sides(v1)
+
+
+def test_keeper_side_follows_the_permutation_in_1_2_0():
+    """spana.teams 1.2.0 (decision 2026-12-10): a keeper on the wrong side is wrong; REF / OTHER -> REFEREE_OTHER."""
+    perm = {"A": "TEAM_B", "B": "TEAM_A"}
+    units = ([u("A", "TEAM_B")] * 10 + [u("GK_A", "GK_B", player="7")] * 3 + [u("GK_B", "GK_B", player="8")] * 2
+             + [u("REF", "REFEREE_OTHER", player="9")] * 4 + [u("OTHER", "REFEREE_OTHER", player="5")]
+             + [u("B", "REFEREE_OTHER", player="6")] + [u("REF", "UNKNOWN", player="9", reason="COLOUR_OUTLIER_NO_ROLE")])
+    s = summarise(units, perm, 30, v12=True)
+    assert s["wrong"] == 3 and s["wrong_ids"] == {"6": 1, "8": 2}
+    assert s["role_units"] == 11 and s["role_answered"] == 10 and s["role_wrong"] == 2
+    assert s["team_player_wrong"] == 1 and s["role_answers_on_team_players"] == {"frames": 1, "ids": ["6"]}
+    r = roles(units, {"c": {"7": "GK_A", "8": "GK_B"}}, perm, v12=True)
+    assert [x["truth"] for x in r] == ["GK_B", "GK_A"]
+    assert summarise(units, perm, 30)["wrong"] == 11          # read as <= 1.1.0, none of these role labels is known

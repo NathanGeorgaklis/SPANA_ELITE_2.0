@@ -1,4 +1,4 @@
-"""Score spana.teams 1.0.0 (team classification v1) against human side labels. DEV and TRAIN only; EVAL is refused.
+"""Score spana.teams (1.0.0 - 1.2.0, team classification) against human side labels. DEV and TRAIN only; EVAL is refused.
 
     python -m tools.team_score dev --teams G1.teams.json --clip data/labels/<clip>/v1 TRACKS [--clip ...] --out S.json
     python -m tools.team_score train --labels data/reid/TRAIN/<match>/v1 --video V --tracks T --detections D \
@@ -9,8 +9,11 @@ side labels `data/labels/<clip>/teams_v1` (hashes checked).
 - Unit: a labelled frame (every 6th) x an observed track that the NESTED_V2 attribution (tools.target_score)
   gives one GT id unambiguously. Two-player boxes are excluded and counted.
 - Truth: A / B -> the per-match team cluster by the one A/B <-> TEAM_A/TEAM_B permutation with the most agreement
-  on answered team frames (fixed for every clip of the match, reported with both counts); GK_A / GK_B ->
-  GOALKEEPER (v1 has no keeper side); REF -> REFEREE; OTHER -> no answer expected (any answer is wrong).
+  on answered team frames (fixed for every clip of the match, reported with both counts).
+  spana.teams 1.2.0 (roles with a side, decision 2026-12-10): GK_A / GK_B -> the keeper of the cluster that side
+  maps to (side GK_A with A -> TEAM_B is truth GK_B; a keeper on the wrong side is wrong); REF and OTHER ->
+  REFEREE_OTHER. Up to 1.1.0: GK_A / GK_B -> GOALKEEPER (no keeper side), REF -> REFEREE, OTHER -> no answer
+  expected (any answer is wrong).
 - An answer is a decided label (not UNKNOWN). Wrong = answered and not the truth, including a REFEREE / GOALKEEPER
   answer on a team player (counted separately as role answers on team players).
 - Reported per clip / match: coverage (answered / attributed track-frames, and answered / GT player boxes), wrong
@@ -44,8 +47,17 @@ from tools.target_score import attributions
 CONFIDENCE = 0.95
 BOUND_MAX = 0.005           # acceptance (DECISIONS 2026-11-22): exact one-sided 95 % bound on wrong answered frames
 TEAM_SIDES = ("A", "B")
-ROLE_TRUTH = {"GK_A": "GOALKEEPER", "GK_B": "GOALKEEPER", "REF": "REFEREE"}
-_ROLES = ("GOALKEEPER", "REFEREE")
+ROLE_TRUTH = {"GK_A": "GOALKEEPER", "GK_B": "GOALKEEPER", "REF": "REFEREE"}      # spana.teams <= 1.1.0
+_ROLES = ("GOALKEEPER", "REFEREE", "GK_A", "GK_B", "REFEREE_OTHER")
+ROLE_SIDES = ("GK_A", "GK_B", "REF", "OTHER")
+
+
+def role_truth(perm: Dict[str, str], v12: bool) -> Dict[str, str]:
+    """side label -> expected role answer. 1.2.0: the keeper's side follows the A/B permutation."""
+    if not v12:
+        return dict(ROLE_TRUTH)
+    return {"GK_A": "GK_" + perm["A"][-1], "GK_B": "GK_" + perm["B"][-1], "REF": "REFEREE_OTHER",
+            "OTHER": "REFEREE_OTHER"}
 
 
 def load_sides(label_dir: Path) -> Tuple[dict, Dict[str, str]]:
@@ -87,15 +99,19 @@ def _perm(units: Sequence[dict]) -> Tuple[Dict[str, str], dict]:
     return (ident if a >= b else swap), {"A->TEAM_A": a, "A->TEAM_B": b}
 
 
-def _truth(side: str, perm: Dict[str, str]) -> Optional[str]:
-    return perm.get(side) or ROLE_TRUTH.get(side)      # OTHER -> None (no answer expected)
+def _truth(side: str, perm: Dict[str, str], v12: bool = False) -> Optional[str]:
+    return perm.get(side) or role_truth(perm, v12).get(side)      # <= 1.1.0: OTHER -> None (no answer expected)
 
 
-def summarise(units: List[dict], perm: Dict[str, str], gt_boxes: int) -> dict:
+def summarise(units: List[dict], perm: Dict[str, str], gt_boxes: int, v12: bool = False) -> dict:
     """Counts over scored units (dicts with side, pred, reason, player)."""
     n = len(units)
     ans = [u for u in units if u["pred"] != TeamLabel.UNKNOWN.value]
-    wrong = [u for u in ans if u["pred"] != _truth(u["side"], perm)]
+    wrong = [u for u in ans if u["pred"] != _truth(u["side"], perm, v12)]
+    role_units = [u for u in units if u["side"] in ROLE_SIDES]
+    role_ans = [u for u in role_units if u["pred"] != TeamLabel.UNKNOWN.value]
+    role_wrong = [u for u in role_ans if u["pred"] != _truth(u["side"], perm, v12)]
+    team_wrong = [u for u in ans if u["side"] in TEAM_SIDES and u["pred"] != _truth(u["side"], perm, v12)]
     role_on_team = [u for u in ans if u["side"] in TEAM_SIDES and u["pred"] in _ROLES]
     conf = Counter(f"{u['side']}->{u['pred']}" for u in units)
     why = Counter(u["reason"] for u in units if u["pred"] == TeamLabel.UNKNOWN.value)
@@ -109,6 +125,9 @@ def summarise(units: List[dict], perm: Dict[str, str], gt_boxes: int) -> dict:
         "team_player_coverage": round(len(team_ans) / len(team_units), 4) if team_units else None,
         "wrong_rate": round(len(wrong) / len(ans), 5) if ans else None,
         "wrong_bound_95": None if not ans else round(upper_bound(len(wrong), len(ans), CONFIDENCE), 5),
+        "team_player_wrong": len(team_wrong),
+        "role_units": len(role_units), "role_answered": len(role_ans), "role_wrong": len(role_wrong),
+        "role_coverage": round(len(role_ans) / len(role_units), 4) if role_units else None,
         "role_answers_on_team_players": {"frames": len(role_on_team),
                                          "ids": sorted({u["player"] for u in role_on_team}, key=_idkey)},
         "wrong_ids": dict(sorted(Counter(u["player"] for u in wrong).items(), key=lambda kv: _idkey(kv[0]))),
@@ -121,15 +140,17 @@ def _idkey(p: str):
     return (0, int(p)) if str(p).isdigit() else (1, str(p))
 
 
-def roles(units: List[dict], sides: Dict[str, Dict[str, str]]) -> List[dict]:
+def roles(units: List[dict], sides: Dict[str, Dict[str, str]], perm: Optional[Dict[str, str]] = None,
+          v12: bool = False) -> List[dict]:
     """Per GK / REF id: counts of what it was answered (frames), not a rate."""
+    truth = role_truth(perm or {"A": "TEAM_A", "B": "TEAM_B"}, v12)
     out = []
     for clip, s in sorted(sides.items()):
         for pid, side in sorted(s.items(), key=lambda kv: _idkey(kv[0])):
-            if side not in ROLE_TRUTH:
+            if side not in truth:
                 continue
             us = [u for u in units if u["clip"] == clip and u["player"] == pid]
-            out.append({"clip": clip, "id": pid, "side": side, "truth": ROLE_TRUTH[side], "units": len(us),
+            out.append({"clip": clip, "id": pid, "side": side, "truth": truth[side], "units": len(us),
                         "answered": dict(sorted(Counter(u["pred"] for u in us).items())),
                         "unknown_reasons": dict(sorted(Counter(u["reason"] for u in us
                                                                if u["pred"] == TeamLabel.UNKNOWN.value).items()))})
@@ -181,15 +202,16 @@ def score_dev(teams: dict, clips: List[Tuple[Path, dict]]) -> dict:
                               "gt_players_on_track": seen})
     validate_teams(teams, tracks_by_clip)
     perm, perm_counts = _perm(units)
+    v12 = teams["schema_version"] not in ("1.0.0", "1.1.0")
     per_clip = {}
     for clip in sorted(tracks_by_clip):
         us = [u for u in units if u["clip"] == clip]
-        per_clip[clip] = {**summarise(us, perm, gt_boxes[clip]),
+        per_clip[clip] = {**summarise(us, perm, gt_boxes[clip], v12),
                           "answers_on_tracks_without_gt_id": extra[clip],
                           "two_player_box_units_excluded": extra[f"{clip}:two_player_boxes"]}
     return {"match_id": teams["match_id"], "model": teams["model"], "permutation": perm,
-            "permutation_agreement": perm_counts, "match": summarise(units, perm, sum(gt_boxes.values())),
-            "clips": per_clip, "roles": roles(units, sides_all), "team_change_flags": flags}
+            "permutation_agreement": perm_counts, "match": summarise(units, perm, sum(gt_boxes.values()), v12),
+            "clips": per_clip, "roles": roles(units, sides_all, perm, v12), "team_change_flags": flags}
 
 
 def score_train(label_dir: Path, video: str, tracks_path: str, det_path: str, config: str) -> dict:
