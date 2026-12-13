@@ -2,6 +2,12 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEPER SLOTS + KEEPER SIDE: ON BY DEFAULT 2026-12-14 (branch `config/keeper-slots-on`, NOT merged to main).**
+- Nathan after the demo look: "i believe this is strong enough now". `keepers.enabled: true`,
+  `team.keeper_from_slots: true`; no threshold changed. Full suite 1,061 passed, 14 skipped.
+- Carried limits: unseen-footage coverage unproven; keeper-team truth read by Claude; cuda detector DEV benchmark owed.
+- The branch stacks `identity/keeper-slots`, `team/keeper-side-from-slot` and `render/demo-keeper-slots`.
+
 **DEMO VIDEO WITH KEEPER SLOTS 2026-12-13 (branch `render/demo-keeper-slots`, NOT merged): a look, not a measurement.**
 - `tools/demo_layers_render.py --keepers` (style config 1.2.0): a thick GK box on every frame a keeper slot HOLDS a
   track, in the slot's GK_A / GK_B colour from the teams 1.6.0 `keeper_slots` block; UNCERTAIN / OFF_SCREEN in the
