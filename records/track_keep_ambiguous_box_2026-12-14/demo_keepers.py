@@ -32,7 +32,7 @@ def sides(log: Path) -> str:
 def label_changes(ch: dict) -> dict:
     out = defaultdict(int)
     for c in ch["changes"]:
-        out[(c["clip"], c["slot"], c["before"], c["after"])] += c["frame_end"] - c["frame"] + 1 \
+        out[(c["clip"], str(c["slot"]), c["before"], c["after"])] += c["frame_end"] - c["frame"] + 1 \
             if "frame_end" in c else 1
     return out
 

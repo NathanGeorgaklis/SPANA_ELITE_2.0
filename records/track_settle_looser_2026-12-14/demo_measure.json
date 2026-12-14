@@ -1,0 +1,41 @@
+{
+ "previous_video (round 3 inputs)": {
+  "tracks": 414,
+  "observed_rows": 95795,
+  "answered_share": 0.697,
+  "unknown_s": 483.7,
+  "unknown_overlapped_s": 314.1,
+  "unknown_s_proxy_left_out": 402.1,
+  "unknown_overlapped_s_proxy_left_out": 270.4,
+  "drops_alone": 68,
+  "drops_alone_proxy_left_out": 53,
+  "drop_seconds_proxy_left_out": 17.7,
+  "crowd_segments_on_slot_tracks": 0
+ },
+ "both_off_retracked": {
+  "tracks": 414,
+  "observed_rows": 95795,
+  "answered_share": 0.697,
+  "unknown_s": 483.8,
+  "unknown_overlapped_s": 314.8,
+  "unknown_s_proxy_left_out": 403.0,
+  "unknown_overlapped_s_proxy_left_out": 271.2,
+  "drops_alone": 69,
+  "drops_alone_proxy_left_out": 53,
+  "drop_seconds_proxy_left_out": 17.7,
+  "crowd_segments_on_slot_tracks": 0
+ },
+ "adopted (rule A on)": {
+  "tracks": 383,
+  "observed_rows": 95839,
+  "answered_share": 0.7079,
+  "unknown_s": 466.6,
+  "unknown_overlapped_s": 302.1,
+  "unknown_s_proxy_left_out": 385.6,
+  "unknown_overlapped_s_proxy_left_out": 258.2,
+  "drops_alone": 63,
+  "drops_alone_proxy_left_out": 49,
+  "drop_seconds_proxy_left_out": 20.9,
+  "crowd_segments_on_slot_tracks": 0
+ }
+}

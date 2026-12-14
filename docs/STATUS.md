@@ -2,6 +2,17 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**LOOSER SETTLE 2026-12-14 (branch `tracking/settle-looser`, NOT merged; on `tracking/keep-ambiguous-box`): NOTHING
+CHANGED.** (`records/track_settle_looser_2026-12-14/RECORD.md`)
+- DEV (rule A on): 0.1 / 0.5 and 0.2 / 0.5 meet every DEV point (uncertain share 0.132 -> 0.114 / 0.106, team answered
+  2,670 -> 2,724 / 2,722); all 10-11 labelled transfers flagged in every setting. Thin: 7 labelled swaps on DEV.
+- Demo half: with overlap > 0 the tracker refuses its own output (`occluder ... is not live`, 12 of 17 pieces at
+  0.2 / 0.5; also without rule A). Settle split ends an occluder on the same frame. Fix proposed, not built.
+- Demo re-rendered with the adopted config (rule A on; `--keepers`, ball trail off, "DEMO, not a measurement"):
+  `runs/ball_demo/demo_layers_crowd_breaks_2026-12-15.mp4`, small copy `demo_crowd_breaks_small_2026-12-15.mp4`
+  (16.9 MB); `demo_layers_crowd_answers_2026-12-14.mp4` kept. Demo piece: tracks 414 -> 383, UNKNOWN 483.7 -> 466.6 s,
+  in groups 314.1 -> 302.1 s, drops on players alone 53 -> 49; biggest group still (e) colour outliers 141 s.
+
 **KEEP THE AMBIGUOUS BOX 2026-12-14 (branch `tracking/keep-ambiguous-box`, NOT merged; on `team/crowd-answers` with
 `tracking/crowd-uncertainty` merged): rule A ON, rule B OFF.** (`records/track_keep_ambiguous_box_2026-12-14/RECORD.md`)
 - Rule A `tracking.keep_ambiguous_box`: a confirmed track whose own next box is refused only because a hidden track
