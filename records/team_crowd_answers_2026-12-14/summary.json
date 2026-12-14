@@ -1,0 +1,359 @@
+{
+ "dev": {
+  "context_units": {
+   "FRESH_02": {
+    "units": 66,
+    "outfield": 62,
+    "in_stretch": 60,
+    "rule:RIVAL_SIDE_OR_UNLOGGED": 6,
+    "kit:partial": 50,
+    "overlapped": 52,
+    "status:mixed": 13,
+    "rule:AMBIGUOUS_SPAWN": 47,
+    "kit:clean": 10,
+    "status:undecided": 36,
+    "alone_or_unobserved": 8,
+    "status:agree": 7,
+    "rule:CONTESTED_MATCH": 5,
+    "NP": 4,
+    "status:role": 4,
+    "rule:CROSSING": 2
+   },
+   "FRESH_07": {
+    "units": 51,
+    "outfield": 51,
+    "in_stretch": 29,
+    "rule:CROSSING": 2,
+    "kit:partial": 25,
+    "overlapped": 25,
+    "status:undecided": 17,
+    "rule:CONTESTED_MATCH": 4,
+    "status:mixed": 11,
+    "rule:AMBIGUOUS_SPAWN": 14,
+    "kit:clean": 4,
+    "alone_or_unobserved": 4,
+    "rule:RIVAL_SIDE_OR_UNLOGGED": 9,
+    "status:agree": 1
+   },
+   "FRESH_08": {
+    "units": 117,
+    "NP": 43,
+    "outfield": 74,
+    "in_stretch": 90,
+    "rule:CROSSING": 13,
+    "kit:partial": 63,
+    "overlapped": 69,
+    "status:undecided": 84,
+    "rule:RIVAL_SIDE_OR_UNLOGGED": 18,
+    "rule:AMBIGUOUS_SPAWN": 56,
+    "kit:clean": 27,
+    "alone_or_unobserved": 21,
+    "rule:CONTESTED_MATCH": 3,
+    "status:mixed": 4,
+    "status:agree": 2
+   }
+  },
+  "cues": {
+   "i": {
+    "right": 5,
+    "incomplete_candidates": 5,
+    "WRONG": 5
+   },
+   "i_novote": {
+    "right": 4,
+    "incomplete_candidates": 0
+   },
+   "i_end": {
+    "right": 4,
+    "incomplete_candidates": 1,
+    "WRONG": 1
+   },
+   "i_nofrag_novote": {
+    "right": 17,
+    "incomplete_candidates": 3
+   },
+   "i_iter_novote": {
+    "right": 4,
+    "incomplete_candidates": 0
+   },
+   "i_B": {
+    "right": 16,
+    "incomplete_candidates": 3
+   },
+   "ii_K1": {
+    "WRONG": 1,
+    "incomplete_candidates": 0,
+    "right": 13
+   },
+   "ii_K2": {
+    "WRONG": 1,
+    "incomplete_candidates": 0,
+    "right": 13
+   },
+   "ii_K3": {
+    "right": 12,
+    "incomplete_candidates": 0
+   },
+   "ii_K5": {
+    "right": 11,
+    "incomplete_candidates": 0
+   },
+   "ii_out_K1": {
+    "WRONG": 1,
+    "incomplete_candidates": 0,
+    "right": 11
+   },
+   "ii_out_K3": {
+    "right": 11,
+    "incomplete_candidates": 0
+   },
+   "ii_out_K5": {
+    "right": 11,
+    "incomplete_candidates": 0
+   },
+   "iii_K1": {
+    "right": 21,
+    "incomplete_candidates": 1,
+    "NP": 5
+   },
+   "iii_K2": {
+    "right": 18,
+    "incomplete_candidates": 0,
+    "NP": 2
+   },
+   "iii_K3": {
+    "right": 17,
+    "incomplete_candidates": 0,
+    "NP": 2
+   },
+   "iii_K5": {
+    "right": 14,
+    "incomplete_candidates": 0,
+    "NP": 2
+   },
+   "iii_out_K1": {
+    "right": 3,
+    "incomplete_candidates": 0
+   },
+   "iii_out_K3": {
+    "right": 2,
+    "incomplete_candidates": 0
+   },
+   "iii_out_K5": {},
+   "v_vm": {},
+   "v_m15": {},
+   "vi": {}
+  },
+  "incomplete": {
+   "in_stretch_units": 431,
+   "incomplete": 45,
+   "of_which_NP": 2
+  },
+  "drops": {
+   "n": 24,
+   "seconds": 18.6,
+   "median_s": 0.125,
+   "longest_s": 7.667,
+   "by_cause": {
+    "track ended (LEFT_FRAME), new id": {
+     "n": 10,
+     "s": 1.6
+    },
+    "uncertainty episode (AMBIGUOUS_SPAWN)": {
+     "n": 7,
+     "s": 0.5
+    },
+    "track ended (LOST_EXPIRED), new id": {
+     "n": 3,
+     "s": 13.2
+    },
+    "next segment TOO_FEW_CLEAN_FRAMES": {
+     "n": 2,
+     "s": 1.2
+    },
+    "uncertainty episode (CONTESTED_MATCH)": {
+     "n": 1,
+     "s": 2.0
+    },
+    "uncertainty episode (CROSSING)": {
+     "n": 1,
+     "s": 0.0
+    }
+   }
+  }
+ },
+ "demo": {
+  "unknown_s": 497.3,
+  "unknown_overlapped_s": 327.1,
+  "unknown_in_stretch_s": 268.6,
+  "in_stretch_rows_s": {
+   "status:undecided": 217.1,
+   "kit:partial": 215.4,
+   "rule:AMBIGUOUS_SPAWN": 207.8,
+   "kit:clean": 53.3,
+   "rule:CROSSING": 33.5,
+   "status:role": 19.2,
+   "status:mixed": 16.3,
+   "status:agree": 16.0,
+   "rule:RIVAL_SIDE_OR_UNLOGGED": 14.9,
+   "rule:CONTESTED_MATCH": 12.5
+  },
+  "cues_s": {
+   "i": {
+    "s": 16.0,
+    "proxy_np_rows": 67,
+    "slot_rows": 0
+   },
+   "i_novote": {
+    "s": 11.6,
+    "proxy_np_rows": 67,
+    "slot_rows": 0
+   },
+   "i_end": {
+    "s": 11.8,
+    "proxy_np_rows": 67,
+    "slot_rows": 0
+   },
+   "i_nofrag_novote": {
+    "s": 20.1,
+    "proxy_np_rows": 81,
+    "slot_rows": 0
+   },
+   "i_iter_novote": {
+    "s": 11.6,
+    "proxy_np_rows": 67,
+    "slot_rows": 0
+   },
+   "i_B": {
+    "s": 15.2,
+    "proxy_np_rows": 81,
+    "slot_rows": 0
+   },
+   "ii_K1": {
+    "s": 10.3,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_K2": {
+    "s": 9.9,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_K3": {
+    "s": 9.9,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_K5": {
+    "s": 9.6,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_out_K1": {
+    "s": 10.0,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_out_K3": {
+    "s": 9.9,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "ii_out_K5": {
+    "s": 9.6,
+    "proxy_np_rows": 17,
+    "slot_rows": 0
+   },
+   "iii_K1": {
+    "s": 24.2,
+    "proxy_np_rows": 539,
+    "slot_rows": 0
+   },
+   "iii_K2": {
+    "s": 23.0,
+    "proxy_np_rows": 515,
+    "slot_rows": 0
+   },
+   "iii_K3": {
+    "s": 21.6,
+    "proxy_np_rows": 503,
+    "slot_rows": 0
+   },
+   "iii_K5": {
+    "s": 20.4,
+    "proxy_np_rows": 450,
+    "slot_rows": 0
+   },
+   "iii_out_K1": {
+    "s": 3.8,
+    "proxy_np_rows": 71,
+    "slot_rows": 0
+   },
+   "iii_out_K3": {
+    "s": 2.8,
+    "proxy_np_rows": 56,
+    "slot_rows": 0
+   },
+   "iii_out_K5": {
+    "s": 2.8,
+    "proxy_np_rows": 56,
+    "slot_rows": 0
+   },
+   "v_vm": {
+    "s": 0.0,
+    "proxy_np_rows": 0,
+    "slot_rows": 0
+   },
+   "v_m15": {
+    "s": 0.0,
+    "proxy_np_rows": 0,
+    "slot_rows": 0
+   },
+   "vi": {
+    "s": 1.4,
+    "proxy_np_rows": 1,
+    "slot_rows": 0
+   }
+  },
+  "drops": {
+   "n": 63,
+   "seconds": 18.2,
+   "median_s": 0.1,
+   "longest_s": 2.95,
+   "by_cause": {
+    "track ended (LEFT_FRAME), new id": {
+     "n": 19,
+     "s": 3.3
+    },
+    "uncertainty episode (CROSSING)": {
+     "n": 15,
+     "s": 3.2
+    },
+    "uncertainty episode (AMBIGUOUS_SPAWN)": {
+     "n": 12,
+     "s": 8.2
+    },
+    "uncertainty episode (CONTESTED_MATCH)": {
+     "n": 8,
+     "s": 0.7
+    },
+    "track ended (LOST_EXPIRED), new id": {
+     "n": 4,
+     "s": 1.9
+    },
+    "track ended (CAMERA_MOTION_UNKNOWN), new id": {
+     "n": 2,
+     "s": 0.2
+    },
+    "uncertainty episode (RIVAL_SIDE_OR_UNLOGGED)": {
+     "n": 2,
+     "s": 0.1
+    },
+    "settle split: successor has no answer yet": {
+     "n": 1,
+     "s": 0.7
+    }
+   }
+  }
+ }
+}
