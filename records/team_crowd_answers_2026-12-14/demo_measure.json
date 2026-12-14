@@ -1,0 +1,26 @@
+{
+ "/Users/nathangeorgaklis/spana-unknown-v2/demo_fill/teams_fill.json": {
+  "observed_rows": 95795,
+  "answered_share": 0.6885,
+  "unknown_s": 497.3,
+  "unknown_overlapped_s": 327.1,
+  "unknown_s_proxy_left_out": 413.6,
+  "unknown_overlapped_s_proxy_left_out": 281.4,
+  "drops_alone": 83,
+  "drops_alone_proxy_left_out": 63,
+  "drop_seconds_proxy_left_out": 18.2,
+  "crowd_segments_on_slot_tracks": 0
+ },
+ "/Users/nathangeorgaklis/spana-crowd-answers/demo_crowd/teams_crowd.json": {
+  "observed_rows": 95795,
+  "answered_share": 0.697,
+  "unknown_s": 483.7,
+  "unknown_overlapped_s": 314.1,
+  "unknown_s_proxy_left_out": 402.1,
+  "unknown_overlapped_s_proxy_left_out": 270.4,
+  "drops_alone": 68,
+  "drops_alone_proxy_left_out": 53,
+  "drop_seconds_proxy_left_out": 17.7,
+  "crowd_segments_on_slot_tracks": 0
+ }
+}

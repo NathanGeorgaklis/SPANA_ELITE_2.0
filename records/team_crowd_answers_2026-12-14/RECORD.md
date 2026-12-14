@@ -125,3 +125,73 @@ units once made safe), (v) (nothing to answer), (vi) (nothing on DEV). Honest si
 3,236), about 25 s of the demo's 497 s. 27 answers with 0 wrong bound the wrong rate only at about 11 %. The big
 blocker (180 s) is undecided candidates; the drops are mostly track ends and short episode starts: both are tracking
 questions (Task 2).
+
+# Part B: `team.crowd_answers` (2026-12-14)
+
+Rule, priors and pass bar: `docs/DECISIONS.md` 2026-12-14, committed fc2bbaa before any code or config change.
+
+## Rule as built
+
+`crowd_stretches` (tracks rows only; `spana.cli teams` passes them to `classify`) and `_crowd_answers` in
+`spana/teams/classifier.py`. AGREEMENT and CHOICE exactly as in DECISIONS, with these refinements, all made BEFORE the
+DEV run and all stricter than Part A measured:
+- "no segment of the stretch is a colour outlier" is checked by reason AND by rule 4's definition (median beyond
+  `outlier_distance` of both kits): a synthetic test showed a short run, half yellow half red, that votes red on every
+  frame, reads as an outlier by distance and is labelled TOO_FEW_CLEAN_FRAMES; it is not answered;
+- AGREEMENT ends before the first row naming any new candidate (rival or predecessor), not only a new rival;
+- relabelled: only UNKNOWN TOO_FEW_CLEAN_FRAMES uncertain segments wholly inside the covered rows.
+After the run, one more guard: crowd answers need `team.uncertain_segments` (on by default). Without it the stretch's
+kit frames are never read and the "no vote for the other team" guard would be blind (a test with uncertain segments
+off answered TEAM_A over a player who had switched to blue). The DEV documents re-made with this guard are
+byte-identical apart from provenance.
+
+Segment key `crowd` {rule, candidates}; config 2.45.0; `spana.teams` 1.11.0 / 1.12.0. `keeper-sides` skips crowd answers
+in its votes and turns a crowd answer back to UNKNOWN (TOO_FEW_CLEAN_FRAMES) on a track a keeper slot holds or whose
+candidates include one. The validator checks the candidates' teams in the document.
+
+## DEV result: one run (`run_dev.sh`, `before/`, `after/`, `compare.json`)
+
+| | before (= start fill) | after |
+|---|---|---|
+| wrong team / wrong role | 0 / 0 | **0 / 0** |
+| team answers on labelled referees / keepers (role units answered, role wrong) | 56 / 0 | **56 / 0** (unchanged) |
+| fitted model | | **identical** |
+| decided segments | | **all unchanged**; no crowd segment on a row answered before |
+| target records | | identical apart from hashes |
+| FRESH_02 answered / coverage | 833 / 0.885 | 853 / **0.907** |
+| FRESH_05 | 388 / 0.868 | 388 / 0.868 (no stretches) |
+| FRESH_07 | 942 / 0.818 | 946 / **0.822** |
+| FRESH_08 | 492 / 0.706 | 498 / **0.715** |
+| answered, all clips | 2,655 | 2,685 (+30; 33 crowd segments: 12 AGREEMENT, 21 CHOICE) |
+
+**Pass bar MET.** `team.crowd_answers: true`. 30 new labelled answers, 0 wrong: bound about 10 % on the new answers
+alone. The 7 wrong units of the rejected forward carry: none answered (unchanged from Part A).
+
+## Demo half (looking only; `demo_crowd.sh`, `demo_measure.py`, `demo_measure.json`)
+
+| | before (start fill) | after |
+|---|---|---|
+| keeper_slots block, fitted model, keeper-sides changes | | **identical**; 0 crowd answers withdrawn, 0 on a slot's track |
+| answered share of observed track-frames | 68.85 % | **69.70 %** |
+| UNKNOWN box-seconds, total | 497.3 s | **483.7 s** |
+| UNKNOWN box-seconds on rows where two or more boxes overlap | 327.1 s | **314.1 s** |
+| drops to UNKNOWN on a player who is alone (all / detector-hint non-players left out) | 83 / 63 | **68 / 53** |
+| ... their seconds (non-players left out) | 18.2 s | 17.7 s |
+
+1,216 crowd segments on the half. Smaller than Part A's 24.9 s on the demo because of the stricter guards.
+
+Groups after (demo piece): (e) colour outliers 8,899 track-frames (148.3 s, 30.7 % of UNKNOWN); (c) crowd frames
+outside a voting run 7,009 (116.8 s, was 126.9 s); (g) proxy 4,894; (d) 3,389; (a) 2,391; (b) 1,245; (f) 1,195.
+
+## Tests
+
+`tests/test_team_crowd_answers.py` (9): AGREEMENT fills a stretch and nothing else changes; CHOICE lets the stretch's
+votes choose between candidates of both teams (and nothing without votes); an undecided or role candidate blocks;
+never-confirmed fragments are not candidates; a vote for the other team blocks AGREEMENT and a new rival ends it; a
+colour outlier (by reason or by distance) blocks; keeper-sides withdraws next to a slot and writes 1.12.0; crowd
+answers are not keeper-side context; validator, config and uncertain-segments dependence fail closed. Mutation
+checks: removing the other-team-vote guard or the distance-outlier guard fails its test. Version pins 1.11.0 in
+`tests/test_teams.py`, `test_team_short_segments.py`, `test_team_start_fill.py`; synthetic tracks rows now carry
+`possible_predecessors` (real tracks always do); every `classify` caller passes the stretches (`tools/team_score.py`
+TRAIN mode too). `tests/test_ball_path.py`: the measurement configs predate the rule. Full suite: 1,087 passed,
+14 skipped.

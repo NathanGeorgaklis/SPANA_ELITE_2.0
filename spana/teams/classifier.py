@@ -62,6 +62,19 @@ Fail closed: anything else is UNKNOWN with a reason.
    the segment's `head`). Never across an uncertain row, never across tracks, never forward. The filled rows are a
    segment of their own with no evidence and key `start_fill`: never in the model fit, never a role, not positional
    context for the goalkeeper vote or the keeper-side vote; keeper-sides drops the fill of a track a slot holds.
+11. Team answers in crowds (`team.crowd_answers`, decision 2026-12-14, spana.teams 1.11.0;
+   records/team_crowd_answers_2026-12-14). In an uncertain STRETCH (`crowd_stretches`: a maximal run of a track's
+   confirmed rows that are not CERTAIN) the tracker doubts which player the box is, not which team. The CANDIDATES
+   are the track itself when it was CERTAIN before the stretch (its team there), and the possible predecessors and
+   rivals named on the stretch's rows, leaving out tracks with no segment. Every candidate must have one decided
+   team (no role); no segment of the stretch may be a colour outlier. AGREEMENT: the first row's candidates all have
+   team X and no kit frame of the stretch votes the other team: X from the first row until a new candidate is named.
+   CHOICE: the candidates over the stretch are on both teams and the stretch's kit votes (clean and partial) all
+   choose X, at least `min_votes`, their median within `outlier_distance` of X: X over the stretch. This is not a
+   carry of the track's own past: the answer is the team of every player the box can be, or the box's own shirt
+   choosing between them. It fills rows in no segment (new UNCERTAIN segments cut at every episode / rival change)
+   and relabels UNKNOWN TOO_FEW_CLEAN_FRAMES segments wholly inside; segment key `crowd` {rule, candidates}. Never a
+   role, never in the fit, not positional context; keeper-sides withdraws it on or next to a keeper slot's track.
 """
 from __future__ import annotations
 
@@ -281,8 +294,13 @@ def model_verdict(separation: float, radii: Sequence[float], sizes: Sequence[int
     return None
 
 
-def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tuple[dict, List[dict]]:
-    """(model, tracks) parts of a spana.teams document for all segments of one match."""
+def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
+             stretches: Optional[Sequence["Stretch"]] = None) -> Tuple[dict, List[dict]]:
+    """(model, tracks) parts of a spana.teams document for all segments of one match. `stretches`
+    (`crowd_stretches` of every clip) are needed when `team.crowd_answers` is on."""
+    if tcfg.crowd_answers and stretches is None:
+        raise ValueError("team.crowd_answers needs the clips' uncertain stretches (crowd_stretches)")
+    raw = list(segments)
     r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
     segs = sorted(segments, key=lambda s: s.key)
     elig = [s for s in segs if s.certain and s.eligible(tcfg)]     # the match model is fitted on CERTAIN segments only
@@ -356,6 +374,10 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     model["outlier_segments"] = outliers
     if tcfg.start_fill:
         _fill_starts(segs, rows, tracks)
+    if tcfg.crowd_answers and tcfg.uncertain_segments and centres is not None:
+        # needs the uncertain stretches' kit evidence (team.uncertain_segments): without it the guard against a vote
+        # for the other team would be blind
+        _crowd_answers(stretches, raw, tracks, centres, tcfg)
     out = []
     for (clip, tid), rows in sorted(tracks.items()):
         decided = {x["label"] for x in rows if x["label"] != TeamLabel.UNKNOWN.value}
@@ -379,8 +401,152 @@ def _fill_starts(segs: Sequence[Segment], rows: Sequence[dict], tracks: Dict[Tup
         fill = {"frame": s.head[0], "frame_end": s.head[1], "label": row["label"], "reasons": [], "evidence_frames": 0,
                 "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0}, "dist": {"TEAM_A": None, "TEAM_B": None},
                 "role_hint_share": {}, "role_position": None, "role_kit": None, "identity": "CERTAIN",
-                "partial_evidence_frames": 0, "short_evidence": False, "start_fill": True}
+                "partial_evidence_frames": 0, "short_evidence": False, "start_fill": True, "crowd": None}
         tracks[k].insert(0, fill)
+
+
+@dataclass(eq=False)
+class Stretch:
+    """A maximal run of one track's confirmed rows that are not identity CERTAIN (point 11)."""
+    clip: str
+    track_id: str
+    rows: List[Tuple[int, tuple, Tuple[str, ...]]]   # (frame, (identity, episodes, rivals), possible_predecessors)
+    has_past: bool                                    # the track had confirmed CERTAIN rows before the stretch
+
+
+def crowd_stretches(clip: str, tracks: dict) -> List[Stretch]:
+    """Point 11, from the tracks rows only."""
+    out: List[Stretch] = []
+    cur: Dict[str, Stretch] = {}
+    past: Dict[str, bool] = {}
+    last: Dict[str, int] = {}
+    for fr in tracks["frames"]:
+        fi = fr["frame"]
+        for r in fr["tracks"]:
+            tid = r["track_id"]
+            unc = r["confirmed"] and r["identity"] != IdentityState.CERTAIN.value
+            st = cur.get(tid)
+            if st is not None and (not unc or last.get(tid) != fi - 1):
+                out.append(cur.pop(tid))
+                st = None
+            if unc:
+                if st is None:
+                    st = cur[tid] = Stretch(clip, tid, [], past.get(tid, False))
+                st.rows.append((fi, (r["identity"], r["uncertain_episodes"], tuple(r["identity_rivals"])),
+                                tuple(r["possible_predecessors"] or ())))
+            elif r["confirmed"]:
+                past[tid] = True
+            last[tid] = fi
+    out.extend(cur.values())
+    return sorted(out, key=lambda s: (s.clip, s.track_id, s.rows[0][0]))
+
+
+_TEAM_LABELS = (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value)
+_ROLE_LABELS = (TeamLabel.GK_A.value, TeamLabel.GK_B.value, TeamLabel.REFEREE_OTHER.value)
+_OUTLIER_REASONS = (TeamReason.COLOUR_OUTLIER.value, TeamReason.COLOUR_OUTLIER_NO_ROLE.value,
+                    TeamReason.ROLE_HINT_CONFLICT.value, TeamReason.ROLE_POSITION_UNSURE.value)
+
+
+def team_of_rows(rows: Sequence[dict], before: Optional[int] = None) -> Optional[str]:
+    """The one TEAM label of a track's segments (ending before `before`), crowd answers left out; None when it has
+    none, two, or a role."""
+    labs = set()
+    for sg in rows:
+        if sg.get("crowd") or (before is not None and sg["frame_end"] >= before):
+            continue
+        if sg["label"] in _ROLE_LABELS or sg.get("role_slot"):
+            return None
+        if sg["label"] in _TEAM_LABELS:
+            labs.add(sg["label"])
+    return labs.pop() if len(labs) == 1 else None
+
+
+def _crowd_answers(stretches: Sequence[Stretch], raw: Sequence[Segment], tracks: Dict[Tuple[str, str], List[dict]],
+                   centres, tcfg: TeamConfig) -> None:
+    """Point 11 on the labelled document rows (in place)."""
+    team = {k: team_of_rows(v) for k, v in tracks.items()}
+    ev: Dict[Tuple[str, str], List[Tuple[int, np.ndarray]]] = {}
+    for s in raw:
+        if not s.certain:
+            ev.setdefault((s.clip, s.track_id), []).extend((f, u) for f, _t, u in s.evidence + s.partial)
+    for st in stretches:
+        key = (st.clip, st.track_id)
+        segs = tracks.get(key, [])
+        a, b = st.rows[0][0], st.rows[-1][0]
+        # no segment of the stretch may be a colour outlier: by its reason, or by rule 4's definition (median farther
+        # than outlier_distance from both centres) on a segment too short for rule 4
+        if any(sg["frame"] <= b and a <= sg["frame_end"] and (
+                any(x in _OUTLIER_REASONS for x in sg["reasons"])
+                or (None not in sg["dist"].values() and min(sg["dist"].values()) > tcfg.outlier_distance))
+               for sg in segs):
+            continue
+        own = team_of_rows(segs, before=a) if st.has_past else None
+        us = [(f, u) for f, u in ev.get(key, ()) if a <= f <= b]
+        votes = [_vote(u, centres, tcfg) for _f, u in us]
+
+        def cands(upto: int) -> List[str]:
+            names = set()
+            for f, ek, preds in st.rows:
+                if f > upto:
+                    break
+                names |= set(ek[2]) | set(preds)
+            return sorted(n for n in names - {st.track_id} if tracks.get((st.clip, n)))
+
+        def teams_of(names: List[str]) -> Optional[List[str]]:
+            ts = [team.get((st.clip, n)) for n in names] + ([own] if st.has_past else [])
+            return None if not ts or any(t is None for t in ts) else ts
+
+        first = cands(a)
+        ts = teams_of(first)
+        rule, x, end = None, None, b
+        if ts is not None and len(set(ts)) == 1:
+            x = ts[0]
+            if not any(v == ("TEAM_B" if x == "TEAM_A" else "TEAM_A") for v in votes):
+                rule = "AGREEMENT"
+                seen = set(first)
+                for f, ek, preds in st.rows:        # until the first row that names a new candidate
+                    if any(m not in seen and m != st.track_id and tracks.get((st.clip, m))
+                           for m in set(ek[2]) | set(preds)):
+                        end = f - 1
+                        break
+                names = first
+        if rule is None:
+            names = cands(b)
+            ts = teams_of(names)
+            if ts is not None and set(ts) == set(_TEAM_LABELS):
+                n = {t: sum(1 for v in votes if v == t) for t in _TEAM_LABELS}
+                for t in _TEAM_LABELS:
+                    o = "TEAM_B" if t == "TEAM_A" else "TEAM_A"
+                    if n[t] >= tcfg.min_votes and n[o] == 0:
+                        d = Segment(st.clip, st.track_id, a, b, evidence=[(f, 0.0, u) for f, u in us]).descriptor()
+                        if hellinger(d, centres[0 if t == "TEAM_A" else 1]) <= tcfg.outlier_distance:
+                            rule, x, end = "CHOICE", t, b
+        if rule is None or end < a:
+            continue
+        tag = {"rule": rule, "candidates": names + ([st.track_id] if st.has_past else [])}
+        covered = set()
+        for sg in segs:
+            if sg["frame"] <= end and a <= sg["frame_end"]:
+                covered.update(range(sg["frame"], sg["frame_end"] + 1))
+                if a <= sg["frame"] and sg["frame_end"] <= end and sg["label"] == TeamLabel.UNKNOWN.value and \
+                        sg["reasons"] == [TeamReason.TOO_FEW_CLEAN_FRAMES.value] and sg["identity"] == "UNCERTAIN":
+                    sg["label"], sg["reasons"], sg["crowd"] = x, [], dict(tag)
+        new: List[dict] = []
+        for f, ek, _p in st.rows:
+            if f > end or f in covered:
+                continue
+            if new and new[-1]["frame_end"] == f - 1 and new[-1]["_key"] == ek:
+                new[-1]["frame_end"] = f
+                continue
+            new.append({"frame": f, "frame_end": f, "label": x, "reasons": [], "evidence_frames": 0,
+                        "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0}, "dist": {"TEAM_A": None, "TEAM_B": None},
+                        "role_hint_share": {}, "role_position": None, "role_kit": None, "identity": "UNCERTAIN",
+                        "partial_evidence_frames": 0, "short_evidence": False, "start_fill": False,
+                        "crowd": dict(tag), "_key": ek})
+        for sg in new:
+            del sg["_key"]
+        if new:
+            tracks[key] = sorted(segs + new, key=lambda sg: sg["frame"])
 
 
 def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
@@ -453,7 +619,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
-           "short_evidence": False, "start_fill": False, "_outlier": False, "_gk_candidate": False}
+           "short_evidence": False, "start_fill": False, "crowd": None, "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:

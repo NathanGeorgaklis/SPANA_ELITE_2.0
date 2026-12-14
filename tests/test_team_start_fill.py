@@ -7,7 +7,7 @@ import pytest
 
 from spana.artifacts import TEAMS_SCHEMA, TEAMS_SLOTS_VERSIONS, ArtifactError, sha256_doc, validate_teams
 from spana.config import ConfigError
-from spana.teams.classifier import classify, label_at, segments_of_clip
+from spana.teams.classifier import classify, crowd_stretches, label_at, segments_of_clip
 from spana.teams.keeper_side import apply_keeper_sides, keeper_sides
 from tests.test_teams import BLUE, CFG, N, RED, YELLOW, clip, spec
 from tests import test_keeper_side as KS
@@ -31,7 +31,7 @@ def run(specs, tcfg, edit=None):
     if edit:
         edit(tracks)
     segs = segments_of_clip("c1", tracks, det, imgs, CFG.appearance, tcfg)
-    model, rows = classify(segs, tcfg, CFG.output.score_decimals)
+    model, rows = classify(segs, tcfg, CFG.output.score_decimals, crowd_stretches("c1", tracks))
     doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
            "inputs": [{"clip": "c1", "video_sha256": tracks["video"]["sha256"], "tracks_sha256": sha256_doc(tracks),
                        "detections_sha256": tracks["detections_sha256"]}],
@@ -61,7 +61,7 @@ def test_clean_unconfirmed_start_takes_the_first_segments_team_and_nothing_else_
     assert _segs(on, "U")[1:] == _segs(off, "U")                    # the answer it copies is unchanged
     assert on["model"] == off["model"]                               # never in the model fit
     assert [t for t in on["tracks"] if t["track_id"] != "U"] == [t for t in off["tracks"] if t["track_id"] != "U"]
-    assert on["schema_version"] == "1.9.0"
+    assert on["schema_version"] == "1.11.0"
 
 
 @pytest.mark.parametrize("what", ["uncertain", "rival", "cut", "missing"])

@@ -2,6 +2,23 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**TEAM ANSWERS IN CROWDS 2026-12-14 (branch `team/crowd-answers`, NOT merged; on `team/unconfirmed-start-fill`):
+ON by default (bar met).** (`records/team_crowd_answers_2026-12-14/RECORD.md`)
+- Part A: in a crowd the tracker doubts WHICH player, not which team. Measured on DEV: candidate agreement 5 / 5 wrong
+  as stated (the crowd-born FRESH_02 T000048 on an opponent nobody named); safe with "no kit vote for the other team"
+  and never-confirmed fragments left out (16 / 0); candidate choice by the stretch's own votes 11 / 0 at min_votes with
+  the colour check; unambiguous-body rows answer referees / keepers (not built); "one player one team" and settle
+  successor have nothing to answer on DEV. 10 % of labelled stretch rows carry a player none of the candidates is.
+  Biggest blocker: a candidate with no team (demo 180 s). Drops on players alone are mostly short (median 0.1 s):
+  track ends and episode starts, tracking questions.
+- Rule `team.crowd_answers` (AGREEMENT / CHOICE, no new threshold, segment key `crowd`), not the rejected forward carry
+  (the 7 old wrong units stay unanswered). Config 2.45.0, `spana.teams` 1.11.0 / 1.12.0.
+- DEV one run: wrong 0 / 0, 0 on non-players, model and decided answers identical, target identical apart from hashes.
+  Coverage FRESH_02 0.885 -> 0.907, FRESH_07 0.818 -> 0.822, FRESH_08 0.706 -> 0.715 (+30 units).
+- Demo: UNKNOWN 497.3 -> 483.7 s; on overlapped boxes 327.1 -> 314.1 s; drops on players alone 63 -> 53; keeper slots
+  identical. Biggest group still (e) colour outliers 148 s, then (c) 117 s.
+- Tests: 9 targeted (`tests/test_team_crowd_answers.py`); full suite 1,087 passed, 14 skipped.
+
 **UNCONFIRMED-START FILL 2026-12-14 (branch `team/unconfirmed-start-fill`, NOT merged; on top of
 `team/kit-foreground-reading` and `team/unknown-coverage-v2`): ON by default (bar met).**
 (`records/team_unconfirmed_start_fill_2026-12-14/RECORD.md`)

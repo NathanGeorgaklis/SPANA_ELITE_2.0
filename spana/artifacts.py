@@ -1333,10 +1333,15 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.9.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0")
+TEAMS_SCHEMA = ("spana.teams", "1.11.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0",
+                  "1.11.0", "1.12.0")
 TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot) from 1.5.0
-TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0", "1.9.0": "1.10.0"}   # keeper-sides input -> output version
+TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0", "1.9.0": "1.10.0",
+                        "1.11.0": "1.12.0"}       # keeper-sides input -> output version
+#   1.11.0 (decision 2026-12-14, team.crowd_answers): + segment key crowd (null or {rule AGREEMENT | CHOICE,
+#   candidates}): a TEAM answer on an uncertain stretch from the team every candidate shares, or from the stretch's
+#   kit votes choosing between candidates of both teams. 1.12.0 = 1.11.0 after keeper-sides.
 #   1.9.0 (decision 2026-12-14, team.start_fill): + segment key start_fill (bool): the rows of a track before its first
 #   segment, all identity CERTAIN with no uncertainty episode or rival and a camera status allowing kit evidence, take
 #   that segment's rule-4 TEAM_A / TEAM_B; no evidence of their own. 1.10.0 = 1.9.0 after keeper-sides.
@@ -1369,8 +1374,9 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
     v16 = version in TEAMS_SLOTS_VERSIONS.values()  # 1.6.0 / 1.8.0 (decision 2026-12-13): + keeper_slots, role_slot
-    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0")    # (decision 2026-12-14): + segment key short_evidence
-    v19 = version in ("1.9.0", "1.10.0")   # (decision 2026-12-14): + segment key start_fill
+    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0")   # + segment key short_evidence
+    v19 = version in ("1.9.0", "1.10.0", "1.11.0", "1.12.0")   # (decision 2026-12-14): + segment key start_fill
+    v111 = version in ("1.11.0", "1.12.0")   # (decision 2026-12-14): + segment key crowd
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
                                               "team_config", "appearance_config", "feature", "model", "tracks")
             + (("keeper_slots",) if v16 else ()))
@@ -1426,7 +1432,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
         (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ()) + \
-        (("short_evidence",) if v17 else ()) + (("start_fill",) if v19 else ())
+        (("short_evidence",) if v17 else ()) + (("start_fill",) if v19 else ()) + (("crowd",) if v111 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1493,6 +1499,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         or nxt["start_fill"] or nxt["evidence_frames"] == 0 or nxt["frame"] != sg["frame_end"] + 1):
                     raise ArtifactError(f"{t['track_id']}: a start fill is the first segment, no evidence, just before a "
                                         "CERTAIN rule-4 answer of the same team")
+            if v111 and sg["crowd"] is not None:
+                cw = sg["crowd"]
+                if not (isinstance(cw, dict) and set(cw) == {"rule", "candidates"} and cw["rule"] in ("AGREEMENT", "CHOICE")
+                        and isinstance(cw["candidates"], list) and cw["candidates"]
+                        and all(isinstance(c, str) for c in cw["candidates"])) or slot is not None or \
+                        sg["label"] not in ("TEAM_A", "TEAM_B") or sg["identity"] != "UNCERTAIN" or sg["short_evidence"] \
+                        or sg["start_fill"] or sg["role_position"] is not None \
+                        or not doc["team_config"].get("crowd_answers", False) \
+                        or not doc["team_config"].get("uncertain_segments", False) \
+                        or sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0:
+                    raise ArtifactError(f"{t['track_id']}: a crowd answer is one team on an uncertain stretch, from its "
+                                        "candidates")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):
@@ -1535,6 +1553,19 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                 raise ArtifactError(f"{t['track_id']}: bad dist / role_hint_share")
         if t["flags"] != (["TEAM_CHANGE"] if len(decided) > 1 else []):
             raise ArtifactError(f"{t['track_id']}: TEAM_CHANGE flag inconsistent with its segments")
+    if v111:      # a crowd answer's candidates (other than the track itself) carry the team(s) its rule needs
+        from .teams.classifier import team_of_rows
+        by = {(t["clip"], t["track_id"]): t["segments"] for t in doc["tracks"]}
+        for t in doc["tracks"]:
+            for sg in t["segments"]:
+                if not sg["crowd"]:
+                    continue
+                ts = {team_of_rows(by.get((t["clip"], c), [])) for c in sg["crowd"]["candidates"] if c != t["track_id"]}
+                if None in ts or (sg["crowd"]["rule"] == "AGREEMENT" and ts - {sg["label"]}) or \
+                        (sg["crowd"]["rule"] == "CHOICE" and ts != {"TEAM_A", "TEAM_B"} and
+                         not (len(ts) == 1 and t["track_id"] in sg["crowd"]["candidates"])):
+                    raise ArtifactError(f"{t['track_id']}: crowd answer {sg['crowd']['rule']} without the candidates' "
+                                        "teams for it")
     if tracks_by_clip is not None:
         inputs = {i["clip"]: i for i in doc["inputs"]}
         if set(tracks_by_clip) != set(inputs):

@@ -38,7 +38,7 @@ def test_short_unanimous_segment_gets_its_team_and_nothing_else_changes():
     assert s["votes"]["TEAM_B"] == s["evidence_frames"] >= CFG.team.min_votes
     assert on["model"] == off["model"]                               # never in the model fit
     assert _strip(on, drop=("S",)) == _strip(off, drop=("S",))       # every other answer is unchanged
-    assert on["schema_version"] == "1.9.0"
+    assert on["schema_version"] == "1.11.0"
 
 
 def test_too_few_votes_mixed_votes_and_outliers_stay_unknown():

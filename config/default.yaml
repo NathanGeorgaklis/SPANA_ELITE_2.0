@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.44.0"
+schema_version: "2.45.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -483,6 +483,13 @@ team:
   # missing frame. Never across an uncertain row, never across tracks, never forward. Own segment, key start_fill:
   # never in the fit, never a role, not positional context; keeper-sides drops it on a track a keeper slot holds.
   start_fill: true                  # ON: DEV pass bar met (DECISIONS 2026-12-14)
+  # Team answers in crowds (decision 2026-12-14, spana.teams 1.11.0, records/team_crowd_answers_2026-12-14). In an
+  # uncertain stretch the tracker doubts WHICH player, not which team. AGREEMENT: every candidate (the track's own past,
+  # its possible predecessors and rivals, leaving out never-confirmed fragments) has team X and no kit frame of the
+  # stretch votes the other team: X until a new rival is named. CHOICE: the candidates are on both teams and the
+  # stretch's kit votes all choose X (>= min_votes, median within outlier_distance). Not a carry of the track's past.
+  # Never a role, never in the fit, not keeper context; keeper-sides withdraws it on a slot's track. No new threshold.
+  crowd_answers: true               # ON: DEV pass bar met (DECISIONS 2026-12-14)
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30
