@@ -18,6 +18,9 @@ ON by default (bar met).** (`records/team_crowd_answers_2026-12-14/RECORD.md`)
 - Demo: UNKNOWN 497.3 -> 483.7 s; on overlapped boxes 327.1 -> 314.1 s; drops on players alone 63 -> 53; keeper slots
   identical. Biggest group still (e) colour outliers 148 s, then (c) 117 s.
 - Tests: 9 targeted (`tests/test_team_crowd_answers.py`); full suite 1,087 passed, 14 skipped.
+- Demo re-rendered (`--keepers`, ball trail off, "DEMO, not a measurement", today's demo tracks):
+  `runs/ball_demo/demo_layers_crowd_answers_2026-12-14.mp4`, small copy `demo_crowd_answers_small_2026-12-14.mp4`
+  (17.6 MB); `demo_layers_start_fill_2026-12-14.mp4` kept.
 
 **UNCONFIRMED-START FILL 2026-12-14 (branch `team/unconfirmed-start-fill`, NOT merged; on top of
 `team/kit-foreground-reading` and `team/unknown-coverage-v2`): ON by default (bar met).**
