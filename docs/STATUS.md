@@ -16,6 +16,9 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 - Demo half (looking only): keeper slots / model / keeper-sides changes identical. UNKNOWN box-seconds 503.8 ->
   497.3 s (most unconfirmed starts there are born in crowds or never get a segment). Biggest group still (e) 148 s.
 - Tests: 10 targeted (`tests/test_team_start_fill.py`); full suite 1,078 passed, 14 skipped.
+- Demo re-rendered (`--keepers`, ball trail off, "DEMO, not a measurement", today's demo tracks, start fill and short
+  segments on): `runs/ball_demo/demo_layers_start_fill_2026-12-14.mp4`, small copy
+  `demo_start_fill_small_2026-12-14.mp4` (17.6 MB); the round-1 video `demo_layers_short_segments_2026-12-14.mp4` kept.
 
 **KIT READING WITHOUT BACKGROUND 2026-12-14 (branch `team/kit-foreground-reading`, Part A only, NOTHING BUILT).**
 (`records/team_kit_foreground_2026-12-14/RECORD.md`)
