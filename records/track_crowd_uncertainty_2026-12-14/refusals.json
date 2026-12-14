@@ -1,0 +1,16 @@
+{
+ "F02": {
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | other player": 1
+ },
+ "F05": {},
+ "F07": {
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | own (refusal broke a correct continuation)": 1,
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | unknown": 2
+ },
+ "F08": {
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | hidden (refusal stopped a swap)": 1,
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | own (refusal broke a correct continuation)": 4,
+  "AMBIGUOUS_WITH_HIDDEN_TRACK | unknown": 2,
+  "HIDDEN_TRACK_EXPLAINS_BETTER | unknown": 1
+ }
+}
