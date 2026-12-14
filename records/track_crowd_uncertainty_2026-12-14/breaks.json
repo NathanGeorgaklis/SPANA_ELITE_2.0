@@ -1,0 +1,6053 @@
+{
+ "F02": {
+  "spawns": 21,
+  "uncertain_frames": 1404,
+  "primary_break_spawns": {
+   "colour veto": 11,
+   "other: PASSING_CANDIDATE_UNUSED": 4,
+   "motion/size gate": 2,
+   "box taken by another track": 2,
+   "ambiguous with a hidden track": 1,
+   "detector miss": 1
+  },
+  "primary_break_uncertain_frames": {
+   "colour veto": 721,
+   "box taken by another track": 286,
+   "other: PASSING_CANDIDATE_UNUSED": 275,
+   "ambiguous with a hidden track": 91,
+   "motion/size gate": 24,
+   "detector miss": 7
+  },
+  "unique_breaks": {
+   "colour veto": 9,
+   "other: PASSING_CANDIDATE_UNUSED": 3,
+   "motion/size gate": 3,
+   "box taken by another track": 3,
+   "motion/size gate + colour veto": 2,
+   "low score": 1,
+   "ambiguous with a hidden track": 1,
+   "detector miss": 1
+  },
+  "rebirth_reason_spawns": {
+   "RIVAL_TRACK": 12,
+   "AMBIGUOUS_DETECTIONS": 6,
+   "NONE_LOGGED": 3,
+   "APPEARANCE_MISMATCH": 2,
+   "CONTESTED_NEIGHBOUR": 1,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 1,
+   "INCONSISTENT_WITH_MOTION": 1
+  },
+  "rebirth_reason_uncertain_frames": {
+   "RIVAL_TRACK": 1060,
+   "AMBIGUOUS_DETECTIONS": 567,
+   "NONE_LOGGED": 96,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 91,
+   "APPEARANCE_MISMATCH": 23,
+   "CONTESTED_NEIGHBOUR": 8,
+   "INCONSISTENT_WITH_MOTION": 7
+  },
+  "per_spawn": [
+   {
+    "frame": 173,
+    "track": "T000027",
+    "preds": [
+     "T000015",
+     "T000024"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 120,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 175,
+    "track": "T000031",
+    "preds": [
+     "T000015",
+     "T000024"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "APPEARANCE_MISMATCH"
+    ]
+   },
+   {
+    "frame": 176,
+    "track": "T000032",
+    "preds": [
+     "T000009",
+     "T000015",
+     "T000024"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 178,
+    "track": "T000033",
+    "preds": [
+     "T000010",
+     "T000012"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 161,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 182,
+    "track": "T000034",
+    "preds": [
+     "T000010",
+     "T000012"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 186,
+    "track": "T000035",
+    "preds": [
+     "T000010",
+     "T000012",
+     "T000034"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 189,
+    "track": "T000036",
+    "preds": [
+     "T000010",
+     "T000012",
+     "T000034",
+     "T000035"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 136,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 213,
+    "track": "T000038",
+    "preds": [
+     "T000009",
+     "T000037"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 215,
+    "track": "T000039",
+    "preds": [
+     "T000009",
+     "T000037",
+     "T000038"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 77,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 232,
+    "track": "T000040",
+    "preds": [
+     "T000009",
+     "T000039"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 71,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 241,
+    "track": "T000042",
+    "preds": [
+     "T000032",
+     "T000039",
+     "T000041"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 150,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 243,
+    "track": "T000043",
+    "preds": [
+     "T000039",
+     "T000040"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 73,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 251,
+    "track": "T000045",
+    "preds": [
+     "T000013",
+     "T000044"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 140,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 252,
+    "track": "T000046",
+    "preds": [
+     "T000013",
+     "T000027",
+     "T000032",
+     "T000039"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 256,
+    "track": "T000047",
+    "preds": [
+     "T000027",
+     "T000032",
+     "T000039",
+     "T000040",
+     "T000043"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 265,
+    "track": "T000048",
+    "preds": [
+     "T000014",
+     "T000036"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 91,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 279,
+    "track": "T000049",
+    "preds": [
+     "T000014",
+     "T000033",
+     "T000036"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 90,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 280,
+    "track": "T000050",
+    "preds": [
+     "T000013",
+     "T000027",
+     "T000032",
+     "T000039",
+     "T000040",
+     "T000043"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "APPEARANCE_MISMATCH"
+    ]
+   },
+   {
+    "frame": 291,
+    "track": "T000051",
+    "preds": [
+     "T000014",
+     "T000033",
+     "T000036"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 65,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 292,
+    "track": "T000052",
+    "preds": [
+     "T000022",
+     "T000036"
+    ],
+    "primary": "detector miss",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 322,
+    "track": "T000055",
+    "preds": [
+     "T000028",
+     "T000050"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   }
+  ]
+ },
+ "F05": {
+  "spawns": 0,
+  "uncertain_frames": 0,
+  "primary_break_spawns": {},
+  "primary_break_uncertain_frames": {},
+  "unique_breaks": {},
+  "rebirth_reason_spawns": {},
+  "rebirth_reason_uncertain_frames": {},
+  "per_spawn": []
+ },
+ "F07": {
+  "spawns": 16,
+  "uncertain_frames": 834,
+  "primary_break_spawns": {
+   "ambiguous with a hidden track": 7,
+   "colour veto": 4,
+   "motion/size gate + colour veto": 2,
+   "other: PASSING_CANDIDATE_UNUSED": 1,
+   "motion/size gate": 1,
+   "box taken by another track": 1
+  },
+  "primary_break_uncertain_frames": {
+   "ambiguous with a hidden track": 338,
+   "colour veto": 290,
+   "motion/size gate": 81,
+   "other: PASSING_CANDIDATE_UNUSED": 71,
+   "box taken by another track": 45,
+   "motion/size gate + colour veto": 9
+  },
+  "unique_breaks": {
+   "colour veto": 9,
+   "ambiguous with a hidden track": 3,
+   "motion/size gate + colour veto": 3,
+   "motion/size gate": 2,
+   "box taken by another track": 2,
+   "other: PASSING_CANDIDATE_UNUSED": 1
+  },
+  "rebirth_reason_spawns": {
+   "AMBIGUOUS_DETECTIONS": 6,
+   "RIVAL_TRACK": 6,
+   "NONE_LOGGED": 4,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 2,
+   "CONTESTED_NEIGHBOUR": 1
+  },
+  "rebirth_reason_uncertain_frames": {
+   "RIVAL_TRACK": 339,
+   "AMBIGUOUS_DETECTIONS": 327,
+   "NONE_LOGGED": 173,
+   "CONTESTED_NEIGHBOUR": 79,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 44
+  },
+  "per_spawn": [
+   {
+    "frame": 75,
+    "track": "T000023",
+    "preds": [
+     "T000005",
+     "T000013",
+     "T000016"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 20,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 76,
+    "track": "T000024",
+    "preds": [
+     "T000005",
+     "T000013",
+     "T000016"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 88,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 244,
+    "track": "T000037",
+    "preds": [
+     "T000018",
+     "T000024"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 24,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 248,
+    "track": "T000038",
+    "preds": [
+     "T000018",
+     "T000024"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 20,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 255,
+    "track": "T000039",
+    "preds": [
+     "T000022",
+     "T000035"
+    ],
+    "primary": "motion/size gate + colour veto",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 259,
+    "track": "T000040",
+    "preds": [
+     "T000014",
+     "T000022",
+     "T000035",
+     "T000039"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 71,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 277,
+    "track": "T000041",
+    "preds": [
+     "T000022",
+     "T000035",
+     "T000040"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 81,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 282,
+    "track": "T000042",
+    "preds": [
+     "T000009",
+     "T000021"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 83,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 287,
+    "track": "T000046",
+    "preds": [
+     "T000009",
+     "T000021"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 79,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 294,
+    "track": "T000048",
+    "preds": [
+     "T000014",
+     "T000018",
+     "T000022",
+     "T000024",
+     "T000036",
+     "T000040"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 66,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 298,
+    "track": "T000049",
+    "preds": [
+     "T000018",
+     "T000022",
+     "T000024",
+     "T000035",
+     "T000040",
+     "T000041"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 62,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 307,
+    "track": "T000051",
+    "preds": [
+     "T000009",
+     "T000021",
+     "T000042",
+     "T000046"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 84,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 308,
+    "track": "T000052",
+    "preds": [
+     "T000009",
+     "T000042",
+     "T000046"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 32,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 321,
+    "track": "T000053",
+    "preds": [
+     "T000009",
+     "T000021",
+     "T000042",
+     "T000046"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 70,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 346,
+    "track": "T000061",
+    "preds": [
+     "T000004",
+     "T000046",
+     "T000053"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 45,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 389,
+    "track": "T000067",
+    "preds": [
+     "T000028",
+     "T000057"
+    ],
+    "primary": "motion/size gate + colour veto",
+    "uncertain_frames": 2,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   }
+  ]
+ },
+ "F08": {
+  "spawns": 46,
+  "uncertain_frames": 1363,
+  "primary_break_spawns": {
+   "ambiguous with a hidden track": 16,
+   "other: PASSING_CANDIDATE_UNUSED": 12,
+   "colour veto": 10,
+   "box taken by another track": 6,
+   "motion/size gate + colour veto": 1,
+   "motion/size gate": 1
+  },
+  "primary_break_uncertain_frames": {
+   "ambiguous with a hidden track": 680,
+   "other: PASSING_CANDIDATE_UNUSED": 354,
+   "box taken by another track": 175,
+   "colour veto": 124,
+   "motion/size gate + colour veto": 23,
+   "motion/size gate": 7
+  },
+  "unique_breaks": {
+   "colour veto": 14,
+   "other: PASSING_CANDIDATE_UNUSED": 12,
+   "box taken by another track": 11,
+   "ambiguous with a hidden track": 8,
+   "motion/size gate": 2,
+   "motion/size gate + colour veto": 1
+  },
+  "rebirth_reason_spawns": {
+   "RIVAL_TRACK": 24,
+   "AMBIGUOUS_DETECTIONS": 12,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 8,
+   "CONTESTED_NEIGHBOUR": 5,
+   "NONE_LOGGED": 5,
+   "APPEARANCE_MISMATCH": 1,
+   "APPEARANCE_UNKNOWN": 1,
+   "HIDDEN_TRACK_EXPLAINS_BETTER": 1
+  },
+  "rebirth_reason_uncertain_frames": {
+   "RIVAL_TRACK": 617,
+   "AMBIGUOUS_DETECTIONS": 522,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 407,
+   "CONTESTED_NEIGHBOUR": 196,
+   "NONE_LOGGED": 48,
+   "APPEARANCE_MISMATCH": 23,
+   "HIDDEN_TRACK_EXPLAINS_BETTER": 8,
+   "APPEARANCE_UNKNOWN": 7
+  },
+  "per_spawn": [
+   {
+    "frame": 9,
+    "track": "T000022",
+    "preds": [
+     "T000010",
+     "T000015"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 70,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 11,
+    "track": "T000024",
+    "preds": [
+     "T000010",
+     "T000015"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 63,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 20,
+    "track": "T000025",
+    "preds": [
+     "T000015",
+     "T000016"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 48,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 25,
+    "track": "T000026",
+    "preds": [
+     "T000015",
+     "T000016",
+     "T000025"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 27,
+    "track": "T000027",
+    "preds": [
+     "T000010",
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000026"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 30,
+    "track": "T000028",
+    "preds": [
+     "T000010",
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000026",
+     "T000027"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 43,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 47,
+    "track": "T000033",
+    "preds": [
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000028"
+    ],
+    "primary": "motion/size gate + colour veto",
+    "uncertain_frames": 23,
+    "rebirth": [
+     "APPEARANCE_MISMATCH"
+    ]
+   },
+   {
+    "frame": 49,
+    "track": "T000035",
+    "preds": [
+     "T000012",
+     "T000031"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 51,
+    "track": "T000036",
+    "preds": [
+     "T000012",
+     "T000031",
+     "T000035"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 52,
+    "track": "T000038",
+    "preds": [
+     "T000004",
+     "T000012"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 54,
+    "track": "T000040",
+    "preds": [
+     "T000012",
+     "T000035",
+     "T000036"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 32,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 60,
+    "track": "T000042",
+    "preds": [
+     "T000002",
+     "T000010",
+     "T000015"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 1,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 63,
+    "track": "T000043",
+    "preds": [
+     "T000016",
+     "T000025",
+     "T000028",
+     "T000033"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 9,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 66,
+    "track": "T000047",
+    "preds": [
+     "T000015",
+     "T000016",
+     "T000025",
+     "T000028",
+     "T000033",
+     "T000043"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 5,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 69,
+    "track": "T000048",
+    "preds": [
+     "T000028",
+     "T000033",
+     "T000043",
+     "T000047"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 3,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 187,
+    "track": "T000056",
+    "preds": [
+     "T000029",
+     "T000053"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 188,
+    "track": "T000057",
+    "preds": [
+     "T000029",
+     "T000053",
+     "T000056"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 205,
+    "track": "T000059",
+    "preds": [
+     "T000029",
+     "T000053"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 252,
+    "track": "T000062",
+    "preds": [
+     "T000039",
+     "T000052"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 255,
+    "track": "T000064",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000062"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 258,
+    "track": "T000067",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000062",
+     "T000064"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 133,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 265,
+    "track": "T000071",
+    "preds": [
+     "T000039",
+     "T000052"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 265,
+    "track": "T000072",
+    "preds": [
+     "T000057",
+     "T000059",
+     "T000061"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 126,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 266,
+    "track": "T000074",
+    "preds": [
+     "T000011",
+     "T000057"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 267,
+    "track": "T000075",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000071"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 65,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 268,
+    "track": "T000076",
+    "preds": [
+     "T000011",
+     "T000057",
+     "T000059",
+     "T000061",
+     "T000074"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 270,
+    "track": "T000077",
+    "preds": [
+     "T000057",
+     "T000059",
+     "T000061",
+     "T000076"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 273,
+    "track": "T000078",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000075"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 10,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 281,
+    "track": "T000079",
+    "preds": [
+     "T000057",
+     "T000059",
+     "T000061"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 110,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 283,
+    "track": "T000080",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000075"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "APPEARANCE_UNKNOWN"
+    ]
+   },
+   {
+    "frame": 285,
+    "track": "T000081",
+    "preds": [
+     "T000039",
+     "T000052",
+     "T000075",
+     "T000080"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 106,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 308,
+    "track": "T000083",
+    "preds": [
+     "T000044",
+     "T000050"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 83,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 333,
+    "track": "T000085",
+    "preds": [
+     "T000044",
+     "T000050"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 58,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 335,
+    "track": "T000086",
+    "preds": [
+     "T000044",
+     "T000054"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 338,
+    "track": "T000088",
+    "preds": [
+     "T000044",
+     "T000054",
+     "T000086"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 53,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 352,
+    "track": "T000090",
+    "preds": [
+     "T000044",
+     "T000050",
+     "T000070",
+     "T000083"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 39,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 352,
+    "track": "T000091",
+    "preds": [
+     "T000044",
+     "T000050",
+     "T000070",
+     "T000083"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 39,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 358,
+    "track": "T000092",
+    "preds": [
+     "T000058",
+     "T000067"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 28,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 360,
+    "track": "T000093",
+    "preds": [
+     "T000058",
+     "T000067"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 7,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 374,
+    "track": "T000095",
+    "preds": [
+     "T000054",
+     "T000070",
+     "T000072",
+     "T000079",
+     "T000083"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "HIDDEN_TRACK_EXPLAINS_BETTER"
+    ]
+   },
+   {
+    "frame": 375,
+    "track": "T000096",
+    "preds": [
+     "T000054",
+     "T000070",
+     "T000072",
+     "T000079",
+     "T000083"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 9,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 376,
+    "track": "T000097",
+    "preds": [
+     "T000070",
+     "T000083",
+     "T000085",
+     "T000090"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 377,
+    "track": "T000098",
+    "preds": [
+     "T000070",
+     "T000072",
+     "T000079",
+     "T000083",
+     "T000095"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 380,
+    "track": "T000099",
+    "preds": [
+     "T000058",
+     "T000067"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 11,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 380,
+    "track": "T000100",
+    "preds": [
+     "T000070",
+     "T000072",
+     "T000079",
+     "T000083",
+     "T000095",
+     "T000096"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 11,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 383,
+    "track": "T000101",
+    "preds": [
+     "T000073",
+     "T000087"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 8,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   }
+  ]
+ },
+ "DEMO": {
+  "spawns": 294,
+  "uncertain_frames": 38895,
+  "primary_break_spawns": {
+   "ambiguous with a hidden track": 102,
+   "other: PASSING_CANDIDATE_UNUSED": 101,
+   "motion/size gate": 37,
+   "colour veto": 27,
+   "box taken by another track": 19,
+   "merged box (contested multi-body)": 5,
+   "low score": 3
+  },
+  "primary_break_uncertain_frames": {
+   "ambiguous with a hidden track": 17497,
+   "other: PASSING_CANDIDATE_UNUSED": 11664,
+   "motion/size gate": 5026,
+   "colour veto": 2914,
+   "box taken by another track": 1027,
+   "merged box (contested multi-body)": 721,
+   "low score": 46
+  },
+  "unique_breaks": {
+   "other: PASSING_CANDIDATE_UNUSED": 97,
+   "ambiguous with a hidden track": 70,
+   "motion/size gate": 64,
+   "colour veto": 41,
+   "box taken by another track": 34,
+   "low score": 8,
+   "merged box (contested multi-body)": 6,
+   "motion/size gate + colour veto": 1
+  },
+  "rebirth_reason_spawns": {
+   "RIVAL_TRACK": 197,
+   "AMBIGUOUS_DETECTIONS": 108,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 49,
+   "CONTESTED_NEIGHBOUR": 19,
+   "NONE_LOGGED": 16,
+   "HIDDEN_TRACK_EXPLAINS_BETTER": 7,
+   "INCONSISTENT_WITH_MOTION": 5,
+   "APPEARANCE_UNKNOWN": 3,
+   "APPEARANCE_MISMATCH": 1
+  },
+  "rebirth_reason_uncertain_frames": {
+   "RIVAL_TRACK": 27538,
+   "AMBIGUOUS_DETECTIONS": 13767,
+   "AMBIGUOUS_WITH_HIDDEN_TRACK": 9987,
+   "NONE_LOGGED": 1892,
+   "CONTESTED_NEIGHBOUR": 1207,
+   "HIDDEN_TRACK_EXPLAINS_BETTER": 707,
+   "INCONSISTENT_WITH_MOTION": 292,
+   "APPEARANCE_UNKNOWN": 129,
+   "APPEARANCE_MISMATCH": 18
+  },
+  "per_spawn": [
+   {
+    "frame": 416,
+    "track": "T000044",
+    "preds": [
+     "T000039",
+     "T000040"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 163,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 656,
+    "track": "T000077",
+    "preds": [
+     "T000020",
+     "T000066",
+     "T000076"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 657,
+    "track": "T000078",
+    "preds": [
+     "T000066",
+     "T000069"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 186,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 660,
+    "track": "T000080",
+    "preds": [
+     "T000047",
+     "T000066",
+     "T000079"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 164,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 662,
+    "track": "T000081",
+    "preds": [
+     "T000020",
+     "T000066"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "APPEARANCE_UNKNOWN"
+    ]
+   },
+   {
+    "frame": 669,
+    "track": "T000085",
+    "preds": [
+     "T000020",
+     "T000066",
+     "T000077",
+     "T000081"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 672,
+    "track": "T000086",
+    "preds": [
+     "T000066",
+     "T000069",
+     "T000077",
+     "T000084"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 681,
+    "track": "T000088",
+    "preds": [
+     "T000020",
+     "T000047",
+     "T000066",
+     "T000085"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 698,
+    "track": "T000093",
+    "preds": [
+     "T000020",
+     "T000047",
+     "T000066",
+     "T000088"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 172,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 703,
+    "track": "T000094",
+    "preds": [
+     "T000020",
+     "T000047",
+     "T000066",
+     "T000088"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 530,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 723,
+    "track": "T000096",
+    "preds": [
+     "T000047",
+     "T000069",
+     "T000078"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 216,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 820,
+    "track": "T000102",
+    "preds": [
+     "T000092",
+     "T000096"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 170,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 822,
+    "track": "T000104",
+    "preds": [
+     "T000078",
+     "T000092",
+     "T000096"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 826,
+    "track": "T000105",
+    "preds": [
+     "T000092",
+     "T000096",
+     "T000104"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 836,
+    "track": "T000108",
+    "preds": [
+     "T000070",
+     "T000092",
+     "T000096",
+     "T000104",
+     "T000105"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 260,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 856,
+    "track": "T000109",
+    "preds": [
+     "T000070",
+     "T000092",
+     "T000096"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 900,
+    "track": "T000111",
+    "preds": [
+     "T000070",
+     "T000102"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 974,
+    "track": "T000116",
+    "preds": [
+     "T000113",
+     "T000115"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 170,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 976,
+    "track": "T000119",
+    "preds": [
+     "T000108",
+     "T000113",
+     "T000115"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 981,
+    "track": "T000120",
+    "preds": [
+     "T000108",
+     "T000113",
+     "T000115",
+     "T000119"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 151,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 984,
+    "track": "T000121",
+    "preds": [
+     "T000110",
+     "T000115",
+     "T000119"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 218,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1012,
+    "track": "T000122",
+    "preds": [
+     "T000108",
+     "T000110",
+     "T000113",
+     "T000120"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 378,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1242,
+    "track": "T000131",
+    "preds": [
+     "T000117",
+     "T000128",
+     "T000130"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "HIDDEN_TRACK_EXPLAINS_BETTER",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1244,
+    "track": "T000132",
+    "preds": [
+     "T000117",
+     "T000128",
+     "T000130",
+     "T000131"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 265,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1276,
+    "track": "T000134",
+    "preds": [
+     "T000128",
+     "T000133"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1279,
+    "track": "T000135",
+    "preds": [
+     "T000127",
+     "T000122",
+     "T000128",
+     "T000133"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 133,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1292,
+    "track": "T000136",
+    "preds": [
+     "T000127",
+     "T000122",
+     "T000128",
+     "T000134",
+     "T000135"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 251,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1305,
+    "track": "T000138",
+    "preds": [
+     "T000127",
+     "T000122",
+     "T000128",
+     "T000134",
+     "T000135"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 216,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1401,
+    "track": "T000140",
+    "preds": [
+     "T000134",
+     "T000135"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 1510,
+    "track": "T000148",
+    "preds": [
+     "T000138",
+     "T000147"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 1512,
+    "track": "T000149",
+    "preds": [
+     "T000138",
+     "T000147"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 49,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1863,
+    "track": "T000156",
+    "preds": [
+     "T000123",
+     "T000153",
+     "T000154"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 130,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1873,
+    "track": "T000157",
+    "preds": [
+     "T000123",
+     "T000153",
+     "T000154"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1876,
+    "track": "T000160",
+    "preds": [
+     "T000153",
+     "T000154",
+     "T000157"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1884,
+    "track": "T000161",
+    "preds": [
+     "T000123",
+     "T000153",
+     "T000154",
+     "T000156",
+     "T000157",
+     "T000160"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 145,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 1886,
+    "track": "T000162",
+    "preds": [
+     "T000123",
+     "T000153",
+     "T000154",
+     "T000156",
+     "T000157",
+     "T000160"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1887,
+    "track": "T000163",
+    "preds": [
+     "T000114",
+     "T000123",
+     "T000153",
+     "T000154",
+     "T000156",
+     "T000160",
+     "T000162"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 119,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1893,
+    "track": "T000164",
+    "preds": [
+     "T000114",
+     "T000123",
+     "T000153",
+     "T000154",
+     "T000156",
+     "T000162"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1930,
+    "track": "T000174",
+    "preds": [
+     "T000167",
+     "T000172"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 99,
+    "rebirth": [
+     "HIDDEN_TRACK_EXPLAINS_BETTER",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1930,
+    "track": "T000175",
+    "preds": [
+     "T000114",
+     "T000123",
+     "T000153",
+     "T000154",
+     "T000156",
+     "T000161"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 99,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 1962,
+    "track": "T000178",
+    "preds": [
+     "T000114",
+     "T000153",
+     "T000154",
+     "T000163",
+     "T000177"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 44,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2024,
+    "track": "T000187",
+    "preds": [
+     "T000161",
+     "T000164",
+     "T000186"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 4,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2290,
+    "track": "T000206",
+    "preds": [
+     "T000193",
+     "T000205"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 124,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2578,
+    "track": "T000214",
+    "preds": [
+     "T000212",
+     "T000213"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 140,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2756,
+    "track": "T000219",
+    "preds": [
+     "T000217",
+     "T000218"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2760,
+    "track": "T000220",
+    "preds": [
+     "T000217",
+     "T000218",
+     "T000219"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 70,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2779,
+    "track": "T000224",
+    "preds": [
+     "T000210",
+     "T000221"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 39,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 2779,
+    "track": "T000225",
+    "preds": [
+     "T000210",
+     "T000217"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2782,
+    "track": "T000227",
+    "preds": [
+     "T000210",
+     "T000217",
+     "T000225"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2785,
+    "track": "T000228",
+    "preds": [
+     "T000210",
+     "T000217",
+     "T000225"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2787,
+    "track": "T000230",
+    "preds": [
+     "T000210",
+     "T000217",
+     "T000225",
+     "T000227",
+     "T000228"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 77,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2800,
+    "track": "T000231",
+    "preds": [
+     "T000210",
+     "T000217"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 60,
+    "rebirth": [
+     "APPEARANCE_UNKNOWN"
+    ]
+   },
+   {
+    "frame": 2809,
+    "track": "T000232",
+    "preds": [
+     "T000210",
+     "T000217"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 51,
+    "rebirth": [
+     "APPEARANCE_UNKNOWN"
+    ]
+   },
+   {
+    "frame": 2848,
+    "track": "T000233",
+    "preds": [
+     "T000210",
+     "T000216",
+     "T000217",
+     "T000230"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 2851,
+    "track": "T000234",
+    "preds": [
+     "T000210",
+     "T000216",
+     "T000217",
+     "T000230",
+     "T000231",
+     "T000233"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 9,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 2973,
+    "track": "T000237",
+    "preds": [
+     "T000194",
+     "T000208"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 69,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 2974,
+    "track": "T000238",
+    "preds": [
+     "T000194",
+     "T000208"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 42,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 3290,
+    "track": "T000293",
+    "preds": [
+     "T000287",
+     "T000290"
+    ],
+    "primary": "low score",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 3556,
+    "track": "T000303",
+    "preds": [
+     "T000264",
+     "T000280"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 190,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4035,
+    "track": "T000319",
+    "preds": [
+     "T000303",
+     "T000310"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 469,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4042,
+    "track": "T000322",
+    "preds": [
+     "T000318",
+     "T000320"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4046,
+    "track": "T000323",
+    "preds": [
+     "T000303",
+     "T000310"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 20,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4049,
+    "track": "T000324",
+    "preds": [
+     "T000318",
+     "T000320",
+     "T000322"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4055,
+    "track": "T000325",
+    "preds": [
+     "T000303",
+     "T000310",
+     "T000323"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 358,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4056,
+    "track": "T000326",
+    "preds": [
+     "T000318",
+     "T000322",
+     "T000324"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 198,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4134,
+    "track": "T000329",
+    "preds": [
+     "T000318",
+     "T000326"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 144,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4158,
+    "track": "T000332",
+    "preds": [
+     "T000318",
+     "T000326",
+     "T000329"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 60,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4204,
+    "track": "T000336",
+    "preds": [
+     "T000317",
+     "T000335"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4209,
+    "track": "T000337",
+    "preds": [
+     "T000317",
+     "T000335",
+     "T000336"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 320,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4228,
+    "track": "T000339",
+    "preds": [
+     "T000316",
+     "T000328",
+     "T000334"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 252,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4238,
+    "track": "T000341",
+    "preds": [
+     "T000316",
+     "T000328",
+     "T000334"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4244,
+    "track": "T000343",
+    "preds": [
+     "T000316",
+     "T000342"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 231,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4244,
+    "track": "T000344",
+    "preds": [
+     "T000316",
+     "T000328",
+     "T000334"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 154,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4264,
+    "track": "T000346",
+    "preds": [
+     "T000332",
+     "T000345"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 184,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4285,
+    "track": "T000350",
+    "preds": [
+     "T000316",
+     "T000328",
+     "T000334",
+     "T000344"
+    ],
+    "primary": "low score",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4290,
+    "track": "T000352",
+    "preds": [
+     "T000316",
+     "T000328",
+     "T000334",
+     "T000344",
+     "T000350"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 288,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4292,
+    "track": "T000353",
+    "preds": [
+     "T000316",
+     "T000351"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 73,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4323,
+    "track": "T000354",
+    "preds": [
+     "T000316",
+     "T000334"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 93,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4324,
+    "track": "T000355",
+    "preds": [
+     "T000316",
+     "T000325",
+     "T000334",
+     "T000344"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 216,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4328,
+    "track": "T000356",
+    "preds": [
+     "T000332",
+     "T000346",
+     "T000347"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 156,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4341,
+    "track": "T000357",
+    "preds": [
+     "T000334",
+     "T000351"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 45,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4345,
+    "track": "T000358",
+    "preds": [
+     "T000331",
+     "T000334",
+     "T000344"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 429,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4360,
+    "track": "T000359",
+    "preds": [
+     "T000325",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000344",
+     "T000351"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 285,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4364,
+    "track": "T000360",
+    "preds": [
+     "T000332",
+     "T000346",
+     "T000356"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 31,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4370,
+    "track": "T000362",
+    "preds": [
+     "T000325",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000344",
+     "T000351"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 221,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4399,
+    "track": "T000363",
+    "preds": [
+     "T000325",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000351"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 192,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4402,
+    "track": "T000364",
+    "preds": [
+     "T000325",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000351"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 871,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4413,
+    "track": "T000366",
+    "preds": [
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000351"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4420,
+    "track": "T000367",
+    "preds": [
+     "T000297",
+     "T000319",
+     "T000339",
+     "T000366"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 130,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4430,
+    "track": "T000368",
+    "preds": [
+     "T000297",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000351",
+     "T000355"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 127,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4437,
+    "track": "T000369",
+    "preds": [
+     "T000297",
+     "T000319",
+     "T000339",
+     "T000343",
+     "T000355",
+     "T000367",
+     "T000368"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 154,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "HIDDEN_TRACK_EXPLAINS_BETTER",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4458,
+    "track": "T000370",
+    "preds": [
+     "T000319",
+     "T000367"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4462,
+    "track": "T000372",
+    "preds": [
+     "T000319",
+     "T000331",
+     "T000339",
+     "T000343",
+     "T000352",
+     "T000355",
+     "T000367",
+     "T000368"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4468,
+    "track": "T000373",
+    "preds": [
+     "T000319",
+     "T000339",
+     "T000343",
+     "T000352",
+     "T000355",
+     "T000367",
+     "T000368",
+     "T000372"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4470,
+    "track": "T000374",
+    "preds": [
+     "T000339",
+     "T000343",
+     "T000352",
+     "T000355",
+     "T000368",
+     "T000372",
+     "T000373"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4471,
+    "track": "T000375",
+    "preds": [
+     "T000297",
+     "T000339",
+     "T000343",
+     "T000355",
+     "T000363",
+     "T000367",
+     "T000368"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4471,
+    "track": "T000376",
+    "preds": [
+     "T000297",
+     "T000319",
+     "T000339",
+     "T000343",
+     "T000355",
+     "T000367",
+     "T000368"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4472,
+    "track": "T000377",
+    "preds": [
+     "T000339",
+     "T000343",
+     "T000352",
+     "T000355",
+     "T000368",
+     "T000372",
+     "T000373",
+     "T000374"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 275,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4477,
+    "track": "T000378",
+    "preds": [
+     "T000297",
+     "T000319",
+     "T000339",
+     "T000355",
+     "T000363",
+     "T000367",
+     "T000368",
+     "T000369",
+     "T000376"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 217,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4490,
+    "track": "T000379",
+    "preds": [
+     "T000297",
+     "T000319",
+     "T000367",
+     "T000369",
+     "T000375"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 23,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4495,
+    "track": "T000380",
+    "preds": [
+     "T000297",
+     "T000352",
+     "T000355",
+     "T000362",
+     "T000363",
+     "T000367",
+     "T000368"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 237,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4508,
+    "track": "T000381",
+    "preds": [
+     "T000297",
+     "T000354",
+     "T000355",
+     "T000365"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 148,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4510,
+    "track": "T000382",
+    "preds": [
+     "T000297",
+     "T000354",
+     "T000365"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 141,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4513,
+    "track": "T000383",
+    "preds": [
+     "T000297",
+     "T000367",
+     "T000369",
+     "T000375"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 4517,
+    "track": "T000385",
+    "preds": [
+     "T000297",
+     "T000367",
+     "T000369",
+     "T000375",
+     "T000383",
+     "T000384"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4520,
+    "track": "T000386",
+    "preds": [
+     "T000297",
+     "T000363",
+     "T000367",
+     "T000369",
+     "T000375",
+     "T000383",
+     "T000385"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4528,
+    "track": "T000387",
+    "preds": [
+     "T000354",
+     "T000355",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000368"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4531,
+    "track": "T000388",
+    "preds": [
+     "T000354",
+     "T000355",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000368",
+     "T000382",
+     "T000387"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 244,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4533,
+    "track": "T000389",
+    "preds": [
+     "T000352",
+     "T000355",
+     "T000362",
+     "T000363",
+     "T000365",
+     "T000367",
+     "T000368",
+     "T000369",
+     "T000375",
+     "T000386"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4534,
+    "track": "T000390",
+    "preds": [
+     "T000354",
+     "T000363",
+     "T000365",
+     "T000382",
+     "T000387"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 132,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 4536,
+    "track": "T000391",
+    "preds": [
+     "T000354",
+     "T000355",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000368",
+     "T000381",
+     "T000387"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 213,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "CONTESTED_NEIGHBOUR",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4536,
+    "track": "T000392",
+    "preds": [
+     "T000352",
+     "T000355",
+     "T000362",
+     "T000363",
+     "T000365",
+     "T000367",
+     "T000368",
+     "T000375",
+     "T000386",
+     "T000389"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 169,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 4551,
+    "track": "T000393",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000368",
+     "T000381",
+     "T000382",
+     "T000390"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4553,
+    "track": "T000394",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000368",
+     "T000381",
+     "T000382",
+     "T000390",
+     "T000393"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 169,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4574,
+    "track": "T000395",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000363",
+     "T000365",
+     "T000369",
+     "T000375",
+     "T000381",
+     "T000382",
+     "T000390"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 146,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4586,
+    "track": "T000397",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000362",
+     "T000363",
+     "T000365",
+     "T000375",
+     "T000381",
+     "T000382",
+     "T000390",
+     "T000392"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 196,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4602,
+    "track": "T000398",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000365",
+     "T000375",
+     "T000381",
+     "T000382",
+     "T000390",
+     "T000392",
+     "T000394",
+     "T000395"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 171,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4602,
+    "track": "T000399",
+    "preds": [
+     "T000354",
+     "T000359",
+     "T000365",
+     "T000375",
+     "T000381",
+     "T000382",
+     "T000390",
+     "T000392",
+     "T000394",
+     "T000395"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 304,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4620,
+    "track": "T000401",
+    "preds": [
+     "T000380",
+     "T000381",
+     "T000400"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4624,
+    "track": "T000402",
+    "preds": [
+     "T000380",
+     "T000381",
+     "T000400",
+     "T000401"
+    ],
+    "primary": "merged box (contested multi-body)",
+    "uncertain_frames": 21,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4635,
+    "track": "T000405",
+    "preds": [
+     "T000377",
+     "T000380",
+     "T000381"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 203,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4636,
+    "track": "T000406",
+    "preds": [
+     "T000359",
+     "T000381",
+     "T000382",
+     "T000390",
+     "T000391",
+     "T000392",
+     "T000394",
+     "T000395"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 238,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4655,
+    "track": "T000407",
+    "preds": [
+     "T000381",
+     "T000388",
+     "T000390",
+     "T000392",
+     "T000394",
+     "T000395",
+     "T000398"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4656,
+    "track": "T000408",
+    "preds": [
+     "T000388",
+     "T000390",
+     "T000392",
+     "T000394",
+     "T000395",
+     "T000398"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 194,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4657,
+    "track": "T000409",
+    "preds": [
+     "T000377",
+     "T000380",
+     "T000391"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 53,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4668,
+    "track": "T000410",
+    "preds": [
+     "T000388",
+     "T000392",
+     "T000394",
+     "T000395",
+     "T000398",
+     "T000407"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4683,
+    "track": "T000411",
+    "preds": [
+     "T000388",
+     "T000392",
+     "T000394",
+     "T000395",
+     "T000398"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4686,
+    "track": "T000412",
+    "preds": [
+     "T000388",
+     "T000392",
+     "T000394",
+     "T000395",
+     "T000398",
+     "T000411"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 201,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4702,
+    "track": "T000413",
+    "preds": [
+     "T000377",
+     "T000380",
+     "T000391",
+     "T000409"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 198,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4716,
+    "track": "T000414",
+    "preds": [
+     "T000377",
+     "T000380",
+     "T000391"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 182,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4728,
+    "track": "T000418",
+    "preds": [
+     "T000388",
+     "T000398"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 247,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 4778,
+    "track": "T000421",
+    "preds": [
+     "T000406",
+     "T000414"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 372,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 4784,
+    "track": "T000422",
+    "preds": [
+     "T000406",
+     "T000413"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4794,
+    "track": "T000423",
+    "preds": [
+     "T000406",
+     "T000413",
+     "T000414",
+     "T000422"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 2193,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4810,
+    "track": "T000425",
+    "preds": [
+     "T000406",
+     "T000413",
+     "T000414",
+     "T000420"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 219,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4911,
+    "track": "T000428",
+    "preds": [
+     "T000358",
+     "T000420",
+     "T000425"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 781,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4959,
+    "track": "T000430",
+    "preds": [
+     "T000358",
+     "T000418",
+     "T000425"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 4964,
+    "track": "T000431",
+    "preds": [
+     "T000358",
+     "T000418",
+     "T000425",
+     "T000430"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4965,
+    "track": "T000432",
+    "preds": [
+     "T000358",
+     "T000418",
+     "T000425"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 1155,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4975,
+    "track": "T000436",
+    "preds": [
+     "T000338",
+     "T000358",
+     "T000425",
+     "T000431"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4979,
+    "track": "T000438",
+    "preds": [
+     "T000338",
+     "T000358",
+     "T000425",
+     "T000436"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4981,
+    "track": "T000439",
+    "preds": [
+     "T000338",
+     "T000358",
+     "T000425",
+     "T000436",
+     "T000438"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4983,
+    "track": "T000440",
+    "preds": [
+     "T000338",
+     "T000358",
+     "T000425",
+     "T000436",
+     "T000438",
+     "T000439"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 1138,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 4986,
+    "track": "T000441",
+    "preds": [
+     "T000358",
+     "T000425",
+     "T000436",
+     "T000438",
+     "T000439"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 30,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5030,
+    "track": "T000443",
+    "preds": [
+     "T000426",
+     "T000437",
+     "T000442"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5034,
+    "track": "T000444",
+    "preds": [
+     "T000338",
+     "T000421",
+     "T000426"
+    ],
+    "primary": "merged box (contested multi-body)",
+    "uncertain_frames": 254,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5046,
+    "track": "T000445",
+    "preds": [
+     "T000338",
+     "T000421"
+    ],
+    "primary": "merged box (contested multi-body)",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 5050,
+    "track": "T000446",
+    "preds": [
+     "T000338",
+     "T000421",
+     "T000445"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 242,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5103,
+    "track": "T000447",
+    "preds": [
+     "T000419",
+     "T000399",
+     "T000421"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 5107,
+    "track": "T000449",
+    "preds": [
+     "T000419",
+     "T000399",
+     "T000421",
+     "T000447"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5112,
+    "track": "T000450",
+    "preds": [
+     "T000419",
+     "T000399",
+     "T000421",
+     "T000447",
+     "T000449"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 183,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 5126,
+    "track": "T000452",
+    "preds": [
+     "T000371",
+     "T000451"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5128,
+    "track": "T000453",
+    "preds": [
+     "T000371",
+     "T000451",
+     "T000452"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 140,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5168,
+    "track": "T000455",
+    "preds": [
+     "T000435",
+     "T000444"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 522,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 5209,
+    "track": "T000458",
+    "preds": [
+     "T000435",
+     "T000444"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 332,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5223,
+    "track": "T000460",
+    "preds": [
+     "T000435",
+     "T000444"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 215,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 5232,
+    "track": "T000461",
+    "preds": [
+     "T000371",
+     "T000453"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 64,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 5421,
+    "track": "T000469",
+    "preds": [
+     "T000458",
+     "T000466"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 178,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5427,
+    "track": "T000470",
+    "preds": [
+     "T000458",
+     "T000466"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 5429,
+    "track": "T000471",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000470"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 5433,
+    "track": "T000472",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000470",
+     "T000471"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5443,
+    "track": "T000474",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000472"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 5445,
+    "track": "T000475",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000472",
+     "T000474"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 192,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5466,
+    "track": "T000476",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000473"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5472,
+    "track": "T000477",
+    "preds": [
+     "T000458",
+     "T000466",
+     "T000473",
+     "T000476"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5518,
+    "track": "T000478",
+    "preds": [
+     "T000458",
+     "T000465",
+     "T000466",
+     "T000475"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 180,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5530,
+    "track": "T000479",
+    "preds": [
+     "T000458",
+     "T000465",
+     "T000466",
+     "T000475"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5536,
+    "track": "T000480",
+    "preds": [
+     "T000458",
+     "T000465",
+     "T000466",
+     "T000475",
+     "T000479"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5542,
+    "track": "T000481",
+    "preds": [
+     "T000465",
+     "T000475",
+     "T000479",
+     "T000480"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 218,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5570,
+    "track": "T000482",
+    "preds": [
+     "T000455",
+     "T000465",
+     "T000475"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 146,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 5998,
+    "track": "T000491",
+    "preds": [
+     "T000478",
+     "T000490"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 226,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 6001,
+    "track": "T000492",
+    "preds": [
+     "T000432",
+     "T000440"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 1298,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 6001,
+    "track": "T000493",
+    "preds": [
+     "T000432",
+     "T000440"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 39,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 6009,
+    "track": "T000494",
+    "preds": [
+     "T000478",
+     "T000490"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 73,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6056,
+    "track": "T000495",
+    "preds": [
+     "T000478",
+     "T000490"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 64,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 6066,
+    "track": "T000496",
+    "preds": [
+     "T000432",
+     "T000440"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 19,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 6074,
+    "track": "T000497",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000496"
+    ],
+    "primary": "merged box (contested multi-body)",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 6079,
+    "track": "T000498",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000496",
+     "T000497"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 6086,
+    "track": "T000499",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000497",
+     "T000498"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 6088,
+    "track": "T000500",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000498",
+     "T000499"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6097,
+    "track": "T000501",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000499",
+     "T000500"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6099,
+    "track": "T000502",
+    "preds": [
+     "T000432",
+     "T000440",
+     "T000500",
+     "T000501"
+    ],
+    "primary": "merged box (contested multi-body)",
+    "uncertain_frames": 419,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6843,
+    "track": "T000514",
+    "preds": [
+     "T000507",
+     "T000513"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 1299,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6867,
+    "track": "T000515",
+    "preds": [
+     "T000423",
+     "T000502",
+     "T000507"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 208,
+    "rebirth": [
+     "HIDDEN_TRACK_EXPLAINS_BETTER",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 6872,
+    "track": "T000516",
+    "preds": [
+     "T000423",
+     "T000502",
+     "T000507"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 310,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 7912,
+    "track": "T000530",
+    "preds": [
+     "T000524",
+     "T000526",
+     "T000527"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 173,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7915,
+    "track": "T000531",
+    "preds": [
+     "T000524",
+     "T000526"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 171,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7924,
+    "track": "T000536",
+    "preds": [
+     "T000525",
+     "T000529"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7929,
+    "track": "T000537",
+    "preds": [
+     "T000525",
+     "T000529",
+     "T000536"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7930,
+    "track": "T000538",
+    "preds": [
+     "T000524",
+     "T000528"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7932,
+    "track": "T000539",
+    "preds": [
+     "T000525",
+     "T000529",
+     "T000536",
+     "T000537"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 166,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7934,
+    "track": "T000540",
+    "preds": [
+     "T000524",
+     "T000528"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 7935,
+    "track": "T000541",
+    "preds": [
+     "T000525",
+     "T000529",
+     "T000536",
+     "T000537"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 140,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7935,
+    "track": "T000543",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000540"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7936,
+    "track": "T000544",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000538",
+     "T000540"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 136,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7944,
+    "track": "T000546",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000538",
+     "T000540",
+     "T000543"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7946,
+    "track": "T000547",
+    "preds": [
+     "T000528",
+     "T000533",
+     "T000543"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 7948,
+    "track": "T000548",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000543"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 7951,
+    "track": "T000549",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000543",
+     "T000546"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 163,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7955,
+    "track": "T000550",
+    "preds": [
+     "T000525",
+     "T000529",
+     "T000535",
+     "T000541"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7956,
+    "track": "T000551",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000546",
+     "T000548"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 7956,
+    "track": "T000552",
+    "preds": [
+     "T000524",
+     "T000528"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 7958,
+    "track": "T000553",
+    "preds": [
+     "T000495",
+     "T000525",
+     "T000529",
+     "T000535",
+     "T000541"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 308,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 7958,
+    "track": "T000554",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000546",
+     "T000548",
+     "T000551"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 191,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "CONTESTED_NEIGHBOUR",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7962,
+    "track": "T000555",
+    "preds": [
+     "T000495",
+     "T000525",
+     "T000529",
+     "T000535",
+     "T000541",
+     "T000550"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 300,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 7965,
+    "track": "T000556",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000548",
+     "T000551",
+     "T000552"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7966,
+    "track": "T000557",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000528",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000551",
+     "T000552"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "HIDDEN_TRACK_EXPLAINS_BETTER"
+    ]
+   },
+   {
+    "frame": 7968,
+    "track": "T000558",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000551",
+     "T000552",
+     "T000556"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "CONTESTED_NEIGHBOUR",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7970,
+    "track": "T000559",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000528",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000556"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 366,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7970,
+    "track": "T000560",
+    "preds": [
+     "T000524",
+     "T000528",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000556",
+     "T000558"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 127,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7972,
+    "track": "T000561",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000528",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000556",
+     "T000557"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7975,
+    "track": "T000562",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000556",
+     "T000557",
+     "T000558",
+     "T000561"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 236,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 7977,
+    "track": "T000563",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000528",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000556",
+     "T000557",
+     "T000558",
+     "T000561"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7979,
+    "track": "T000564",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000528",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000557",
+     "T000558",
+     "T000561",
+     "T000563"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "CONTESTED_NEIGHBOUR"
+    ]
+   },
+   {
+    "frame": 7982,
+    "track": "T000565",
+    "preds": [
+     "T000495",
+     "T000525",
+     "T000535",
+     "T000539",
+     "T000541"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 240,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7982,
+    "track": "T000566",
+    "preds": [
+     "T000524",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000533",
+     "T000534",
+     "T000544",
+     "T000557",
+     "T000560",
+     "T000561",
+     "T000563",
+     "T000564"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 182,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7988,
+    "track": "T000567",
+    "preds": [
+     "T000495",
+     "T000522",
+     "T000525",
+     "T000529",
+     "T000535",
+     "T000541"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 114,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 7989,
+    "track": "T000568",
+    "preds": [
+     "T000495",
+     "T000525",
+     "T000529",
+     "T000535",
+     "T000541"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 191,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8005,
+    "track": "T000569",
+    "preds": [
+     "T000495",
+     "T000524",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000535",
+     "T000539",
+     "T000541",
+     "T000560"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 135,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8022,
+    "track": "T000570",
+    "preds": [
+     "T000524",
+     "T000544",
+     "T000560"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8023,
+    "track": "T000571",
+    "preds": [
+     "T000495",
+     "T000523",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000570"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 162,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 8023,
+    "track": "T000572",
+    "preds": [
+     "T000523",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000535",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 179,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8029,
+    "track": "T000573",
+    "preds": [
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000560"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 156,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8030,
+    "track": "T000574",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000535",
+     "T000539",
+     "T000541"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 139,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8034,
+    "track": "T000575",
+    "preds": [
+     "T000528",
+     "T000533",
+     "T000534",
+     "T000554",
+     "T000560"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 144,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8042,
+    "track": "T000576",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000525",
+     "T000530",
+     "T000531",
+     "T000535",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8044,
+    "track": "T000577",
+    "preds": [
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8044,
+    "track": "T000578",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569",
+     "T000576"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8047,
+    "track": "T000579",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000566",
+     "T000569"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8049,
+    "track": "T000580",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000530",
+     "T000539",
+     "T000569",
+     "T000576",
+     "T000578"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8049,
+    "track": "T000581",
+    "preds": [
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569",
+     "T000577"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8054,
+    "track": "T000582",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000566",
+     "T000569",
+     "T000576",
+     "T000579",
+     "T000581"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 172,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8054,
+    "track": "T000583",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000569",
+     "T000576",
+     "T000578",
+     "T000579",
+     "T000580"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 108,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8056,
+    "track": "T000584",
+    "preds": [
+     "T000514",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000544",
+     "T000560",
+     "T000569",
+     "T000578"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8062,
+    "track": "T000585",
+    "preds": [
+     "T000554",
+     "T000575"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 132,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8067,
+    "track": "T000587",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000516",
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000541",
+     "T000560",
+     "T000566",
+     "T000568",
+     "T000569"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 153,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8073,
+    "track": "T000588",
+    "preds": [
+     "T000495",
+     "T000514",
+     "T000523",
+     "T000530",
+     "T000531",
+     "T000539",
+     "T000554",
+     "T000560",
+     "T000566",
+     "T000569",
+     "T000571"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 150,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8086,
+    "track": "T000589",
+    "preds": [
+     "T000516",
+     "T000539",
+     "T000560",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000572"
+    ],
+    "primary": "box taken by another track",
+    "uncertain_frames": 153,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8090,
+    "track": "T000591",
+    "preds": [
+     "T000516",
+     "T000523",
+     "T000539",
+     "T000560",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8092,
+    "track": "T000592",
+    "preds": [
+     "T000514",
+     "T000516",
+     "T000574"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 8100,
+    "track": "T000595",
+    "preds": [
+     "T000360",
+     "T000523",
+     "T000569",
+     "T000571"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 128,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 8103,
+    "track": "T000596",
+    "preds": [
+     "T000574",
+     "T000592"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8107,
+    "track": "T000597",
+    "preds": [
+     "T000360",
+     "T000523",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000587"
+    ],
+    "primary": "motion/size gate",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8108,
+    "track": "T000598",
+    "preds": [
+     "T000516",
+     "T000523",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000587",
+     "T000595"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 136,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8119,
+    "track": "T000601",
+    "preds": [
+     "T000516",
+     "T000523",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000597"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8122,
+    "track": "T000602",
+    "preds": [
+     "T000492",
+     "T000574"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 8124,
+    "track": "T000603",
+    "preds": [
+     "T000516",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000598",
+     "T000601"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 183,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "HIDDEN_TRACK_EXPLAINS_BETTER"
+    ]
+   },
+   {
+    "frame": 8125,
+    "track": "T000604",
+    "preds": [
+     "T000516",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000598",
+     "T000601"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8130,
+    "track": "T000606",
+    "preds": [
+     "T000516",
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000598",
+     "T000601",
+     "T000604"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8134,
+    "track": "T000607",
+    "preds": [
+     "T000566",
+     "T000568",
+     "T000569",
+     "T000571",
+     "T000572",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000598",
+     "T000601",
+     "T000604",
+     "T000606"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8136,
+    "track": "T000608",
+    "preds": [
+     "T000562",
+     "T000569",
+     "T000571",
+     "T000595",
+     "T000607"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 129,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8146,
+    "track": "T000609",
+    "preds": [
+     "T000554",
+     "T000566",
+     "T000571",
+     "T000575",
+     "T000582",
+     "T000595",
+     "T000607"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8149,
+    "track": "T000610",
+    "preds": [
+     "T000566",
+     "T000568",
+     "T000571",
+     "T000575",
+     "T000582",
+     "T000587",
+     "T000595",
+     "T000609"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 90,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8250,
+    "track": "T000617",
+    "preds": [
+     "T000567",
+     "T000603"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 117,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 8256,
+    "track": "T000619",
+    "preds": [
+     "T000567",
+     "T000603"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 180,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8942,
+    "track": "T000649",
+    "preds": [
+     "T000646",
+     "T000648"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 43,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8976,
+    "track": "T000651",
+    "preds": [
+     "T000638",
+     "T000643"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 8978,
+    "track": "T000652",
+    "preds": [
+     "T000638",
+     "T000643",
+     "T000651"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 78,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 8979,
+    "track": "T000653",
+    "preds": [
+     "T000643",
+     "T000651"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 163,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 9003,
+    "track": "T000656",
+    "preds": [
+     "T000608",
+     "T000655"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 31,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9044,
+    "track": "T000658",
+    "preds": [
+     "T000608",
+     "T000656"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "APPEARANCE_MISMATCH"
+    ]
+   },
+   {
+    "frame": 9051,
+    "track": "T000659",
+    "preds": [
+     "T000608",
+     "T000656",
+     "T000658"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 16,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9056,
+    "track": "T000660",
+    "preds": [
+     "T000608",
+     "T000656",
+     "T000658",
+     "T000659"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 151,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9087,
+    "track": "T000664",
+    "preds": [
+     "T000608",
+     "T000656",
+     "T000660"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 159,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9126,
+    "track": "T000665",
+    "preds": [
+     "T000656",
+     "T000660",
+     "T000664"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 180,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9160,
+    "track": "T000667",
+    "preds": [
+     "T000662",
+     "T000663"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 58,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 9310,
+    "track": "T000670",
+    "preds": [
+     "T000641",
+     "T000653",
+     "T000669"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 128,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 9310,
+    "track": "T000671",
+    "preds": [
+     "T000641",
+     "T000653",
+     "T000669"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 160,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "AMBIGUOUS_WITH_HIDDEN_TRACK"
+    ]
+   },
+   {
+    "frame": 9346,
+    "track": "T000673",
+    "preds": [
+     "T000641",
+     "T000647",
+     "T000653"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 140,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 9486,
+    "track": "T000688",
+    "preds": [
+     "T000677",
+     "T000687"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 33,
+    "rebirth": [
+     "HIDDEN_TRACK_EXPLAINS_BETTER",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9499,
+    "track": "T000691",
+    "preds": [
+     "T000684",
+     "T000690"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 85,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9506,
+    "track": "T000694",
+    "preds": [
+     "T000677",
+     "T000688"
+    ],
+    "primary": "low score",
+    "uncertain_frames": 17,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 9534,
+    "track": "T000702",
+    "preds": [
+     "T000675",
+     "T000684"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 6,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9804,
+    "track": "T000720",
+    "preds": [
+     "T000708",
+     "T000718",
+     "T000719"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 205,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9889,
+    "track": "T000722",
+    "preds": [
+     "T000717",
+     "T000720"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 150,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9919,
+    "track": "T000724",
+    "preds": [
+     "T000717",
+     "T000720",
+     "T000722"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 146,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 9945,
+    "track": "T000725",
+    "preds": [
+     "T000720",
+     "T000722",
+     "T000724"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 138,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10459,
+    "track": "T000744",
+    "preds": [
+     "T000733",
+     "T000743"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 156,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10540,
+    "track": "T000753",
+    "preds": [
+     "T000751",
+     "T000752"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 171,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10614,
+    "track": "T000762",
+    "preds": [
+     "T000729",
+     "T000730"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10624,
+    "track": "T000764",
+    "preds": [
+     "T000756",
+     "T000759"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 46,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10648,
+    "track": "T000770",
+    "preds": [
+     "T000725",
+     "T000768"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 10663,
+    "track": "T000772",
+    "preds": [
+     "T000759",
+     "T000771"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10671,
+    "track": "T000775",
+    "preds": [
+     "T000755",
+     "T000773"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10675,
+    "track": "T000776",
+    "preds": [
+     "T000755",
+     "T000773",
+     "T000775"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 15,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10680,
+    "track": "T000779",
+    "preds": [
+     "T000775",
+     "T000776"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 14,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10687,
+    "track": "T000780",
+    "preds": [
+     "T000776",
+     "T000778"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 113,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 10687,
+    "track": "T000781",
+    "preds": [
+     "T000725",
+     "T000776",
+     "T000779"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10706,
+    "track": "T000785",
+    "preds": [
+     "T000756",
+     "T000759"
+    ],
+    "primary": "colour veto",
+    "uncertain_frames": 94,
+    "rebirth": [
+     "NONE_LOGGED"
+    ]
+   },
+   {
+    "frame": 10710,
+    "track": "T000787",
+    "preds": [
+     "T000725",
+     "T000786"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS"
+    ]
+   },
+   {
+    "frame": 10716,
+    "track": "T000788",
+    "preds": [
+     "T000725",
+     "T000786"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 84,
+    "rebirth": [
+     "INCONSISTENT_WITH_MOTION"
+    ]
+   },
+   {
+    "frame": 10718,
+    "track": "T000789",
+    "preds": [
+     "T000759",
+     "T000765",
+     "T000785"
+    ],
+    "primary": "ambiguous with a hidden track",
+    "uncertain_frames": 82,
+    "rebirth": [
+     "AMBIGUOUS_WITH_HIDDEN_TRACK",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10723,
+    "track": "T000790",
+    "preds": [
+     "T000759",
+     "T000785",
+     "T000789"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 18,
+    "rebirth": [
+     "AMBIGUOUS_DETECTIONS",
+     "RIVAL_TRACK"
+    ]
+   },
+   {
+    "frame": 10734,
+    "track": "T000792",
+    "preds": [
+     "T000759",
+     "T000785",
+     "T000790"
+    ],
+    "primary": "other: PASSING_CANDIDATE_UNUSED",
+    "uncertain_frames": 13,
+    "rebirth": [
+     "RIVAL_TRACK"
+    ]
+   }
+  ]
+ }
+}
