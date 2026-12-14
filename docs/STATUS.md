@@ -2,6 +2,15 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KEEP THE AMBIGUOUS BOX 2026-12-14 (branch `tracking/keep-ambiguous-box`, NOT merged; on `team/crowd-answers` with
+`tracking/crowd-uncertainty` merged): rule A ON, rule B OFF.** (`records/track_keep_ambiguous_box_2026-12-14/RECORD.md`)
+- Rule A `tracking.keep_ambiguous_box`: a confirmed track whose own next box is refused only because a hidden track
+  fits it as well keeps the box, contested and IDENTITY_UNCERTAIN naming the hidden track (both ways). DEV: 0 silent,
+  0 / 0 wrong target frames, 36 kept boxes all flagged, real swap flagged to the end; ambiguous spawns 83 -> 60,
+  fragments 104 -> 95, ID switches 106 -> 96, reviewer target 2,348 -> 2,362; team coverage FRESH_08 0.715 -> 0.697.
+- Rule B `tracking.unconfirmed_low_score` failed (2 silent transfers on FRESH_07, 47 wrong target frames): off.
+- Adopted on Nathan's reading (both-on failed only through B). Config 2.46.0. Full suite 1,096 passed, 14 skipped.
+
 **TRACK UNCERTAINTY IN CROWDS 2026-12-14 (branch `tracking/crowd-uncertainty`, Part A only, NO DEFAULT CHANGED).**
 (`records/track_crowd_uncertainty_2026-12-14/RECORD.md`)
 - Break causes before an AMBIGUOUS_SPAWN (demo 294 spawns / 38,895 uncertain frames; DEV 83 / 3,601): biggest = a

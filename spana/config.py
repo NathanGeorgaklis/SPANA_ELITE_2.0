@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.45.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.46.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -80,6 +80,7 @@ CONFIG_SCHEMA_VERSION = "2.45.0"   # 2.1.0: + target section; 2.2.0: + target re
 #           decision 2026-12-14).
 #   2.45.0: + team.crowd_answers (team answers in crowds from the candidates' teams or the stretch's own kit votes,
 #           spana.teams 1.11.0, decision 2026-12-14).
+#   2.46.0: + tracking.keep_ambiguous_box / unconfirmed_low_score (crowd breaks, decision 2026-12-14; built off).
 
 
 class ConfigError(ValueError):
@@ -219,6 +220,9 @@ class TrackingConfig:
     settle_max_overlap_iou: float  # ... while no other live track's box overlaps it by more than this IoU
     crossing_hidden_rivals: bool   # ... the other track may also be unobserved (its prediction; live or recoverable),
                                    #   not only observed on its own detection on this frame
+    keep_ambiguous_box: bool       # a confirmed track whose own next box is refused only as AMBIGUOUS_WITH_HIDDEN_TRACK
+                                   #   keeps it, contested and IDENTITY_UNCERTAIN with the hidden track(s) as rivals
+    unconfirmed_low_score: bool    # after S3, an unconfirmed track still without a box may take a low-score box (S2 rule)
 
     def validate(self) -> None:
         for n in ("low_score_min_iou", "iou_weight", "contest_margin", "duplicate_iou", "duplicate_ioa",

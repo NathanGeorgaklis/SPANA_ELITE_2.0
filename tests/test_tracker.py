@@ -291,11 +291,26 @@ class QARound2Regressions(unittest.TestCase):
                     self.assertEqual(m.wrong_recoveries, 0, (fps, look))
 
     def test_h1_front_swap_at_crossing(self):
+        """B re-emerges exactly where A drops. Rule-A off (as before 2026-12-14): no transfer at all, A's box is refused
+        and re-spawned. With tracking.keep_ambiguous_box (DECISIONS 2026-12-14, Nathan: "keep the box on the continuing
+        track and mark it IDENTITY_UNCERTAIN"), when the looks cannot tell them apart A's track keeps B's box for the
+        ambiguous frames: a transfer that must be flagged (the track uncertain, naming B's track), never silent; with
+        distinct looks nothing changes."""
+        c = cfg()
+        off = dataclasses.replace(c, tracking=dataclasses.replace(c.tracking, keep_ambiguous_box=False))
+        on = dataclasses.replace(c, tracking=dataclasses.replace(c.tracking, keep_ambiguous_box=True))
         for fps in FPS_SET + (120,):
             for la, lb in ((kit(0), kit(0)), (kit(0), kit(1)), (None, None)):
                 a = Player("A", (400, 500), (300, 0), appearance=la, visible=lambda t: not (1.0 <= t < 1.2))
                 b = Player("B", (1000, 505), (-300, 0), appearance=lb, visible=lambda t: not (0.8 <= t < 1.0))
-                assert_safe(self, run([a, b], fps=fps, duration_s=3), (fps, la is None))
+                assert_safe(self, run([a, b], fps=fps, duration_s=3, config=off), (fps, la is None))
+                res = run([a, b], fps=fps, duration_s=3, config=on)
+                m = evaluate(res)
+                self.assertEqual((m.unflagged_transfers, m.duplicate_frames), (0, 0), (fps, la is None))
+                self.assertTrue(all(e["flagged"] and e["identity_uncertain"] for e in m.transfer_events),
+                                (fps, m.transfer_events))
+                if la is not None and lb is not None and not np.allclose(la, lb):
+                    assert_safe(self, res, (fps, "distinct looks"))
 
     def test_h2_unknown_appearance_short_gap_needs_motion_consistency(self):
         for fps in FPS_SET + (120,):

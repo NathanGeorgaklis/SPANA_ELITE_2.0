@@ -1,0 +1,161 @@
+{
+ "status": [
+  "ESTABLISHED",
+  "ESTABLISHED"
+ ],
+ "reason": [
+  "TWO_ENDS",
+  "TWO_ENDS"
+ ],
+ "sides_log": [
+  "DECIDED None {'frames': 6956, 'TEAM_A': 1067, 'TEAM_B': 4554, 'low_team': 'TEAM_B'} [{'slot': 'S1', 'end': 'HIGH', 'label': 'GK_A', 'frames': 2395, 'LOW': 41, 'HIGH': 954}, {'slot': 'S2', 'end': 'LOW', 'label': 'GK_B', 'frames': 3115, 'LOW': 853, 'HIGH': 98}] changed segments 97",
+  "DECIDED None {'frames': 7022, 'TEAM_A': 1027, 'TEAM_B': 4606, 'low_team': 'TEAM_B'} [{'slot': 'S1', 'end': 'HIGH', 'label': 'GK_A', 'frames': 2415, 'LOW': 41, 'HIGH': 991}, {'slot': 'S2', 'end': 'LOW', 'label': 'GK_B', 'frames': 3194, 'LOW': 853, 'HIGH': 99}] changed segments 98"
+ ],
+ "slot_blocks_equal_apart_from_hash": false,
+ "slot_block_off": {
+  "keepers_sha256": "a9c643b573f599727f7e02120c87f6584657fc95fa92f98eeeb924a222928507",
+  "order": {
+   "TEAM_A": 1067,
+   "TEAM_B": 4554,
+   "frames": 6956,
+   "low_team": "TEAM_B"
+  },
+  "reason": null,
+  "slots": [
+   {
+    "HIGH": 954,
+    "LOW": 41,
+    "end": "HIGH",
+    "frames": 2395,
+    "label": "GK_A",
+    "slot": "S1"
+   },
+   {
+    "HIGH": 98,
+    "LOW": 853,
+    "end": "LOW",
+    "frames": 3115,
+    "label": "GK_B",
+    "slot": "S2"
+   }
+  ],
+  "status": "DECIDED"
+ },
+ "slot_block_cell": {
+  "keepers_sha256": "633290aad61426f3b50add440f412b66985e666414c08937c19f1ad6bb119061",
+  "order": {
+   "TEAM_A": 1027,
+   "TEAM_B": 4606,
+   "frames": 7022,
+   "low_team": "TEAM_B"
+  },
+  "reason": null,
+  "slots": [
+   {
+    "HIGH": 991,
+    "LOW": 41,
+    "end": "HIGH",
+    "frames": 2415,
+    "label": "GK_A",
+    "slot": "S1"
+   },
+   {
+    "HIGH": 99,
+    "LOW": 853,
+    "end": "LOW",
+    "frames": 3194,
+    "label": "GK_B",
+    "slot": "S2"
+   }
+  ],
+  "status": "DECIDED"
+ },
+ "held_frames": {
+  "off": 48148,
+  "cell": 48332
+ },
+ "held_differences": [
+  {
+   "slot": "S1",
+   "piece": "G2_H1_02010",
+   "held_off": 380,
+   "held_cell": 276,
+   "only_off": [
+    2634,
+    2737,
+    104
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01290",
+   "held_off": 1608,
+   "held_cell": 1842,
+   "only_off": null,
+   "only_cell": [
+    4428,
+    4661,
+    234
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01470",
+   "held_off": 2857,
+   "held_cell": 2911,
+   "only_off": null,
+   "only_cell": [
+    2205,
+    2258,
+    54
+   ]
+  }
+ ],
+ "keeper_side_changes": {
+  "off": 97,
+  "cell": 98
+ },
+ "keeper_side_label_frames_differ": [
+  [
+   "DEV_G2_2730_180s",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   5227,
+   5085
+  ],
+  [
+   "G2_H1_01290",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   1692,
+   1913
+  ],
+  [
+   "G2_H1_01470",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   1368,
+   2646
+  ],
+  [
+   "G2_H1_02010",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   754,
+   618
+  ],
+  [
+   "G2_H1_02550",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   2076,
+   310
+  ]
+ ]
+}

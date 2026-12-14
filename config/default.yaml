@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.45.0"
+schema_version: "2.46.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -141,6 +141,19 @@ tracking:
   settle_uncertain: true
   settle_s: 1.0
   settle_max_overlap_iou: 0.0
+  # Crowd breaks (Nathan, 2026-12-14; DECISIONS 2026-12-14, records/track_keep_ambiguous_box_2026-12-14).
+  # Rule A: a confirmed continuing track whose own next box is refused ONLY because a hidden track fits it as
+  # well (AMBIGUOUS_WITH_HIDDEN_TRACK) keeps the box, CONTESTED and IDENTITY_UNCERTAIN with every such hidden
+  # track as rival (both ways), instead of ending and re-spawning. Only on a pair that passes the ordinary gates,
+  # and not when another live track without a box gates it. No new value (contest_margin, min_margin).
+  # ON: DEV bar met (0 silent transfers, 0 / 0 wrong target frames, 36 kept boxes all flagged, ambiguous spawns
+  # 83 -> 60); the both-on run failed only through rule B, adopted on Nathan's reading 2026-12-14.
+  keep_ambiguous_box: true
+  # Rule B: after S3, an unconfirmed track still without a box may take a low-score box left by S2, with S2's
+  # rule (IoU >= low_score_min_iou, colour veto). S3 runs first. No new value.
+  # OFF: DEV bar failed (FRESH_07: a new track took a low-score box on frame 1; 2 silent transfers, 47 wrong
+  # target frames, 1 wrong team answer).
+  unconfirmed_low_score: false
 
 appearance:
   enabled: true
