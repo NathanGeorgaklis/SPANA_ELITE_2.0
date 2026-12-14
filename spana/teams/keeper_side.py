@@ -66,9 +66,10 @@ def keeper_sides(keepers_doc: dict, teams_doc: dict, tracks: Iterable[Tuple[str,
         return block
     seg: Dict[Tuple[str, str], List[Tuple[int, int, str]]] = {}
     for t in teams_doc["tracks"]:
-        # short-evidence answers (team.short_segments, spana.teams 1.7.0) are not positional context
+        # short-evidence answers (team.short_segments, 1.7.0) and start fills (team.start_fill, 1.9.0) are not
+        # positional context
         rows = [(s["frame"], s["frame_end"], s["label"]) for s in t["segments"]
-                if s["label"] in TEAMS and not s.get("short_evidence", False)]
+                if s["label"] in TEAMS and not s.get("short_evidence", False) and not s.get("start_fill", False)]
         if rows:
             seg[(t["clip"], t["track_id"])] = rows
     held = _held(keepers_doc)
@@ -133,7 +134,8 @@ def keeper_sides(keepers_doc: dict, teams_doc: dict, tracks: Iterable[Tuple[str,
 
 def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: TeamConfig, schema_version: str
                        ) -> Tuple[dict, List[dict]]:
-    """A spana.teams 1.6.0 copy of `teams_doc` with the slots' answers, and every segment whose label changed."""
+    """A copy of `teams_doc` (1.6.0 / 1.8.0 / 1.10.0) with the slots' answers, and every segment whose label changed
+    (a start fill dropped on a slot's track reads UNKNOWN after)."""
     doc = copy.deepcopy(teams_doc)
     doc["schema_version"] = schema_version
     doc["keeper_slots"] = block
@@ -146,6 +148,12 @@ def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: Te
     changes: List[dict] = []
     for t in doc["tracks"]:
         spans = held.get((t["clip"], t["track_id"]), ())
+        if spans:       # 1.9.0: no start fill on a track a keeper slot holds anywhere in the half
+            for sg in [x for x in t["segments"] if x.get("start_fill", False)]:
+                t["segments"].remove(sg)
+                changes.append({"clip": t["clip"], "track_id": t["track_id"], "frame": sg["frame"],
+                                "frame_end": sg["frame_end"], "before": sg["label"], "after": TeamLabel.UNKNOWN.value,
+                                "slot": spans[0][2]})
         for sg in t["segments"]:
             sg.setdefault("role_slot", None)
             slot = next((s for a, e, s in spans if a <= sg["frame_end"] and sg["frame"] <= e), None)

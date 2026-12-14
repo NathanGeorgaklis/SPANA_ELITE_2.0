@@ -1333,10 +1333,13 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.7.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0")
+TEAMS_SCHEMA = ("spana.teams", "1.9.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0")
 TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot) from 1.5.0
-TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0"}   # keeper-sides input version -> output version
+TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0", "1.9.0": "1.10.0"}   # keeper-sides input -> output version
+#   1.9.0 (decision 2026-12-14, team.start_fill): + segment key start_fill (bool): the rows of a track before its first
+#   segment, all identity CERTAIN with no uncertainty episode or rival and a camera status allowing kit evidence, take
+#   that segment's rule-4 TEAM_A / TEAM_B; no evidence of their own. 1.10.0 = 1.9.0 after keeper-sides.
 #   1.7.0 (decision 2026-12-14, team.short_segments): + segment key short_evidence (bool): a TEAM_A / TEAM_B answer
 #   of a segment with too few clean frames whose >= min_votes evidence frames ALL vote that team. Never a role.
 #   1.8.0 = 1.7.0 + the keeper_slots block and role_slot of 1.6.0 (keeper-sides on a 1.7.0 document).  # team_config roles_enabled (no role answer when false).
@@ -1366,7 +1369,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
     v16 = version in TEAMS_SLOTS_VERSIONS.values()  # 1.6.0 / 1.8.0 (decision 2026-12-13): + keeper_slots, role_slot
-    v17 = version in ("1.7.0", "1.8.0")    # (decision 2026-12-14): + segment key short_evidence
+    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0")    # (decision 2026-12-14): + segment key short_evidence
+    v19 = version in ("1.9.0", "1.10.0")   # (decision 2026-12-14): + segment key start_fill
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
                                               "team_config", "appearance_config", "feature", "model", "tracks")
             + (("keeper_slots",) if v16 else ()))
@@ -1422,7 +1426,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
         (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ()) + \
-        (("short_evidence",) if v17 else ())
+        (("short_evidence",) if v17 else ()) + (("start_fill",) if v19 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1432,7 +1436,7 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         seen.add((t["clip"], t["track_id"]))
         prev = -1
         decided = set()
-        for sg in t["segments"]:
+        for k, sg in enumerate(t["segments"]):
             _keys(sg, seg_keys, "teams segment")
             if not (isinstance(sg["frame"], int) and isinstance(sg["frame_end"], int)
                     and prev < sg["frame"] <= sg["frame_end"]):
@@ -1475,6 +1479,20 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         or sg["evidence_frames"] < doc["team_config"]["min_votes"]
                         or sg["votes"][sg["label"]] != sg["evidence_frames"]):
                     raise ArtifactError(f"{t['track_id']}: a short-evidence answer is one team, every frame voting it")
+            if v19:
+                sf = sg["start_fill"]
+                if not isinstance(sf, bool):
+                    raise ArtifactError(f"{t['track_id']}: bad start_fill {sf!r}")
+                nxt = t["segments"][k + 1] if k + 1 < len(t["segments"]) else None
+                if sf and (
+                        k != 0 or nxt is None or slot is not None or sg["label"] not in ("TEAM_A", "TEAM_B")
+                        or sg["evidence_frames"] != 0 or sg["partial_evidence_frames"] != 0 or sg["short_evidence"]
+                        or sg["identity"] != "CERTAIN" or sg["role_position"] is not None
+                        or not doc["team_config"].get("start_fill", False)
+                        or nxt["label"] != sg["label"] or nxt["identity"] != "CERTAIN" or nxt["short_evidence"]
+                        or nxt["start_fill"] or nxt["evidence_frames"] == 0 or nxt["frame"] != sg["frame_end"] + 1):
+                    raise ArtifactError(f"{t['track_id']}: a start fill is the first segment, no evidence, just before a "
+                                        "CERTAIN rule-4 answer of the same team")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):
@@ -1541,7 +1559,16 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                     if sg["frame"] not in own or sg["frame_end"] not in own:
                         raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}..{sg['frame_end']}"
                                             " does not start and end on a row of its track")
-                    if sg.get("identity", "CERTAIN") == "CERTAIN":
+                    if sg.get("start_fill", False):
+                        cam = {fr["frame"]: fr["camera"]["status"] for fr in tdoc["frames"]
+                               if sg["frame"] <= fr["frame"] <= sg["frame_end"]}
+                        if sg["frame"] != min(own) or len(span) != sg["frame_end"] - sg["frame"] + 1 or \
+                                not all(own[f]["identity"] == "CERTAIN" and own[f]["uncertain_episodes"] == 0
+                                        and not own[f]["identity_rivals"] and not own[f]["confirmed"]
+                                        and cam.get(f) in ("OK", "FIRST") for f in span):
+                            raise ArtifactError(f"teams: {clip} {t['track_id']} start fill {sg['frame']}.."
+                                                f"{sg['frame_end']} is not the track's clean unconfirmed start")
+                    elif sg.get("identity", "CERTAIN") == "CERTAIN":
                         if not all(own[f]["confirmed"] and own[f]["identity"] == "CERTAIN" for f in span):
                             raise ArtifactError(f"teams: {clip} {t['track_id']} segment {sg['frame']}.."
                                                 f"{sg['frame_end']} covers a row that is not confirmed and CERTAIN")

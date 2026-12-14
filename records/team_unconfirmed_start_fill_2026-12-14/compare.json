@@ -1,0 +1,127 @@
+{
+ "DEV_G1": {
+  "model_identical": true,
+  "model_identical_to_round1": true,
+  "non_fill_segments_changed": [],
+  "before_equals_round1_segments": true,
+  "fills": 18,
+  "fill_frames": 54,
+  "score_before": {
+   "FRESH_02_G1_3000_midfield_buildup_passing": {
+    "units": 941,
+    "answered": 818,
+    "coverage": 0.8693,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 61,
+    "role_answered": 56,
+    "role_wrong": 0,
+    "role_coverage": 0.918
+   }
+  },
+  "score_after": {
+   "FRESH_02_G1_3000_midfield_buildup_passing": {
+    "units": 941,
+    "answered": 833,
+    "coverage": 0.8852,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 61,
+    "role_answered": 56,
+    "role_wrong": 0,
+    "role_coverage": 0.918
+   }
+  }
+ },
+ "DEV_G2": {
+  "model_identical": true,
+  "model_identical_to_round1": true,
+  "non_fill_segments_changed": [],
+  "before_equals_round1_segments": true,
+  "fills": 16,
+  "fill_frames": 96,
+  "score_before": {
+   "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper": {
+    "units": 447,
+    "answered": 376,
+    "coverage": 0.8412,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 24,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   }
+  },
+  "score_after": {
+   "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper": {
+    "units": 447,
+    "answered": 388,
+    "coverage": 0.868,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 24,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   }
+  }
+ },
+ "DEV_G3": {
+  "model_identical": true,
+  "model_identical_to_round1": true,
+  "non_fill_segments_changed": [],
+  "before_equals_round1_segments": true,
+  "fills": 38,
+  "fill_frames": 114,
+  "score_before": {
+   "FRESH_07_G3_1205_midfield_passing_switch": {
+    "units": 1151,
+    "answered": 926,
+    "coverage": 0.8045,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 114,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   },
+   "FRESH_08_G3_2103_attack_into_box_clearance": {
+    "units": 697,
+    "answered": 476,
+    "coverage": 0.6829,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 84,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   }
+  },
+  "score_after": {
+   "FRESH_07_G3_1205_midfield_passing_switch": {
+    "units": 1151,
+    "answered": 942,
+    "coverage": 0.8184,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 114,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   },
+   "FRESH_08_G3_2103_attack_into_box_clearance": {
+    "units": 697,
+    "answered": 492,
+    "coverage": 0.7059,
+    "wrong": 0,
+    "team_player_wrong": 0,
+    "role_units": 84,
+    "role_answered": 0,
+    "role_wrong": 0,
+    "role_coverage": 0.0
+   }
+  }
+ },
+ "target_identical_apart_from_hashes": true
+}

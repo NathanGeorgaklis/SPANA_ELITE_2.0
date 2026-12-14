@@ -54,6 +54,14 @@ Fail closed: anything else is UNKNOWN with a reason.
    see the same segments); never a role; the answer covers the segment's own frames only; it carries the segment
    key `short_evidence` and is not positional context for the goalkeeper vote (nor for the keeper-side vote,
    spana.teams.keeper_side), so every keeper answer stays as it was.
+10. Unconfirmed-start fill (`team.start_fill`, decision 2026-12-14, spana.teams 1.9.0;
+   records/team_unconfirmed_start_fill_2026-12-14). The rows of a track before its FIRST segment (its unconfirmed
+   start) take that segment's label when the segment is CERTAIN and TEAM_A / TEAM_B by rule 4 (not a short-evidence
+   answer) and every one of those rows, from the track's first row with no missing frame, is identity CERTAIN with
+   no uncertainty episode, no rival and a camera status that allows kit evidence (`segments_of_clip` records this as
+   the segment's `head`). Never across an uncertain row, never across tracks, never forward. The filled rows are a
+   segment of their own with no evidence and key `start_fill`: never in the model fit, never a role, not positional
+   context for the goalkeeper vote or the keeper-side vote; keeper-sides drops the fill of a track a slot holds.
 """
 from __future__ import annotations
 
@@ -85,13 +93,15 @@ class Segment:
     certain: bool = True      # False: a stretch (or run) of IDENTITY_UNCERTAIN rows (team.uncertain_segments)
     partial: List[Tuple[int, float, np.ndarray]] = field(default_factory=list)   # partial evidence, kept apart
     partial_frames: frozenset = frozenset()   # frames of `evidence` that are partial (set by with_partial only)
+    head: Optional[Tuple[int, int]] = None    # (first, last) frame of the track's rows before this segment, set only
+    #   on a track's first segment when every one of them is clean (point 10); None otherwise
 
     def with_partial(self) -> "Segment":
         """A copy whose evidence is the clean and the partial evidence together, in frame order."""
         ev = sorted(self.evidence + self.partial, key=lambda e: e[0])
         return Segment(self.clip, self.track_id, self.frame, self.frame_end, evidence=ev, role_rows=self.role_rows,
                        observed_rows=self.observed_rows, boxes=self.boxes, certain=self.certain,
-                       partial_frames=frozenset(e[0] for e in self.partial))
+                       partial_frames=frozenset(e[0] for e in self.partial), head=self.head)
 
     @property
     def key(self) -> Tuple[str, int, str]:
@@ -185,7 +195,47 @@ def segments_of_clip(clip: str, tracks: dict, detections: dict, frames: Iterable
         for tid in [t for t in open_ if t not in live]:   # track ended or left the document
             done.append(open_.pop(tid))
     done.extend(open_.values())
+    attach_heads(done, tracks, tcfg)
     return sorted(done, key=lambda s: s.key)
+
+
+def track_heads(tracks: dict, tcfg: TeamConfig) -> Dict[str, Tuple[int, int, int]]:
+    """Point 10, from the tracks rows only: track -> (first, last, first segment frame) when the track's rows before
+    the row that opens its first segment (confirmed, and CERTAIN unless uncertain segments are on) are all
+    unconfirmed, identity CERTAIN, with no uncertainty episode, no rival, a camera status that allows kit evidence and
+    no missing frame, and that opening row is CERTAIN."""
+    heads: Dict[str, list] = {}
+    out: Dict[str, Tuple[int, int, int]] = {}
+    started: set = set()
+    for fr in tracks["frames"]:
+        fi = fr["frame"]
+        for r in fr["tracks"]:
+            tid = r["track_id"]
+            if tid in started:
+                continue
+            certain = r["identity"] == IdentityState.CERTAIN.value
+            h = heads.get(tid)
+            if r["confirmed"] and (certain or tcfg.uncertain_segments):
+                started.add(tid)
+                if h is not None and h[2] and h[1] + 1 == fi and certain:
+                    out[tid] = (h[0], h[1], fi)
+                continue
+            clean = (not r["confirmed"] and certain and r["uncertain_episodes"] == 0 and not r["identity_rivals"]
+                     and fr["camera"]["status"] in _EVIDENCE_CAMERA)
+            if h is None:
+                heads[tid] = [fi, fi, clean]
+            else:
+                h[2] = h[2] and clean and fi == h[1] + 1          # no missing frame
+                h[1] = fi
+    return out
+
+
+def attach_heads(segments: Iterable[Segment], tracks: dict, tcfg: TeamConfig) -> None:
+    """Set `head` on the first segment of every track of one clip whose start is clean (track_heads)."""
+    hs = track_heads(tracks, tcfg)
+    for s in segments:
+        h = hs.get(s.track_id)
+        s.head = (h[0], h[1]) if h is not None and s.certain and s.frame == h[2] else None
 
 
 def _fit(us: List[np.ndarray], ws: List[float], radius: float, max_iter: int
@@ -304,12 +354,33 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
         outliers += row.pop("_outlier") and s.certain and not s.partial_frames
         tracks.setdefault((s.clip, s.track_id), []).append(row)
     model["outlier_segments"] = outliers
+    if tcfg.start_fill:
+        _fill_starts(segs, rows, tracks)
     out = []
     for (clip, tid), rows in sorted(tracks.items()):
         decided = {x["label"] for x in rows if x["label"] != TeamLabel.UNKNOWN.value}
         out.append({"clip": clip, "track_id": tid, "segments": rows,
                     "flags": ["TEAM_CHANGE"] if len(decided) > 1 else []})
     return model, out
+
+
+def _fill_starts(segs: Sequence[Segment], rows: Sequence[dict], tracks: Dict[Tuple[str, str], List[dict]]) -> None:
+    """Point 10: a segment of its own in front of a track's first segment, over the track's clean unconfirmed start,
+    with the first segment's rule-4 team."""
+    first: Dict[Tuple[str, str], Tuple[Segment, dict]] = {}
+    for s, row in zip(segs, rows):
+        k = (s.clip, s.track_id)
+        if k not in first or s.frame < first[k][0].frame:
+            first[k] = (s, row)
+    for k, (s, row) in first.items():
+        if s.head is None or not s.certain or row["short_evidence"] or \
+                row["label"] not in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value):
+            continue
+        fill = {"frame": s.head[0], "frame_end": s.head[1], "label": row["label"], "reasons": [], "evidence_frames": 0,
+                "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0}, "dist": {"TEAM_A": None, "TEAM_B": None},
+                "role_hint_share": {}, "role_position": None, "role_kit": None, "identity": "CERTAIN",
+                "partial_evidence_frames": 0, "short_evidence": False, "start_fill": True}
+        tracks[k].insert(0, fill)
 
 
 def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
@@ -382,7 +453,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
-           "short_evidence": False, "_outlier": False, "_gk_candidate": False}
+           "short_evidence": False, "start_fill": False, "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:

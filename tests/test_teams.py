@@ -154,7 +154,7 @@ def test_uncertain_stretch_is_answered_from_the_kit():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
     doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
     off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
-    assert doc["schema_version"] == "1.7.0" and doc["model"] == off["model"]     # never in the model fit
+    assert doc["schema_version"] == "1.9.0" and doc["model"] == off["model"]     # never in the model fit
     u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
     assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
     assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
@@ -476,7 +476,7 @@ def test_keeper_by_kit_fails_closed():
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.7.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.9.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -489,7 +489,7 @@ def test_role_labels_by_schema_version():
     old["schema_version"] = "1.1.0"
     for t in old["tracks"]:
         for sg in t["segments"]:
-            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"], sg["short_evidence"]
+            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"], sg["short_evidence"], sg["start_fill"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"

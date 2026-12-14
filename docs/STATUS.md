@@ -2,6 +2,21 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**UNCONFIRMED-START FILL 2026-12-14 (branch `team/unconfirmed-start-fill`, NOT merged; on top of
+`team/kit-foreground-reading` and `team/unknown-coverage-v2`): ON by default (bar met).**
+(`records/team_unconfirmed_start_fill_2026-12-14/RECORD.md`)
+- Rule `team.start_fill` (decision Nathan 2026-12-14): a track's unconfirmed start takes its first segment's rule-4
+  team when every row before it is the same track, CERTAIN, no episode, no rival, camera OK / FIRST, no missing
+  frame. Own segment `start_fill`: never in the fit, never a role, not keeper context; keeper-sides drops it on a
+  slot's track. Never across uncertainty, never across tracks, never forward. Config 2.44.0, `spana.teams` 1.9.0 /
+  1.10.0.
+- DEV, one run: wrong team / role 0 / 0, 0 team answers on non-players, model and every other segment identical,
+  target identical apart from hashes. Coverage FRESH_02 0.869 -> 0.885, FRESH_05 0.841 -> 0.868, FRESH_07 0.805 ->
+  0.818, FRESH_08 0.683 -> 0.706 (+59 units).
+- Demo half (looking only): keeper slots / model / keeper-sides changes identical. UNKNOWN box-seconds 503.8 ->
+  497.3 s (most unconfirmed starts there are born in crowds or never get a segment). Biggest group still (e) 148 s.
+- Tests: 10 targeted (`tests/test_team_start_fill.py`); full suite 1,078 passed, 14 skipped.
+
 **KIT READING WITHOUT BACKGROUND 2026-12-14 (branch `team/kit-foreground-reading`, Part A only, NOTHING BUILT).**
 (`records/team_kit_foreground_2026-12-14/RECORD.md`)
 - Group (e) re-read five ways (today's band, narrower bands, background removed by a ring + grass colour model) on
