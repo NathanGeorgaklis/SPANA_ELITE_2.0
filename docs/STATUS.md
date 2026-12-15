@@ -2,6 +2,16 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KIT READING WITHOUT BACKGROUND 2026-12-14 (branch `team/kit-foreground-reading`, Part A only, NOTHING BUILT).**
+(`records/team_kit_foreground_2026-12-14/RECORD.md`)
+- Group (e) re-read five ways (today's band, narrower bands, background removed by a ring + grass colour model) on
+  DEV against today's kit centres. Best: 12 of 155 outfield (e) units inside their kit (2 segments, FRESH_08), 0 on
+  non-players; demo about 1-12 s of 148 s. The colour background model removes the SHIRT when the background has
+  the kit's colour (blue boards / light-blue shirt, washed grass / pale kit, grass / green kit). The rest of (e) is
+  motion blur, strong light and pose: not a pixel-selection problem.
+- No segmentation model is local; a shape mask (person segmentation) is the recommended next step, needs Nathan's OK
+  for a download. Group (c) written up as a tracking finding (record section 6).
+
 **FEWER UNKNOWN BOXES 2026-12-14 (branch `team/unknown-coverage-v2`, NOT merged): short segments with unanimous kit
 votes, ON by default (bar met).** (`records/team_unknown_coverage_v2_2026-12-14/RECORD.md`)
 - Part A (diagnosis, nothing changed): biggest UNKNOWN group on DEV and demo = (e) colour outliers on outfield
