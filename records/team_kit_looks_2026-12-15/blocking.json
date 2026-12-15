@@ -1,0 +1,114 @@
+{
+ "DEV_G1": {
+  "unit": "units",
+  "a_today": {
+   "far_from_every_team_look": 6.0,
+   "frame_votes": 28.0
+  },
+  "b_hue": {
+   "far_from_every_team_look": 28.0,
+   "frame_votes": 6.0
+  },
+  "b_grass": {
+   "far_from_every_team_look": 34.0
+  },
+  "c_hue": {
+   "far_from_every_team_look": 0.0,
+   "other_team_look_too_close": 34.0
+  },
+  "c_grass": {
+   "far_from_every_team_look": 0.0,
+   "frame_votes": 28.0,
+   "other_team_look_too_close": 6.0
+  }
+ },
+ "DEV_G2": {
+  "unit": "units",
+  "a_today": {
+   "far_from_every_team_look": 29.0
+  },
+  "b_hue": {
+   "far_from_every_team_look": 0.0,
+   "not_a_player_look_too_close": 29.0
+  },
+  "b_grass": {
+   "far_from_every_team_look": 29.0
+  },
+  "c_hue": {
+   "far_from_every_team_look": 0.0,
+   "not_a_player_look_too_close": 0.0,
+   "other_team_look_too_close": 29.0
+  },
+  "c_grass": {
+   "far_from_every_team_look": 29.0
+  }
+ },
+ "DEV_G3": {
+  "unit": "units",
+  "a_today": {
+   "answered": 18.0,
+   "far_from_every_team_look": 12.0,
+   "frame_votes": 22.0,
+   "not_a_player_look_too_close": 16.0
+  },
+  "b_hue": {
+   "answered": 23.0,
+   "far_from_every_team_look": 32.0,
+   "frame_votes": 9.0,
+   "not_a_player_look_too_close": 4.0
+  },
+  "b_grass": {
+   "far_from_every_team_look": 37.0,
+   "frame_votes": 15.0,
+   "not_a_player_look_too_close": 16.0
+  },
+  "c_hue": {
+   "answered": 23.0,
+   "far_from_every_team_look": 0.0,
+   "frame_votes": 18.0,
+   "not_a_player_look_too_close": 27.0
+  },
+  "c_grass": {
+   "answered": 18.0,
+   "far_from_every_team_look": 9.0,
+   "frame_votes": 18.0,
+   "not_a_player_look_too_close": 23.0
+  }
+ },
+ "demo": {
+  "unit": "seconds",
+  "a_today": {
+   "far_from_every_team_look": 59.7,
+   "frame_votes": 20.8,
+   "not_a_player_look_too_close": 68.8,
+   "other_team_look_too_close": 8.2
+  },
+  "b_hue": {
+   "answered": 2.0,
+   "far_from_every_team_look": 53.0,
+   "frame_votes": 10.7,
+   "not_a_player_look_too_close": 44.1,
+   "other_team_look_too_close": 47.7
+  },
+  "b_grass": {
+   "far_from_every_team_look": 67.7,
+   "frame_votes": 10.7,
+   "not_a_player_look_too_close": 78.0,
+   "other_team_look_too_close": 1.0
+  },
+  "c_hue": {
+   "answered": 2.0,
+   "far_from_every_team_look": 32.8,
+   "frame_votes": 10.7,
+   "not_a_player_look_too_close": 75.5,
+   "other_team_look_too_close": 36.5
+  },
+  "c_grass": {
+   "answered": 2.0,
+   "far_from_every_team_look": 42.8,
+   "frame_votes": 32.9,
+   "not_a_player_look_too_close": 71.3,
+   "other_team_look_too_close": 8.4
+  }
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "hard_looks": {
+  "TEAM_A": {
+   "frames": 9854,
+   "hard": 680,
+   "hard_tracks": 62,
+   "hard_partial": 121
+  },
+  "TEAM_B": {
+   "frames": 5504,
+   "hard": 1497,
+   "hard_tracks": 44,
+   "hard_partial": 310
+  }
+ },
+ "candidates": 45,
+ "e_units": 0,
+ "np_units_in_candidates": 0,
+ "e_units_by_cause": {},
+ "variants": {
+  "a_today": {
+   "right": 0,
+   "wrong": 0,
+   "on_non_players": 0,
+   "segments": 0,
+   "by_cause": {},
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 4513,
+      "tracks": 72
+     },
+     {
+      "frames": 5330,
+      "tracks": 89
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 2426,
+      "tracks": 43
+     },
+     {
+      "frames": 1197,
+      "tracks": 29
+     },
+     {
+      "frames": 1881,
+      "tracks": 42
+     }
+    ]
+   },
+   "np_looks": 135,
+   "answers": [],
+   "answered_seconds": 0,
+   "answered_observed_seconds": 0.0
+  },
+  "b_hue": {
+   "right": 0,
+   "wrong": 0,
+   "on_non_players": 0,
+   "segments": 1,
+   "by_cause": {
+    "blur": {
+     "right": 0,
+     "wrong": 0
+    }
+   },
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": null,
+      "tracks": null
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": null,
+      "tracks": null
+     }
+    ]
+   },
+   "np_looks": 135,
+   "answers": [
+    {
+     "clip": "DEV_G2_2730_180s",
+     "track": "T000447",
+     "frame": 5264,
+     "frame_end": 5382,
+     "answer": "TEAM_B",
+     "truth": null,
+     "cause": "blur",
+     "units": 0,
+     "right": 0,
+     "wrong": 0,
+     "np": 0,
+     "d": [
+      0.798,
+      0.256,
+      0.453
+     ],
+     "votes": {
+      "TEAM_B": 33,
+      "None": 7
+     },
+     "seconds": 1.983
+    }
+   ],
+   "answered_seconds": 2.0,
+   "answered_observed_seconds": 2.0
+  },
+  "b_grass": {
+   "right": 0,
+   "wrong": 0,
+   "on_non_players": 0,
+   "segments": 0,
+   "by_cause": {},
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": null,
+      "tracks": null
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": null,
+      "tracks": null
+     }
+    ]
+   },
+   "np_looks": 135,
+   "answers": [],
+   "answered_seconds": 0,
+   "answered_observed_seconds": 0.0
+  },
+  "c_hue": {
+   "right": 0,
+   "wrong": 0,
+   "on_non_players": 0,
+   "segments": 1,
+   "by_cause": {
+    "blur": {
+     "right": 0,
+     "wrong": 0
+    }
+   },
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 4450,
+      "tracks": 86
+     },
+     {
+      "frames": 3720,
+      "tracks": 67
+     },
+     {
+      "frames": 1684,
+      "tracks": 58
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 1996,
+      "tracks": 43
+     },
+     {
+      "frames": 1371,
+      "tracks": 31
+     },
+     {
+      "frames": 2137,
+      "tracks": 40
+     }
+    ]
+   },
+   "np_looks": 135,
+   "answers": [
+    {
+     "clip": "DEV_G2_2730_180s",
+     "track": "T000447",
+     "frame": 5264,
+     "frame_end": 5382,
+     "answer": "TEAM_B",
+     "truth": null,
+     "cause": "blur",
+     "units": 0,
+     "right": 0,
+     "wrong": 0,
+     "np": 0,
+     "d": [
+      0.672,
+      0.187,
+      0.453
+     ],
+     "votes": {
+      "TEAM_B": 34,
+      "None": 6
+     },
+     "seconds": 1.983
+    }
+   ],
+   "answered_seconds": 2.0,
+   "answered_observed_seconds": 2.0
+  },
+  "c_grass": {
+   "right": 0,
+   "wrong": 0,
+   "on_non_players": 0,
+   "segments": 1,
+   "by_cause": {
+    "blur": {
+     "right": 0,
+     "wrong": 0
+    }
+   },
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 3439,
+      "tracks": 81
+     },
+     {
+      "frames": 2514,
+      "tracks": 83
+     },
+     {
+      "frames": 3901,
+      "tracks": 68
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 2115,
+      "tracks": 37
+     },
+     {
+      "frames": 2089,
+      "tracks": 42
+     },
+     {
+      "frames": 1300,
+      "tracks": 31
+     }
+    ]
+   },
+   "np_looks": 135,
+   "answers": [
+    {
+     "clip": "DEV_G2_2730_180s",
+     "track": "T000447",
+     "frame": 5264,
+     "frame_end": 5382,
+     "answer": "TEAM_B",
+     "truth": null,
+     "cause": "blur",
+     "units": 0,
+     "right": 0,
+     "wrong": 0,
+     "np": 0,
+     "d": [
+      0.807,
+      0.312,
+      0.536
+     ],
+     "votes": {
+      "TEAM_B": 33,
+      "None": 7
+     },
+     "seconds": 1.983
+    }
+   ],
+   "answered_seconds": 2.0,
+   "answered_observed_seconds": 2.0
+  }
+ },
+ "candidate_seconds": 178.0,
+ "candidate_observed_seconds": 157.5
+}

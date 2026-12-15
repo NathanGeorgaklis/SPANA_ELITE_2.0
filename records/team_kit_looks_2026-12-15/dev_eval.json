@@ -1,0 +1,1087 @@
+{
+ "DEV_G1": {
+  "today_reproduces_stored_max_abs": 2.0041597159625724e-08,
+  "hard_looks": {
+   "TEAM_A": {
+    "frames": 903,
+    "hard": 41,
+    "hard_tracks": 6,
+    "hard_partial": 8
+   },
+   "TEAM_B": {
+    "frames": 1257,
+    "hard": 135,
+    "hard_tracks": 11,
+    "hard_partial": 28
+   }
+  },
+  "candidates": 5,
+  "e_units": 34,
+  "np_units_in_candidates": 2,
+  "e_units_by_cause": {
+   "background": 28,
+   "unexplained": 6
+  },
+  "variants": {
+   "a_today": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 362,
+       "tracks": 9
+      },
+      {
+       "frames": 174,
+       "tracks": 10
+      },
+      {
+       "frames": 367,
+       "tracks": 11
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 468,
+       "tracks": 15
+      },
+      {
+       "frames": 407,
+       "tracks": 7
+      },
+      {
+       "frames": 382,
+       "tracks": 14
+      }
+     ]
+    },
+    "np_looks": 3,
+    "answers": []
+   },
+   "b_hue": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 3,
+    "answers": []
+   },
+   "b_grass": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 3,
+    "answers": []
+   },
+   "c_hue": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 440,
+       "tracks": 11
+      },
+      {
+       "frames": 175,
+       "tracks": 9
+      },
+      {
+       "frames": 288,
+       "tracks": 9
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 444,
+       "tracks": 16
+      },
+      {
+       "frames": 420,
+       "tracks": 8
+      },
+      {
+       "frames": 393,
+       "tracks": 15
+      }
+     ]
+    },
+    "np_looks": 3,
+    "answers": []
+   },
+   "c_grass": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 329,
+       "tracks": 9
+      },
+      {
+       "frames": 141,
+       "tracks": 8
+      },
+      {
+       "frames": 433,
+       "tracks": 11
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 420,
+       "tracks": 13
+      },
+      {
+       "frames": 419,
+       "tracks": 6
+      },
+      {
+       "frames": 418,
+       "tracks": 14
+      }
+     ]
+    },
+    "np_looks": 3,
+    "answers": []
+   }
+  },
+  "named": {
+   "FRESH_02 T000022 (B player voting A)": [
+    {
+     "track": "T000005",
+     "frame": 3,
+     "label_today": "TEAM_A",
+     "reason": null,
+     "candidate": false,
+     "not_player_set": false,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000022",
+     "frame": 114,
+     "label_today": "UNKNOWN",
+     "reason": "COLOUR_OUTLIER_NO_ROLE",
+     "candidate": true,
+     "not_player_set": false,
+     "a_today": null,
+     "b_hue": null,
+     "b_grass": null,
+     "c_hue": null,
+     "c_grass": null
+    },
+    {
+     "track": "T000059",
+     "frame": 356,
+     "label_today": "UNKNOWN",
+     "reason": "COLOUR_OUTLIER_NO_ROLE",
+     "candidate": true,
+     "not_player_set": false,
+     "a_today": null,
+     "b_hue": null,
+     "b_grass": null,
+     "c_hue": null,
+     "c_grass": null
+    }
+   ]
+  }
+ },
+ "DEV_G2": {
+  "today_reproduces_stored_max_abs": 2.070406879273179e-08,
+  "hard_looks": {
+   "TEAM_A": {
+    "frames": 845,
+    "hard": 111,
+    "hard_tracks": 8,
+    "hard_partial": 16
+   },
+   "TEAM_B": {
+    "frames": 661,
+    "hard": 5,
+    "hard_tracks": 2,
+    "hard_partial": 0
+   }
+  },
+  "candidates": 4,
+  "e_units": 29,
+  "np_units_in_candidates": 0,
+  "e_units_by_cause": {
+   "background": 29
+  },
+  "variants": {
+   "a_today": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 243,
+       "tracks": 5
+      },
+      {
+       "frames": 265,
+       "tracks": 6
+      },
+      {
+       "frames": 337,
+       "tracks": 7
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 367,
+       "tracks": 8
+      },
+      {
+       "frames": 199,
+       "tracks": 6
+      },
+      {
+       "frames": 95,
+       "tracks": 6
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   },
+   "b_hue": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   },
+   "b_grass": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   },
+   "c_hue": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 357,
+       "tracks": 7
+      },
+      {
+       "frames": 242,
+       "tracks": 5
+      },
+      {
+       "frames": 246,
+       "tracks": 6
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 278,
+       "tracks": 8
+      },
+      {
+       "frames": 127,
+       "tracks": 6
+      },
+      {
+       "frames": 256,
+       "tracks": 6
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   },
+   "c_grass": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 246,
+       "tracks": 5
+      },
+      {
+       "frames": 252,
+       "tracks": 5
+      },
+      {
+       "frames": 347,
+       "tracks": 7
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 293,
+       "tracks": 8
+      },
+      {
+       "frames": 282,
+       "tracks": 6
+      },
+      {
+       "frames": 86,
+       "tracks": 4
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   }
+  },
+  "named": {
+   "FRESH_05 T000014 (keeper)": [
+    {
+     "track": "T000014",
+     "frame": 359,
+     "label_today": "UNKNOWN",
+     "reason": "ROLE_POSITION_UNSURE",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    }
+   ]
+  }
+ },
+ "DEV_G3": {
+  "today_reproduces_stored_max_abs": 1.9740048928795773e-08,
+  "hard_looks": {
+   "TEAM_A": {
+    "frames": 1979,
+    "hard": 443,
+    "hard_tracks": 16,
+    "hard_partial": 112
+   },
+   "TEAM_B": {
+    "frames": 1944,
+    "hard": 364,
+    "hard_tracks": 20,
+    "hard_partial": 72
+   }
+  },
+  "candidates": 13,
+  "e_units": 68,
+  "np_units_in_candidates": 116,
+  "e_units_by_cause": {
+   "background": 9,
+   "unexplained": 50,
+   "blur": 9
+  },
+  "variants": {
+   "a_today": {
+    "right": 18,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 2,
+    "by_cause": {
+     "unexplained": {
+      "right": 18,
+      "wrong": 0
+     }
+    },
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 781,
+       "tracks": 15
+      },
+      {
+       "frames": 310,
+       "tracks": 14
+      },
+      {
+       "frames": 888,
+       "tracks": 15
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 1164,
+       "tracks": 24
+      },
+      {
+       "frames": 775,
+       "tracks": 20
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": [
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000018",
+      "frame": 3,
+      "frame_end": 62,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 10,
+      "right": 10,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.245,
+       0.992,
+       0.621
+      ],
+      "votes": {
+       "TEAM_A": 31
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+      "track": "T000006",
+      "frame": 3,
+      "frame_end": 48,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 8,
+      "right": 8,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.302,
+       0.932,
+       0.742
+      ],
+      "votes": {
+       "TEAM_A": 23
+      },
+      "seconds": null
+     }
+    ]
+   },
+   "b_hue": {
+    "right": 23,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 3,
+    "by_cause": {
+     "unexplained": {
+      "right": 23,
+      "wrong": 0
+     }
+    },
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": [
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000018",
+      "frame": 3,
+      "frame_end": 62,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 10,
+      "right": 10,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.306,
+       0.995,
+       0.546
+      ],
+      "votes": {
+       "None": 6,
+       "TEAM_A": 25
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000032",
+      "frame": 248,
+      "frame_end": 323,
+      "answer": "TEAM_B",
+      "truth": "TEAM_B",
+      "cause": "unexplained",
+      "units": 5,
+      "right": 5,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.973,
+       0.309,
+       0.596
+      ],
+      "votes": {
+       "None": 4,
+       "TEAM_B": 19
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+      "track": "T000006",
+      "frame": 3,
+      "frame_end": 48,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 8,
+      "right": 8,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.355,
+       0.896,
+       0.584
+      ],
+      "votes": {
+       "TEAM_A": 20,
+       "None": 3
+      },
+      "seconds": null
+     }
+    ]
+   },
+   "b_grass": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0,
+    "by_cause": {},
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": null,
+       "tracks": null
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": []
+   },
+   "c_hue": {
+    "right": 23,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 3,
+    "by_cause": {
+     "unexplained": {
+      "right": 23,
+      "wrong": 0
+     }
+    },
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 783,
+       "tracks": 15
+      },
+      {
+       "frames": 579,
+       "tracks": 14
+      },
+      {
+       "frames": 617,
+       "tracks": 15
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 886,
+       "tracks": 23
+      },
+      {
+       "frames": 536,
+       "tracks": 20
+      },
+      {
+       "frames": 522,
+       "tracks": 22
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": [
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000018",
+      "frame": 3,
+      "frame_end": 62,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 10,
+      "right": 10,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.136,
+       0.978,
+       0.546
+      ],
+      "votes": {
+       "TEAM_A": 29,
+       "None": 2
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000032",
+      "frame": 248,
+      "frame_end": 323,
+      "answer": "TEAM_B",
+      "truth": "TEAM_B",
+      "cause": "unexplained",
+      "units": 5,
+      "right": 5,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.904,
+       0.223,
+       0.596
+      ],
+      "votes": {
+       "None": 3,
+       "TEAM_B": 20
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+      "track": "T000006",
+      "frame": 3,
+      "frame_end": 48,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 8,
+      "right": 8,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.131,
+       0.808,
+       0.584
+      ],
+      "votes": {
+       "TEAM_A": 23
+      },
+      "seconds": null
+     }
+    ]
+   },
+   "c_grass": {
+    "right": 18,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 2,
+    "by_cause": {
+     "unexplained": {
+      "right": 18,
+      "wrong": 0
+     }
+    },
+    "looks": {
+     "TEAM_A": [
+      {
+       "frames": 764,
+       "tracks": 14
+      },
+      {
+       "frames": 345,
+       "tracks": 10
+      },
+      {
+       "frames": 870,
+       "tracks": 13
+      }
+     ],
+     "TEAM_B": [
+      {
+       "frames": 825,
+       "tracks": 22
+      },
+      {
+       "frames": 1114,
+       "tracks": 22
+      }
+     ]
+    },
+    "np_looks": 8,
+    "answers": [
+     {
+      "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+      "track": "T000018",
+      "frame": 3,
+      "frame_end": 62,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 10,
+      "right": 10,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.211,
+       0.993,
+       0.638
+      ],
+      "votes": {
+       "TEAM_A": 31
+      },
+      "seconds": null
+     },
+     {
+      "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+      "track": "T000006",
+      "frame": 3,
+      "frame_end": 48,
+      "answer": "TEAM_A",
+      "truth": "TEAM_A",
+      "cause": "unexplained",
+      "units": 8,
+      "right": 8,
+      "wrong": 0,
+      "np": 0,
+      "d": [
+       0.321,
+       0.94,
+       0.765
+      ],
+      "votes": {
+       "TEAM_A": 23
+      },
+      "seconds": null
+     }
+    ]
+   }
+  },
+  "named": {
+   "FRESH_08 T000041 (keeper)": [
+    {
+     "track": "T000042",
+     "frame": 58,
+     "label_today": "UNKNOWN",
+     "reason": "ROLE_POSITION_UNSURE",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000061",
+     "frame": 192,
+     "label_today": "UNKNOWN",
+     "reason": "ROLE_POSITION_UNSURE",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000092",
+     "frame": 383,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    }
+   ],
+   "FRESH_08 T000072 (referee)": [
+    {
+     "track": "T000010",
+     "frame": 7,
+     "label_today": "UNKNOWN",
+     "reason": "COLOUR_OUTLIER",
+     "candidate": true,
+     "not_player_set": false,
+     "a_today": null,
+     "b_hue": null,
+     "b_grass": null,
+     "c_hue": null,
+     "c_grass": null
+    },
+    {
+     "track": "T000050",
+     "frame": 70,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000062",
+     "frame": 208,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000062",
+     "frame": 221,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000062",
+     "frame": 258,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000064",
+     "frame": 281,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": true,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000064",
+     "frame": 325,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": false,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000086",
+     "frame": 338,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": false,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    },
+    {
+     "track": "T000093",
+     "frame": 383,
+     "label_today": "UNKNOWN",
+     "reason": "TOO_FEW_CLEAN_FRAMES",
+     "candidate": false,
+     "not_player_set": false,
+     "a_today": "(not a candidate)",
+     "b_hue": "(not a candidate)",
+     "b_grass": "(not a candidate)",
+     "c_hue": "(not a candidate)",
+     "c_grass": "(not a candidate)"
+    }
+   ]
+  }
+ },
+ "leave_one_match_out": {
+  "DEV_G1": {
+   "chosen_on_others": "b_hue",
+   "held_out": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0
+   }
+  },
+  "DEV_G2": {
+   "chosen_on_others": "b_hue",
+   "held_out": {
+    "right": 0,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 0
+   }
+  },
+  "DEV_G3": {
+   "chosen_on_others": "a_today",
+   "held_out": {
+    "right": 18,
+    "wrong": 0,
+    "on_non_players": 0,
+    "segments": 2
+   }
+  }
+ },
+ "players_followed": {
+  "FRESH_05 T000014 (keeper)": [
+   "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper",
+   [
+    "11"
+   ]
+  ],
+  "FRESH_08 T000041 (keeper)": [
+   "FRESH_08_G3_2103_attack_into_box_clearance",
+   [
+    "20"
+   ]
+  ],
+  "FRESH_08 T000072 (referee)": [
+   "FRESH_08_G3_2103_attack_into_box_clearance",
+   [
+    "25"
+   ]
+  ],
+  "FRESH_02 T000022 (B player voting A)": [
+   "FRESH_02_G1_3000_midfield_buildup_passing",
+   [
+    "4"
+   ]
+  ]
+ }
+}
