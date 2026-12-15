@@ -1,0 +1,53 @@
+# Check list: G2_H1_02190
+
+Pre-filled from the tracker: one ID per tracker track. On every packed frame: one box per visible person, and the same person keeps the same ID on every frame. Where the tracker started a new track for someone already labelled, change the box to that person's ID. Look hardest at the frames below: where two boxes merge and split, does each come out as the same person who went in?
+
+'starts' = the tracker started a new track (could be = it could not tell which earlier player it is); 'ends' = a track stopped (the person may go on under another ID); 'may have swapped' = two tracks crossed and the tracker is unsure which is which.
+
+- packed frame 2 of 50 (video frame 10212): ID 16 starts (could be 9 track(s) not on any packed frame); ID 17 starts (could be 8 track(s) not on any packed frame); ID 18 starts (could be ID 10 or ID 13 or 10 track(s) not on any packed frame); ID 19 starts (could be ID 7 or 9 track(s) not on any packed frame)
+- packed frame 3 of 50 (video frame 10224): ID 20 starts (could be ID 12); ID 21 starts (could be 2 track(s) not on any packed frame)
+- packed frame 4 of 50 (video frame 10236): ID 22 starts (could be ID 21 or 2 track(s) not on any packed frame); ID 6 may have swapped with ID 1
+- packed frame 5 of 50 (video frame 10248): ID 21 ends; ID 23 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or 7 track(s) not on any packed frame)
+- packed frame 6 of 50 (video frame 10260): ID 24 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or 7 track(s) not on any packed frame); ID 25 starts (could be ID 6 or ID 15 or 3 track(s) not on any packed frame); ID 26 starts; ID 27 starts (could be ID 3 or ID 15 or 5 track(s) not on any packed frame)
+- packed frame 7 of 50 (video frame 10272): ID 28 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or ID 17 or 7 track(s) not on any packed frame); ID 29 starts (could be ID 26); ID 30 starts (could be ID 3 or ID 15 or ID 27 or 4 track(s) not on any packed frame)
+- packed frame 8 of 50 (video frame 10284): ID 5 may have swapped with ID 18; ID 31 starts (could be ID 12); ID 32 starts (could be ID 6 or 2 track(s) not on any packed frame); ID 27 ends; ID 33 starts (could be ID 3 or ID 6 or ID 15 or 3 track(s) not on any packed frame)
+- packed frame 9 of 50 (video frame 10296): ID 34 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or ID 17 or ID 18 or 3 track(s) not on any packed frame); ID 35 starts (could be ID 3 or ID 6 or ID 15 or 2 track(s) not on any packed frame)
+- packed frame 10 of 50 (video frame 10308): ID 32 ends; ID 36 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or ID 17 or 1 track(s) not on any packed frame); ID 3 ends
+- packed frame 11 of 50 (video frame 10320): ID 37 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or ID 17 or ID 18 or ID 28); ID 38 starts (could be ID 1 or ID 7 or ID 10 or ID 13 or ID 17 or ID 18 or 1 track(s) not on any packed frame)
+- packed frame 12 of 50 (video frame 10332): ID 39 starts (could be ID 1 or ID 5 or ID 7 or ID 10 or ID 13 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or 1 track(s) not on any packed frame); ID 40 starts (could be ID 1 or ID 5 or ID 7 or ID 10 or ID 13 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or 1 track(s) not on any packed frame); ID 41 starts (could be ID 1 or ID 5 or ID 7 or ID 10 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or 2 track(s) not on any packed frame); ID 13 ends; ID 8 ends; ID 7 ends; ID 10 ends; ID 15 ends
+- packed frame 13 of 50 (video frame 10344): ID 42 starts (could be ID 1 or ID 11 or ID 17 or ID 18 or ID 28 or ID 38 or 1 track(s) not on any packed frame); ID 43 starts (could be ID 1 or ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or 1 track(s) not on any packed frame); ID 44 starts (could be ID 6 or ID 35); ID 45 starts (could be ID 1 or ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or 1 track(s) not on any packed frame); ID 46 starts (could be ID 1 or ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or ID 41 or 2 track(s) not on any packed frame); ID 12 ends; ID 38 ends
+- packed frame 14 of 50 (video frame 10356): ID 47 starts; ID 48 starts (could be ID 1 or ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or ID 40 or ID 41 or ID 45 or ID 46 or 2 track(s) not on any packed frame); ID 41 ends; ID 49 starts (could be ID 1 or ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or ID 40 or ID 45 or ID 46 or 2 track(s) not on any packed frame); ID 50 starts (could be ID 44 or 1 track(s) not on any packed frame)
+- packed frame 15 of 50 (video frame 10368): ID 45 ends; ID 46 ends; ID 47 may have swapped with ID 43; ID 2 ends; ID 1 ends; ID 42 ends; ID 51 starts (could be ID 6 or ID 22 or ID 33 or ID 35 or 2 track(s) not on any packed frame); ID 52 starts (could be ID 5 or ID 16 or ID 17 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or ID 40 or ID 48 or 1 track(s) not on any packed frame); ID 53 starts (could be ID 9 or ID 11 or ID 20 or ID 30)
+- packed frame 16 of 50 (video frame 10380): ID 50 ends; ID 48 ends; ID 6 ends; ID 54 starts (could be ID 5 or ID 16 or ID 18 or ID 23 or ID 28 or ID 30 or ID 34 or ID 40 or 1 track(s) not on any packed frame); ID 17 ends; ID 14 may have swapped with ID 49
+- packed frame 17 of 50 (video frame 10392): ID 39 may have swapped with ID 25; ID 26 ends
+- packed frame 18 of 50 (video frame 10404): ID 55 starts (could be ID 5 or ID 11 or ID 16 or ID 28 or ID 34); ID 29 ends; ID 56 starts (could be ID 9 or ID 11 or ID 20 or ID 30 or ID 53); ID 18 ends
+- packed frame 19 of 50 (video frame 10416): ID 33 ends; ID 57 starts (could be ID 22 or ID 30 or ID 35)
+- packed frame 20 of 50 (video frame 10428): ID 28 ends; ID 58 starts (could be ID 5 or ID 11 or ID 16 or ID 23 or ID 30 or ID 34 or ID 40); ID 59 starts (could be ID 5 or ID 16 or ID 23 or ID 30 or ID 34 or ID 40); ID 60 starts (could be ID 11 or ID 20 or ID 30 or ID 51 or ID 53 or ID 56); ID 9 ends
+- packed frame 21 of 50 (video frame 10440): ID 16 ends; ID 35 ends; ID 11 ends
+- packed frame 22 of 50 (video frame 10452): ID 23 ends; ID 5 ends; ID 61 starts (could be ID 20 or ID 53); ID 62 starts (could be ID 25 or ID 30 or ID 34 or ID 37 or ID 39 or ID 54); ID 39 ends
+- packed frame 23 of 50 (video frame 10464): ID 30 ends; ID 22 ends; ID 34 ends
+- packed frame 24 of 50 (video frame 10476): ID 40 ends; ID 61 ends; ID 44 ends; ID 63 starts; ID 64 starts (could be ID 20 or ID 51 or ID 53 or ID 56 or ID 60)
+- packed frame 25 of 50 (video frame 10488): ID 58 ends; ID 59 ends; ID 65 starts (could be ID 20 or ID 53 or ID 56); ID 47 ends; ID 20 ends
+- packed frame 26 of 50 (video frame 10500): ID 51 ends
+- packed frame 27 of 50 (video frame 10512): ID 66 starts; ID 54 may have swapped with ID 37
+- packed frame 28 of 50 (video frame 10524): ID 53 ends; ID 25 may have swapped with ID 37
+- packed frame 29 of 50 (video frame 10536): ID 67 starts (could be ID 5 or ID 14 or ID 23 or ID 30 or ID 34 or ID 40 or ID 49); ID 14 ends
+- packed frame 30 of 50 (video frame 10548): ID 56 ends
+- packed frame 31 of 50 (video frame 10560): ID 68 starts (could be ID 19 or ID 43 or ID 52); ID 69 starts (could be ID 19 or ID 43 or ID 52 or 1 track(s) not on any packed frame); ID 70 starts (could be ID 19 or 1 track(s) not on any packed frame)
+- packed frame 33 of 50 (video frame 10584): ID 70 ends; ID 62 may have swapped with ID 25; ID 71 starts (could be ID 19 or ID 43 or ID 52)
+- packed frame 34 of 50 (video frame 10596): ID 72 starts (could be ID 19 or ID 43 or ID 52 or ID 71); ID 60 ends
+- packed frame 35 of 50 (video frame 10608): ID 73 starts (could be ID 19 or ID 37 or ID 43 or ID 52 or 2 track(s) not on any packed frame); ID 4 ends; ID 71 ends; ID 74 starts (could be ID 19 or ID 43 or ID 52); ID 19 ends; ID 75 starts
+- packed frame 37 of 50 (video frame 10632): ID 76 starts; ID 77 starts (could be ID 37 or ID 57 or ID 68)
+- packed frame 38 of 50 (video frame 10644): ID 78 starts (could be ID 36 or ID 37 or ID 43 or ID 52 or ID 57 or ID 68)
+- packed frame 39 of 50 (video frame 10656): ID 63 may have swapped with ID 72; ID 79 starts (could be ID 43 or ID 52); ID 80 starts (could be ID 36)
+- packed frame 40 of 50 (video frame 10668): ID 81 starts; ID 82 starts (could be ID 36 or ID 73 or ID 80 or 2 track(s) not on any packed frame)
+- packed frame 41 of 50 (video frame 10680): ID 83 starts (could be 2 track(s) not on any packed frame); ID 80 ends; ID 79 ends; ID 81 may have swapped with ID 54; ID 52 ends; ID 43 ends; ID 84 starts (could be ID 25 or ID 36 or ID 37 or ID 57 or ID 68 or ID 73); ID 85 starts (could be ID 25 or ID 36 or ID 37 or ID 57 or ID 73)
+- packed frame 42 of 50 (video frame 10692): ID 86 starts (could be ID 24 or ID 25 or ID 36)
+- packed frame 43 of 50 (video frame 10704): ID 87 starts (could be ID 67 or ID 25 or ID 36 or ID 37 or ID 73); ID 57 ends
+- packed frame 44 of 50 (video frame 10716): ID 65 may have swapped with ID 84; ID 86 ends; ID 37 ends; ID 68 ends; ID 88 starts (could be ID 24 or ID 25 or ID 36 or ID 82 or 3 track(s) not on any packed frame)
+- packed frame 45 of 50 (video frame 10728): ID 82 ends; ID 36 ends; ID 89 starts (could be ID 24 or ID 25 or ID 73 or ID 88 or 4 track(s) not on any packed frame); ID 90 starts (could be ID 67 or ID 24 or ID 25 or ID 73)
+- packed frame 46 of 50 (video frame 10740): ID 91 starts (could be ID 24 or ID 25 or ID 36 or ID 62); ID 62 ends; ID 88 ends; ID 92 starts; ID 93 starts (could be ID 24 or ID 25 or ID 89 or 3 track(s) not on any packed frame); ID 94 starts (could be ID 24 or ID 25 or ID 73 or ID 89 or 2 track(s) not on any packed frame)
+- packed frame 47 of 50 (video frame 10752): ID 89 ends; ID 95 starts (could be ID 24 or ID 25 or ID 73 or 2 track(s) not on any packed frame); ID 91 may have swapped with ID 69; ID 73 ends; ID 96 starts (could be ID 24 or ID 25 or ID 93 or 2 track(s) not on any packed frame)
+- packed frame 48 of 50 (video frame 10764): ID 93 ends; ID 97 starts (could be ID 24 or ID 25 or 2 track(s) not on any packed frame); ID 67 ends
+- packed frame 49 of 50 (video frame 10776): ID 98 starts (could be ID 63 or ID 65 or ID 78); ID 99 starts (could be ID 65 or ID 78 or ID 81 or ID 83); ID 64 may have swapped with ID 98; ID 100 starts (could be ID 24 or ID 76); ID 101 starts (could be ID 75); ID 25 ends; ID 74 ends
+- packed frame 50 of 50 (video frame 10788): ID 97 ends; ID 102 starts (could be ID 65 or ID 78 or ID 81 or ID 98 or 1 track(s) not on any packed frame); ID 103 starts (could be ID 24 or ID 69 or ID 72); ID 104 starts (could be ID 24); ID 105 starts (could be ID 65 or ID 78 or ID 81 or ID 83 or 1 track(s) not on any packed frame); ID 81 ends

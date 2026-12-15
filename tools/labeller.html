@@ -59,6 +59,7 @@
     <section>
       <h3>Selected box</h3>
       <div class="row">ID <input type="number" id="selid" min="1" step="1" disabled>
+        <label title="Change this ID on this frame and on every later frame where it appears (e.g. a pre-filled track that is a player you already labelled)"><input type="checkbox" id="fwd" disabled> + later frames</label>
         <button id="delbtn" disabled title="Delete (Del)">Delete</button></div>
       <div class="row" style="margin-top:6px">
         <label><input type="checkbox" id="occ" disabled> Occluded (O)</label>
@@ -155,7 +156,7 @@ function ui() {
   $("donebtn").textContent = done ? "Undo done (↵)" : "Mark done (↵)";
   for (const id of ["copy", "donebtn", "newid"]) $(id).disabled = S.frozen;
   const has = !!sel && !S.frozen;
-  $("selid").disabled = !has || sel.ignore; $("delbtn").disabled = !has; $("occ").disabled = !has || sel.ignore; $("ign").disabled = !has;
+  $("selid").disabled = !has || sel.ignore; $("fwd").disabled = !has || sel.ignore; $("delbtn").disabled = !has; $("occ").disabled = !has || sel.ignore; $("ign").disabled = !has;
   $("selid").value = sel && !sel.ignore ? sel.id : ""; $("occ").checked = !!(sel && sel.occluded); $("ign").checked = !!(sel && sel.ignore);
   $("annotator").value = S.annotator || ""; $("annotator").disabled = S.frozen;
   const here = new Set(boxesOf(f.index).map((b) => b.id));
@@ -174,6 +175,18 @@ function ui() {
 function go(i) { if (i < 0 || i >= PACK.frames.length) return; k = i; sel = null; image(k); if (k + 1 < PACK.frames.length) image(k + 1); draw(); }
 function editable() { if (S.frozen) { status("Labels are frozen. Use Export → 'start a new version' to edit.", "warn"); return false; } return true; }
 function changed() { persist(); draw(); }
+// >>> renameForward (pure; tests/test_label_prefill.py runs it in node)
+// Change ID `from` to `to` on frame `frames[k]` and every later packed frame. Refused as a whole (nothing changes)
+// when `to` is already on one of those frames next to a `from` box; returns {ok, changed} or {ok: false, frame}.
+function renameForward(boxes, frames, k, from, to) {
+  const later = frames.slice(k);
+  for (const f of later) { const bs = boxes[f] || [];
+    if (bs.some((b) => !b.ignore && b.id === from) && bs.some((b) => !b.ignore && b.id === to)) return { ok: false, frame: f }; }
+  let changed = 0;
+  for (const f of later) for (const b of boxes[f] || []) if (!b.ignore && b.id === from) { b.id = to; changed++; }
+  return { ok: true, changed };
+}
+// <<< renameForward
 function idOnFrame(id, except) { return boxesOf(fidx()).some((b) => b !== except && !b.ignore && b.id === id); }
 
 function newId() { const id = S.next_id++; S.ids.push(id); return id; }
@@ -250,6 +263,11 @@ $("selid").addEventListener("change", () => {
   if (!sel || !editable()) return; const v = parseInt($("selid").value, 10);
   if (!(v >= 1)) return draw();
   if (idOnFrame(v, sel)) { status(`ID ${v} is already on this frame.`, "bad"); return draw(); }
+  if ($("fwd").checked && v !== sel.id) {
+    const r = renameForward(S.boxes, PACK.frames.map((x) => x.index), k, sel.id, v);
+    if (!r.ok) { status(`Nothing changed: ID ${v} is already on frame ${r.frame}, where ID ${sel.id} also is.`, "bad"); return draw(); }
+    status(`ID changed on ${r.changed} box(es), this frame and later.`, "ok");
+  }
   sel.id = v; if (!S.ids.includes(v)) { S.ids.push(v); S.ids.sort((a, b) => a - b); } S.next_id = Math.max(S.next_id, v + 1); changed();
 });
 $("occ").addEventListener("change", () => { if (sel && editable()) { sel.occluded = $("occ").checked; changed(); } });

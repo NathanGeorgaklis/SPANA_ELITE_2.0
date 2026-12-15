@@ -2,6 +2,13 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**CROWD IDENTITY LABEL PACK 2026-12-15 (branch `evaluation/crowd-identity-label-pack`, NOT merged): PREPARED, NOT
+LABELLED.** (`records/crowd_identity_label_pack_2026-12-15/RECORD.md`)
+- 60 s of DEV Game 2 first half in five crowded windows (stoppage 20 s, free kick, two attacks, start of the
+  confrontation), 300 packed frames every 0.2 s, in `~/spana-crowd-label-pack/`; pre-filled from the adopted tracks
+  (5,423 boxes) as a separate progress file + a check list per window. New `tools/label_prefill.py`; labeller gets
+  "+ later frames" for an ID change. Waiting for Nathan's corrections; nothing frozen or scored.
+
 **LOOSER SETTLE 2026-12-14 (branch `tracking/settle-looser`, NOT merged; on `tracking/keep-ambiguous-box`): NOTHING
 CHANGED.** (`records/track_settle_looser_2026-12-14/RECORD.md`)
 - DEV (rule A on): 0.1 / 0.5 and 0.2 / 0.5 meet every DEV point (uncertain share 0.132 -> 0.114 / 0.106, team answered
