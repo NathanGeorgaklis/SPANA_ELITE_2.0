@@ -66,6 +66,10 @@ What the tracking layer receives from any detector, the football detector includ
   rival on every frame of the run and there was no appearance doubt; config `reid_resolve`); tracklet keys: `track_id, epoch,
   first_frame, last_frame, last_observed_frame, observed_frames, confirmed, end_reason, recoveries,
   possible_predecessors`.
+  - `occluder` always names a track live on the same frame (validator). Since 2026-12-15 (no schema change): when the
+    occluder ends in a settle split, the hidden track's `occluder` names the new id that continues the same body
+    (`records/track_settle_split_fix_2026-12-15`). Default `settle_s` 0.5 / `settle_max_overlap_iou` 0.2 since
+    2026-12-15 (were 1.0 / 0.0).
   - 2.4.0 (settle rule, `tracking.settle_uncertain`, ON by default since 2026-12-10 (Nathan); `settle_s`, `settle_max_overlap_iou`; config
     2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
     trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
