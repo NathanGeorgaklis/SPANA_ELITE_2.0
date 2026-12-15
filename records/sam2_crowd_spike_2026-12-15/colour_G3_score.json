@@ -1,0 +1,244 @@
+{
+ "summary": {
+  "outfield_colour_outliers": 5,
+  "outfield_with_mask_reading": 5,
+  "outfield_inside_own_kit": 5,
+  "outfield_inside_other_kit": 0,
+  "keeper_referee_segments": 5,
+  "keeper_referee_inside_any_kit_mask": 0,
+  "keeper_referee_inside_any_kit_box": 0,
+  "model_block_reproduced": true
+ },
+ "segments": [
+  {
+   "key": "FRESH_07|T000010|3",
+   "player": "23",
+   "side": "REF",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 142,
+   "mask_frames": 142,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.8101101804711135,
+    "TEAM_B": 0.8377069783023774
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.8129264250603463,
+    "TEAM_B": 0.8389252508082589
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.438
+  },
+  {
+   "key": "FRESH_07|T000015|3",
+   "player": "15",
+   "side": "A",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 22,
+   "mask_frames": 22,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.5578165808896131,
+    "TEAM_B": 0.9949413455708717
+   },
+   "mask_kit": "TEAM_A",
+   "mask_dist": {
+    "TEAM_A": 0.3715748772812578,
+    "TEAM_B": 0.9947785866299969
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": true,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.347
+  },
+  {
+   "key": "FRESH_07|T000017|3",
+   "player": "24",
+   "side": "REF",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 19,
+   "mask_frames": 19,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.7913939717270889,
+    "TEAM_B": 0.8264151059594678
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.8383330146696668,
+    "TEAM_B": 0.8211864288556336
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.477
+  },
+  {
+   "key": "FRESH_07|T000018|3",
+   "player": "14",
+   "side": "A",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 23,
+   "mask_frames": 23,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.49775460641755526,
+    "TEAM_B": 0.9980561797914739
+   },
+   "mask_kit": "TEAM_A",
+   "mask_dist": {
+    "TEAM_A": 0.43197212027090204,
+    "TEAM_B": 0.9982495724978795
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": true,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.47
+  },
+  {
+   "key": "FRESH_07|T000022|76",
+   "player": "15",
+   "side": "A",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 78,
+   "mask_frames": 78,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.47774740624250267,
+    "TEAM_B": 0.9972951447202301
+   },
+   "mask_kit": "TEAM_A",
+   "mask_dist": {
+    "TEAM_A": 0.39639177080015064,
+    "TEAM_B": 0.9995174437286785
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": true,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.391
+  },
+  {
+   "key": "FRESH_07|T000027|140",
+   "player": "24",
+   "side": "REF",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 82,
+   "mask_frames": 82,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.814934134820039,
+    "TEAM_B": 0.8804256430739001
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.8644099068088259,
+    "TEAM_B": 0.8718707418759504
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.475
+  },
+  {
+   "key": "FRESH_08|T000006|3",
+   "player": "4",
+   "side": "A",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 23,
+   "mask_frames": 23,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.45646712454352645,
+    "TEAM_B": 0.9650596348493784
+   },
+   "mask_kit": "TEAM_A",
+   "mask_dist": {
+    "TEAM_A": 0.3784556182269051,
+    "TEAM_B": 0.9674307107799485
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": true,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.42
+  },
+  {
+   "key": "FRESH_08|T000028|48",
+   "player": "10",
+   "side": "B",
+   "reason": "COLOUR_OUTLIER",
+   "label": "UNKNOWN",
+   "frames": 11,
+   "mask_frames": 11,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.9506803233872514,
+    "TEAM_B": 0.7040154898047821
+   },
+   "mask_kit": "TEAM_B",
+   "mask_dist": {
+    "TEAM_A": 0.9913067142958076,
+    "TEAM_B": 0.42485225359129886
+   },
+   "own_kit": "TEAM_B",
+   "mask_inside_own": true,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.419
+  },
+  {
+   "key": "FRESH_08|T000040|58",
+   "player": "20",
+   "side": "GK_B",
+   "reason": "ROLE_POSITION_UNSURE",
+   "label": "UNKNOWN",
+   "frames": 61,
+   "mask_frames": 61,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.8983660258894947,
+    "TEAM_B": 0.992532662106977
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.8659986346824385,
+    "TEAM_B": 0.993670983778809
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.46
+  },
+  {
+   "key": "FRESH_08|T000059|192",
+   "player": "20",
+   "side": "GK_B",
+   "reason": "ROLE_POSITION_UNSURE",
+   "label": "UNKNOWN",
+   "frames": 71,
+   "mask_frames": 71,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.9163539757468778,
+    "TEAM_B": 0.9910174560335993
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.884890468021845,
+    "TEAM_B": 0.9897969239109402
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.422
+  }
+ ]
+}

@@ -1,0 +1,348 @@
+{
+ "tally_tracker_vs_sam2": {
+  "OTHER player | sam2 right": 3,
+  "ended | sam2 abstain": 4,
+  "ended | sam2 right": 2,
+  "no player box | sam2 abstain": 1,
+  "no player box | sam2 right": 23,
+  "same player | sam2 right": 9
+ },
+ "episodes": [
+  {
+   "id": "FRESH_02_000",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000010": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000012": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_02_001",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000003": {
+     "tracker": "same player",
+     "identity": "CERTAIN",
+     "sam2": "right"
+    },
+    "T000013": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_000",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000015": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000018": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_001",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000005": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000016": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_002",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000013": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000016": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_003",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000005": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000013": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_004",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000014": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000016": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_005",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000014": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000022": {
+     "tracker": "no player box",
+     "identity": "CERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_006",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000018": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000023": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_007",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000009": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000021": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_07_008",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000009": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000021": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_000",
+   "verdict": "ABSTAIN",
+   "objects": {
+    "T000010": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000015": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "abstain"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_001",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000015": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000016": {
+     "tracker": "no player box",
+     "identity": "CERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_002",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000015": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000016": {
+     "tracker": "no player box",
+     "identity": "CERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_003",
+   "verdict": "ABSTAIN",
+   "objects": {
+    "T000038": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "abstain"
+    },
+    "T000053": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "abstain"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_004",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000058": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000060": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_005",
+   "verdict": "ABSTAIN",
+   "objects": {
+    "T000058": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "abstain"
+    },
+    "T000062": {
+     "tracker": "OTHER player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_006",
+   "verdict": "ABSTAIN",
+   "objects": {
+    "T000060": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "abstain"
+    },
+    "T000062": {
+     "tracker": "OTHER player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_007",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000055": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000062": {
+     "tracker": "OTHER player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_008",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000043": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000051": {
+     "tracker": "ended",
+     "identity": null,
+     "sam2": "right"
+    }
+   }
+  },
+  {
+   "id": "FRESH_08_009",
+   "verdict": "RIGHT",
+   "objects": {
+    "T000043": {
+     "tracker": "no player box",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    },
+    "T000068": {
+     "tracker": "same player",
+     "identity": "IDENTITY_UNCERTAIN",
+     "sam2": "right"
+    }
+   }
+  }
+ ]
+}

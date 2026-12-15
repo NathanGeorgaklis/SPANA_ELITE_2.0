@@ -1,0 +1,1156 @@
+{
+ "summary": {
+  "episodes": 21,
+  "RIGHT": 17,
+  "WRONG": 0,
+  "ABSTAIN": 4,
+  "errors": [],
+  "bar": "GO",
+  "objects": {
+   "right": 37,
+   "abstain": 5
+  },
+  "abstain_reasons": {
+   "FORWARD_NOT_CLEAR": 2,
+   "NO_FORWARD_BOX": 2,
+   "BACKWARD_NOT_CLEAR": 1
+  },
+  "forward_only": {
+   "RIGHT": 19,
+   "ABSTAIN": 1,
+   "WRONG": 1
+  },
+  "forward_only_objects": {
+   "right": 39,
+   "null": 2,
+   "wrong": 1
+  },
+  "by_clip": {
+   "FRESH_02": {
+    "RIGHT": 2,
+    "n": 2
+   },
+   "FRESH_07": {
+    "RIGHT": 9,
+    "n": 9
+   },
+   "FRESH_08": {
+    "ABSTAIN": 4,
+    "n": 10,
+    "RIGHT": 6
+   }
+  },
+  "by_type": {
+   "AMBIGUOUS_SPAWN": {
+    "RIGHT": 6,
+    "n": 6
+   },
+   "CONTESTED_MATCH": {
+    "RIGHT": 8,
+    "n": 8
+   },
+   "CROSSING": {
+    "ABSTAIN": 1,
+    "n": 1
+   },
+   "KEPT_AMBIGUOUS_BOX": {
+    "RIGHT": 1,
+    "n": 1
+   },
+   "REAL_SWAP": {
+    "RIGHT": 2,
+    "n": 5,
+    "ABSTAIN": 3
+   }
+  },
+  "by_players": {
+   "2": {
+    "RIGHT": 17,
+    "n": 21,
+    "ABSTAIN": 4
+   }
+  },
+  "by_length": {
+   "1-2 s": {
+    "RIGHT": 7,
+    "n": 7
+   },
+   "2-4 s": {
+    "RIGHT": 4,
+    "n": 6,
+    "ABSTAIN": 2
+   },
+   "<1 s": {
+    "RIGHT": 6,
+    "n": 7,
+    "ABSTAIN": 1
+   },
+   ">=4 s": {
+    "ABSTAIN": 1,
+    "n": 1
+   }
+  },
+  "real_swaps": [
+   {
+    "id": "FRESH_07_000",
+    "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+    "start": 60,
+    "end": 72,
+    "players": [
+     "15",
+     "14"
+    ],
+    "verdict": "RIGHT",
+    "objects": {
+     "T000015": "right",
+     "T000018": "right"
+    },
+    "forward_only": {
+     "T000015": "right",
+     "T000018": "right"
+    },
+    "transfers": [
+     {
+      "flagged": true,
+      "frame": 66,
+      "from": "14",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 60,
+      "recovery_caused": false,
+      "to": "15",
+      "track_id": "T000018"
+     },
+     {
+      "flagged": true,
+      "frame": 72,
+      "from": "15",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 66,
+      "recovery_caused": false,
+      "to": "14",
+      "track_id": "T000018"
+     }
+    ]
+   },
+   {
+    "id": "FRESH_08_003",
+    "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+    "start": 210,
+    "end": 378,
+    "players": [
+     "19",
+     "18"
+    ],
+    "verdict": "ABSTAIN",
+    "objects": {
+     "T000038": "abstain",
+     "T000053": "abstain"
+    },
+    "forward_only": {
+     "T000038": null,
+     "T000053": null
+    },
+    "transfers": [
+     {
+      "flagged": true,
+      "frame": 258,
+      "from": "19",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 216,
+      "recovery_caused": false,
+      "to": "18",
+      "track_id": "T000038"
+     }
+    ]
+   },
+   {
+    "id": "FRESH_08_005",
+    "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+    "start": 246,
+    "end": 354,
+    "players": [
+     "13",
+     "8"
+    ],
+    "verdict": "ABSTAIN",
+    "objects": {
+     "T000058": "abstain",
+     "T000062": "right"
+    },
+    "forward_only": {
+     "T000058": "wrong",
+     "T000062": "right"
+    },
+    "transfers": [
+     {
+      "flagged": true,
+      "frame": 270,
+      "from": "8",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 264,
+      "recovery_caused": false,
+      "to": "25",
+      "track_id": "T000062"
+     }
+    ]
+   },
+   {
+    "id": "FRESH_08_006",
+    "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+    "start": 252,
+    "end": 354,
+    "players": [
+     "25",
+     "8"
+    ],
+    "verdict": "ABSTAIN",
+    "objects": {
+     "T000060": "abstain",
+     "T000062": "right"
+    },
+    "forward_only": {
+     "T000060": "right",
+     "T000062": "right"
+    },
+    "transfers": [
+     {
+      "flagged": true,
+      "frame": 270,
+      "from": "8",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 264,
+      "recovery_caused": false,
+      "to": "25",
+      "track_id": "T000062"
+     }
+    ]
+   },
+   {
+    "id": "FRESH_08_007",
+    "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+    "start": 252,
+    "end": 354,
+    "players": [
+     "10",
+     "8"
+    ],
+    "verdict": "RIGHT",
+    "objects": {
+     "T000055": "right",
+     "T000062": "right"
+    },
+    "forward_only": {
+     "T000055": "right",
+     "T000062": "right"
+    },
+    "transfers": [
+     {
+      "flagged": true,
+      "frame": 270,
+      "from": "8",
+      "identity_uncertain": true,
+      "link_caused": false,
+      "on_linked_track": false,
+      "previous_frame": 264,
+      "recovery_caused": false,
+      "to": "25",
+      "track_id": "T000062"
+     }
+    ]
+   }
+  ],
+  "checkpoint_sha256": [
+   "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318"
+  ],
+  "gpu": [
+   "NVIDIA A10"
+  ]
+ },
+ "episodes": [
+  {
+   "id": "FRESH_02_000",
+   "clip": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 1.4,
+   "start": 168,
+   "end": 210,
+   "players": [
+    "8",
+    "10"
+   ],
+   "objects": {
+    "T000010": "right",
+    "T000012": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000010": "right",
+    "T000012": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000010": {
+     "forward": 0,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000012": {
+     "forward": 1,
+     "backward": 0,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_02_001",
+   "clip": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 3.8,
+   "start": 222,
+   "end": 336,
+   "players": [
+    "13",
+    "12"
+   ],
+   "objects": {
+    "T000003": "right",
+    "T000013": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000003": "right",
+    "T000013": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000003": {
+     "forward": 0,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000013": {
+     "forward": 5,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_000",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "REAL_SWAP",
+   "n_objects": 2,
+   "seconds": 0.4,
+   "start": 60,
+   "end": 72,
+   "players": [
+    "15",
+    "14"
+   ],
+   "objects": {
+    "T000015": "right",
+    "T000018": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000015": "right",
+    "T000018": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000015": {
+     "forward": 3,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000018": {
+     "forward": 1,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": [
+    {
+     "flagged": true,
+     "frame": 66,
+     "from": "14",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 60,
+     "recovery_caused": false,
+     "to": "15",
+     "track_id": "T000018"
+    },
+    {
+     "flagged": true,
+     "frame": 72,
+     "from": "15",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 66,
+     "recovery_caused": false,
+     "to": "14",
+     "track_id": "T000018"
+    }
+   ]
+  },
+  {
+   "id": "FRESH_07_001",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 0.6,
+   "start": 60,
+   "end": 78,
+   "players": [
+    "7",
+    "8"
+   ],
+   "objects": {
+    "T000005": "right",
+    "T000016": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000005": "right",
+    "T000016": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000005": {
+     "forward": 1,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000016": {
+     "forward": 3,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_002",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "KEPT_AMBIGUOUS_BOX",
+   "n_objects": 2,
+   "seconds": 0.8,
+   "start": 60,
+   "end": 84,
+   "players": [
+    "9",
+    "8"
+   ],
+   "objects": {
+    "T000013": "right",
+    "T000016": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000013": "right",
+    "T000016": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000013": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000016": {
+     "forward": 3,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_003",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 0.8,
+   "start": 60,
+   "end": 84,
+   "players": [
+    "7",
+    "9"
+   ],
+   "objects": {
+    "T000005": "right",
+    "T000013": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000005": "right",
+    "T000013": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000005": {
+     "forward": 1,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000013": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_004",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 0.8,
+   "start": 222,
+   "end": 246,
+   "players": [
+    "13",
+    "8"
+   ],
+   "objects": {
+    "T000014": "right",
+    "T000016": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000014": "right",
+    "T000016": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000014": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000016": {
+     "forward": 1,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_005",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 1.4,
+   "start": 222,
+   "end": 264,
+   "players": [
+    "13",
+    "15"
+   ],
+   "objects": {
+    "T000014": "right",
+    "T000022": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000014": "right",
+    "T000022": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000014": {
+     "forward": 0,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000022": {
+     "forward": 4,
+     "backward": 5,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_006",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 0.6,
+   "start": 234,
+   "end": 252,
+   "players": [
+    "14",
+    "9"
+   ],
+   "objects": {
+    "T000018": "right",
+    "T000023": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000018": "right",
+    "T000023": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000018": {
+     "forward": 0,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000023": {
+     "forward": 2,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_007",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 1.4,
+   "start": 276,
+   "end": 318,
+   "players": [
+    "5",
+    "7"
+   ],
+   "objects": {
+    "T000009": "right",
+    "T000021": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000009": "right",
+    "T000021": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000009": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000021": {
+     "forward": 0,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_07_008",
+   "clip": "FRESH_07_G3_1205_midfield_passing_switch",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 1.8,
+   "start": 276,
+   "end": 330,
+   "players": [
+    "5",
+    "7"
+   ],
+   "objects": {
+    "T000009": "right",
+    "T000021": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000009": "right",
+    "T000021": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000009": {
+     "forward": 5,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000021": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_000",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "CROSSING",
+   "n_objects": 2,
+   "seconds": 0.6,
+   "start": 0,
+   "end": 18,
+   "players": [
+    "25",
+    "8"
+   ],
+   "objects": {
+    "T000010": "right",
+    "T000015": "abstain"
+   },
+   "verdict": "ABSTAIN",
+   "forward_only": {
+    "T000010": "right",
+    "T000015": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000010": {
+     "forward": 4,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000015": {
+     "forward": 5,
+     "backward": 3,
+     "confident": false,
+     "abstain_reason": "FORWARD_NOT_CLEAR"
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_001",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 1.4,
+   "start": 0,
+   "end": 42,
+   "players": [
+    "8",
+    "15"
+   ],
+   "objects": {
+    "T000015": "right",
+    "T000016": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000015": "right",
+    "T000016": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000015": {
+     "forward": 3,
+     "backward": 5,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000016": {
+     "forward": 8,
+     "backward": 6,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_002",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 1.8,
+   "start": 0,
+   "end": 54,
+   "players": [
+    "8",
+    "15"
+   ],
+   "objects": {
+    "T000015": "right",
+    "T000016": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000015": "right",
+    "T000016": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000015": {
+     "forward": 2,
+     "backward": 5,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000016": {
+     "forward": 11,
+     "backward": 6,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_003",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "REAL_SWAP",
+   "n_objects": 2,
+   "seconds": 5.6,
+   "start": 210,
+   "end": 378,
+   "players": [
+    "19",
+    "18"
+   ],
+   "objects": {
+    "T000038": "abstain",
+    "T000053": "abstain"
+   },
+   "verdict": "ABSTAIN",
+   "forward_only": {
+    "T000038": null,
+    "T000053": null
+   },
+   "forward_only_verdict": "ABSTAIN",
+   "check": {
+    "T000038": {
+     "forward": null,
+     "backward": null,
+     "confident": false,
+     "abstain_reason": "NO_FORWARD_BOX"
+    },
+    "T000053": {
+     "forward": null,
+     "backward": null,
+     "confident": false,
+     "abstain_reason": "NO_FORWARD_BOX"
+    }
+   },
+   "transfers": [
+    {
+     "flagged": true,
+     "frame": 258,
+     "from": "19",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 216,
+     "recovery_caused": false,
+     "to": "18",
+     "track_id": "T000038"
+    }
+   ]
+  },
+  {
+   "id": "FRESH_08_004",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "AMBIGUOUS_SPAWN",
+   "n_objects": 2,
+   "seconds": 1.8,
+   "start": 246,
+   "end": 300,
+   "players": [
+    "13",
+    "25"
+   ],
+   "objects": {
+    "T000058": "right",
+    "T000060": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000058": "right",
+    "T000060": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000058": {
+     "forward": 2,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000060": {
+     "forward": 6,
+     "backward": 4,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_005",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "REAL_SWAP",
+   "n_objects": 2,
+   "seconds": 3.6,
+   "start": 246,
+   "end": 354,
+   "players": [
+    "13",
+    "8"
+   ],
+   "objects": {
+    "T000058": "abstain",
+    "T000062": "right"
+   },
+   "verdict": "ABSTAIN",
+   "forward_only": {
+    "T000058": "wrong",
+    "T000062": "right"
+   },
+   "forward_only_verdict": "WRONG",
+   "check": {
+    "T000058": {
+     "forward": 9,
+     "backward": 2,
+     "confident": false,
+     "abstain_reason": "FORWARD_NOT_CLEAR"
+    },
+    "T000062": {
+     "forward": 4,
+     "backward": 0,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": [
+    {
+     "flagged": true,
+     "frame": 270,
+     "from": "8",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 264,
+     "recovery_caused": false,
+     "to": "25",
+     "track_id": "T000062"
+    }
+   ]
+  },
+  {
+   "id": "FRESH_08_006",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "REAL_SWAP",
+   "n_objects": 2,
+   "seconds": 3.4,
+   "start": 252,
+   "end": 354,
+   "players": [
+    "25",
+    "8"
+   ],
+   "objects": {
+    "T000060": "abstain",
+    "T000062": "right"
+   },
+   "verdict": "ABSTAIN",
+   "forward_only": {
+    "T000060": "right",
+    "T000062": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000060": {
+     "forward": 8,
+     "backward": 6,
+     "confident": false,
+     "abstain_reason": "BACKWARD_NOT_CLEAR"
+    },
+    "T000062": {
+     "forward": 4,
+     "backward": 5,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": [
+    {
+     "flagged": true,
+     "frame": 270,
+     "from": "8",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 264,
+     "recovery_caused": false,
+     "to": "25",
+     "track_id": "T000062"
+    }
+   ]
+  },
+  {
+   "id": "FRESH_08_007",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "REAL_SWAP",
+   "n_objects": 2,
+   "seconds": 3.4,
+   "start": 252,
+   "end": 354,
+   "players": [
+    "10",
+    "8"
+   ],
+   "objects": {
+    "T000055": "right",
+    "T000062": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000055": "right",
+    "T000062": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000055": {
+     "forward": 3,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000062": {
+     "forward": 4,
+     "backward": 5,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": [
+    {
+     "flagged": true,
+     "frame": 270,
+     "from": "8",
+     "identity_uncertain": true,
+     "link_caused": false,
+     "on_linked_track": false,
+     "previous_frame": 264,
+     "recovery_caused": false,
+     "to": "25",
+     "track_id": "T000062"
+    }
+   ]
+  },
+  {
+   "id": "FRESH_08_008",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 2.2,
+   "start": 300,
+   "end": 366,
+   "players": [
+    "16",
+    "17"
+   ],
+   "objects": {
+    "T000043": "right",
+    "T000051": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000043": "right",
+    "T000051": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000043": {
+     "forward": 0,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000051": {
+     "forward": 2,
+     "backward": 2,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  },
+  {
+   "id": "FRESH_08_009",
+   "clip": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "type": "CONTESTED_MATCH",
+   "n_objects": 2,
+   "seconds": 2.2,
+   "start": 300,
+   "end": 366,
+   "players": [
+    "16",
+    "13"
+   ],
+   "objects": {
+    "T000043": "right",
+    "T000068": "right"
+   },
+   "verdict": "RIGHT",
+   "forward_only": {
+    "T000043": "right",
+    "T000068": "right"
+   },
+   "forward_only_verdict": "RIGHT",
+   "check": {
+    "T000043": {
+     "forward": 1,
+     "backward": 1,
+     "confident": true,
+     "abstain_reason": null
+    },
+    "T000068": {
+     "forward": 2,
+     "backward": 3,
+     "confident": true,
+     "abstain_reason": null
+    }
+   },
+   "transfers": []
+  }
+ ]
+}

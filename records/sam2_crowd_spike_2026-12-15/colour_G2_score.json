@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "outfield_colour_outliers": 1,
+  "outfield_with_mask_reading": 1,
+  "outfield_inside_own_kit": 0,
+  "outfield_inside_other_kit": 0,
+  "keeper_referee_segments": 1,
+  "keeper_referee_inside_any_kit_mask": 0,
+  "keeper_referee_inside_any_kit_box": 0,
+  "model_block_reproduced": true
+ },
+ "segments": [
+  {
+   "key": "FRESH_05|T000007|6",
+   "player": "4",
+   "side": "A",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 97,
+   "mask_frames": 97,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.5040905665039297,
+    "TEAM_B": 0.8452973404793072
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.6207098066377362,
+    "TEAM_B": 0.832818961202084
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.485
+  },
+  {
+   "key": "FRESH_05|T000014|359",
+   "player": "11",
+   "side": "GK_A",
+   "reason": "ROLE_POSITION_UNSURE",
+   "label": "UNKNOWN",
+   "frames": 93,
+   "mask_frames": 93,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.6376426142062771,
+    "TEAM_B": 0.9273908721324571
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.62128854338372,
+    "TEAM_B": 0.8765374484890996
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.483
+  }
+ ]
+}

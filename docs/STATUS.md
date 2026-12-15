@@ -2,6 +2,25 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
+CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)
+- SAM 2.1 large (Apache 2.0, code and checkpoints) on Modal A10. Prompts are our START detection boxes; it runs
+  forward and backward, then a stated check (IoU >= 0.30, margin 0.10, both directions agree, no shared box).
+- DEV, one scoring run, 21 labelled episodes: **17 RIGHT / 0 WRONG / 4 ABSTAIN**. Objects 37 right / 0 wrong / 5
+  abstain. The forward pass alone had 1 wrong player; the check caught it.
+- Real swaps: 2 RIGHT (FRESH_07 swap-and-return; FRESH_08 hidden-player case in 1 of its 3 episodes, the other 2
+  abstain), 3 ABSTAIN.
+- Every episode has 2 players. 51 of 72 uncertainty runs could not be scored (no clean START / END), which includes
+  all big chained crowds: those are NOT measured. 0 / 21 wrong gives a 95 % bound of 13 %.
+- Colour side test: SAM 2 mask torso puts 5 of 8 outfield colour outliers inside their own kit (all on G3), 0 in the
+  other kit; 0 of 8 keeper / referee segments inside any kit.
+- Cost: 7.3 GPU s per video s for 2 players. 90 min: uncertain stretches about 26 GPU-h (US$28), everything about
+  46 GPU-h (US$51).
+- Spent about US$1–2 of the US$30 limit. The task's Modal volume (DEV clips + demo piece) was deleted.
+- Demo video: `runs/ball_demo/sam2_crowd_test_2026-12-15.mp4` (5.6 MB, "TEST, not a measurement").
+- Next (Nathan's decision): measure 4+ player crowds (the corrected crowd label pack) before building. A build would
+  be an offline mask-follow stage that clears doubt only on CONFIDENT.
+
 **LOOSER SETTLE 2026-12-14 (branch `tracking/settle-looser`, NOT merged; on `tracking/keep-ambiguous-box`): NOTHING
 CHANGED.** (`records/track_settle_looser_2026-12-14/RECORD.md`)
 - DEV (rule A on): 0.1 / 0.5 and 0.2 / 0.5 meet every DEV point (uncertain share 0.132 -> 0.114 / 0.106, team answered
