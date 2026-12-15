@@ -26,8 +26,10 @@ def with_tracking(**kw):
     return dataclasses.replace(CFG, tracking=dataclasses.replace(CFG.tracking, **kw))
 
 
-ON = with_tracking(settle_uncertain=True)
-OFF = with_tracking(settle_uncertain=False)
+# The mechanism tests use the values the rule was built with (1.0 s, overlap 0.0); the default is 0.5 s / 0.2 since
+# 2026-12-15 (records/track_settle_split_fix_2026-12-15), checked in DefaultSetting.
+ON = with_tracking(settle_uncertain=True, settle_s=1.0, settle_max_overlap_iou=0.0)
+OFF = with_tracking(settle_uncertain=False, settle_s=1.0, settle_max_overlap_iou=0.0)
 
 
 def _cam(f):
@@ -167,6 +169,70 @@ class Tracks240(unittest.TestCase):
                 r["end_reason"] = "LOST_EXPIRED"
         with self.assertRaises(ArtifactError):
             validate_tracks(bad)
+
+
+def _hidden_behind_settler(cfg, n=60, visible=15, speed_px=1.5):
+    """A stands still; B, same look, walks out from behind A's right edge and is marked A's rival. B is then missed
+    behind A (occluded by A, sticky while A is observed) and its prediction drifts clear of A, so A stands alone and
+    settles while B still names A as its occluder (demo-half finding 2026-12-15, settle_s < occlusion_max_s)."""
+    trk = MultiPlayerTracker(cfg, 1920, 1080)
+    a_box, frames = (100.0, 100.0, 140.0, 180.0), []
+    for f in range(n):
+        x = 104.0 + speed_px * f
+        boxes = [a_box] + ([(x, 100.0, x + 40.0, 180.0)] if f < visible else [])
+        frames.append(trk.update(f, f / FPS, [Detection(b, 0.9, 0) for b in boxes], _cam(f), [kit(0)] * len(boxes)))
+        if f == visible - 1:
+            a, b = trk._tracks[:2]
+            trk._mark_rivals(a, b, f / FPS)
+            a.uncertain_episodes, b.uncertain_episodes = 1, 1
+    return trk, frames
+
+
+class SettleSplitOfAnOccluder(unittest.TestCase):
+    """The settle split ends the occluder's id and continues its body under a new id on the same frame: the hidden
+    track's occluder follows the body to the new id (it must name a live track)."""
+
+    def _doc(self, frames, trk):
+        return {"schema": "spana.tracks", "schema_version": TRACKS_SCHEMA[1], "provenance": {}, "video": {},
+                "detections_sha256": "0" * 64, "frames": [tracks_frame(f, CFG.output) for f in frames],
+                "tracklets": tracklet_rows(trk.summaries())}
+
+    def test_the_occluder_follows_the_split_to_the_new_id(self):
+        for ov, s in ((0.2, 0.5), (0.1, 0.5), (0.0, 0.5)):
+            with self.subTest(overlap=ov, settle_s=s):
+                trk, frames = _hidden_behind_settler(with_tracking(settle_max_overlap_iou=ov, settle_s=s))
+                split = [(ft.frame_index, d) for ft in frames for d in ft.decisions
+                         if d["kind"] == "spawn" and d.get("split_of") == "T000001"]
+                self.assertEqual(len(split), 1)
+                f_split, new = split[0][0], split[0][1]["track_id"]
+                rows = {o.track_id: o for o in frames[f_split].tracks}
+                self.assertNotIn("T000001", rows)
+                self.assertEqual(rows["T000002"].occluder, new)          # B is still hidden, behind the same body
+                self.assertEqual(rows["T000002"].identity_rivals, ("T000001",))   # who B may be is not rewritten
+                validate_tracks(self._doc(frames, trk))
+
+    def test_at_1_0_s_the_hidden_track_is_lost_before_the_occluder_settles(self):
+        trk, frames = _hidden_behind_settler(ON)                     # 0.0 / 1.0: settle_s >= occlusion_max_s
+        self.assertGreaterEqual(ON.tracking.settle_s, ON.tracking.occlusion_max_s)
+        f_split = next(ft.frame_index for ft in frames for t, r in ft.ended if r == EndReason.IDENTITY_SETTLED)
+        self.assertTrue(all(o.occluder is None for o in frames[f_split].tracks))
+        validate_tracks(self._doc(frames, trk))
+
+
+
+class DefaultSetting(unittest.TestCase):
+    def test_default_is_the_adopted_looser_settle(self):
+        self.assertTrue(CFG.tracking.settle_uncertain)
+        self.assertEqual((CFG.tracking.settle_max_overlap_iou, CFG.tracking.settle_s), (0.2, 0.5))   # 2026-12-15
+
+    def test_default_splits_an_occluder_and_stays_valid(self):
+        self.assertLess(CFG.tracking.settle_s, CFG.tracking.occlusion_max_s)     # the case the fix is for
+        trk, frames = _hidden_behind_settler(CFG)
+        self.assertTrue([1 for ft in frames for _, r in ft.ended if r == EndReason.IDENTITY_SETTLED])
+        doc = {"schema": "spana.tracks", "schema_version": TRACKS_SCHEMA[1], "provenance": {}, "video": {},
+               "detections_sha256": "0" * 64, "frames": [tracks_frame(f, CFG.output) for f in frames],
+               "tracklets": tracklet_rows(trk.summaries())}
+        validate_tracks(doc)
 
 
 if __name__ == "__main__":

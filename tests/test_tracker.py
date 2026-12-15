@@ -78,8 +78,15 @@ class Scenarios(unittest.TestCase):
             for same in (True, False):
                 a = Player("A", (400, 500), (300, 0), appearance=kit(0))
                 b = Player("B", (1000, 510), (-300, 0), appearance=kit(0 if same else 1))
-                m = assert_safe(self, run([a, b], fps=fps, duration_s=2), (fps, same))
-                self.assertEqual(m.total_fragments, 0, (fps, same))
+                res = run([a, b], fps=fps, duration_s=2)
+                m = assert_safe(self, res, (fps, same))
+                # a same-look crossing leaves both tracks uncertain; standing alone for settle_s afterwards ends each
+                # (IDENTITY_SETTLED) and a new id continues it (0.5 s since 2026-12-15): those splits are the only
+                # fragments allowed
+                settled = sum(1 for ft in res.frames for _, r in ft.ended if r == EndReason.IDENTITY_SETTLED)
+                self.assertEqual(m.total_fragments, settled, (fps, same))
+                if not same:
+                    self.assertEqual(settled, 0, (fps, same))
 
     def test_crossing_with_full_occlusion(self):
         # The occluded player is not detected while fully behind: no transfer, either recovered or a safe split.

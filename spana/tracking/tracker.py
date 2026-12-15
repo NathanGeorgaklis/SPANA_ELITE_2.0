@@ -1299,6 +1299,13 @@ class MultiPlayerTracker:
             if self._clean(i, dets, matched):
                 self._update_appearance(n, desc[i], time_s)
             self._tracks[k] = n
+            # A hidden track behind this body still names the old id (set by _lifecycle this frame, or sticky):
+            # the occluder is the body in front, so it follows the body to the new id (demo-half finding
+            # 2026-12-15: reachable when settle_s < occlusion_max_s). Who the hidden track may be (rivals) is not
+            # rewritten.
+            for o in self._tracks:
+                if o.occluder == old:
+                    o.occluder = tid
             out.decisions.append({"kind": "spawn", "track_id": tid, "detection": i,
                                   "possible_predecessors": list(preds), "split_of": old})
 
