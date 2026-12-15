@@ -2,6 +2,18 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**SETTLE SPLIT FIX 2026-12-15 (branch `tracking/settle-split-fix`, NOT merged; on main 7776f4a): FIXED, settle
+0.2 / 0.5 ADOPTED.** (`records/track_settle_split_fix_2026-12-15/RECORD.md`)
+- Release merge first: the seven stacked branches merged into main as `release/unknown-boxes-v1` (main 7776f4a);
+  DEV reproduces the keep-ambiguous-box A-on run byte for byte; full suite 1,096 passed, 14 skipped.
+- Bug: the settle split ended a track that a hidden track still named as its occluder. Trigger is `settle_s` <
+  `occlusion_max_s` (the sticky occluder), not the overlap bound (the 2026-12-14 record's explanation corrected).
+  Fix: the occluder follows the body to the new id.
+- Bar met: old setting byte-identical (DEV, demo half); validator 17 / 17 demo pieces and 4 / 4 DEV clips at 0.1 / 0.5
+  and 0.2 / 0.5; DEV as the settle-looser runs (0 silent, 0 / 0 wrong, FRESH_08 0.700, reviewer 2,365); keeper sides
+  unchanged; slots lose 54-234 frames of holding in 4 places (keeper falls back to UNKNOWN), every gain checked by eye.
+  `settle_max_overlap_iou` 0.2, `settle_s` 0.5. Full suite 1,100 passed, 14 skipped.
+
 **LOOSER SETTLE 2026-12-14 (branch `tracking/settle-looser`, NOT merged; on `tracking/keep-ambiguous-box`): NOTHING
 CHANGED.** (`records/track_settle_looser_2026-12-14/RECORD.md`)
 - DEV (rule A on): 0.1 / 0.5 and 0.2 / 0.5 meet every DEV point (uncertain share 0.132 -> 0.114 / 0.106, team answered

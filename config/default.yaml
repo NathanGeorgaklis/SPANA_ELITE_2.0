@@ -139,8 +139,10 @@ tracking:
   # track continues on the same box, naming the old track and its rivals as possible predecessors.
   # ON by default (Nathan, 2026-12-10; revises DECISIONS 2026-11-20). Both values are stated priors.
   settle_uncertain: true
-  settle_s: 1.0
-  settle_max_overlap_iou: 0.0
+  # 0.2 / 0.5 since 2026-12-15 (Nathan's decision 2; records/track_settle_split_fix_2026-12-15): after the settle split
+  # fix, the looser-settle bar was met on DEV and the demo half; was 1.0 / 0.0.
+  settle_s: 0.5
+  settle_max_overlap_iou: 0.2
   # Crowd breaks (Nathan, 2026-12-14; DECISIONS 2026-12-14, records/track_keep_ambiguous_box_2026-12-14).
   # Rule A: a confirmed continuing track whose own next box is refused ONLY because a hidden track fits it as
   # well (AMBIGUOUS_WITH_HIDDEN_TRACK) keeps the box, CONTESTED and IDENTITY_UNCERTAIN with every such hidden
