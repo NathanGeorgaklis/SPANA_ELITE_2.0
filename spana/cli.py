@@ -487,7 +487,7 @@ def cmd_teams(a: argparse.Namespace) -> int:
         inputs.append({"clip": clip, "video_sha256": video.meta.sha256, "tracks_sha256": sha256_doc(tdoc),
                        "detections_sha256": sha256_doc(ddoc)})
         inputs_sha[f"{clip}.tracks"] = sha256_doc(tdoc)
-    model, tracks = classify(segments, cfg.team, cfg.output.score_decimals, stretches)
+    model, tracks = classify(segments, cfg.team, cfg.output.score_decimals, stretches, cfg.appearance.hue_bins)
     doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1],
            "provenance": build_provenance(config_sha256=cfg.sha256(), argv=sys.argv, inputs=inputs_sha),
            "match_id": a.match_id, "inputs": inputs, "team_config": dataclasses.asdict(cfg.team),

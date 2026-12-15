@@ -20,7 +20,7 @@ for p in sorted((D / "segs").glob("*.pkl")):
     del tdoc
     gc.collect()
     inputs.append(meta); segments += segs
-model, tracks = classify(segments, cfg.team, cfg.output.score_decimals, stretches)
+model, tracks = classify(segments, cfg.team, cfg.output.score_decimals, stretches, cfg.appearance.hue_bins)
 doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {"note": "demo_crowd.py"},
        "match_id": "DEMO", "inputs": inputs, "team_config": dataclasses.asdict(cfg.team),
        "appearance_config": dataclasses.asdict(cfg.appearance), "feature": "torso_colour_hs_hist_v1",

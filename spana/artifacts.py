@@ -1333,12 +1333,17 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.11.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_SCHEMA = ("spana.teams", "1.13.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
 TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0",
-                  "1.11.0", "1.12.0")
+                  "1.11.0", "1.12.0", "1.13.0", "1.14.0")
 TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot) from 1.5.0
 TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0", "1.9.0": "1.10.0",
-                        "1.11.0": "1.12.0"}       # keeper-sides input -> output version
+                        "1.11.0": "1.12.0", "1.13.0": "1.14.0"}       # keeper-sides input -> output version
+#   1.13.0 (decision 2026-12-15, team.kit_looks): + segment key kit_looks (null or {reason_before, look_distance,
+#   other_team_distance, not_a_player_distance, votes, frames}): a TEAM answer on a segment that was UNKNOWN
+#   COLOUR_OUTLIER(_NO_ROLE), from each team's looks learned on its own decided players (chroma only, this match);
+#   + model key kit_looks (null, or the looks summary {space, not_a_player_looks, TEAM_A, TEAM_B}) beside the fitted
+#   clusters. 1.14.0 = 1.13.0 after keeper-sides.
 #   1.11.0 (decision 2026-12-14, team.crowd_answers): + segment key crowd (null or {rule AGREEMENT | CHOICE,
 #   candidates}): a TEAM answer on an uncertain stretch from the team every candidate shares, or from the stretch's
 #   kit votes choosing between candidates of both teams. 1.12.0 = 1.11.0 after keeper-sides.
@@ -1374,9 +1379,10 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
     v16 = version in TEAMS_SLOTS_VERSIONS.values()  # 1.6.0 / 1.8.0 (decision 2026-12-13): + keeper_slots, role_slot
-    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0")   # + segment key short_evidence
-    v19 = version in ("1.9.0", "1.10.0", "1.11.0", "1.12.0")   # (decision 2026-12-14): + segment key start_fill
-    v111 = version in ("1.11.0", "1.12.0")   # (decision 2026-12-14): + segment key crowd
+    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0")   # + segment key short_evidence
+    v19 = version in ("1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0")   # (decision 2026-12-14): + segment key start_fill
+    v111 = version in ("1.11.0", "1.12.0", "1.13.0", "1.14.0")   # (decision 2026-12-14): + segment key crowd
+    v113 = version in ("1.13.0", "1.14.0")   # (decision 2026-12-15): + segment and model key kit_looks
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
                                               "team_config", "appearance_config", "feature", "model", "tracks")
             + (("keeper_slots",) if v16 else ()))
@@ -1412,7 +1418,15 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     if not clips or len(set(clips)) != len(clips):
         raise ArtifactError("teams: inputs need distinct clips")
     m = doc["model"]
-    _keys(m, _TEAMS_MODEL_KEYS, "teams model")
+    _keys(m, _TEAMS_MODEL_KEYS + (("kit_looks",) if v113 else ()), "teams model")
+    if v113 and m["kit_looks"] is not None:
+        kl = m["kit_looks"]
+        if not (isinstance(kl, dict) and set(kl) == {"space", "not_a_player_looks", "TEAM_A", "TEAM_B"}
+                and kl["space"] == "hue" and isinstance(kl["not_a_player_looks"], int)
+                and all(isinstance(x, list) and all(isinstance(lk, dict) and set(lk) == {"frames", "tracks"}
+                                                    for lk in x) for x in (kl["TEAM_A"], kl["TEAM_B"]))
+                and doc["team_config"].get("kit_looks", False) and m["status"] == "FITTED"):
+            raise ArtifactError("teams model: bad kit_looks summary")
     if m["status"] not in _TEAMS_MODEL_REASONS or m["reason"] not in _TEAMS_MODEL_REASONS[m["status"]] or \
             (version == "1.0.0" and m["reason"] == "CLUSTERS_OVERLAP"):
         raise ArtifactError(f"teams model: bad status / reason {m['status']!r} {m['reason']!r}")
@@ -1432,7 +1446,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
         (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ()) + \
-        (("short_evidence",) if v17 else ()) + (("start_fill",) if v19 else ()) + (("crowd",) if v111 else ())
+        (("short_evidence",) if v17 else ()) + (("start_fill",) if v19 else ()) + (("crowd",) if v111 else ()) + \
+        (("kit_looks",) if v113 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1511,6 +1526,18 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                         or sg["votes"]["TEAM_B" if sg["label"] == "TEAM_A" else "TEAM_A"] != 0:
                     raise ArtifactError(f"{t['track_id']}: a crowd answer is one team on an uncertain stretch, from its "
                                         "candidates")
+            if v113 and sg["kit_looks"] is not None:
+                kl = sg["kit_looks"]
+                if not (isinstance(kl, dict) and set(kl) == {"reason_before", "look_distance", "other_team_distance",
+                                                             "not_a_player_distance", "votes", "frames"}
+                        and kl["reason_before"] in (TeamReason.COLOUR_OUTLIER.value,
+                                                    TeamReason.COLOUR_OUTLIER_NO_ROLE.value)
+                        and isinstance(kl["votes"], int) and isinstance(kl["frames"], int)
+                        and doc["team_config"]["min_votes"] <= kl["votes"] <= kl["frames"]) or slot is not None \
+                        or sg["label"] not in ("TEAM_A", "TEAM_B") or sg["short_evidence"] or sg["start_fill"] \
+                        or sg["crowd"] is not None or sg["role_position"] is not None \
+                        or not doc["team_config"].get("kit_looks", False) or m["status"] != "FITTED":
+                    raise ArtifactError(f"{t['track_id']}: a kit-looks answer is one team on a former colour outlier")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):

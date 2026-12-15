@@ -1,0 +1,368 @@
+{
+ "dev": {
+  "DEV_G1": {
+   "clips": {
+    "FRESH_02": {
+     "wrong": [
+      0,
+      0
+     ],
+     "role_wrong": [
+      0,
+      0
+     ],
+     "team_on_non_players": [
+      0,
+      0
+     ],
+     "coverage": [
+      0.916,
+      0.916
+     ],
+     "answered": [
+      862,
+      862
+     ]
+    }
+   },
+   "model_identical_apart_from_looks": true,
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 440,
+      "tracks": 11
+     },
+     {
+      "frames": 175,
+      "tracks": 9
+     },
+     {
+      "frames": 288,
+      "tracks": 9
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 444,
+      "tracks": 16
+     },
+     {
+      "frames": 420,
+      "tracks": 8
+     },
+     {
+      "frames": 393,
+      "tracks": 15
+     }
+    ],
+    "not_a_player_looks": 3,
+    "space": "hue"
+   },
+   "segments_only_in_one": [],
+   "changed": [],
+   "decided_unchanged": 63,
+   "every_change_is_a_kit_looks_answer": true
+  },
+  "DEV_G2": {
+   "clips": {
+    "FRESH_05": {
+     "wrong": [
+      0,
+      0
+     ],
+     "role_wrong": [
+      0,
+      0
+     ],
+     "team_on_non_players": [
+      0,
+      0
+     ],
+     "coverage": [
+      0.868,
+      0.868
+     ],
+     "answered": [
+      388,
+      388
+     ]
+    }
+   },
+   "model_identical_apart_from_looks": true,
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 357,
+      "tracks": 7
+     },
+     {
+      "frames": 242,
+      "tracks": 5
+     },
+     {
+      "frames": 246,
+      "tracks": 6
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 278,
+      "tracks": 8
+     },
+     {
+      "frames": 127,
+      "tracks": 6
+     },
+     {
+      "frames": 256,
+      "tracks": 6
+     }
+    ],
+    "not_a_player_looks": 8,
+    "space": "hue"
+   },
+   "segments_only_in_one": [],
+   "changed": [],
+   "decided_unchanged": 32,
+   "every_change_is_a_kit_looks_answer": true
+  },
+  "DEV_G3": {
+   "clips": {
+    "FRESH_07": {
+     "wrong": [
+      0,
+      0
+     ],
+     "role_wrong": [
+      0,
+      0
+     ],
+     "team_on_non_players": [
+      0,
+      0
+     ],
+     "coverage": [
+      0.8549,
+      0.8679
+     ],
+     "answered": [
+      984,
+      999
+     ]
+    },
+    "FRESH_08": {
+     "wrong": [
+      0,
+      0
+     ],
+     "role_wrong": [
+      0,
+      0
+     ],
+     "team_on_non_players": [
+      0,
+      0
+     ],
+     "coverage": [
+      0.7001,
+      0.7116
+     ],
+     "answered": [
+      488,
+      496
+     ]
+    }
+   },
+   "model_identical_apart_from_looks": true,
+   "looks": {
+    "TEAM_A": [
+     {
+      "frames": 783,
+      "tracks": 15
+     },
+     {
+      "frames": 579,
+      "tracks": 14
+     },
+     {
+      "frames": 617,
+      "tracks": 15
+     }
+    ],
+    "TEAM_B": [
+     {
+      "frames": 807,
+      "tracks": 22
+     },
+     {
+      "frames": 588,
+      "tracks": 20
+     },
+     {
+      "frames": 549,
+      "tracks": 23
+     }
+    ],
+    "not_a_player_looks": 8,
+    "space": "hue"
+   },
+   "segments_only_in_one": [],
+   "changed": [
+    {
+     "key": [
+      "FRESH_07_G3_1205_midfield_passing_switch",
+      "T000018",
+      "3",
+      "62"
+     ],
+     "before": [
+      "UNKNOWN",
+      [
+       "COLOUR_OUTLIER_NO_ROLE"
+      ]
+     ],
+     "after": "TEAM_A",
+     "kit_looks": {
+      "frames": 31,
+      "look_distance": 0.1357,
+      "not_a_player_distance": 0.5459,
+      "other_team_distance": 0.9753,
+      "reason_before": "COLOUR_OUTLIER_NO_ROLE",
+      "votes": 29
+     },
+     "is_kit_looks_answer": true,
+     "frames": 60
+    },
+    {
+     "key": [
+      "FRESH_07_G3_1205_midfield_passing_switch",
+      "T000032",
+      "248",
+      "323"
+     ],
+     "before": [
+      "UNKNOWN",
+      [
+       "COLOUR_OUTLIER"
+      ]
+     ],
+     "after": "TEAM_B",
+     "kit_looks": {
+      "frames": 23,
+      "look_distance": 0.2604,
+      "not_a_player_distance": 0.5957,
+      "other_team_distance": 0.9041,
+      "reason_before": "COLOUR_OUTLIER",
+      "votes": 20
+     },
+     "is_kit_looks_answer": true,
+     "frames": 76
+    },
+    {
+     "key": [
+      "FRESH_08_G3_2103_attack_into_box_clearance",
+      "T000006",
+      "3",
+      "48"
+     ],
+     "before": [
+      "UNKNOWN",
+      [
+       "COLOUR_OUTLIER_NO_ROLE"
+      ]
+     ],
+     "after": "TEAM_A",
+     "kit_looks": {
+      "frames": 23,
+      "look_distance": 0.1311,
+      "not_a_player_distance": 0.5839,
+      "other_team_distance": 0.8138,
+      "reason_before": "COLOUR_OUTLIER_NO_ROLE",
+      "votes": 23
+     },
+     "is_kit_looks_answer": true,
+     "frames": 46
+    }
+   ],
+   "decided_unchanged": 152,
+   "every_change_is_a_kit_looks_answer": true
+  },
+  "target_default_identical_apart_from_hashes": true,
+  "target_reviewer_identical_apart_from_hashes": true
+ },
+ "demo": {
+  "keeper_slots_identical_apart_from_hash": true,
+  "sides_log_identical": true,
+  "sides_log": "DECIDED None {'frames': 6932, 'TEAM_A': 1085, 'TEAM_B': 4600, 'low_team': 'TEAM_B'} [{'slot': 'S1', 'end': 'HIGH', 'label': 'GK_A', 'frames': 2296, 'LOW': 43, 'HIGH': 915}, {'slot': 'S2', 'end': 'LOW', 'label': 'GK_B', 'frames': 3059, 'LOW': 798, 'HIGH': 87}] changed segments 95",
+  "kit_looks_on_a_slot_track": [],
+  "model_identical_apart_from_looks": true,
+  "looks": {
+   "TEAM_A": [
+    {
+     "frames": 46162,
+     "tracks": 724
+    },
+    {
+     "frames": 30611,
+     "tracks": 488
+    },
+    {
+     "frames": 57671,
+     "tracks": 691
+    }
+   ],
+   "TEAM_B": [
+    {
+     "frames": 34689,
+     "tracks": 653
+    },
+    {
+     "frames": 36617,
+     "tracks": 567
+    },
+    {
+     "frames": 36258,
+     "tracks": 637
+    }
+   ],
+   "not_a_player_looks": 2852,
+   "space": "hue"
+  },
+  "segments_only_in_one": [],
+  "changed": [
+   {
+    "key": [
+     "G2_H1_02550",
+     "T000150",
+     "2726",
+     "2799"
+    ],
+    "before": [
+     "UNKNOWN",
+     [
+      "COLOUR_OUTLIER_NO_ROLE"
+     ]
+    ],
+    "after": "TEAM_B",
+    "kit_looks": {
+     "frames": 25,
+     "look_distance": 0.1831,
+     "not_a_player_distance": 0.3788,
+     "other_team_distance": 0.8155,
+     "reason_before": "COLOUR_OUTLIER_NO_ROLE",
+     "votes": 20
+    },
+    "is_kit_looks_answer": true,
+    "frames": 74
+   }
+  ],
+  "decided_unchanged": 8753,
+  "every_change_is_a_kit_looks_answer": true,
+  "new_answers_by_clip": {
+   "G2_H1_02550": [
+    1,
+    74
+   ]
+  }
+ }
+}

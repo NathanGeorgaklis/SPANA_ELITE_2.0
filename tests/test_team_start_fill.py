@@ -31,7 +31,7 @@ def run(specs, tcfg, edit=None):
     if edit:
         edit(tracks)
     segs = segments_of_clip("c1", tracks, det, imgs, CFG.appearance, tcfg)
-    model, rows = classify(segs, tcfg, CFG.output.score_decimals, crowd_stretches("c1", tracks))
+    model, rows = classify(segs, tcfg, CFG.output.score_decimals, crowd_stretches("c1", tracks), CFG.appearance.hue_bins)
     doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
            "inputs": [{"clip": "c1", "video_sha256": tracks["video"]["sha256"], "tracks_sha256": sha256_doc(tracks),
                        "detections_sha256": tracks["detections_sha256"]}],
@@ -61,7 +61,7 @@ def test_clean_unconfirmed_start_takes_the_first_segments_team_and_nothing_else_
     assert _segs(on, "U")[1:] == _segs(off, "U")                    # the answer it copies is unchanged
     assert on["model"] == off["model"]                               # never in the model fit
     assert [t for t in on["tracks"] if t["track_id"] != "U"] == [t for t in off["tracks"] if t["track_id"] != "U"]
-    assert on["schema_version"] == "1.11.0"
+    assert on["schema_version"] == "1.13.0"
 
 
 @pytest.mark.parametrize("what", ["uncertain", "rival", "cut", "missing"])

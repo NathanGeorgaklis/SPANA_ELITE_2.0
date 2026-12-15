@@ -70,7 +70,8 @@ def keeper_sides(keepers_doc: dict, teams_doc: dict, tracks: Iterable[Tuple[str,
         # positional context
         rows = [(s["frame"], s["frame_end"], s["label"]) for s in t["segments"]
                 if s["label"] in TEAMS and not s.get("short_evidence", False) and not s.get("start_fill", False)
-                and not s.get("crowd")]          # nor crowd answers (team.crowd_answers, 1.11.0)
+                and not s.get("crowd")           # nor crowd answers (team.crowd_answers, 1.11.0)
+                and not s.get("kit_looks")]      # nor kit-looks answers (team.kit_looks, 1.13.0)
         if rows:
             seg[(t["clip"], t["track_id"])] = rows
     held = _held(keepers_doc)
@@ -160,6 +161,13 @@ def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: Te
             # back to UNKNOWN: what it relabelled was UNKNOWN TOO_FEW_CLEAN_FRAMES, what it made had no evidence
             sg["label"], sg["reasons"], sg["crowd"] = (TeamLabel.UNKNOWN.value,
                                                        [TeamReason.TOO_FEW_CLEAN_FRAMES.value], None)
+        if spans:       # 1.13.0: no kit-looks answer on a track a keeper slot holds anywhere in the half
+            for sg in [x for x in t["segments"] if x.get("kit_looks")]:
+                changes.append({"clip": t["clip"], "track_id": t["track_id"], "frame": sg["frame"],
+                                "frame_end": sg["frame_end"], "before": sg["label"], "after": TeamLabel.UNKNOWN.value,
+                                "slot": spans[0][2]})
+                sg["label"], sg["reasons"], sg["kit_looks"] = (TeamLabel.UNKNOWN.value,
+                                                               [sg["kit_looks"]["reason_before"]], None)
         if spans:       # 1.9.0: no start fill on a track a keeper slot holds anywhere in the half
             for sg in [x for x in t["segments"] if x.get("start_fill", False)]:
                 t["segments"].remove(sg)

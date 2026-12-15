@@ -132,3 +132,68 @@ So blur, light and pose are reached only in part, and the background cause not a
    bar, and more labelled keepers and referees than DEV has.
 3. **Background on FRESH_02 / 05:** not reached by any colour space. A shape mask (person segmentation) remains the
    only candidate (kit-foreground record; needs a model download, Nathan's OK).
+
+## Part B: `team.kit_looks` (built, one run, bar met: ON)
+
+Rule, priors and bar: DECISIONS 2026-12-15, committed 35c7852 before any code. Built as Part A's c_hue.
+- **Looks:** per match from that match only. `kit_looks_k` 3 k-means centres of the chroma readings of every evidence
+  frame of each team's CERTAIN rule-4 segments; a look needs `min_segment_frames` frames from `kit_looks_min_tracks`
+  (2) tracks.
+- **Not-a-player looks:** role answers and role-hinted segments.
+- **Applied last**, only to segments that are UNKNOWN COLOUR_OUTLIER / COLOUR_OUTLIER_NO_ROLE after every other rule.
+- **Never a role;** never context for any rule, for the goalkeeper vote or for keeper sides. Keeper-sides withdraws it
+  on a track a keeper slot holds.
+- **Schema:** segment key `kit_looks` {reason_before, look_distance, other_team_distance, not_a_player_distance, votes,
+  frames}. The model gets `kit_looks` (the looks summary) beside the clusters, which do not change.
+- **Versions:** spana.teams 1.13.0 (1.14.0 after keeper-sides); config 2.47.0.
+- **Not from Part A:** the not-a-player set has no keeper-slot segments here (slots are known only at keeper-sides),
+  and k-means runs up to `max_kmeans_iter`.
+
+Run: `run_partb.sh` (rule off = `config/default.yaml` before the switch, on = `rule_on.config.yaml`) on the adopted
+tracks; `compare_partb.py` -> `partb_compare.json`.
+
+| bar point | result |
+|---|---|
+| wrong team / wrong role on DEV | 0 / 0 (off 0 / 0) |
+| team answers on labelled non-players | 0 |
+| kit-looks answer on a keeper slot's track (demo half) | none |
+| segments decided with the rule off that change | 0 (DEV 247 decided segments unchanged; demo half 8,753) |
+| changed segments | DEV 3, demo half 1; every one a kit-looks answer on a former COLOUR_OUTLIER(_NO_ROLE) |
+| fitted model block | identical apart from the new looks key (DEV and demo half) |
+| keeper slots / keeper sides / target records | identical (keeper_slots apart from the hash; sides log identical; target apart from hashes) |
+
+**Met. `team.kit_looks: true`.**
+
+| coverage per DEV clip | off | on |
+|---|---|---|
+| FRESH_02 | 0.916 | 0.916 |
+| FRESH_05 | 0.868 | 0.868 |
+| FRESH_07 | 0.855 | **0.868** (+15 units) |
+| FRESH_08 | 0.700 | **0.712** (+8 units) |
+
+**DEV:**
+- The 3 segments are Part A's (FRESH_07 T000018 A, T000032 B; FRESH_08 T000006 A).
+- 0 wrong on 23 new labelled answers: the one-sided 95 % bound on these alone is about 13 % (3 / 23). This is thin.
+
+**Demo half:**
+- One new answer: G2_H1_02550 T000150, 74 frames (1.2 s), TEAM_B. By eye, a dark-green #6 with white shorts, the
+  TEAM_B kit.
+- **None on the 3-minute demo piece:** its UNKNOWN box-seconds do not move. Part A's one demo answer came from looks
+  fitted on the demo piece alone; fitted on the whole half (as the rule does), the looks no longer take it.
+
+**What it does not do:** it barely reaches group (e). The (e) group of the demo stays where it was. Part A's
+recommendation 2 (a cleaner not-a-player set) and 3 (a shape mask) are what is left, both Nathan's decisions.
+
+Tests:
+- **`tests/test_team_kit_looks.py`:** 18 tests.
+  - Mutation check: removing each of 19 guards fails a test (reasons, not-a-player margin, other-team margin,
+    radius, min_votes, share, other-team votes, uncertain run, certain / short / start-fill / crowd exclusions,
+    partial frames, min tracks, role hint, keeper-sides context and withdrawal, validator role check, hue_bins
+    needed).
+  - One guard was redundant and removed: a role-hinted candidate is its own not-a-player look at distance 0.
+- **Version pins:** 1.11.0 -> 1.13.0 in the team tests.
+- **`hue_bins` passed:** in the test helpers and `tools/team_score.py`.
+- **Partial-evidence model test:** compares the fit without the looks summary.
+- **`records/team_crowd_answers_2026-12-14/demo_crowd.py`:** passes `hue_bins`.
+- **`tests/test_ball_path.py`:** the frozen measurement configs predate the rule.
+- **Full suite:** 1,118 passed, 14 skipped.

@@ -75,6 +75,17 @@ Fail closed: anything else is UNKNOWN with a reason.
    choosing between them. It fills rows in no segment (new UNCERTAIN segments cut at every episode / rival change)
    and relabels UNKNOWN TOO_FEW_CLEAN_FRAMES segments wholly inside; segment key `crowd` {rule, candidates}. Never a
    role, never in the fit, not positional context; keeper-sides withdraws it on or next to a keeper slot's track.
+12. Each team's look from its own decided players (`team.kit_looks`, decision 2026-12-15, spana.teams 1.13.0;
+   records/team_kit_looks_2026-12-15). A CERTAIN segment with a rule-4 team is one player, so every evidence frame of
+   it (clean and partial: blurred, sunlit, shaded, half covered) shows that team's kit. Per match, each team's looks are
+   `kit_looks_k` k-means centres of those frames' chroma-only readings (saturation summed out), a look kept with frames
+   of at least `kit_looks_min_tracks` tracks; role answers and role-hinted segments are not-a-player looks. Applied
+   LAST, after every other rule: a segment that is UNKNOWN COLOUR_OUTLIER(_NO_ROLE) gets TEAM_X when its median
+   reading is within `outlier_distance` of an X look and clear by `short_min_margin` of every other-team and
+   not-a-player look, and its frames vote X (>= min_votes, share >= min_vote_share, none for the other team; an
+   uncertain run also none against today's centres). Segment key `kit_looks`; model key `kit_looks` (the looks
+   summary beside the clusters, which do not change). Never a role, never context for any rule or the keeper votes;
+   keeper-sides withdraws it on a track a keeper slot holds.
 """
 from __future__ import annotations
 
@@ -295,18 +306,21 @@ def model_verdict(separation: float, radii: Sequence[float], sizes: Sequence[int
 
 
 def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
-             stretches: Optional[Sequence["Stretch"]] = None) -> Tuple[dict, List[dict]]:
+             stretches: Optional[Sequence["Stretch"]] = None, hue_bins: Optional[int] = None) -> Tuple[dict, List[dict]]:
     """(model, tracks) parts of a spana.teams document for all segments of one match. `stretches`
-    (`crowd_stretches` of every clip) are needed when `team.crowd_answers` is on."""
+    (`crowd_stretches` of every clip) are needed when `team.crowd_answers` is on; `hue_bins` (appearance.hue_bins)
+    when `team.kit_looks` is on."""
     if tcfg.crowd_answers and stretches is None:
         raise ValueError("team.crowd_answers needs the clips' uncertain stretches (crowd_stretches)")
+    if tcfg.kit_looks and hue_bins is None:
+        raise ValueError("team.kit_looks needs appearance.hue_bins")
     raw = list(segments)
     r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
     segs = sorted(segments, key=lambda s: s.key)
     elig = [s for s in segs if s.certain and s.eligible(tcfg)]     # the match model is fitted on CERTAIN segments only
     desc = {id(s): s.descriptor() for s in elig}
     model = {"status": "ABSTAIN", "reason": None, "clusters": [], "separation": None, "trimmed_segments": 0,
-             "outlier_segments": 0}
+             "outlier_segments": 0, "kit_looks": None}
     centres: Optional[Tuple[np.ndarray, np.ndarray]] = None
     if len(elig) < 2 * tcfg.min_cluster_segments:
         model["reason"] = "TOO_FEW_SEGMENTS"
@@ -378,6 +392,9 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
         # needs the uncertain stretches' kit evidence (team.uncertain_segments): without it the guard against a vote
         # for the other team would be blind
         _crowd_answers(stretches, raw, tracks, centres, tcfg)
+    if tcfg.kit_looks and centres is not None:
+        # last: after every other rule, so a kit-looks answer is context for none of them (point 12)
+        model["kit_looks"] = _kit_looks(segs, rows, centres, tcfg, r, hue_bins)
     out = []
     for (clip, tid), rows in sorted(tracks.items()):
         decided = {x["label"] for x in rows if x["label"] != TeamLabel.UNKNOWN.value}
@@ -401,7 +418,8 @@ def _fill_starts(segs: Sequence[Segment], rows: Sequence[dict], tracks: Dict[Tup
         fill = {"frame": s.head[0], "frame_end": s.head[1], "label": row["label"], "reasons": [], "evidence_frames": 0,
                 "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0}, "dist": {"TEAM_A": None, "TEAM_B": None},
                 "role_hint_share": {}, "role_position": None, "role_kit": None, "identity": "CERTAIN",
-                "partial_evidence_frames": 0, "short_evidence": False, "start_fill": True, "crowd": None}
+                "partial_evidence_frames": 0, "short_evidence": False, "start_fill": True, "crowd": None,
+                "kit_looks": None}
         tracks[k].insert(0, fill)
 
 
@@ -542,11 +560,125 @@ def _crowd_answers(stretches: Sequence[Stretch], raw: Sequence[Segment], tracks:
                         "votes": {"TEAM_A": 0, "TEAM_B": 0, "abstain": 0}, "dist": {"TEAM_A": None, "TEAM_B": None},
                         "role_hint_share": {}, "role_position": None, "role_kit": None, "identity": "UNCERTAIN",
                         "partial_evidence_frames": 0, "short_evidence": False, "start_fill": False,
-                        "crowd": dict(tag), "_key": ek})
+                        "crowd": dict(tag), "kit_looks": None, "_key": ek})
         for sg in new:
             del sg["_key"]
         if new:
             tracks[key] = sorted(segs + new, key=lambda sg: sg["frame"])
+
+
+_KIT_LOOKS_REASONS = (TeamReason.COLOUR_OUTLIER.value, TeamReason.COLOUR_OUTLIER_NO_ROLE.value)
+_ROLE_LABELS = (TeamLabel.REFEREE_OTHER.value, TeamLabel.GK_A.value, TeamLabel.GK_B.value)
+
+
+def _chroma(u: np.ndarray, hue_bins: int) -> np.ndarray:
+    """Chroma only: the unit square-root hue histogram of a hue x saturation evidence histogram (saturation summed
+    out: it is what light washes out)."""
+    h = (u * u).reshape(hue_bins, -1).sum(axis=1)
+    t = float(h.sum())
+    return np.sqrt(h / t) if t > 0 else np.sqrt(np.full_like(h, 1.0 / h.size))
+
+
+def _median_reading(us: Sequence[np.ndarray]) -> np.ndarray:
+    h = np.median(np.stack([u * u for u in us]), axis=0)
+    t = float(h.sum())
+    return np.sqrt(h / t) if t > 0 else np.sqrt(np.full_like(h, 1.0 / h.size))
+
+
+def _unit_vec(v: np.ndarray) -> np.ndarray:
+    n = float(np.linalg.norm(v))
+    return v / n if n > 0 else v
+
+
+def _all_frames(s: Segment, hue_bins: int) -> List[np.ndarray]:
+    """Chroma readings of every evidence frame of the segment, clean and partial, in frame order."""
+    ev = sorted([(f, f in s.partial_frames, u) for f, _t, u in s.evidence] + [(f, True, u) for f, _t, u in s.partial],
+                key=lambda x: (x[0], x[1]))
+    return [_chroma(u, hue_bins) for _f, _p, u in ev]
+
+
+def _fit_looks(pts: List[np.ndarray], tracks: List[str], seed: np.ndarray, tcfg: TeamConfig) -> List[dict]:
+    """team.kit_looks_k k-means centres (Hellinger, unit square-root vectors), seeded with the team's mean reading and
+    then the farthest frames; a look is kept with >= min_segment_frames frames of >= kit_looks_min_tracks tracks."""
+    X = np.stack(pts)
+    cs = [seed]
+    while len(cs) < tcfg.kit_looks_k:
+        d = np.min(np.stack([np.linalg.norm(X - c, axis=1) for c in cs]), axis=0)
+        cs.append(X[int(np.argmax(d))])
+    C = np.stack(cs)
+    for _ in range(tcfg.max_kmeans_iter):
+        lab = np.argmin(np.stack([np.linalg.norm(X - c, axis=1) for c in C]), axis=0)
+        new = np.stack([_unit_vec(X[lab == k].mean(axis=0)) if (lab == k).any() else C[k] for k in range(len(C))])
+        if np.allclose(new, C):
+            break
+        C = new
+    lab = np.argmin(np.stack([np.linalg.norm(X - c, axis=1) for c in C]), axis=0)
+    out = []
+    for k in range(len(C)):
+        idx = np.flatnonzero(lab == k)
+        ntr = len({tracks[i] for i in idx})
+        if len(idx) >= tcfg.min_segment_frames and ntr >= tcfg.kit_looks_min_tracks:
+            out.append({"centre": C[k], "frames": int(len(idx)), "tracks": ntr})
+    return out
+
+
+def _not_a_player(s: Segment, row: dict, tcfg: TeamConfig) -> bool:
+    if row["label"] in _ROLE_LABELS:
+        return True
+    if not s.observed_rows:
+        return False
+    hint = s.role_rows.get(tcfg.referee_class, 0) + s.role_rows.get(tcfg.goalkeeper_class, 0)
+    return hint / s.observed_rows >= tcfg.role_min_share
+
+
+def _kit_looks(segs: Sequence[Segment], rows: Sequence[dict], centres, tcfg: TeamConfig, r, hue_bins: int) -> dict:
+    """Point 12 (team.kit_looks): each team's looks from its own decided players; a colour outlier inside one team's
+    looks and clear of the other team's and of every not-a-player look gets that team. Returns the model summary."""
+    teams = (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value)
+    looks: Dict[str, List[dict]] = {}
+    for t in teams:
+        dec = [(s, _all_frames(s, hue_bins)) for s, row in zip(segs, rows)
+               if s.certain and row["label"] == t and not row["short_evidence"] and not row["start_fill"]
+               and not row["crowd"]]
+        dec = [(s, fr) for s, fr in dec if fr]
+        if not dec:
+            looks[t] = []
+            continue
+        seed = _unit_vec(np.mean([_median_reading(fr) for _s, fr in dec], axis=0))
+        looks[t] = _fit_looks([u for _s, fr in dec for u in fr], [s.track_id for s, fr in dec for _u in fr], seed, tcfg)
+    nap = [_median_reading(fr) for s, row in zip(segs, rows) if _not_a_player(s, row, tcfg)
+           for fr in [_all_frames(s, hue_bins)] if fr]
+
+    def test(u: np.ndarray) -> Tuple[Optional[str], Tuple[float, float, Optional[float]]]:
+        d = {t: min((hellinger(u, lk["centre"]) for lk in looks[t]), default=math.inf) for t in teams}
+        dn = min((hellinger(u, c) for c in nap), default=math.inf)
+        x = min(teams, key=lambda t: d[t])
+        y = teams[1 - teams.index(x)]
+        ok = d[x] <= tcfg.outlier_distance and d[y] - d[x] >= tcfg.short_min_margin and dn - d[x] >= tcfg.short_min_margin
+        return (x if ok else None), (d[x], d[y], dn)
+
+    for s, row in zip(segs, rows):
+        # a role-hinted outlier is never answered: its own reading is a not-a-player look (distance 0), so the
+        # not-a-player margin below refuses it; no separate check
+        if row["label"] != TeamLabel.UNKNOWN.value or not row["reasons"] or row["reasons"][0] not in _KIT_LOOKS_REASONS:
+            continue
+        us = _all_frames(s, hue_bins)
+        if len(us) < tcfg.min_votes:
+            continue
+        x, (dx, dy, dn) = test(_median_reading(us))
+        if x is None:
+            continue
+        y = teams[1 - teams.index(x)]
+        votes = [test(u)[0] for u in us]
+        nx = votes.count(x)
+        if nx < tcfg.min_votes or nx / len(us) < tcfg.min_vote_share or votes.count(y) \
+                or (not s.certain and row["votes"][y]):      # an uncertain run stays one kit against today's centres too
+            continue
+        row["kit_looks"] = {"reason_before": row["reasons"][0], "look_distance": r(dx), "other_team_distance": r(dy),
+                            "not_a_player_distance": None if math.isinf(dn) else r(dn), "votes": nx, "frames": len(us)}
+        row["label"], row["reasons"] = x, []
+    return {"space": "hue", "not_a_player_looks": len(nap),
+            **{t: [{"frames": lk["frames"], "tracks": lk["tracks"]} for lk in looks[t]] for t in teams}}
 
 
 def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Segment]:
@@ -619,7 +751,8 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
-           "short_evidence": False, "start_fill": False, "crowd": None, "_outlier": False, "_gk_candidate": False}
+           "short_evidence": False, "start_fill": False, "crowd": None, "kit_looks": None, "_outlier": False,
+           "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:

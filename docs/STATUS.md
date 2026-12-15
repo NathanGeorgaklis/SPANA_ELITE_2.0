@@ -2,6 +2,16 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**KIT LOOKS FROM DECIDED PLAYERS 2026-12-15 (branch `team/kit-looks-from-decided`, NOT merged; on
+`tracking/settle-split-fix`): ON (bar met), small yield.** (`records/team_kit_looks_2026-12-15/RECORD.md`)
+- Part A: five variants (several looks per team, chroma-only, grass-relative colour). Only c_hue (several looks,
+  chroma only) has 0 wrong and 0 on non-players in both trackings: DEV 23 of 131 (e) units (one match), demo 2 of
+  157.5 s. Blockers: in hue the two kits' looks crowd each other on DEV_G1 / G2 (light-blue boards, pale kit); on the
+  demo the not-a-player set from detector hints holds the yellow team (75 s).
+- Part B `team.kit_looks` (config 2.47.0, spana.teams 1.13.0): applied last to colour outliers only; one DEV run:
+  0 wrong, 0 on non-players, nothing decided changed, model / keeper slots / sides / target identical; FRESH_07
+  0.855 -> 0.868, FRESH_08 0.700 -> 0.712; demo piece unchanged. Full suite 1,118 passed, 14 skipped.
+
 **SETTLE SPLIT FIX 2026-12-15 (branch `tracking/settle-split-fix`, NOT merged; on main 7776f4a): FIXED, settle
 0.2 / 0.5 ADOPTED.** (`records/track_settle_split_fix_2026-12-15/RECORD.md`)
 - Release merge first: the seven stacked branches merged into main as `release/unknown-boxes-v1` (main 7776f4a);

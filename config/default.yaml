@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.46.0"
+schema_version: "2.47.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -505,6 +505,14 @@ team:
   # stretch's kit votes all choose X (>= min_votes, median within outlier_distance). Not a carry of the track's past.
   # Never a role, never in the fit, not keeper context; keeper-sides withdraws it on a slot's track. No new threshold.
   crowd_answers: true               # ON: DEV pass bar met (DECISIONS 2026-12-14)
+  # Each team's look from its own decided players (decision 2026-12-15, spana.teams 1.13.0,
+  # records/team_kit_looks_2026-12-15). Applied last: a segment that is UNKNOWN COLOUR_OUTLIER(_NO_ROLE) after every other
+  # rule gets TEAM_X when its chroma-only reading is within outlier_distance of one of X's looks (kit_looks_k centres of
+  # X's decided CERTAIN rule-4 segments' frames, this match only) and farther than short_min_margin from every look of
+  # the other team and every not-a-player look (role answers, role-hinted segments). Never a role, never context.
+  kit_looks: true                   # ON: Part B bar met (DECISIONS 2026-12-15): DEV +23 units, 0 wrong, 0 on non-players
+  kit_looks_k: 3                    # STATED PRIOR (2026-12-15): sun, shade, blur; not tuned
+  kit_looks_min_tracks: 2           # STATED PRIOR (2026-12-15): a look must hold frames of at least this many tracks
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

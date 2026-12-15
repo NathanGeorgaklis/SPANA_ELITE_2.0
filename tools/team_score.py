@@ -236,7 +236,8 @@ def score_train(label_dir: Path, video: str, tracks_path: str, det_path: str, co
     first, last = tdoc["frames"][0]["frame"], tdoc["frames"][-1]["frame"]
     match = lab["manifest"]["match_id"]
     segs = segments_of_clip(match, tdoc, ddoc, iter_frames(v, first, last), cfg.appearance, cfg.team)
-    model, tracks = classify(segs, cfg.team, cfg.output.score_decimals, crowd_stretches(match, tdoc))
+    model, tracks = classify(segs, cfg.team, cfg.output.score_decimals, crowd_stretches(match, tdoc),
+                            cfg.appearance.hue_bins)
     teams = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": match,
              "inputs": [{"clip": match, "video_sha256": v.meta.sha256, "tracks_sha256": sha256_doc(tdoc),
                          "detections_sha256": tdoc["detections_sha256"]}],

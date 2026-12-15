@@ -140,14 +140,23 @@ What the tracking layer receives from any detector, the football detector includ
   inside its track's range; with status UNKNOWN no slot holds anything.
 - **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.11.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments, start fill, crowd answers 2026-12-14)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.13.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments, start fill, crowd answers 2026-12-14; kit looks 2026-12-15)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.11.0** (1.0.0 - 1.10.0 still validate; 1.8.0 / 1.10.0 / 1.12.0 = 1.7.0 / 1.9.0 / 1.11.0 + the
-  1.6.0 keeper_slots block, written by `keeper-sides` from a 1.7.0 / 1.9.0 / 1.11.0 document):
+- **Out: `spana.teams` 1.13.0** (1.0.0 - 1.12.0 still validate; 1.8.0 / 1.10.0 / 1.12.0 / 1.14.0 = 1.7.0 / 1.9.0 /
+  1.11.0 / 1.13.0 + the 1.6.0 keeper_slots block, written by `keeper-sides` from a 1.7.0 / 1.9.0 / 1.11.0 / 1.13.0
+  document):
+  - 1.13.0 (`team.kit_looks`, config 2.47.0, `records/team_kit_looks_2026-12-15`): + segment key `kit_looks` (null,
+    or {reason_before COLOUR_OUTLIER | COLOUR_OUTLIER_NO_ROLE, look_distance, other_team_distance,
+    not_a_player_distance, votes, frames}) and model key `kit_looks` (null, or {space "hue", not_a_player_looks,
+    TEAM_A [{frames, tracks}], TEAM_B [...]}: the looks summary beside the clusters). A TEAM answer on a segment that
+    was a colour outlier after every other rule, from each team's looks learned on its own decided CERTAIN players in
+    this match (chroma only). Never a role, never context (applied last), not positional context for keeper votes or
+    keeper sides; `keeper-sides` turns it back to UNKNOWN (its `reason_before`) on a track a keeper slot holds.
+    `classify` needs `appearance.hue_bins` with the key on.
   - 1.11.0 (`team.crowd_answers`, config 2.45.0, `records/team_crowd_answers_2026-12-14`): + segment key `crowd`
     (null, or {rule AGREEMENT | CHOICE, candidates [track ids]}). A TEAM answer on an uncertain stretch (identity
     UNCERTAIN segment): AGREEMENT = every candidate of the stretch (the track's own CERTAIN past, its possible
