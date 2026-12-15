@@ -85,7 +85,12 @@ What the tracking layer receives from any detector, the football detector includ
     contest (`tracking.crossing_uncertain`, `crossing_min_ioa`, `crossing_hidden_rivals`) also marks both tracks.
 - Side output: decision log `*.decisions.jsonl` (every association, refusal, spawn, end). `identity_uncertain` rows
   carry `rule`: CONTESTED_MATCH, CROSSING (+ `rival_inside, rival_observed, look_similarity`) or AMBIGUOUS_SPAWN
-  (+ `rivals`); `identity_resolved` rivals may include `(predecessors)`: PREDECESSOR.
+  (+ `rivals`); `identity_resolved` rivals may include `(predecessors)`: PREDECESSOR. Since config 2.46.0 (tracks
+  schema unchanged, 2.4.0): `match_kept_ambiguous` (`track_id, detection, own_cost, hidden_tracks`) and
+  `identity_uncertain` rule KEPT_AMBIGUOUS_BOX (`rival`) when `tracking.keep_ambiguous_box` (ON) keeps a confirmed
+  track's own box that only a hidden track fits as well: the row is contested and IDENTITY_UNCERTAIN, its rivals the
+  hidden tracks (both ways), instead of `match_refused` AMBIGUOUS_WITH_HIDDEN_TRACK and a new ambiguous spawn. `match`
+  rows may have stage S3L (`tracking.unconfirmed_low_score`, OFF: unconfirmed tracks on low-score boxes).
 - Side output: decision log `*.decisions.jsonl` (every association, refusal, spawn, end).
 - Tracker protocol (`spana/tracking/protocol.py`, 2026-11-20, used by the tracker bench only; `spana.cli track`
   still drives `MultiPlayerTracker` directly): `Tracker.update(detections, FrameInput) -> List[TrackOutput]`.

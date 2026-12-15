@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.45.0"
+schema_version: "2.46.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -141,6 +141,8 @@ tracking:
   settle_uncertain: false
   settle_s: 1.0
   settle_max_overlap_iou: 0.0
+  keep_ambiguous_box: false
+  unconfirmed_low_score: false
 
 appearance:
   enabled: true

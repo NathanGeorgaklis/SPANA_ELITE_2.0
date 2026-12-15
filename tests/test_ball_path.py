@@ -459,7 +459,8 @@ class OffPitchStatic(unittest.TestCase):
                       ("team", "keeper_from_slots"): False,          #     (decision 2026-12-14)
                       ("team", "short_segments"): False,             # ... and before short segments were on (2026-12-14)
                       ("team", "start_fill"): False,                 # ... and before the start fill was on (2026-12-14)
-                      ("team", "crowd_answers"): False}              # ... and before crowd answers were on (2026-12-14)
+                      ("team", "crowd_answers"): False,              # ... and before crowd answers were on (2026-12-14)
+                      ("tracking", "keep_ambiguous_box"): False}     # ... and before the kept ambiguous box (2026-12-14)
         still_off = {("ball_path", "still_rivals_silent"): False, **frozen_off}   # ... and before that rule was on
         rival_off = {("ball_path", "spare_moving_rival"): False, **still_off}   # ... and these before the moving rival
         spare_off = {("ball_path", "spare_ball"): False, **rival_off}  # ... and these before the spare-ball rule

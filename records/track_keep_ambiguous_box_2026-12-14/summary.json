@@ -1,0 +1,965 @@
+{
+ "off": {
+  "clips": {
+   "F02": {
+    "uncertain_share": 0.2,
+    "unc": 1184,
+    "obs": 5919,
+    "ambiguous_spawns": 21,
+    "refusals_ambiguous": 1,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 40,
+    "confirmed_on_no_person": 4,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 24,
+    "fragments": 24,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.9065,
+    "team_answered": 853,
+    "target_correct": 486,
+    "target_wrong": 0,
+    "reviewer_correct": 710,
+    "reviewer_wrong": 0
+   },
+   "F05": {
+    "uncertain_share": 0.0,
+    "unc": 0,
+    "obs": 5531,
+    "ambiguous_spawns": 0,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 22,
+    "confirmed_on_no_person": 3,
+    "transfers": 0,
+    "silent": 0,
+    "id_switches": 7,
+    "fragments": 7,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.868,
+    "team_answered": 388,
+    "target_correct": 322,
+    "target_wrong": 0,
+    "reviewer_correct": 434,
+    "reviewer_wrong": 0
+   },
+   "F07": {
+    "uncertain_share": 0.1182,
+    "unc": 843,
+    "obs": 7133,
+    "ambiguous_spawns": 16,
+    "refusals_ambiguous": 3,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 49,
+    "confirmed_on_no_person": 5,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 27,
+    "fragments": 26,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.8219,
+    "team_answered": 946,
+    "target_correct": 757,
+    "target_wrong": 0,
+    "reviewer_correct": 826,
+    "reviewer_wrong": 0
+   },
+   "F08": {
+    "uncertain_share": 0.2686,
+    "unc": 1119,
+    "obs": 4166,
+    "ambiguous_spawns": 46,
+    "refusals_ambiguous": 7,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 65,
+    "confirmed_on_no_person": 3,
+    "transfers": 1,
+    "silent": 0,
+    "id_switches": 48,
+    "fragments": 47,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.7145,
+    "team_answered": 498,
+    "swap_case": {
+     "frame": 265,
+     "refused_player": "8",
+     "hidden_player": "25",
+     "rows": {
+      "263": [],
+      "264": [
+       [
+        "T000061",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000059"
+        ]
+       ]
+      ],
+      "265": [],
+      "266": [],
+      "267": [],
+      "268": [],
+      "269": [],
+      "270": [
+       [
+        "T000072",
+        "25",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000057",
+         "T000059",
+         "T000061"
+        ]
+       ],
+       [
+        "T000077",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000057",
+         "T000059",
+         "T000061",
+         "T000076"
+        ]
+       ]
+      ]
+     },
+     "decisions": [
+      {
+       "detection": 10,
+       "frame": 265,
+       "hidden_cost": 0.2137,
+       "hidden_similarity": null,
+       "hidden_track": "T000059",
+       "kind": "match_refused",
+       "own_cost": 0.2534,
+       "own_similarity": null,
+       "reason": "AMBIGUOUS_WITH_HIDDEN_TRACK",
+       "track_id": "T000061"
+      }
+     ],
+     "certain_rows_on_hidden_player_by_a_track_with_another_player": []
+    },
+    "target_correct": 188,
+    "target_wrong": 0,
+    "reviewer_correct": 378,
+    "reviewer_wrong": 0
+   }
+  },
+  "uncertain_share_pooled": 0.1383,
+  "ambiguous_spawns": 83,
+  "refusals_ambiguous": 11,
+  "kept_boxes": 0,
+  "s3l_matches": 0,
+  "s3l_tracks": 0,
+  "transfers": 7,
+  "silent": 0,
+  "id_switches": 106,
+  "fragments": 104,
+  "team_wrong": 0,
+  "role_wrong": 0,
+  "team_on_non_players": 0,
+  "team_answered": 2685,
+  "target_correct": 1753,
+  "target_wrong": 0,
+  "reviewer_correct": 2348,
+  "reviewer_wrong": 0,
+  "confirmed_tracks": 176,
+  "confirmed_on_no_person": 15,
+  "kept_not_flagged": 0,
+  "two_player_certain_tracks": 0,
+  "s3l_tracks_on_no_person": 0,
+  "s3l_confirmed_on_no_person": 0
+ },
+ "a_on": {
+  "clips": {
+   "F02": {
+    "uncertain_share": 0.1857,
+    "unc": 1100,
+    "obs": 5924,
+    "ambiguous_spawns": 19,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 3,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 3
+    },
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 39,
+    "confirmed_on_no_person": 4,
+    "transfers": 4,
+    "silent": 0,
+    "id_switches": 24,
+    "fragments": 24,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.9012,
+    "team_answered": 848,
+    "target_correct": 486,
+    "target_wrong": 0,
+    "reviewer_correct": 710,
+    "reviewer_wrong": 0
+   },
+   "F05": {
+    "uncertain_share": 0.0,
+    "unc": 0,
+    "obs": 5531,
+    "ambiguous_spawns": 0,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 22,
+    "confirmed_on_no_person": 3,
+    "transfers": 0,
+    "silent": 0,
+    "id_switches": 7,
+    "fragments": 7,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.868,
+    "team_answered": 388,
+    "target_correct": 322,
+    "target_wrong": 0,
+    "reviewer_correct": 434,
+    "reviewer_wrong": 0
+   },
+   "F07": {
+    "uncertain_share": 0.12,
+    "unc": 858,
+    "obs": 7148,
+    "ambiguous_spawns": 12,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 6,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 5,
+     "own player (correct continuation)": 1
+    },
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 45,
+    "confirmed_on_no_person": 5,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 23,
+    "fragments": 22,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.8236,
+    "team_answered": 948,
+    "target_correct": 757,
+    "target_wrong": 0,
+    "reviewer_correct": 838,
+    "reviewer_wrong": 0
+   },
+   "F08": {
+    "uncertain_share": 0.252,
+    "unc": 1058,
+    "obs": 4199,
+    "ambiguous_spawns": 29,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 27,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 24,
+     "own player (correct continuation)": 2,
+     "hidden player (a swap, flagged)": 1
+    },
+    "s3l_matches": 0,
+    "s3l_tracks": 0,
+    "s3l_tracks_on_no_person": [],
+    "s3l_confirmed_on_no_person": [],
+    "confirmed_tracks": 58,
+    "confirmed_on_no_person": 3,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 42,
+    "fragments": 42,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.6973,
+    "team_answered": 486,
+    "swap_case": {
+     "frame": 265,
+     "refused_player": "8",
+     "hidden_player": "25",
+     "rows": {
+      "263": [],
+      "264": [
+       [
+        "T000062",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000060"
+        ]
+       ]
+      ],
+      "265": [],
+      "266": [],
+      "267": [],
+      "268": [],
+      "269": [],
+      "270": [
+       [
+        "T000062",
+        "25",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000060"
+        ]
+       ],
+       [
+        "T000074",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000058",
+         "T000060",
+         "T000073"
+        ]
+       ]
+      ]
+     },
+     "decisions": [
+      {
+       "detection": 10,
+       "frame": 265,
+       "hidden_tracks": [
+        "T000060"
+       ],
+       "kind": "match_kept_ambiguous",
+       "own_cost": 0.2534,
+       "track_id": "T000062"
+      },
+      {
+       "detection": 10,
+       "frame": 266,
+       "hidden_tracks": [
+        "T000060"
+       ],
+       "kind": "match_kept_ambiguous",
+       "own_cost": 0.2112,
+       "track_id": "T000062"
+      }
+     ],
+     "certain_rows_on_hidden_player_by_a_track_with_another_player": []
+    },
+    "target_correct": 188,
+    "target_wrong": 0,
+    "reviewer_correct": 380,
+    "reviewer_wrong": 0
+   }
+  },
+  "uncertain_share_pooled": 0.1323,
+  "ambiguous_spawns": 60,
+  "refusals_ambiguous": 0,
+  "kept_boxes": 36,
+  "s3l_matches": 0,
+  "s3l_tracks": 0,
+  "transfers": 10,
+  "silent": 0,
+  "id_switches": 96,
+  "fragments": 95,
+  "team_wrong": 0,
+  "role_wrong": 0,
+  "team_on_non_players": 0,
+  "team_answered": 2670,
+  "target_correct": 1753,
+  "target_wrong": 0,
+  "reviewer_correct": 2362,
+  "reviewer_wrong": 0,
+  "confirmed_tracks": 164,
+  "confirmed_on_no_person": 15,
+  "kept_not_flagged": 0,
+  "two_player_certain_tracks": 0,
+  "s3l_tracks_on_no_person": 0,
+  "s3l_confirmed_on_no_person": 0
+ },
+ "b_on": {
+  "clips": {
+   "F02": {
+    "uncertain_share": 0.1476,
+    "unc": 882,
+    "obs": 5975,
+    "ambiguous_spawns": 12,
+    "refusals_ambiguous": 1,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 16,
+    "s3l_tracks": 8,
+    "s3l_tracks_on_no_person": [
+     "T000021",
+     "T000024",
+     "T000040",
+     "T000044"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000024",
+     "T000040"
+    ],
+    "confirmed_tracks": 40,
+    "confirmed_on_no_person": 4,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 23,
+    "fragments": 23,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.9004,
+    "team_answered": 850,
+    "target_correct": 485,
+    "target_wrong": 0,
+    "reviewer_correct": 752,
+    "reviewer_wrong": 0
+   },
+   "F05": {
+    "uncertain_share": 0.0,
+    "unc": 0,
+    "obs": 5532,
+    "ambiguous_spawns": 0,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 12,
+    "s3l_tracks": 7,
+    "s3l_tracks_on_no_person": [
+     "T000012",
+     "T000013",
+     "T000017",
+     "T000018",
+     "T000029"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000029"
+    ],
+    "confirmed_tracks": 22,
+    "confirmed_on_no_person": 3,
+    "transfers": 0,
+    "silent": 0,
+    "id_switches": 7,
+    "fragments": 7,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.868,
+    "team_answered": 388,
+    "target_correct": 322,
+    "target_wrong": 0,
+    "reviewer_correct": 434,
+    "reviewer_wrong": 0
+   },
+   "F07": {
+    "uncertain_share": 0.1184,
+    "unc": 847,
+    "obs": 7151,
+    "ambiguous_spawns": 15,
+    "refusals_ambiguous": 3,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 18,
+    "s3l_tracks": 11,
+    "s3l_tracks_on_no_person": [
+     "T000019",
+     "T000048",
+     "T000053",
+     "T000063"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000053",
+     "T000063"
+    ],
+    "confirmed_tracks": 49,
+    "confirmed_on_no_person": 5,
+    "transfers": 5,
+    "silent": 2,
+    "id_switches": 30,
+    "fragments": 29,
+    "two_player_certain_tracks": [],
+    "team_wrong": 1,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.8183,
+    "team_answered": 946,
+    "target_correct": 710,
+    "target_wrong": 47,
+    "reviewer_correct": 810,
+    "reviewer_wrong": 47
+   },
+   "F08": {
+    "uncertain_share": 0.2718,
+    "unc": 1146,
+    "obs": 4217,
+    "ambiguous_spawns": 36,
+    "refusals_ambiguous": 7,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 28,
+    "s3l_tracks": 16,
+    "s3l_tracks_on_no_person": [
+     "T000028",
+     "T000031",
+     "T000033",
+     "T000046",
+     "T000067",
+     "T000075",
+     "T000084"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000046",
+     "T000075"
+    ],
+    "confirmed_tracks": 68,
+    "confirmed_on_no_person": 5,
+    "transfers": 1,
+    "silent": 0,
+    "id_switches": 47,
+    "fragments": 46,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.7182,
+    "team_answered": 502,
+    "swap_case": {
+     "frame": 265,
+     "refused_player": "8",
+     "hidden_player": "25",
+     "rows": {
+      "263": [],
+      "264": [
+       [
+        "T000056",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000054"
+        ]
+       ]
+      ],
+      "265": [],
+      "266": [],
+      "267": [],
+      "268": [],
+      "269": [],
+      "270": [
+       [
+        "T000065",
+        "25",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000052",
+         "T000054",
+         "T000056"
+        ]
+       ],
+       [
+        "T000069",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000052",
+         "T000054",
+         "T000056"
+        ]
+       ]
+      ]
+     },
+     "decisions": [
+      {
+       "detection": 10,
+       "frame": 265,
+       "hidden_cost": 0.2137,
+       "hidden_similarity": null,
+       "hidden_track": "T000054",
+       "kind": "match_refused",
+       "own_cost": 0.2534,
+       "own_similarity": null,
+       "reason": "AMBIGUOUS_WITH_HIDDEN_TRACK",
+       "track_id": "T000056"
+      }
+     ],
+     "certain_rows_on_hidden_player_by_a_track_with_another_player": []
+    },
+    "target_correct": 188,
+    "target_wrong": 0,
+    "reviewer_correct": 378,
+    "reviewer_wrong": 0
+   }
+  },
+  "uncertain_share_pooled": 0.1257,
+  "ambiguous_spawns": 63,
+  "refusals_ambiguous": 11,
+  "kept_boxes": 0,
+  "s3l_matches": 74,
+  "s3l_tracks": 42,
+  "transfers": 9,
+  "silent": 2,
+  "id_switches": 107,
+  "fragments": 105,
+  "team_wrong": 1,
+  "role_wrong": 0,
+  "team_on_non_players": 0,
+  "team_answered": 2686,
+  "target_correct": 1705,
+  "target_wrong": 47,
+  "reviewer_correct": 2374,
+  "reviewer_wrong": 47,
+  "confirmed_tracks": 179,
+  "confirmed_on_no_person": 17,
+  "kept_not_flagged": 0,
+  "two_player_certain_tracks": 0,
+  "s3l_tracks_on_no_person": 20,
+  "s3l_confirmed_on_no_person": 7
+ },
+ "ab_on": {
+  "clips": {
+   "F02": {
+    "uncertain_share": 0.1355,
+    "unc": 810,
+    "obs": 5980,
+    "ambiguous_spawns": 9,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 3,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 3
+    },
+    "s3l_matches": 16,
+    "s3l_tracks": 8,
+    "s3l_tracks_on_no_person": [
+     "T000021",
+     "T000024",
+     "T000040",
+     "T000043"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000024",
+     "T000040"
+    ],
+    "confirmed_tracks": 39,
+    "confirmed_on_no_person": 4,
+    "transfers": 4,
+    "silent": 0,
+    "id_switches": 23,
+    "fragments": 23,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.9025,
+    "team_answered": 852,
+    "target_correct": 485,
+    "target_wrong": 0,
+    "reviewer_correct": 752,
+    "reviewer_wrong": 0
+   },
+   "F05": {
+    "uncertain_share": 0.0,
+    "unc": 0,
+    "obs": 5532,
+    "ambiguous_spawns": 0,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 0,
+    "kept_not_flagged": [],
+    "kept_truth": {},
+    "s3l_matches": 12,
+    "s3l_tracks": 7,
+    "s3l_tracks_on_no_person": [
+     "T000012",
+     "T000013",
+     "T000017",
+     "T000018",
+     "T000029"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000029"
+    ],
+    "confirmed_tracks": 22,
+    "confirmed_on_no_person": 3,
+    "transfers": 0,
+    "silent": 0,
+    "id_switches": 7,
+    "fragments": 7,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.868,
+    "team_answered": 388,
+    "target_correct": 322,
+    "target_wrong": 0,
+    "reviewer_correct": 434,
+    "reviewer_wrong": 0
+   },
+   "F07": {
+    "uncertain_share": 0.1203,
+    "unc": 862,
+    "obs": 7166,
+    "ambiguous_spawns": 11,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 6,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 5,
+     "own player (correct continuation)": 1
+    },
+    "s3l_matches": 18,
+    "s3l_tracks": 11,
+    "s3l_tracks_on_no_person": [
+     "T000019",
+     "T000045",
+     "T000049",
+     "T000059"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000049",
+     "T000059"
+    ],
+    "confirmed_tracks": 45,
+    "confirmed_on_no_person": 5,
+    "transfers": 5,
+    "silent": 2,
+    "id_switches": 26,
+    "fragments": 25,
+    "two_player_certain_tracks": [],
+    "team_wrong": 1,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.8201,
+    "team_answered": 948,
+    "target_correct": 710,
+    "target_wrong": 47,
+    "reviewer_correct": 822,
+    "reviewer_wrong": 47
+   },
+   "F08": {
+    "uncertain_share": 0.2537,
+    "unc": 1076,
+    "obs": 4241,
+    "ambiguous_spawns": 22,
+    "refusals_ambiguous": 0,
+    "kept_boxes": 27,
+    "kept_not_flagged": [],
+    "kept_truth": {
+     "unknown": 24,
+     "own player (correct continuation)": 2,
+     "hidden player (a swap, flagged)": 1
+    },
+    "s3l_matches": 26,
+    "s3l_tracks": 15,
+    "s3l_tracks_on_no_person": [
+     "T000027",
+     "T000030",
+     "T000032",
+     "T000045",
+     "T000047",
+     "T000066",
+     "T000072",
+     "T000079"
+    ],
+    "s3l_confirmed_on_no_person": [
+     "T000047",
+     "T000072"
+    ],
+    "confirmed_tracks": 61,
+    "confirmed_on_no_person": 5,
+    "transfers": 3,
+    "silent": 0,
+    "id_switches": 41,
+    "fragments": 41,
+    "two_player_certain_tracks": [],
+    "team_wrong": 0,
+    "role_wrong": 0,
+    "team_on_non_players": 0,
+    "team_coverage": 0.6996,
+    "team_answered": 489,
+    "swap_case": {
+     "frame": 265,
+     "refused_player": "8",
+     "hidden_player": "25",
+     "rows": {
+      "263": [],
+      "264": [
+       [
+        "T000057",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000055"
+        ]
+       ]
+      ],
+      "265": [],
+      "266": [],
+      "267": [],
+      "268": [],
+      "269": [],
+      "270": [
+       [
+        "T000057",
+        "25",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000055"
+        ]
+       ],
+       [
+        "T000068",
+        "8",
+        "IDENTITY_UNCERTAIN",
+        "OBSERVED",
+        [
+         "T000053",
+         "T000055"
+        ]
+       ]
+      ]
+     },
+     "decisions": [
+      {
+       "detection": 10,
+       "frame": 265,
+       "hidden_tracks": [
+        "T000055"
+       ],
+       "kind": "match_kept_ambiguous",
+       "own_cost": 0.2534,
+       "track_id": "T000057"
+      },
+      {
+       "detection": 10,
+       "frame": 266,
+       "hidden_tracks": [
+        "T000055"
+       ],
+       "kind": "match_kept_ambiguous",
+       "own_cost": 0.2112,
+       "track_id": "T000057"
+      }
+     ],
+     "certain_rows_on_hidden_player_by_a_track_with_another_player": []
+    },
+    "target_correct": 188,
+    "target_wrong": 0,
+    "reviewer_correct": 380,
+    "reviewer_wrong": 0
+   }
+  },
+  "uncertain_share_pooled": 0.1199,
+  "ambiguous_spawns": 42,
+  "refusals_ambiguous": 0,
+  "kept_boxes": 36,
+  "s3l_matches": 72,
+  "s3l_tracks": 41,
+  "transfers": 12,
+  "silent": 2,
+  "id_switches": 97,
+  "fragments": 96,
+  "team_wrong": 1,
+  "role_wrong": 0,
+  "team_on_non_players": 0,
+  "team_answered": 2677,
+  "target_correct": 1705,
+  "target_wrong": 47,
+  "reviewer_correct": 2388,
+  "reviewer_wrong": 47,
+  "confirmed_tracks": 167,
+  "confirmed_on_no_person": 17,
+  "kept_not_flagged": 0,
+  "two_player_certain_tracks": 0,
+  "s3l_tracks_on_no_person": 21,
+  "s3l_confirmed_on_no_person": 7
+ },
+ "off_reproduces_base": {
+  "F02": {
+   "frames": true,
+   "decisions": true
+  },
+  "F05": {
+   "frames": true,
+   "decisions": true
+  },
+  "F07": {
+   "frames": true,
+   "decisions": true
+  },
+  "F08": {
+   "frames": true,
+   "decisions": true
+  }
+ }
+}

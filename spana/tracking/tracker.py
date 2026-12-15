@@ -20,6 +20,9 @@ Per frame:
                                      tracks never take low-score boxes (real DEV finding: a new track took its
                                      player's low-score partial box ahead of its own high-score full box in S3)
        S3 remaining high-score   <-> unconfirmed tracks observed on the previous frame
+       S3L (tracking.unconfirmed_low_score, off by default) low-score detections S2 left <-> unconfirmed tracks
+          observed on the previous frame and still without a box, with S2's rule (IoU only, strict, colour veto).
+          After S3, so a new track's own high-score box wins; never a recovery or a spawn.
        S3b appearance doubt link (tracking.appearance_doubt_link): a track observed on the previous frame and still
           unmatched whose ONLY motion-gated detection (appearance ignored) is a remaining high-score detection that
           no other track gates, overlapping its predicted box by >= appearance_doubt_min_iou, takes it even though
@@ -48,6 +51,13 @@ Per frame:
           min_margin: two same-looking players at the same place cannot be told apart. Kept matches within the
           margin are CONTESTED. A refused detection goes through S4 and, if refused there, spawns a new track
           naming both candidates as possible_predecessors.
+          tracking.keep_ambiguous_box (rule A, DECISIONS 2026-12-14, ON by default since 2026-12-14): a CONFIRMED track refused
+          only for ambiguity (no hidden track explains the box better) keeps the box instead, CONTESTED, when the
+          pair passes its ordinary gates and no other track observed on the previous frame and still without a box
+          gates it; the track and every hidden track fitting within the margin (appearance not separating them)
+          become IDENTITY_UNCERTAIN rivals of each other (rule KEPT_AMBIGUOUS_BOX). Real finding
+          (records/track_crowd_uncertainty_2026-12-14): the refusal re-spawned the box as a new ambiguous track and
+          the doubt cascaded; keeping it keeps the same doubt, flagged, on one id.
        S4 recovery of an unobserved track: LOST or unconfirmed (gap <= rematch_max_s), or confirmed OCCLUDED
           (gap <= occlusion_max_s). The max-speed gate must hold exactly one unexplained high-score detection (with
           tracking.low_score_recovery a low-score one also counts for a confirmed track within rematch_max_s whose
@@ -234,9 +244,11 @@ class MultiPlayerTracker:
         s1 = [k for k in cont if self._tracks[k].confirmed]
         s3 = [k for k in cont if not self._tracks[k].confirmed]
         rem_high = self._stage("S1", s1, high, dets, time_s, matched, out, False, desc)
-        self._stage("S2", [k for k in s1 if k not in matched], low, dets, time_s, matched, out, True, desc)
+        rem_low = self._stage("S2", [k for k in s1 if k not in matched], low, dets, time_s, matched, out, True, desc)
         rem_high = self._stage("S3", [k for k in s3 if k not in matched], rem_high, dets, time_s, matched, out,
                                False, desc)
+        if self.tc.unconfirmed_low_score:     # S3L (rule B): after S3, so a new track's own high-score box wins
+            self._stage("S3L", [k for k in s3 if k not in matched], rem_low, dets, time_s, matched, out, True, desc)
         rem_high = self._doubt_links(rem_high, dets, desc, time_s, matched, out)
         rem_high = self._extent_links(rem_high, dets, desc, time_s, matched, out)
         rem_high = self._refuse_hidden_rivals(rem_high, dets, desc, time_s, matched, out)
@@ -813,6 +825,8 @@ class MultiPlayerTracker:
         if not matched:
             return rem_high
         refused: List[int] = []
+        # Rule A claimants: tracks observed on the previous frame that had no box when this check started.
+        boxless = [j for j, t in enumerate(self._tracks) if t.observed_last_frame and j not in matched]
         for k, (i, contested) in list(matched.items()):
             # The ambiguity with a track's own recorded possible predecessors was settled when it was spawned.
             rivals = [j for j in hidden if self._tracks[j].track_id not in self._tracks[k].predecessors
@@ -829,6 +843,9 @@ class MultiPlayerTracker:
                 continue
             s_own, s_hid = similarity(desc[i], self._tracks[k].appearance), similarity(desc[i], h.appearance)
             own_distinct = s_own is not None and s_hid is not None and s_own - s_hid >= self.ac.min_margin
+            if best + self.tc.contest_margin >= own and not own_distinct and \
+                    self._keep_ambiguous(k, i, own, rivals, hc, boxless, dets, desc, time_s, matched, out):
+                continue
             if best + self.tc.contest_margin < own or not own_distinct:
                 del matched[k]
                 refused.append(i)
@@ -844,6 +861,41 @@ class MultiPlayerTracker:
                                       "detection": i, "hidden_track": h.track_id})
         high = set(rem_high) | {i for i in refused if dets[i].score >= self.cfg.detection.score_high}
         return sorted(high)
+
+    def _keep_ambiguous(self, k: int, i: int, own: float, rivals: List[int], hc: np.ndarray, boxless: List[int],
+                        dets: Sequence[Detection], desc: Sequence[Optional[np.ndarray]], time_s: float,
+                        matched: Dict[int, Tuple[int, bool]], out: FrameTracks) -> bool:
+        """tracking.keep_ambiguous_box (rule A, DECISIONS 2026-12-14). Called only for an AMBIGUOUS_WITH_HIDDEN_TRACK
+        refusal (no hidden track explains the box better; appearance does not favour the continuing track). The
+        confirmed continuing track keeps the box when the pair passes its ordinary gates (finite ordinary cost: centre,
+        Kalman, height ratio, colour veto) and no other live track still without a box gates it. The match becomes
+        CONTESTED and the track and every hidden track that fits within the margin, appearance not telling them apart,
+        become rivals of each other (IDENTITY_UNCERTAIN both ways). Returns False to fall back to today's refusal."""
+        t = self._tracks[k]
+        if not self.tc.keep_ambiguous_box or not t.confirmed:
+            return False                      # (own >= _INVALID never gets here: that is HIDDEN_TRACK_EXPLAINS_BETTER)
+        if any(j != k and self._cost_matrix([j], [i], dets, time_s, False, desc)[0][0, 0] < _INVALID
+               for j in boxless):
+            return False                      # two live tracks claim this box: unchanged
+        named = []
+        for j, c in zip(rivals, hc):
+            h = self._tracks[j]
+            if c >= _INVALID or c > own + self.tc.contest_margin:
+                continue
+            s_own, s_hid = similarity(desc[i], t.appearance), similarity(desc[i], h.appearance)
+            if s_own is not None and s_hid is not None and s_own - s_hid >= self.ac.min_margin:
+                continue                      # appearance favours the continuing track over this one
+            named.append(h)
+        if not named:
+            return False
+        matched[k] = (i, True)
+        out.decisions.append({"kind": "match_kept_ambiguous", "track_id": t.track_id, "detection": i,
+                              "own_cost": round(float(own), 4), "hidden_tracks": [h.track_id for h in named]})
+        for h in named:
+            self._mark_rivals(t, h, time_s)
+            out.decisions.append({"kind": "identity_uncertain", "rule": "KEPT_AMBIGUOUS_BOX", "track_id": t.track_id,
+                                  "rival": h.track_id, "detection": i})
+        return True
 
     def _recover(self, rem_high: List[int], dets: Sequence[Detection], desc: Sequence[Optional[np.ndarray]],
                  time_s: float, matched: Dict[int, Tuple[int, bool]], out: FrameTracks) -> List[int]:
