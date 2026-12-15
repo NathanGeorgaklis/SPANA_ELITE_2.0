@@ -69,7 +69,8 @@ def keeper_sides(keepers_doc: dict, teams_doc: dict, tracks: Iterable[Tuple[str,
         # short-evidence answers (team.short_segments, 1.7.0) and start fills (team.start_fill, 1.9.0) are not
         # positional context
         rows = [(s["frame"], s["frame_end"], s["label"]) for s in t["segments"]
-                if s["label"] in TEAMS and not s.get("short_evidence", False) and not s.get("start_fill", False)]
+                if s["label"] in TEAMS and not s.get("short_evidence", False) and not s.get("start_fill", False)
+                and not s.get("crowd")]          # nor crowd answers (team.crowd_answers, 1.11.0)
         if rows:
             seg[(t["clip"], t["track_id"])] = rows
     held = _held(keepers_doc)
@@ -148,6 +149,17 @@ def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: Te
     changes: List[dict] = []
     for t in doc["tracks"]:
         spans = held.get((t["clip"], t["track_id"]), ())
+        # 1.11.0: no crowd answer on a track a keeper slot holds, or whose candidates include such a track
+        for sg in [x for x in t["segments"] if x.get("crowd")]:
+            near = [held[(t["clip"], c)][0][2] for c in sg["crowd"]["candidates"] if (t["clip"], c) in held]
+            if not spans and not near:
+                continue
+            changes.append({"clip": t["clip"], "track_id": t["track_id"], "frame": sg["frame"],
+                            "frame_end": sg["frame_end"], "before": sg["label"], "after": TeamLabel.UNKNOWN.value,
+                            "slot": (spans[0][2] if spans else near[0])})
+            # back to UNKNOWN: what it relabelled was UNKNOWN TOO_FEW_CLEAN_FRAMES, what it made had no evidence
+            sg["label"], sg["reasons"], sg["crowd"] = (TeamLabel.UNKNOWN.value,
+                                                       [TeamReason.TOO_FEW_CLEAN_FRAMES.value], None)
         if spans:       # 1.9.0: no start fill on a track a keeper slot holds anywhere in the half
             for sg in [x for x in t["segments"] if x.get("start_fill", False)]:
                 t["segments"].remove(sg)

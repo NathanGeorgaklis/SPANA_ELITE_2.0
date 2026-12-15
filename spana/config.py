@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.44.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.45.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -78,6 +78,8 @@ CONFIG_SCHEMA_VERSION = "2.44.0"   # 2.1.0: + target section; 2.2.0: + target re
 #           decision 2026-12-14).
 #   2.44.0: + team.start_fill (a track's clean unconfirmed start takes its first segment's team, spana.teams 1.9.0,
 #           decision 2026-12-14).
+#   2.45.0: + team.crowd_answers (team answers in crowds from the candidates' teams or the stretch's own kit votes,
+#           spana.teams 1.11.0, decision 2026-12-14).
 
 
 class ConfigError(ValueError):
@@ -491,6 +493,8 @@ class TeamConfig:
     short_min_margin: float        # ... when its median is farther from the other centre by at least this
     start_fill: bool               # the rows of a track before its first segment take that segment's rule-4 team when
                                    #   every one of them is CERTAIN with no uncertainty trigger (spana.teams 1.9.0)
+    crowd_answers: bool            # an uncertain stretch takes the team all its candidates share, or the team its own
+                                   #   kit votes choose between candidates of both teams (spana.teams 1.11.0)
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -526,6 +530,8 @@ class TeamConfig:
         _unit("team.short_min_margin", self.short_min_margin)
         if not isinstance(self.start_fill, bool):
             raise ConfigError("team.start_fill must be true or false")
+        if not isinstance(self.crowd_answers, bool):
+            raise ConfigError("team.crowd_answers must be true or false")
         if not self.short_min_margin > 0:
             raise ConfigError("team.short_min_margin must be > 0")
         if self.role_gk_team_margin_h < 0:

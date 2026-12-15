@@ -466,10 +466,10 @@ def cmd_link(a: argparse.Namespace) -> int:
 def cmd_teams(a: argparse.Namespace) -> int:
     """Team classification v1 over all clips of one match (records/design/TEAM_CLASSIFICATION_V1_DESIGN.md)."""
     from .artifacts import TEAMS_SCHEMA, validate_teams
-    from .teams.classifier import classify, iter_frames, segments_of_clip
+    from .teams.classifier import classify, crowd_stretches, iter_frames, segments_of_clip
     cfg = load_config(a.config)
     refuse_existing(a.out)
-    segments, inputs, tracks_by_clip, inputs_sha = [], [], {}, {}
+    segments, inputs, tracks_by_clip, inputs_sha, stretches = [], [], {}, {}, []
     for video_path, tracks_path, det_path in a.clip:
         video = VideoSource(video_path)
         tdoc, ddoc = read_json(tracks_path), read_json(det_path)
@@ -482,11 +482,12 @@ def cmd_teams(a: argparse.Namespace) -> int:
             raise ArtifactError(f"clip {clip} given twice")
         first, last = tdoc["frames"][0]["frame"], tdoc["frames"][-1]["frame"]
         segments += segments_of_clip(clip, tdoc, ddoc, iter_frames(video, first, last), cfg.appearance, cfg.team)
+        stretches += crowd_stretches(clip, tdoc)
         tracks_by_clip[clip] = tdoc
         inputs.append({"clip": clip, "video_sha256": video.meta.sha256, "tracks_sha256": sha256_doc(tdoc),
                        "detections_sha256": sha256_doc(ddoc)})
         inputs_sha[f"{clip}.tracks"] = sha256_doc(tdoc)
-    model, tracks = classify(segments, cfg.team, cfg.output.score_decimals)
+    model, tracks = classify(segments, cfg.team, cfg.output.score_decimals, stretches)
     doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1],
            "provenance": build_provenance(config_sha256=cfg.sha256(), argv=sys.argv, inputs=inputs_sha),
            "match_id": a.match_id, "inputs": inputs, "team_config": dataclasses.asdict(cfg.team),
