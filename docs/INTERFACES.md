@@ -131,14 +131,23 @@ What the tracking layer receives from any detector, the football detector includ
   inside its track's range; with status UNKNOWN no slot holds anything.
 - **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.7.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments 2026-12-14)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.9.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments, start fill 2026-12-14)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.7.0** (1.0.0 - 1.6.0 still validate; 1.8.0 = 1.7.0 + the 1.6.0 keeper_slots block, written
-  by `keeper-sides` from a 1.7.0 document):
+- **Out: `spana.teams` 1.9.0** (1.0.0 - 1.8.0 still validate; 1.8.0 / 1.10.0 = 1.7.0 / 1.9.0 + the 1.6.0 keeper_slots
+  block, written by `keeper-sides` from a 1.7.0 / 1.9.0 document):
+  - 1.9.0 (`team.start_fill`, config 2.44.0, `records/team_unconfirmed_start_fill_2026-12-14`): + segment key
+    `start_fill` (bool). True on a segment of its own over a track's unconfirmed start: the track's rows from its
+    first row to the row before its first segment, every one unconfirmed, identity CERTAIN, `uncertain_episodes`
+    0, no `identity_rivals`, camera OK / FIRST, no missing frame; label = the first segment's TEAM_A / TEAM_B
+    (rule 4, identity CERTAIN, not short evidence). No evidence of its own (`evidence_frames` 0, votes 0). The
+    validator needs the key on, the fill first in its track and directly before a same-team CERTAIN answer with
+    evidence; with the tracks documents it checks every row. Not positional context for the goalkeeper vote or
+    `keeper-sides`; `keeper-sides` drops the fill of any track a keeper slot holds (reported in `--changes` as
+    after UNKNOWN). Never across an uncertain row, never across tracks, never forward.
   - 1.7.0 (`team.short_segments`, ON, config 2.43.0, `records/team_unknown_coverage_v2_2026-12-14`): + segment key
     `short_evidence` (bool). True on a TEAM_A / TEAM_B answer of a segment with too few clean frames (today's
     TOO_FEW_CLEAN_FRAMES) whose evidence frames, at least `team.min_votes`, ALL vote that team, within
@@ -665,4 +674,5 @@ half's `spana.keepers` document and its tracks. Adds the top-level `keeper_slots
 LOW, HIGH}]; and the segment key `role_slot` (slot name or null). A segment on a track while a slot holds it carries
 the slot's label, or UNKNOWN `KEEPER_SIDE_UNKNOWN` when the slot has no side. GK_A / GK_B exist only with a
 `role_slot`; any other keeper answer is UNKNOWN `KEEPER_NOT_IN_SLOT`. The two slots get opposite labels or none.
-`spana.cli teams` writes 1.7.0 since 2026-12-14; `keeper-sides` then writes 1.8.0 (1.6.0 from a 1.5.0 input).
+`spana.cli teams` writes 1.9.0 since 2026-12-14 (start fill); `keeper-sides` then writes 1.10.0 (1.8.0 from a 1.7.0,
+1.6.0 from a 1.5.0 input).
