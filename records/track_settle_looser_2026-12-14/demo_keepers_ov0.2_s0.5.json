@@ -1,0 +1,777 @@
+{
+ "status": [
+  "ESTABLISHED",
+  "ESTABLISHED"
+ ],
+ "reason": [
+  "TWO_ENDS",
+  "TWO_ENDS"
+ ],
+ "sides_log": [
+  "DECIDED None {'frames': 7022, 'TEAM_A': 1027, 'TEAM_B': 4606, 'low_team': 'TEAM_B'} [{'slot': 'S1', 'end': 'HIGH', 'label': 'GK_A', 'frames': 2415, 'LOW': 41, 'HIGH': 991}, {'slot': 'S2', 'end': 'LOW', 'label': 'GK_B', 'frames': 3194, 'LOW': 853, 'HIGH': 99}] changed segments 98",
+  "DECIDED None {'frames': 2437, 'TEAM_A': 1685, 'TEAM_B': 290, 'low_team': 'TEAM_A'} [{'slot': 'S1', 'end': 'LOW', 'label': 'GK_A', 'frames': 834, 'LOW': 368, 'HIGH': 83}, {'slot': 'S2', 'end': 'HIGH', 'label': 'GK_B', 'frames': 506, 'LOW': 0, 'HIGH': 216}] changed segments 35"
+ ],
+ "slot_blocks_equal_apart_from_hash": false,
+ "slot_block_off": {
+  "keepers_sha256": "633290aad61426f3b50add440f412b66985e666414c08937c19f1ad6bb119061",
+  "order": {
+   "TEAM_A": 1027,
+   "TEAM_B": 4606,
+   "frames": 7022,
+   "low_team": "TEAM_B"
+  },
+  "reason": null,
+  "slots": [
+   {
+    "HIGH": 991,
+    "LOW": 41,
+    "end": "HIGH",
+    "frames": 2415,
+    "label": "GK_A",
+    "slot": "S1"
+   },
+   {
+    "HIGH": 99,
+    "LOW": 853,
+    "end": "LOW",
+    "frames": 3194,
+    "label": "GK_B",
+    "slot": "S2"
+   }
+  ],
+  "status": "DECIDED"
+ },
+ "slot_block_cell": {
+  "keepers_sha256": "a2081217c2f8d7c696ffe4470aa0252db4f3b31c56e24a8ff80613a01e4aa770",
+  "order": {
+   "TEAM_A": 1685,
+   "TEAM_B": 290,
+   "frames": 2437,
+   "low_team": "TEAM_A"
+  },
+  "reason": null,
+  "slots": [
+   {
+    "HIGH": 83,
+    "LOW": 368,
+    "end": "LOW",
+    "frames": 834,
+    "label": "GK_A",
+    "slot": "S1"
+   },
+   {
+    "HIGH": 216,
+    "LOW": 0,
+    "end": "HIGH",
+    "frames": 506,
+    "label": "GK_B",
+    "slot": "S2"
+   }
+  ],
+  "status": "DECIDED"
+ },
+ "held_frames": {
+  "off": 48332,
+  "cell": 13118
+ },
+ "held_differences": [
+  {
+   "slot": "S1",
+   "piece": "DEV_G2_2730_180s",
+   "held_off": 5739,
+   "held_cell": 0,
+   "only_off": [
+    0,
+    9459,
+    5739
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_00030",
+   "held_off": 1271,
+   "held_cell": 0,
+   "only_off": [
+    6849,
+    10578,
+    1271
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_00210",
+   "held_off": 809,
+   "held_cell": 0,
+   "only_off": [
+    5302,
+    6198,
+    809
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_00570",
+   "held_off": 524,
+   "held_cell": 2301,
+   "only_off": [
+    2430,
+    2953,
+    524
+   ],
+   "only_cell": [
+    279,
+    10799,
+    2301
+   ]
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_00930",
+   "held_off": 0,
+   "held_cell": 745,
+   "only_off": null,
+   "only_cell": [
+    1605,
+    5102,
+    745
+   ]
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_01110",
+   "held_off": 918,
+   "held_cell": 654,
+   "only_off": [
+    3428,
+    4345,
+    918
+   ],
+   "only_cell": [
+    6795,
+    7448,
+    654
+   ]
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_01470",
+   "held_off": 1332,
+   "held_cell": 2558,
+   "only_off": [
+    9445,
+    10799,
+    1332
+   ],
+   "only_cell": [
+    722,
+    4394,
+    2558
+   ]
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_01650",
+   "held_off": 2020,
+   "held_cell": 859,
+   "only_off": [
+    0,
+    9923,
+    2020
+   ],
+   "only_cell": [
+    5160,
+    6019,
+    859
+   ]
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_01830",
+   "held_off": 2677,
+   "held_cell": 0,
+   "only_off": [
+    718,
+    9789,
+    2677
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_02010",
+   "held_off": 276,
+   "held_cell": 0,
+   "only_off": [
+    2163,
+    3434,
+    276
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_02190",
+   "held_off": 5926,
+   "held_cell": 0,
+   "only_off": [
+    648,
+    7887,
+    5926
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_02550",
+   "held_off": 2082,
+   "held_cell": 0,
+   "only_off": [
+    8517,
+    10799,
+    2082
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S1",
+   "piece": "G2_H1_02910",
+   "held_off": 163,
+   "held_cell": 0,
+   "only_off": [
+    6919,
+    7081,
+    163
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "DEV_G2_2730_180s",
+   "held_off": 469,
+   "held_cell": 0,
+   "only_off": [
+    423,
+    10255,
+    469
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00030",
+   "held_off": 792,
+   "held_cell": 0,
+   "only_off": [
+    8760,
+    9551,
+    792
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00210",
+   "held_off": 4513,
+   "held_cell": 0,
+   "only_off": [
+    0,
+    10581,
+    4513
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00390",
+   "held_off": 469,
+   "held_cell": 0,
+   "only_off": [
+    3564,
+    4032,
+    469
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00570",
+   "held_off": 2301,
+   "held_cell": 1331,
+   "only_off": [
+    279,
+    10799,
+    2301
+   ],
+   "only_cell": [
+    2430,
+    8327,
+    1331
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00750",
+   "held_off": 3921,
+   "held_cell": 0,
+   "only_off": [
+    0,
+    9579,
+    3921
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_00930",
+   "held_off": 745,
+   "held_cell": 400,
+   "only_off": [
+    1605,
+    5102,
+    745
+   ],
+   "only_cell": [
+    1092,
+    5564,
+    400
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01110",
+   "held_off": 654,
+   "held_cell": 918,
+   "only_off": [
+    6795,
+    7448,
+    654
+   ],
+   "only_cell": [
+    3428,
+    4345,
+    918
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01290",
+   "held_off": 1842,
+   "held_cell": 0,
+   "only_off": [
+    4179,
+    8751,
+    1842
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01470",
+   "held_off": 2911,
+   "held_cell": 1332,
+   "only_off": [
+    360,
+    4394,
+    2911
+   ],
+   "only_cell": [
+    9445,
+    10799,
+    1332
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01650",
+   "held_off": 859,
+   "held_cell": 2020,
+   "only_off": [
+    5160,
+    6019,
+    859
+   ],
+   "only_cell": [
+    0,
+    9923,
+    2020
+   ]
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_01830",
+   "held_off": 373,
+   "held_cell": 0,
+   "only_off": [
+    2744,
+    3116,
+    373
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_02010",
+   "held_off": 439,
+   "held_cell": 0,
+   "only_off": [
+    4746,
+    5184,
+    439
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_02190",
+   "held_off": 387,
+   "held_cell": 0,
+   "only_off": [
+    8276,
+    8663,
+    387
+   ],
+   "only_cell": null
+  },
+  {
+   "slot": "S2",
+   "piece": "G2_H1_02910",
+   "held_off": 3920,
+   "held_cell": 0,
+   "only_off": [
+    336,
+    10560,
+    3920
+   ],
+   "only_cell": null
+  }
+ ],
+ "keeper_side_changes": {
+  "off": 98,
+  "cell": 35
+ },
+ "keeper_side_label_frames_differ": [
+  [
+   "DEV_G2_2730_180s",
+   "None",
+   "GK_A",
+   "UNKNOWN",
+   175,
+   0
+  ],
+  [
+   "DEV_G2_2730_180s",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   5085,
+   0
+  ],
+  [
+   "DEV_G2_2730_180s",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   462,
+   0
+  ],
+  [
+   "G2_H1_00030",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   1262,
+   0
+  ],
+  [
+   "G2_H1_00030",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   790,
+   0
+  ],
+  [
+   "G2_H1_00210",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   954,
+   0
+  ],
+  [
+   "G2_H1_00210",
+   "S2",
+   "TEAM_B",
+   "GK_B",
+   1011,
+   0
+  ],
+  [
+   "G2_H1_00210",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   3481,
+   0
+  ],
+  [
+   "G2_H1_00390",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   480,
+   0
+  ],
+  [
+   "G2_H1_00570",
+   "None",
+   "GK_A",
+   "UNKNOWN",
+   0,
+   102
+  ],
+  [
+   "G2_H1_00570",
+   "None",
+   "GK_B",
+   "UNKNOWN",
+   102,
+   0
+  ],
+  [
+   "G2_H1_00570",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   503,
+   1559
+  ],
+  [
+   "G2_H1_00570",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   1559,
+   1309
+  ],
+  [
+   "G2_H1_00750",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   2496,
+   0
+  ],
+  [
+   "G2_H1_00930",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   0,
+   776
+  ],
+  [
+   "G2_H1_00930",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   776,
+   401
+  ],
+  [
+   "G2_H1_01110",
+   "None",
+   "GK_A",
+   "UNKNOWN",
+   0,
+   100
+  ],
+  [
+   "G2_H1_01110",
+   "None",
+   "GK_B",
+   "UNKNOWN",
+   100,
+   0
+  ],
+  [
+   "G2_H1_01110",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   916,
+   768
+  ],
+  [
+   "G2_H1_01110",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   768,
+   916
+  ],
+  [
+   "G2_H1_01290",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   1913,
+   0
+  ],
+  [
+   "G2_H1_01470",
+   "None",
+   "GK_A",
+   "UNKNOWN",
+   0,
+   307
+  ],
+  [
+   "G2_H1_01470",
+   "S1",
+   "TEAM_A",
+   "GK_A",
+   0,
+   35
+  ],
+  [
+   "G2_H1_01470",
+   "S1",
+   "TEAM_A",
+   "UNKNOWN",
+   0,
+   27
+  ],
+  [
+   "G2_H1_01470",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   1322,
+   2617
+  ],
+  [
+   "G2_H1_01470",
+   "S2",
+   "TEAM_B",
+   "GK_B",
+   35,
+   0
+  ],
+  [
+   "G2_H1_01470",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   2646,
+   1322
+  ],
+  [
+   "G2_H1_01650",
+   "None",
+   "GK_A",
+   "UNKNOWN",
+   0,
+   184
+  ],
+  [
+   "G2_H1_01650",
+   "None",
+   "GK_B",
+   "UNKNOWN",
+   184,
+   0
+  ],
+  [
+   "G2_H1_01650",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   1907,
+   969
+  ],
+  [
+   "G2_H1_01650",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   969,
+   1907
+  ],
+  [
+   "G2_H1_01830",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   2799,
+   0
+  ],
+  [
+   "G2_H1_02010",
+   "None",
+   "GK_B",
+   "UNKNOWN",
+   302,
+   0
+  ],
+  [
+   "G2_H1_02010",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   618,
+   0
+  ],
+  [
+   "G2_H1_02010",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   499,
+   0
+  ],
+  [
+   "G2_H1_02190",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   6081,
+   0
+  ],
+  [
+   "G2_H1_02190",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   488,
+   0
+  ],
+  [
+   "G2_H1_02550",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   310,
+   0
+  ],
+  [
+   "G2_H1_02910",
+   "S1",
+   "UNKNOWN",
+   "GK_A",
+   158,
+   0
+  ],
+  [
+   "G2_H1_02910",
+   "S2",
+   "UNKNOWN",
+   "GK_B",
+   4183,
+   0
+  ]
+ ]
+}

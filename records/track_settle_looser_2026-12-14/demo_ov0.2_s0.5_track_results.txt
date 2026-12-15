@@ -1,0 +1,17 @@
+DEV_G2_2730_180s spana.artifacts.ArtifactError: frame 885: T000038 occluder T000095 is not live
+G2_H1_00030 spana.artifacts.ArtifactError: frame 3230: T001592 occluder T001590 is not live
+G2_H1_00210 spana.artifacts.ArtifactError: frame 301: T000018 occluder T000019 is not live
+G2_H1_00390 spana.artifacts.ArtifactError: frame 627: T000008 occluder T000027 is not live
+G2_H1_00570 bce7935a67dabfaf8dfcd5ccb0bb9cd1288b72c9f42e6a719a32d1ec412594dd
+G2_H1_00750 spana.artifacts.ArtifactError: frame 4050: T000456 occluder T000377 is not live
+G2_H1_00930 9b9d2154aa676b560666c830bb2534b89e2acab6d7a8e5b3df3125a694a98677
+G2_H1_01110 e4f3dcfb26ce49253b75c72ec548d74782985ff8a9d0dffc2afecf77911730d0
+G2_H1_01290 spana.artifacts.ArtifactError: frame 4230: T000402 occluder T000460 is not live
+G2_H1_01470 a398129cef43b4dfc5b1cabccd5368b25eb9c56ca2ad3a81600b6e2ad48973b5
+G2_H1_01650 fcf6bd88d48bcce6bd5730adacae37546fc8d40137675d124672f2fbbf043177
+G2_H1_01830 spana.artifacts.ArtifactError: frame 4879: T000296 occluder T000432 is not live
+G2_H1_02010 spana.artifacts.ArtifactError: frame 2320: T000036 occluder T000034 is not live
+G2_H1_02190 spana.artifacts.ArtifactError: frame 3416: T000509 occluder T000511 is not live
+G2_H1_02370 spana.artifacts.ArtifactError: frame 1125: T000193 occluder T000205 is not live
+G2_H1_02550 spana.artifacts.ArtifactError: frame 3038: T000159 occluder T000184 is not live
+G2_H1_02910 spana.artifacts.ArtifactError: frame 133: T000013 occluder T000019 is not live
