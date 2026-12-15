@@ -1,0 +1,28 @@
+{
+ "/Users/nathangeorgaklis/spana-crowd-breaks/demo_a_on": {
+  "tracks": 383,
+  "observed_rows": 95839,
+  "answered_share": 0.7079,
+  "unknown_s": 466.6,
+  "unknown_overlapped_s": 302.1,
+  "unknown_s_proxy_left_out": 385.6,
+  "unknown_overlapped_s_proxy_left_out": 258.2,
+  "drops_alone": 63,
+  "drops_alone_proxy_left_out": 49,
+  "drop_seconds_proxy_left_out": 20.9,
+  "crowd_segments_on_slot_tracks": 0
+ },
+ "/Users/nathangeorgaklis/spana-final-demo": {
+  "tracks": 438,
+  "observed_rows": 95840,
+  "answered_share": 0.7265,
+  "unknown_s": 436.9,
+  "unknown_overlapped_s": 264.1,
+  "unknown_s_proxy_left_out": 369.8,
+  "unknown_overlapped_s_proxy_left_out": 227.3,
+  "drops_alone": 69,
+  "drops_alone_proxy_left_out": 53,
+  "drop_seconds_proxy_left_out": 34.9,
+  "crowd_segments_on_slot_tracks": 0
+ }
+}

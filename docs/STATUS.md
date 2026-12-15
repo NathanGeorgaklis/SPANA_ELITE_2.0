@@ -11,6 +11,12 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 - Part B `team.kit_looks` (config 2.47.0, spana.teams 1.13.0): applied last to colour outliers only; one DEV run:
   0 wrong, 0 on non-players, nothing decided changed, model / keeper slots / sides / target identical; FRESH_07
   0.855 -> 0.868, FRESH_08 0.700 -> 0.712; demo piece unchanged. Full suite 1,118 passed, 14 skipped.
+- Demo re-rendered with the adopted config (rule A, settle 0.2 / 0.5, kit looks; `--keepers`, no ball trail, "DEMO,
+  not a measurement"): `runs/ball_demo/demo_layers_settle_kit_looks_2026-12-15.mp4`, small copy
+  `demo_settle_kit_looks_small_2026-12-15.mp4` (16.9 MB); `demo_layers_crowd_breaks_2026-12-15.mp4` kept. Demo piece:
+  UNKNOWN 466.6 -> 436.9 s, in groups 302.1 -> 264.1 s, shirt-colour group (e) 141.1 -> 153.9 s (settled tracks move
+  rows from (c) 104.0 -> 65.6 s into (e)), tracks 383 -> 438, drops on players alone 49 -> 53 (63 -> 69 with the
+  hinted non-players). Biggest group still (e). Numbers: `records/team_kit_looks_2026-12-15/demo_final_*.json`.
 
 **SETTLE SPLIT FIX 2026-12-15 (branch `tracking/settle-split-fix`, NOT merged; on main 7776f4a): FIXED, settle
 0.2 / 0.5 ADOPTED.** (`records/track_settle_split_fix_2026-12-15/RECORD.md`)
