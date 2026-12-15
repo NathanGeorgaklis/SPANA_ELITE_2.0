@@ -136,8 +136,13 @@ def test_segments_split_at_uncertainty_and_team_change_flag():
     s = next(t for t in on["tracks"] if t["track_id"] == "S")
     assert [(g["frame"], g["frame_end"], g["label"]) for g in s["segments"] if g["identity"] == "CERTAIN"] == \
         [(0, 39, "TEAM_A"), (50, 99, "TEAM_B")]
-    for g in s["segments"]:                  # ... and the short stretch in between is cut at the kit change
-        if g["identity"] == "UNCERTAIN":
+    for g in s["segments"]:                  # ... and the short stretch in between is cut at the kit change; each
+        if g["identity"] == "UNCERTAIN":     # run of 5 unanimous frames reads its own kit (team.short_segments)
+            assert g["frame_end"] < 45 or g["frame"] >= 45
+            assert g["label"] == ("TEAM_A" if g["frame_end"] < 45 else "TEAM_B") and g["short_evidence"]
+    off, _ = run(two_kits([swap]), dataclasses.replace(CFG.team, short_segments=False))
+    for g in next(t for t in off["tracks"] if t["track_id"] == "S")["segments"]:
+        if g["identity"] == "UNCERTAIN":     # without the rule the two short runs stay UNKNOWN
             assert g["label"] == "UNKNOWN" and (g["frame_end"] < 45 or g["frame"] >= 45)
 
 
@@ -149,7 +154,7 @@ def test_uncertain_stretch_is_answered_from_the_kit():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
     doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
     off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
-    assert doc["schema_version"] == "1.5.0" and doc["model"] == off["model"]     # never in the model fit
+    assert doc["schema_version"] == "1.7.0" and doc["model"] == off["model"]     # never in the model fit
     u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
     assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
     assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
@@ -471,7 +476,7 @@ def test_keeper_by_kit_fails_closed():
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.5.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.7.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -484,7 +489,7 @@ def test_role_labels_by_schema_version():
     old["schema_version"] = "1.1.0"
     for t in old["tracks"]:
         for sg in t["segments"]:
-            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"]
+            del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"], sg["short_evidence"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"

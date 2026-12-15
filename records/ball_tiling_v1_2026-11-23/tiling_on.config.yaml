@@ -2,7 +2,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.42.0"
+schema_version: "2.43.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -457,6 +457,8 @@ team:
   keeper_side_order_margin_w: 0.05
   keeper_side_min_frames: 100
   keeper_side_min_share: 0.7
+  short_segments: false
+  short_min_margin: 0.15
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

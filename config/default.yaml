@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.42.0"
+schema_version: "2.43.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -471,6 +471,12 @@ team:
   keeper_side_order_margin_w: 0.05  # of the frame width between the two teams' mean picture x
   keeper_side_min_frames: 100       # voting frames (10 s of sampled play)
   keeper_side_min_share: 0.7
+  # Short segments with unanimous kit votes (decision 2026-12-14, spana.teams 1.7.0,
+  # records/team_unknown_coverage_v2_2026-12-14): a segment left UNKNOWN TOO_FEW_CLEAN_FRAMES gets TEAM_X when it has
+  # at least min_votes evidence frames, EVERY one votes X, it is within outlier_distance of X and farther from the
+  # other centre by short_min_margin. Never a role, never in the model fit, not positional context for keepers.
+  short_segments: true              # ON: DEV pass bar met (DECISIONS 2026-12-14)
+  short_min_margin: 0.15            # STATED PRIOR (2026-12-14): half of min_cluster_separation, not tuned
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

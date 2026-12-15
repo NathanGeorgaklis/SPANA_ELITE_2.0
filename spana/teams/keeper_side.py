@@ -66,7 +66,9 @@ def keeper_sides(keepers_doc: dict, teams_doc: dict, tracks: Iterable[Tuple[str,
         return block
     seg: Dict[Tuple[str, str], List[Tuple[int, int, str]]] = {}
     for t in teams_doc["tracks"]:
-        rows = [(s["frame"], s["frame_end"], s["label"]) for s in t["segments"] if s["label"] in TEAMS]
+        # short-evidence answers (team.short_segments, spana.teams 1.7.0) are not positional context
+        rows = [(s["frame"], s["frame_end"], s["label"]) for s in t["segments"]
+                if s["label"] in TEAMS and not s.get("short_evidence", False)]
         if rows:
             seg[(t["clip"], t["track_id"])] = rows
     held = _held(keepers_doc)
@@ -152,6 +154,8 @@ def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: Te
                 sg["role_slot"] = slot
                 sg["role_position"] = None
                 sg["role_kit"] = None
+                if "short_evidence" in sg:      # 1.7.0: the slot decides this segment, not the short-evidence rule
+                    sg["short_evidence"] = False
                 if label_of[slot] is None:
                     sg["label"], sg["reasons"] = TeamLabel.UNKNOWN.value, [TeamReason.KEEPER_SIDE_UNKNOWN.value]
                 else:

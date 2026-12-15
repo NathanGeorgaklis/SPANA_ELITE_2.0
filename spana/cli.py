@@ -360,15 +360,19 @@ def cmd_keepers(a: argparse.Namespace) -> int:
 
 
 def cmd_keeper_sides(a: argparse.Namespace) -> int:
-    """Keeper side from slot (spana.teams 1.6.0): one half's teams document + its keepers document + the tracks of
-    every clip (read one at a time) -> the teams document with each slot's GK_A / GK_B, or neither."""
-    from .artifacts import TEAMS_SLOTS_VERSION, validate_keepers, validate_teams
+    """Keeper side from slot (spana.teams 1.6.0 from 1.5.0, 1.8.0 from 1.7.0): one half's teams document + its keepers
+    document + the tracks of every clip (read one at a time) -> the teams document with each slot's GK_A / GK_B, or
+    neither."""
+    from .artifacts import TEAMS_SLOTS_VERSIONS, validate_keepers, validate_teams
     from .teams.keeper_side import apply_keeper_sides, keeper_sides
     cfg = load_config(a.config)
     refuse_existing(a.out)
     teams, keepers = read_json(a.teams), read_json(a.keepers)
     validate_teams(teams)
     validate_keepers(keepers)
+    if teams["schema_version"] not in TEAMS_SLOTS_VERSIONS:
+        raise ArtifactError(f"keeper-sides: needs a spana.teams {' / '.join(TEAMS_SLOTS_VERSIONS)} document, "
+                            f"got {teams['schema_version']}")
     of_clip = {i["clip"]: i["tracks_sha256"] for i in teams["inputs"]}
     if {i["piece"]: i["tracks_sha256"] for i in keepers["inputs"]} != of_clip:
         raise ArtifactError("keeper-sides: the teams and keepers documents were not made from the same tracks")
@@ -383,7 +387,8 @@ def cmd_keeper_sides(a: argparse.Namespace) -> int:
                 raise ArtifactError(f"keeper-sides: {clip} tracks differ from the ones the teams document was made from")
             yield clip, tdoc
     block = keeper_sides(keepers, teams, tracks(), cfg.team, sha256_doc(keepers))
-    doc, changes = apply_keeper_sides(teams, keepers, block, cfg.team, TEAMS_SLOTS_VERSION)
+    doc, changes = apply_keeper_sides(teams, keepers, block, cfg.team,
+                                       TEAMS_SLOTS_VERSIONS[teams["schema_version"]])
     validate_teams(doc)
     print(write_json_atomic(a.out, doc))
     if a.changes:

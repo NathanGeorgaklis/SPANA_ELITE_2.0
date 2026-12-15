@@ -46,6 +46,14 @@ known in advance:
 
 Fail closed: anything else is UNKNOWN with a reason.
 8. Keeper side by kit (`team.keeper_by_kit`, spana.teams 1.5.0): see `_keepers_by_kit`.
+9. Short segments with unanimous kit votes (`team.short_segments`, decision 2026-12-14, spana.teams 1.7.0;
+   records/team_unknown_coverage_v2_2026-12-14). A segment that rule 4 leaves UNKNOWN TOO_FEW_CLEAN_FRAMES is TEAM_X
+   when it has at least `team.min_votes` evidence frames, EVERY one votes X (no abstain, none for the other team),
+   its median is within `team.outlier_distance` of X and farther from the other centre by `team.short_min_margin`
+   (`_short_answer`). Guards: eligibility is unchanged (the model fit, the partial-evidence and uncertain-run rules
+   see the same segments); never a role; the answer covers the segment's own frames only; it carries the segment
+   key `short_evidence` and is not positional context for the goalkeeper vote (nor for the keeper-side vote,
+   spana.teams.keeper_side), so every keeper answer stays as it was.
 """
 from __future__ import annotations
 
@@ -270,10 +278,11 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int) -> Tu
     segs = [x for s in segs for x in _with_partial_where_needed(s, centres, tcfg)]
     rows = [_segment_row(s, s.eligible(tcfg), desc.get(id(s)), centres, tcfg, r) for s in segs]
     if tcfg.roles_enabled:
-        # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels)
+        # second pass: a goalkeeper's side needs the team answers of the first pass (other segments' labels);
+        # short-evidence answers (point 9) are not positional context
         teams_at: Dict[Tuple[str, int], List[Tuple[float, str]]] = {}
         for s, row in zip(segs, rows):
-            if row["label"] in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value):
+            if row["label"] in (TeamLabel.TEAM_A.value, TeamLabel.TEAM_B.value) and not row["short_evidence"]:
                 for f, (x, _h) in s.boxes.items():
                     teams_at.setdefault((s.clip, f), []).append((x, row["label"]))
         gk: List[Tuple[Segment, dict]] = []
@@ -313,6 +322,22 @@ def _with_partial_where_needed(s: Segment, centres, tcfg: TeamConfig) -> List[Se
     if use and not any(x.eligible(tcfg) for x in runs):
         return uncertain_runs(s.with_partial(), centres, tcfg)
     return runs
+
+
+def _short_answer(s: Segment, d: Optional[np.ndarray], centres, tcfg: TeamConfig) -> Optional[str]:
+    """TEAM_A / TEAM_B for a segment with too few clean frames whose few frames all vote one team by a wide margin
+    (module docstring, point 9), else None."""
+    if centres is None or d is None or len(s.evidence) < tcfg.min_votes:
+        return None
+    votes = {_vote(u, centres, tcfg) for _f, _t, u in s.evidence}
+    if len(votes) != 1 or "abstain" in votes:
+        return None
+    x = votes.pop()
+    near, far = (centres[0], centres[1]) if x == TeamLabel.TEAM_A.value else (centres[1], centres[0])
+    dn, do = hellinger(d, near), hellinger(d, far)
+    if dn > tcfg.outlier_distance or do - dn < tcfg.short_min_margin:
+        return None
+    return x
 
 
 def _vote(u: np.ndarray, centres, tcfg: TeamConfig) -> str:
@@ -357,7 +382,7 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
            "dist": {"TEAM_A": None, "TEAM_B": None}, "role_hint_share": share, "role_position": None, "role_kit": None,
            "identity": "CERTAIN" if s.certain else "UNCERTAIN",
            "partial_evidence_frames": sum(1 for f, _t, _u in s.evidence if f in s.partial_frames),
-           "_outlier": False, "_gk_candidate": False}
+           "short_evidence": False, "_outlier": False, "_gk_candidate": False}
     if centres is not None and s.evidence:
         ca, cb = centres
         for _, _, u in s.evidence:
@@ -366,7 +391,11 @@ def _segment_row(s: Segment, eligible: bool, d: Optional[np.ndarray], centres, t
             d = s.descriptor()
         row["dist"] = {"TEAM_A": r(hellinger(d, ca)), "TEAM_B": r(hellinger(d, cb))}
     if not eligible:
-        row["reasons"] = [TeamReason.TOO_FEW_CLEAN_FRAMES.value]
+        x = _short_answer(s, d, centres, tcfg) if tcfg.short_segments else None
+        if x is None:
+            row["reasons"] = [TeamReason.TOO_FEW_CLEAN_FRAMES.value]
+        else:
+            row["label"], row["short_evidence"] = x, True
         return row
     if centres is None:
         row["reasons"] = [TeamReason.MATCH_MODEL_ABSTAIN.value]

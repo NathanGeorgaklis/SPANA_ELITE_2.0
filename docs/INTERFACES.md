@@ -131,13 +131,20 @@ What the tracking layer receives from any detector, the football detector includ
   inside its track's range; with status UNKNOWN no slot holds anything.
 - **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.5.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.7.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments 2026-12-14)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
   DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.5.0** (1.0.0 - 1.4.0 still validate):
+- **Out: `spana.teams` 1.7.0** (1.0.0 - 1.6.0 still validate; 1.8.0 = 1.7.0 + the 1.6.0 keeper_slots block, written
+  by `keeper-sides` from a 1.7.0 document):
+  - 1.7.0 (`team.short_segments`, ON, config 2.43.0, `records/team_unknown_coverage_v2_2026-12-14`): + segment key
+    `short_evidence` (bool). True on a TEAM_A / TEAM_B answer of a segment with too few clean frames (today's
+    TOO_FEW_CLEAN_FRAMES) whose evidence frames, at least `team.min_votes`, ALL vote that team, within
+    `team.outlier_distance` of it and farther from the other centre by `team.short_min_margin`. The validator
+    needs the key on, a team label, no role votes and every vote for that label. Such answers are not used as
+    positional context by the goalkeeper vote or by `keeper-sides`; on a keeper slot's segment the key is false.
   - 1.5.0 (`team.keeper_by_kit`, OFF, config 2.38.0, `records/team_keeper_by_kit_2026-12-10`): + segment key
     `role_kit` (null, or {side, segments, distance} on a GK_A / GK_B segment whose side was taken from the decided
     keeper candidates of the same kit; the validator needs the key on, the side equal to the label and no
@@ -658,4 +665,4 @@ half's `spana.keepers` document and its tracks. Adds the top-level `keeper_slots
 LOW, HIGH}]; and the segment key `role_slot` (slot name or null). A segment on a track while a slot holds it carries
 the slot's label, or UNKNOWN `KEEPER_SIDE_UNKNOWN` when the slot has no side. GK_A / GK_B exist only with a
 `role_slot`; any other keeper answer is UNKNOWN `KEEPER_NOT_IN_SLOT`. The two slots get opposite labels or none.
-`spana.cli teams` still writes 1.5.0.
+`spana.cli teams` writes 1.7.0 since 2026-12-14; `keeper-sides` then writes 1.8.0 (1.6.0 from a 1.5.0 input).

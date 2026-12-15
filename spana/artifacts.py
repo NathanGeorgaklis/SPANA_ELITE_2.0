@@ -1333,9 +1333,13 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.5.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
-TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0")
-TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot)  # team_config roles_enabled (no role answer when false).
+TEAMS_SCHEMA = ("spana.teams", "1.7.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0")
+TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot) from 1.5.0
+TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0"}   # keeper-sides input version -> output version
+#   1.7.0 (decision 2026-12-14, team.short_segments): + segment key short_evidence (bool): a TEAM_A / TEAM_B answer
+#   of a segment with too few clean frames whose >= min_votes evidence frames ALL vote that team. Never a role.
+#   1.8.0 = 1.7.0 + the keeper_slots block and role_slot of 1.6.0 (keeper-sides on a 1.7.0 document).  # team_config roles_enabled (no role answer when false).
 #   1.2.0 (decision 2026-12-10): role answers are GK_A / GK_B / REFEREE_OTHER (GOALKEEPER / REFEREE no longer
 #   written); + segment key role_position (the goalkeeper-side votes, or null); + reason ROLE_POSITION_UNSURE.
 #   1.0.0 and 1.1.0 still validate with their own labels.
@@ -1361,7 +1365,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
         raise ArtifactError(f"teams: schema_version {doc.get('schema_version') if isinstance(doc, dict) else None!r} "
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
-    v16 = version == TEAMS_SLOTS_VERSION    # 1.6.0 (decision 2026-12-13): + keeper_slots block, segment key role_slot
+    v16 = version in TEAMS_SLOTS_VERSIONS.values()  # 1.6.0 / 1.8.0 (decision 2026-12-13): + keeper_slots, role_slot
+    v17 = version in ("1.7.0", "1.8.0")    # (decision 2026-12-14): + segment key short_evidence
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
                                               "team_config", "appearance_config", "feature", "model", "tracks")
             + (("keeper_slots",) if v16 else ()))
@@ -1416,7 +1421,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
     v14 = v13 and version != "1.3.0"
     v15 = v14 and version != "1.4.0"      # 1.5.0 (decision 2026-12-10): + segment key role_kit (keeper side by kit)
     seg_keys = _TEAMS_SEG_KEYS + (("role_position",) if v12 else ()) + (("identity",) if v13 else ()) + \
-        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ())
+        (("partial_evidence_frames",) if v14 else ()) + (("role_kit",) if v15 else ()) + (("role_slot",) if v16 else ()) + \
+        (("short_evidence",) if v17 else ())
     roles_off = version != "1.0.0" and not doc["team_config"].get("roles_enabled", False)
     seen = set()
     for t in doc["tracks"]:
@@ -1459,6 +1465,16 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                            or sg["role_position"] is not None
                            or not doc["team_config"].get("partial_evidence", False)):
                     raise ArtifactError(f"{t['track_id']}: partial evidence gives a team answer or UNKNOWN, never a role")
+            if v17:
+                se = sg["short_evidence"]
+                if not isinstance(se, bool):
+                    raise ArtifactError(f"{t['track_id']}: bad short_evidence {se!r}")
+                if se and slot is None and (
+                        sg["label"] not in ("TEAM_A", "TEAM_B") or sg["role_position"] is not None
+                        or not doc["team_config"].get("short_segments", False)
+                        or sg["evidence_frames"] < doc["team_config"]["min_votes"]
+                        or sg["votes"][sg["label"]] != sg["evidence_frames"]):
+                    raise ArtifactError(f"{t['track_id']}: a short-evidence answer is one team, every frame voting it")
             if sg["label"] not in labels or any(x not in reasons for x in sg["reasons"]):
                 raise ArtifactError(f"{t['track_id']}: bad label / reasons {sg['label']!r} {sg['reasons']!r}")
             if (sg["label"] == TeamLabel.UNKNOWN.value) != bool(sg["reasons"]):

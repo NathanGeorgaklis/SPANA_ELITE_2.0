@@ -2,6 +2,30 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**FEWER UNKNOWN BOXES 2026-12-14 (branch `team/unknown-coverage-v2`, NOT merged): short segments with unanimous kit
+votes, ON by default (bar met).** (`records/team_unknown_coverage_v2_2026-12-14/RECORD.md`)
+- Part A (diagnosis, nothing changed): biggest UNKNOWN group on DEV and demo = (e) colour outliers on outfield
+  players (DEV: players in front of light advertising boards; demo: mostly the green kit, blur / light). No
+  candidate cue answers it safely (shorts / socks and re-ID give team answers to referees and keepers; keepers and
+  referees also vote one team unanimously): NOT loosened. Cue 4 answered (d) TOO_FEW_CLEAN_FRAMES with 0 wrong.
+  Renderer: draws exactly the teams document (0 mismatches of 95,804 rows): no render finding.
+- PIPELINE FINDING: the 2026-12-13 demo piece was tracked on 2026-12-03 without the settle rule (`spana.tracks`
+  2.3.0); re-tracked for this task with today's config (3-minute piece only). The demo video before this task did
+  not show today's defaults.
+- Rule `team.short_segments` (`min_votes` 5 reused, `short_min_margin` 0.15 new prior): a TOO_FEW_CLEAN_FRAMES
+  segment whose frames ALL vote one team, within `outlier_distance`, gets that team. Never a role, never in the
+  fit, not context for keeper votes. Config 2.43.0, `spana.teams` 1.7.0 / 1.8.0 (+ `short_evidence`).
+- DEV, one run: wrong team / role 0 / 0; model identical; no decided answer changed; target identical. Coverage
+  FRESH_02 0.860 -> 0.869, FRESH_05 0.841, FRESH_07 0.773 -> 0.805, FRESH_08 0.633 -> 0.683.
+- Demo (looking only): answered 64.2 % -> 68.4 %; keeper slots / sides identical. UNKNOWN box-seconds 609.2 s
+  (12-13 video) -> 571.4 s (today's tracks) -> 503.8 s. Biggest remaining group: (e) colour outliers, 148 s.
+- Tests: 7 targeted (`tests/test_team_short_segments.py`); full suite 1,068 passed, 14 skipped.
+- Demo re-rendered (`--keepers`, ball trail off, "DEMO, not a measurement"; today's demo tracks; no target layer:
+  the old target document belongs to the old tracks): `runs/ball_demo/demo_layers_short_segments_2026-12-14.mp4`,
+  small copy `demo_short_segments_small_2026-12-14.mp4` (17.6 MB); the 12-13 video kept as it was.
+- NEXT (not built): kit reading without background pixels for (e); backward fill of unconfirmed starts (cue 3b,
+  59 right / 0 wrong on DEV); group (c) crowd frames belongs to tracking.
+
 **KEEPER SLOTS + KEEPER SIDE: ON BY DEFAULT 2026-12-14, MERGED TO MAIN 2026-12-14 (Nathan: "push to main", "yes").**
 - The merge of `config/keeper-slots-on` also brought to main the earlier branch work it is built on: team roles on,
   tracker settle rule, team answers on uncertain tracks, re-entry offer, kit evidence in crowds, keeper side by kit
