@@ -2,6 +2,17 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**TRACK UNCERTAINTY IN CROWDS 2026-12-14 (branch `tracking/crowd-uncertainty`, Part A only, NO DEFAULT CHANGED).**
+(`records/track_crowd_uncertainty_2026-12-14/RECORD.md`)
+- Break causes before an AMBIGUOUS_SPAWN (demo 294 spawns / 38,895 uncertain frames; DEV 83 / 3,601): biggest = a
+  continuing track's own box refused because a hidden player fits it as well (AMBIGUOUS_WITH_HIDDEN_TRACK; demo 45 %,
+  DEV 31 %); then unconfirmed tracks whose low-score box is never tried (demo 30 %); colour veto (DEV 32 %).
+- Settle grid on DEV (tracker re-run; overlap 0 / 0.1 / 0.2 x settle_s 1 / 0.5): every cell 0 silent transfers, 0
+  wrong-player frames, 0 two-player CERTAIN tracks, 0 wrong team / role; uncertain share 0.138 (today) -> 0.109 at
+  best (0.2 / 0.5), team answers +55. Today's cell reproduces exactly.
+- Proposed (not built): keep an AMBIGUOUS refusal's box on the continuing track, flagged uncertain with the hidden
+  rival, instead of breaking it. Decision is Nathan's.
+
 **TEAM ANSWERS IN CROWDS 2026-12-14 (branch `team/crowd-answers`, NOT merged; on `team/unconfirmed-start-fill`):
 ON by default (bar met).** (`records/team_crowd_answers_2026-12-14/RECORD.md`)
 - Part A: in a crowd the tracker doubts WHICH player, not which team. Measured on DEV: candidate agreement 5 / 5 wrong
