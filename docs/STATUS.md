@@ -2,6 +2,20 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**SAM 2 ON BIG CROWDS 2026-12-16 (branch `evaluation/sam2-big-crowds`, measurement only, NOTHING IN THE PIPELINE
+CHANGED): STOPPED AT THE DEV CHECK, before STOP 1.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
+- The 21 two-player DEV episodes, re-run with the per-person start and the moving crop: **16 RIGHT / 0 WRONG / 5
+  ABSTAIN**, against 17 / 0 / 4 in the record. "Not worse" was not met, so the task stopped and nothing ran on the
+  five windows.
+- Two RIGHT became ABSTAIN and one ABSTAIN became RIGHT:
+  - FRESH_08_002: the crop grew 3 times and both masks were lost;
+  - FRESH_08_007: a later own start, then two masks on one player, so the shared-box check abstained;
+  - FRESH_08_006: gained.
+  Still 0 confident wrong.
+- Built and tested, not run: items from the five windows (94; 9 with 4–6 people, 5 with 7+, mostly late people),
+  the tools and `config/sam2_big_crowds.yaml`. The review page is not built.
+- Modal volume `spana-sam2-big-crowds` is kept until the task ends; spend so far about US$0.28. Waiting for Nathan.
+
 **SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
 CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)
 - SAM 2.1 large (Apache 2.0, code and checkpoints) on Modal A10. Prompts are our START detection boxes; it runs
