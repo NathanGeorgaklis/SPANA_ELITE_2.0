@@ -651,6 +651,19 @@ Follow the user's chosen player through a clip, and say so when unsure.
 - Schemas `spana.reid_match` 1.1.0, `spana.reid_identities` 1.0.0. Splits TRAIN / DEV / EVAL (EVAL needs approval).
 - Side labels: A, B, GK_A, GK_B, REF, OTHER (labels only; no classifier consumes them).
 
+## Player identity label pre-fill (supporting) — `tools/label_prefill.py`, `tools/labeller.html` (2026-12-15)
+
+- In: a players label pack (`tools.label_pack`, DEV only, raw frames) and a `spana.tracks` document of the same video
+  (sha256 must match). Out: `PREFILL_from_tracks.json`, a `spana.labels_progress` 1.0.0 state for the labeller's
+  "Load progress" (one box per OBSERVED track row on each packed frame, one ID per track, nothing done, not frozen,
+  empty annotator) with a `prefill` block (`spana.labels_prefill` 1.0.0: tracks sha256 and schema, config sha256,
+  windows, label ID -> track id); and `CHECK.md` (starts with possible predecessors, ends, uncertainty onsets, grouped
+  by packed frame). Refuses non-DEV / non-players packs, another video, an existing output.
+- `tools/labeller.html`: "+ later frames" next to the ID field changes a box's ID on this and every later packed frame
+  (not ignore regions); refused as a whole when the new ID is already on one of those frames. Export format unchanged
+  (MOT 1.1); the progress state, including any `prefill` block, is kept in the frozen record.
+- Record: `records/crowd_identity_label_pack_2026-12-15`.
+
 ## Ball labels (supporting) — `spana/ball_labels.py`, `tools/ball_labeller.html`, `tools/freeze_ball_labels.py` (2026-11-22)
 - `spana.ball_labels` 1.0.0, DEV only, one answer per labelled frame for the match ball: VISIBLE (`box` [x1,y1,x2,y2]),
   HIDDEN (in the picture, not seen; optional best-guess `point` [x,y], never scored as a position), OUT (not in the

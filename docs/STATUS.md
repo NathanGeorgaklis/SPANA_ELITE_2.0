@@ -20,6 +20,12 @@ CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spik
 - Demo video: `runs/ball_demo/sam2_crowd_test_2026-12-15.mp4` (5.6 MB, "TEST, not a measurement").
 - Next (Nathan's decision): measure 4+ player crowds (the corrected crowd label pack) before building. A build would
   be an offline mask-follow stage that clears doubt only on CONFIDENT.
+**CROWD IDENTITY LABEL PACK 2026-12-15 (branch `evaluation/crowd-identity-label-pack`, NOT merged): PREPARED, NOT
+LABELLED.** (`records/crowd_identity_label_pack_2026-12-15/RECORD.md`)
+- 60 s of DEV Game 2 first half in five crowded windows (stoppage 20 s, free kick, two attacks, start of the
+  confrontation), 300 packed frames every 0.2 s, in `~/spana-crowd-label-pack/`; pre-filled from the adopted tracks
+  (5,423 boxes) as a separate progress file + a check list per window. New `tools/label_prefill.py`; labeller gets
+  "+ later frames" for an ID change. Waiting for Nathan's corrections; nothing frozen or scored.
 
 **LOOSER SETTLE 2026-12-14 (branch `tracking/settle-looser`, NOT merged; on `tracking/keep-ambiguous-box`): NOTHING
 CHANGED.** (`records/track_settle_looser_2026-12-14/RECORD.md`)
