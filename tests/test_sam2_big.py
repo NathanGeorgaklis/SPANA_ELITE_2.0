@@ -223,3 +223,54 @@ def test_score_splits_clean_and_late_and_tables_the_causes():
     assert c == {"not_placed": 2, "crop_at_limit": 1, "late": 1,
                  "by_cause": {"NO_CLEAR_BOX": 1, "TWO_OUTLINES_ONE_BOX": 1}}
     assert s["causes"]["TRACKER"]["all"]["by_cause"] == {"TRACK_ENDED": 1, "NOT_OBSERVED_AT_END": 1}
+
+
+def test_review_page_items_carry_no_source_and_leave_out_answers_with_nobody_placed():
+    from tools.sam2_big import review_items
+    people = [{"letter": L, "late": L == "B", "followed_s": 0.4} for L in "AB"]
+    doc = {"items": [{"id": "i1", "kind": "CROWD", "people": people}, {"id": "i2", "kind": "RESTART", "people": people[:1]},
+                     {"id": "i3", "kind": "CROWD", "people": people}]}
+    key = {"i1": {"answer1": "TRACKER", "answer2": "SAM2",
+                  "answers": {"SAM2": {"A": {"det": 1}, "B": None},
+                              "TRACKER": {"A": None, "B": {"det": 2, "identity": "CERTAIN"}}}},
+           "i2": {"answer1": "SAM2", "answer2": "TRACKER", "answers": {"SAM2": {"A": None}, "TRACKER": {"A": None}}}}
+    page, left = review_items(doc, key, BIG)
+    assert [p["id"] for p in page] == ["i1"]
+    assert {(x["id"], x["reason"]) for x in left} == {("i2", "NEITHER_ANSWER_PLACED_ANYONE"), ("i3", "NO_SAM2_RESULT")}
+    assert page[0]["answers"] == [{"placed": ["B"], "not_placed": ["A"]}, {"placed": ["A"], "not_placed": ["B"]}]
+    text = repr(page)
+    assert "SAM2" not in text and "TRACKER" not in text and "CERTAIN" not in text and "det" not in text
+
+
+def test_answers_round_trip_through_the_page_export():
+    from tools.sam2_big_plan import answers_of
+    export = {"schema": "spana.crossing_review_export", "answers": [
+        {"item": "i1", "answer": 1, "value": "yes", "wrong": []},
+        {"item": "i1", "answer": 2, "value": "no", "wrong": ["C", "A", "C"]},
+        {"item": "i2", "answer": 2, "value": "cant", "wrong": []},
+        {"item": "i9", "answer": 1, "value": "yes", "wrong": []}]}
+    got = answers_of(export, ["i1", "i2"])
+    assert got[("i1", 1)] == {"answer": YES, "wrong": []}
+    assert got[("i1", 2)] == {"answer": NO, "wrong": ["A", "C"]}
+    assert got[("i2", 1)] == {"answer": None, "wrong": []} and got[("i2", 2)]["answer"] == CANT
+    assert ("i9", 1) not in got
+
+
+def test_followed_time_split_and_the_bar_without_short_late_starts():
+    from tools.sam2_big_plan import followed_bin
+    assert [followed_bin(x, BIG) for x in (0.2, 1.0, 3.0, 3.1, None)] == ["<1s", "1-3s", "1-3s", ">3s", None]
+    people = [{"letter": "A", "late": False, "followed_s": 2.0}, {"letter": "B", "late": True, "followed_s": 0.3},
+              {"letter": "C", "late": True, "followed_s": 2.0}, {"letter": "D", "late": True, "followed_s": 5.0}]
+    items = [{"id": "i1", "kind": "CROWD", "people": people}]
+    sam = {"A": {"det": 1}, "B": {"det": 2}, "C": None, "D": {"det": 4}}
+    trk = {"A": {"det": 1, "identity": "CERTAIN"}, "B": None, "C": None, "D": None}
+    key = {"i1": {"answer1": "SAM2", "answer2": "TRACKER", "answers": {"SAM2": sam, "TRACKER": trk}}}
+    answers = {("i1", 1): {"answer": NO, "wrong": ["B"]}, ("i1", 2): {"answer": YES, "wrong": []}}
+    s = score(items, key, answers, BIG)
+    assert s["bar"]["verdict"] == "NO-GO"                                   # the committed bar: B was marked No
+    w = s["bar_without_short_late"]
+    assert w["SAM2"] == {"people": 3, "right": 2, "wrong": 0, "answers_no": 0, "dropped": 1}
+    assert w["same_counting_would_read"] == "GO"
+    f = s["by_followed"]["SAM2"]
+    assert f["late <1s"]["wrong"] == 1 and f["late 1-3s"]["not_placed"] == 1 and f["late >3s"]["right"] == 1
+    assert f["clean"]["right"] == 1 and s["by_followed"]["TRACKER"]["late >3s"]["not_placed"] == 1

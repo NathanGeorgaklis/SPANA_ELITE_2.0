@@ -21,9 +21,10 @@ SCHEMA = "spana.sam2_big_config"
 NUM = {"seed": (0, None), "max_items": (1, None), "big_people": (2, None), "max_passbys": (0, None),
        "restart_max_gap_s": (0, None), "restart_max_dist_h": (0, None), "addon_end_s": (0, None),
        "crop_edge_px": (0, None), "crop_max_grows": (0, None), "strip_frames": (4, 6), "view_width": (200, None),
-       "page_jpeg_quality": (50, 100), "grey_level": (0, 1)}
+       "page_jpeg_quality": (50, 100), "grey_level": (0, 1),
+       "replay_ms": (50, 2000)}
 COLOURS = ("ink", "paper")
-KEYS = {"schema", "schema_version", "spike_config", "app_name", "volume_name", "palette"} | set(NUM) | set(COLOURS)
+KEYS = {"schema", "schema_version", "spike_config", "app_name", "volume_name", "palette", "followed_bins_s"} | set(NUM) | set(COLOURS)
 LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"          # no I / O (look like 1 / 0)
 SIZES = (("1", 1, 1), ("2-3", 2, 3), ("4-6", 4, 6), ("7+", 7, 10 ** 9))
 YES, NO, CANT = "yes", "no", "cant"
@@ -45,6 +46,10 @@ def load_config(path, root=None) -> dict:
     pal = cfg["palette"]
     if not isinstance(pal, list) or len(pal) < 2 or not all(_hex(c) for c in pal + [cfg[k] for k in COLOURS]):
         raise SystemExit(f"{path}: palette (2 or more) / ink / paper must be #rrggbb colours")
+    fb = cfg["followed_bins_s"]
+    if (not isinstance(fb, list) or len(fb) != 2 or not all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                                                            for x in fb) or not 0 < fb[0] < fb[1]):
+        raise SystemExit(f"{path}: followed_bins_s must be two increasing positive seconds")
     root = Path(root) if root is not None else Path(path).resolve().parents[1]
     spike = load_spike_config(root / cfg["spike_config"])
     cfg["spike"] = {**spike, "app_name": cfg["app_name"], "volume_name": cfg["volume_name"]}
@@ -467,6 +472,10 @@ def score(items: Sequence[dict], key: Dict[str, dict], answers: Dict[Tuple[str, 
                          "not_placed": len(ans) - len(drawn), "silent_wrong": silent,
                          "unclear": sum(v in ("cant", "unanswered", "no_letter") for v in j.values())})
             causes = k.get("causes", {}).get(src, {})
+            r = rows[-1]
+            in_bar = r["people"] >= big["big_people"] and (r["answer"] in (YES, NO)
+                                                        or r["right"] + r["wrong"] + r["unclear"] == 0)
+            followed = {p["letter"]: p.get("followed_s") for p in it["people"]}
             for L in ans:
                 c = causes.get(L)
                 c = c if isinstance(c, dict) else {"cause": c}
@@ -477,9 +486,59 @@ def score(items: Sequence[dict], key: Dict[str, dict], answers: Dict[Tuple[str, 
                                 and ans[L].get("identity") == "CERTAIN",
                                 "cause": c.get("cause") if L not in j else None,
                                 "reason": c.get("reason") if L not in j else None,
-                                "crop_at_limit": bool(c.get("crop_at_limit")) if L not in j else False})
+                                "crop_at_limit": bool(c.get("crop_at_limit")) if L not in j else False,
+                                "followed_s": followed[L], "followed": followed_bin(followed[L], big),
+                                "in_bar": in_bar, "tapped": L in got["wrong"] and got["answer"] == NO})
     return {"rows": rows, "persons": persons, "bar": bar(rows, big), "tables": tables(rows),
-            "by_start": by_start(persons), "causes": cause_table(persons)}
+            "by_start": by_start(persons), "causes": cause_table(persons),
+            "by_followed": by_followed(persons, big),
+            "bar_without_short_late": bar_without_short_late(persons, big)}
+
+
+def followed_bin(sec: Optional[float], big: dict) -> Optional[str]:
+    """"<1s" / "1-3s" / ">3s" with the edges of followed_bins_s (a person followed exactly at an edge goes up)."""
+    if sec is None:
+        return None
+    lo, hi = big["followed_bins_s"]
+    return f"<{lo:g}s" if sec < lo else f"{lo:g}-{hi:g}s" if sec <= hi else f">{hi:g}s"
+
+
+def by_followed(persons: Sequence[dict], big: dict) -> dict:
+    """Late-start people by followed time, per source, on answers Yes / No (clean-start people as one group beside)."""
+    out: Dict[str, dict] = {}
+    for src in ("SAM2", "TRACKER"):
+        for p in persons:
+            if p["source"] != src or p["answer"] not in (YES, NO):
+                continue
+            g = ("late " + (p["followed"] or "unknown")) if p["late"] else "clean"
+            t = out.setdefault(src, {}).setdefault(g, {"people": 0, "right": 0, "wrong": 0, "not_placed": 0,
+                                                       "silent_wrong": 0})
+            t["people"] += 1
+            t["right"] += p["status"] == "right"
+            t["wrong"] += p["status"] == "wrong"
+            t["not_placed"] += p["status"] == "not_placed"
+            t["silent_wrong"] += p["silent"]
+    return out
+
+
+def bar_without_short_late(persons: Sequence[dict], big: dict) -> dict:
+    """The bar's numbers on the bar's items without the late-start people followed under followed_bins_s[0]: their
+    letters leave the people, right and wrong counts; an item's No counts only when a tapped letter is kept. For
+    information beside the committed verdict, which is the one with everyone."""
+    lo = big["followed_bins_s"][0]
+
+    def part(src):
+        ps = [p for p in persons if p["source"] == src and p["in_bar"]
+              and not (p["late"] and p["followed_s"] is not None and p["followed_s"] < lo)]
+        nos = {p["item"] for p in ps if p["tapped"] and p["status"] == "wrong"}
+        return {"people": len(ps), "right": sum(p["status"] == "right" for p in ps),
+                "wrong": sum(p["status"] == "wrong" for p in ps), "answers_no": len(nos),
+                "dropped": sum(1 for p in persons if p["source"] == src and p["in_bar"]) - len(ps)}
+    s, t = part("SAM2"), part("TRACKER")
+    n = s["people"]
+    v = ("NO-GO" if n == 0 or s["answers_no"] > 0 or s["right"] * 4 < n else "GO" if s["right"] * 2 >= n
+         else "MAYBE")
+    return {"SAM2": s, "TRACKER": t, "same_counting_would_read": v}
 
 
 def by_start(persons: Sequence[dict]) -> dict:

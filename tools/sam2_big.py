@@ -83,6 +83,7 @@ def cmd_items(a, cfg):
         it["tracker_causes"] = tracker_causes(w, it)
         for p in it["people"]:
             p["own_start_index"] = own_start_index(w, p)
+            p["followed_s"] = round((it["end"] - p["start"]) / w.fps, 3)
     n = Counter(size_of(len(i["people"])) for i in keep)
     doc = {"schema": "spana.sam2_big_items", "config_sha256": hashlib.sha256(CONFIG.read_bytes()).hexdigest(),
            "windows": meta, "items": keep, "left_out": left,
@@ -248,6 +249,121 @@ def cmd_pictures(a, cfg):
         print(dst)
 
 
+def review_items(doc: dict, key: dict, cfg: dict) -> tuple:
+    """(page items in item order, left out): an item is on the page when at least one of its answers placed someone;
+    the page items carry no source (SAM 2 / tracker), only Answer 1 / Answer 2 in the key's blind order."""
+    from tools.sam2_big_plan import LETTERS
+    page, left = [], []
+    for it in doc["items"]:
+        k = key.get(it["id"])
+        if k is None:
+            left.append({"id": it["id"], "kind": it["kind"], "reason": "NO_SAM2_RESULT"})
+            continue
+        ans = [k["answers"][k["answer1"]], k["answers"][k["answer2"]]]
+        if not any(a is not None for x in ans for a in x.values()):
+            left.append({"id": it["id"], "kind": it["kind"], "people": len(it["people"]),
+                         "reason": "NEITHER_ANSWER_PLACED_ANYONE"})
+            continue
+        pal = cfg["palette"]
+        page.append({"id": it["id"], "kind": it["kind"],
+                     "people": [{"letter": p["letter"], "late": bool(p["late"]), "followed_s": p["followed_s"],
+                                 "colour": pal[LETTERS.index(p["letter"]) % len(pal)]} for p in it["people"]],
+                     "answers": [{"placed": [L for L in a if a[L] is not None],
+                                  "not_placed": [L for L in a if a[L] is None]} for a in ans]})
+    return page, left
+
+
+def cmd_review(a, cfg):
+    """The review folder: index.html + data.js + JPEGs. Opens by double-click; answers saved in the browser as they
+    are given; one Export button. The key stays where it is (not copied into the folder)."""
+    import cv2
+
+    from tools.sam2_big_view import _scaled, item_pictures, needed_frames, read_frames
+    doc = _load(a.items)
+    wins = {m["clip"]: m for m in doc["windows"]}
+    jobs = {j["id"]: j for j in _load(a.jobs)}
+    key = _load(a.key)["key"]
+    page, left = review_items(doc, key, cfg)
+    out = Path(a.out).expanduser()
+    (out / "img").mkdir(parents=True, exist_ok=True)
+    q = [cv2.IMWRITE_JPEG_QUALITY, int(cfg["page_jpeg_quality"])]
+    byid = {i["id"]: i for i in doc["items"]}
+    for pg in page:
+        it, k, job, m = byid[pg["id"]], key[pg["id"]], jobs[pg["id"]], wins[byid[pg["id"]]["window"]]
+        frames = read_frames(str(Path(a.pieces).expanduser() / f"{it['window']}.mp4"), 0, needed_frames(it, job, cfg))
+        pics = item_pictures(it, job, [k["answers"][k["answer1"]], k["answers"][k["answer2"]]], frames, m["fps"], cfg)
+        base = f"img/{it['id']}"
+        pg["before"] = []
+        for n, (t, Ls, late, img) in enumerate(pics["before"]):
+            cv2.imwrite(str(out / f"{base}_b{n}.jpg"), img, q)
+            pg["before"].append({"t": t, "letters": Ls, "late": late, "img": f"{base}_b{n}.jpg"})
+        pg["strip"] = []
+        for n, (t, img) in enumerate(pics["strip"]):
+            cv2.imwrite(str(out / f"{base}_s{n}.jpg"), img, q)
+            pg["strip"].append({"t": t, "img": f"{base}_s{n}.jpg"})
+        cv2.imwrite(str(out / f"{base}_e.jpg"), _scaled(frames[it["end"]], pics["crop"], int(cfg["view_width"]))[0], q)
+        pg["end_img"], pg["end_s"] = f"{base}_e.jpg", pics["end_s"]
+        for n, (img, _p, _np) in enumerate(pics["after"], 1):
+            cv2.imwrite(str(out / f"{base}_a{n}.jpg"), img, q)
+            pg["answers"][n - 1]["img"] = f"{base}_a{n}.jpg"
+    data = {"items": page, "ink": cfg["ink"], "paper": cfg["paper"], "replay_ms": int(cfg["replay_ms"])}
+    data["review_id"] = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+    (out / "data.js").write_text("window.REVIEW = " + json.dumps(data) + ";\n")
+    (out / "index.html").write_text((Path(__file__).parent / "sam2_review_page.html").read_text())
+    slots = sum(1 for p in page for x in p["answers"] if x["placed"])
+    summary = {"review_id": data["review_id"], "items_on_page": len(page), "answers_to_judge": slots,
+               "left_out": dict(Counter(f"{x['kind']} {x['reason']}" for x in left)),
+               "left_out_people": dict(Counter(size_of(x.get("people", 0)) for x in left))}
+    (out.parent / (out.name + "_summary.json")).write_text(json.dumps({**summary, "left": left}, indent=1))
+    print(json.dumps(summary, indent=1))
+
+
+def cmd_score(a, cfg):
+    """ONE scoring run on Nathan's export: the export is frozen first (copied with its sha256 next to the score)."""
+    from tools.sam2_big_plan import answers_of, score
+    raw = Path(a.answers).expanduser().read_bytes()
+    export = json.loads(raw)
+    items = _load(a.items)["items"]
+    key = _load(a.key)["key"]
+    review = _load(a.review_summary)
+    if export.get("review_id") != review["review_id"]:
+        raise SystemExit("the export is not of this review page")
+    on_page = [i for i in items if i["id"] in key]
+    out = Path(a.out).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    frozen = out / "answers_frozen.json"
+    if frozen.exists():
+        raise SystemExit(f"{frozen} exists: one scoring run only")
+    frozen.write_bytes(raw)
+    s = score(on_page, key, answers_of(export, [i["id"] for i in on_page]), cfg)
+    s["answers_sha256"] = hashlib.sha256(raw).hexdigest()
+    s["answered"] = len(export.get("answers", []))
+    s["slots"] = export.get("slots")
+    (out / "score.json").write_text(json.dumps(s, indent=1))
+    print(json.dumps({k: s[k] for k in ("bar", "bar_without_short_late", "answered", "slots")}, indent=1))
+
+
+def cmd_cost(a, cfg):
+    """GPU-seconds of the item runs, US$ per GPU-second (config/sam2_spike.yaml), and 90 minutes on 1 and 10 GPUs,
+    scaled by GPU-seconds per second of window footage (the five crowd windows: a crowd-heavy sample)."""
+    rows = []
+    for r in a.results:
+        rows += [x for x in _load(r)["results"] if "error" not in x]
+    gpu = sum(x["gpu_s"] for x in rows)
+    wall = sum(x["wall_s"] for x in rows)
+    footage_s = sum((m["window"][1] - m["window"][0]) / m["fps"] for m in _load(a.items)["windows"])
+    rate = cfg["spike"]["usd_per_gpu_hour"] / 3600.0
+    per_s = wall / footage_s
+    match = 90 * 60 * per_s
+    out = {"jobs": len(rows), "gpu_s_sam2": round(gpu, 1), "container_s": round(wall, 1), "footage_s": footage_s,
+           "usd_per_gpu_s": rate, "rate_source": cfg["spike"]["usd_rate_source"],
+           "container_s_per_footage_s": round(per_s, 2),
+           "match_90min": {"gpu_s": round(match), "usd": round(match * rate, 2),
+                           "hours_on_1_gpu": round(match / 3600, 2), "hours_on_10_gpus": round(match / 36000, 2)}}
+    Path(a.out).write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=str(CONFIG))
@@ -293,10 +409,27 @@ def main(argv=None) -> int:
     p.add_argument("--pieces", required=True)
     p.add_argument("--only", required=True)
     p.add_argument("--out", required=True)
+    p = sub.add_parser("score")
+    p.add_argument("--items", required=True)
+    p.add_argument("--key", required=True)
+    p.add_argument("--review-summary", required=True)
+    p.add_argument("--answers", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("cost")
+    p.add_argument("--items", required=True)
+    p.add_argument("--results", required=True, nargs="+")
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("review")
+    p.add_argument("--items", required=True)
+    p.add_argument("--jobs", required=True)
+    p.add_argument("--key", required=True)
+    p.add_argument("--pieces", required=True)
+    p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     {"items": cmd_items, "dev-jobs": cmd_dev_jobs, "dev-score": cmd_dev_score, "cut": cmd_cut,
-     "jobs": cmd_jobs, "stop1": cmd_stop1, "key": cmd_key, "pictures": cmd_pictures}[a.cmd](a, cfg)
+     "jobs": cmd_jobs, "stop1": cmd_stop1, "key": cmd_key, "pictures": cmd_pictures,
+     "review": cmd_review, "score": cmd_score, "cost": cmd_cost}[a.cmd](a, cfg)
     return 0
 
 

@@ -1,0 +1,144 @@
+{
+ "given": [
+  {
+   "item": "item_000",
+   "answer": 1,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_000",
+   "answer": 2,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_002",
+   "answer": 1,
+   "value": "no",
+   "wrong": [
+    "B"
+   ]
+  },
+  {
+   "item": "item_002",
+   "answer": 2,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_003",
+   "answer": 1,
+   "value": "cant",
+   "wrong": []
+  },
+  {
+   "item": "item_003",
+   "answer": 2,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_004",
+   "answer": 1,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_004",
+   "answer": 2,
+   "value": "no",
+   "wrong": [
+    "B"
+   ]
+  },
+  {
+   "item": "item_005",
+   "answer": 1,
+   "value": "yes",
+   "wrong": []
+  },
+  {
+   "item": "item_005",
+   "answer": 2,
+   "value": "cant",
+   "wrong": []
+  }
+ ],
+ "counter_before_close": "10 of 132 answers done",
+ "saving_warning_shown": false,
+ "counter_after_reopen": "10 of 132 answers done",
+ "exported": {
+  "schema": "spana.crossing_review_export",
+  "review_id": "d256ef5e132f2084188271031440b8012edf5d5d3978288143a70ed8bd406517",
+  "exported_at": "2026-12-16T06:48:57.462Z",
+  "slots": 132,
+  "answered": 10,
+  "answers": [
+   {
+    "item": "item_000",
+    "answer": 1,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_000",
+    "answer": 2,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_002",
+    "answer": 1,
+    "value": "no",
+    "wrong": [
+     "B"
+    ]
+   },
+   {
+    "item": "item_002",
+    "answer": 2,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_003",
+    "answer": 1,
+    "value": "cant",
+    "wrong": []
+   },
+   {
+    "item": "item_003",
+    "answer": 2,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_004",
+    "answer": 1,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_004",
+    "answer": 2,
+    "value": "no",
+    "wrong": [
+     "B"
+    ]
+   },
+   {
+    "item": "item_005",
+    "answer": 1,
+    "value": "yes",
+    "wrong": []
+   },
+   {
+    "item": "item_005",
+    "answer": 2,
+    "value": "cant",
+    "wrong": []
+   }
+  ]
+ }
+}

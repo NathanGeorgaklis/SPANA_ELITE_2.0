@@ -1,4 +1,35 @@
-# SAM 2 on big crowds, 2026-12-16: at STOP 1 (after the DEV check, continued by Nathan)
+# SAM 2 on big crowds, 2026-12-16: at STOP 2 (review page ready, waiting for Nathan's export)
+
+## STOP 2
+
+Nathan (DECISIONS 2026-12-16, after STOP 1): the sheets are right; run the rest, build the page, test it, STOP 2.
+Added, reporting only: late-start people split by followed time (< 1 s, 1–3 s, > 3 s) and the bar's numbers with
+and without the late starts followed under 1 s; the committed bar and verdict unchanged.
+
+- **SAM 2 on all 94 items:** the other 91 ran with 0 errors (1,003 s wall on up to 4 A10s). Total 3,045 SAM 2
+  GPU-seconds, 3,087 container-seconds (`cost.json`). Modal billed about US$1.32 today; about US$1.60 for the task.
+- **Review page** `~/spana-crossing-review/index.html` (`review_summary.json`):
+  - 81 items, **132 answers to judge** (an answer that placed nobody has nothing to judge and is not asked).
+  - **Left out: 13 items where neither answer placed anyone**: 5 CROWD (one of them 7+ people, one 2–3) and 8
+    RESTART (1 person). They still count in the scoring: their people count with 0 right (the bar's rule).
+  - No item was left out by the cap (94 items < 100). Left out before selection (no person followed, inside a crowd
+    item, runs past the window, shallower pass-by): `items_summary.json`.
+  - Each item: BEFORE pictures (outline + big letter per person, others greyed, late starts named, each letter's
+    followed time beneath: the same for both answers, so it gives nothing away), Answer 1 | Answer 2 in the blind
+    order with Yes / No / Can't tell and, on No, the letters to tap, then a replay of the in-between frames.
+    Keys Y / N / U, ← →, Space. Saves in the browser at every answer; one Export button.
+- **Browser check** (`browser_check.json`, `tools/sam2_review_browser_check.mjs`): real Chrome (headless, its own
+  throwaway profile), 10 answers by real key presses and mouse clicks (7 Yes, 1 Can't tell, 2 No each with a
+  tapped letter), Chrome closed and reopened: "10 of 132 answers done" both times; Export downloaded a file equal
+  to the answers given, read back by the scorer's `answers_of`. Not tested: a double-click from Finder by a person
+  (the check opens the same file:// address).
+- **Seen before the scoring run, disclosed:** the review summary counts above, the cost, and the first item's page
+  in a layout screenshot (item_000, already seen at STOP 1). No answer was judged. The key
+  (`~/spana-sam2-big/key.json`) and the SAM 2 results stay out of the repo and off the page until the export is in.
+- **Scoring is written and tested, not run:** `python -m tools.sam2_big score` freezes the export (copy + sha256)
+  and refuses a second run.
+
+
 
 ## STOP 1 (added after Nathan's decision to continue)
 

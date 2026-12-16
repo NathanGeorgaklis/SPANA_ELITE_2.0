@@ -1,0 +1,94 @@
+{
+ "review_id": "d256ef5e132f2084188271031440b8012edf5d5d3978288143a70ed8bd406517",
+ "items_on_page": 81,
+ "answers_to_judge": 132,
+ "left_out": {
+  "CROWD NEITHER_ANSWER_PLACED_ANYONE": 5,
+  "RESTART NEITHER_ANSWER_PLACED_ANYONE": 8
+ },
+ "left_out_people": {
+  "2-3": 1,
+  "1": 11,
+  "7+": 1
+ },
+ "left": [
+  {
+   "id": "item_001",
+   "kind": "CROWD",
+   "people": 2,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_011",
+   "kind": "CROWD",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_026",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_027",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_036",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_037",
+   "kind": "CROWD",
+   "people": 7,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_040",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_042",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_044",
+   "kind": "CROWD",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_076",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_078",
+   "kind": "CROWD",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_086",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  },
+  {
+   "id": "item_093",
+   "kind": "RESTART",
+   "people": 1,
+   "reason": "NEITHER_ANSWER_PLACED_ANYONE"
+  }
+ ]
+}

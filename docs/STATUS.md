@@ -3,15 +3,14 @@
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
 **SAM 2 ON BIG CROWDS 2026-12-16 (branch `evaluation/sam2-big-crowds`, measurement only, NOTHING IN THE PIPELINE
-CHANGED): AT STOP 1, waiting for Nathan.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
-- DEV check 16 RIGHT / 0 WRONG / 5 ABSTAIN (record 17 / 0 / 4), missed by one episode; both lost episodes became
-  ABSTAIN, not wrong. Nathan chose to continue with the method unchanged (DECISIONS 2026-12-16).
-- Added, reporting only: the cause of every ABSTAIN / not-placed person (table by crowd size), and clean-start vs
-  late-start people reported separately for SAM 2 and the tracker.
-- STOP 1: three items picked by the seed (item_000 7 people, item_079 5, item_013 2) were run through SAM 2 and drawn
-  as review sheets (BEFORE, strip, Answer 1 | Answer 2 in the blind order). Nothing is scored. The review page is not
-  built yet.
-- Modal volume `spana-sam2-big-crowds` is kept until the task ends; spend so far about US$0.50.
+CHANGED): AT STOP 2, waiting for Nathan's review export.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
+- DEV check 16 / 0 / 5 (record 17 / 0 / 4); Nathan continued with the method unchanged.
+- All 94 items ran through SAM 2 (0 errors). Review page `~/spana-crossing-review/index.html`: 81 items, 132
+  answers to judge; 13 items left out because neither answer placed anyone (still counted, 0 right).
+- Browser check passed (10 answers, close, reopen, export). Nothing scored.
+- Reporting additions (Nathan): causes of every abstain / not placed by crowd size; clean vs late starts; late
+  starts by followed time, and the bar's numbers without late starts followed under 1 s.
+- Modal volume `spana-sam2-big-crowds` kept until the task ends; spend about US$1.60.
 
 **SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
 CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)
