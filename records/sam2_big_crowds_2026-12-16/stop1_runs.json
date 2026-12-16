@@ -1,0 +1,66 @@
+{
+ "picked_by": "stop1_pick(items, seed): one item each of 7+, 4-6, 2-3 people",
+ "items": [
+  {
+   "id": "item_000",
+   "n_frames": 70,
+   "n_objects": 7,
+   "gpu_s": 57.633,
+   "decode_s": 1.191,
+   "wall_s": 58.829,
+   "gpu": "NVIDIA A10",
+   "checkpoint_sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+   "crops": [
+    [
+     1361,
+     166,
+     1919,
+     566
+    ],
+    [
+     1248,
+     53,
+     1920,
+     679
+    ]
+   ]
+  },
+  {
+   "id": "item_013",
+   "n_frames": 16,
+   "n_objects": 2,
+   "gpu_s": 5.101,
+   "decode_s": 0.733,
+   "wall_s": 5.834,
+   "gpu": "NVIDIA A10",
+   "checkpoint_sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+   "crops": [
+    [
+     283,
+     408,
+     667,
+     944
+    ]
+   ]
+  },
+  {
+   "id": "item_079",
+   "n_frames": 290,
+   "n_objects": 5,
+   "gpu_s": 220.988,
+   "decode_s": 2.692,
+   "wall_s": 223.693,
+   "gpu": "NVIDIA A10",
+   "checkpoint_sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+   "crops": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  }
+ ],
+ "run_wall_s": 235.1
+}

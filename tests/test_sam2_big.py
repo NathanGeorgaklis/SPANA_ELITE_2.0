@@ -5,7 +5,8 @@ import pytest
 import yaml
 
 from tools.sam2_big_plan import (CANT, NO, YES, Window, blind_order, crowd_items, judge, load_config, mask_bbox,
-                                 score, select, size_of, touches, tracker_answer)
+                                 sam2_answer, score, select, size_of, stop1_pick, touches, tracker_answer,
+                                 tracker_causes)
 
 BIG = load_config("config/sam2_big_crowds.yaml")
 
@@ -20,7 +21,8 @@ def test_config_fails_closed_and_reuses_the_spike_priors(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "sam2_spike.yaml").write_text(open("config/sam2_spike.yaml").read())
     for bad in ({**good, "strip_frames": 9}, {**good, "extra": 1}, {**good, "seed": True},
-                {k: v for k, v in good.items() if k != "max_items"}):
+                {k: v for k, v in good.items() if k != "max_items"}, {**good, "palette": ["red", "#00ff00"]},
+                {**good, "ink": "#fff"}):
         p = tmp_path / "config" / "b.yaml"
         p.write_text(yaml.safe_dump(bad))
         with pytest.raises(SystemExit):
@@ -159,3 +161,65 @@ def test_moving_crop_edge_test():
     assert not touches(m, [1840, 100, 1920, 200], 1920, 1080, 4)              # ... which is the frame border
     assert mask_bbox(m, [100, 100, 180, 200]) == [130.0, 140.0, 180.0, 160.0]
     assert not touches(np.zeros((5, 5), bool), [10, 10, 15, 15], 100, 100, 4)
+
+
+def test_tracker_causes_name_why_no_one_is_placed():
+    w = _window(third=False, born=True)
+    it = crowd_items(w)[0][0]
+    for p, L in zip(it["people"], "AB"):
+        p["letter"] = L
+    assert tracker_causes(w, it) == {"A": None, "B": "TRACK_ENDED"}
+    w.rows[it["end"]]["A"]["source"] = "PREDICTED"
+    assert tracker_causes(w, it)["A"] == "NOT_OBSERVED_AT_END"
+
+
+def test_sam2_answer_places_only_confident_people_and_records_the_cause():
+    item = {"people": [{"letter": "A", "late": False, "own_start_index": 0},
+                       {"letter": "B", "late": True, "own_start_index": 1},
+                       {"letter": "C", "late": False, "own_start_index": 2}]}
+    job = {"end_dets": [7, 8, 9]}
+    res = {"forward": {"A": [0.8, 0.1, 0.0], "B": [0.0, 0.0, 0.7], "C": [0.0, 0.0, 0.75]},
+           "backward": {"A": [0.9, 0.0, 0.0], "B": [0.0, 0.0, 0.8], "C": [0.0, 0.0, 0.8]},
+           "attempts": [{"touched": True}] * (BIG["crop_max_grows"] + 1)}
+    ans, causes = sam2_answer(item, job, res, BIG)
+    assert ans == {"A": {"det": 7}, "B": None, "C": None}
+    assert causes["A"]["cause"] is None and causes["A"]["crop_at_limit"]
+    assert (causes["B"]["cause"], causes["B"]["late"]) == ("TWO_OUTLINES_ONE_BOX", True)
+    res["forward"]["B"], res["backward"]["B"] = [0.0, 0.0, 0.0], None       # B's mask empty at END
+    res["backward"]["C"] = [0.0, 0.8, 0.0]                                    # C comes back to someone else's start
+    res["attempts"] = [{"touched": False}]
+    ans, causes = sam2_answer(item, job, res, BIG)
+    assert causes["B"]["cause"] == "EMPTY_MASK_OR_NO_BOX" and not causes["B"]["crop_at_limit"]
+    assert causes["C"]["cause"] == "FORWARD_BACKWARD_DISAGREE" and ans["C"] is None
+    ans, causes = sam2_answer(item, job, {"error": "x"}, BIG)
+    assert set(ans.values()) == {None} and causes["A"]["cause"] == "JOB_ERROR"
+
+
+def test_stop1_pick_is_fixed_by_the_seed():
+    items = [{"id": f"i{k}", "people": [{}] * n} for k, n in enumerate([1, 2, 3, 4, 5, 7, 9, 2])]
+    a = stop1_pick(items, 1)
+    assert a == stop1_pick(items, 1) and len(a) == 3
+    assert [size_of(len(next(i for i in items if i["id"] == x)["people"])) for x in a] == ["7+", "4-6", "2-3"]
+
+
+def test_score_splits_clean_and_late_and_tables_the_causes():
+    people = [{"letter": L, "late": L in "CD"} for L in "ABCD"]
+    items = [{"id": "i1", "kind": "CROWD", "people": people}]
+    key = {"i1": {"answer1": "SAM2", "answer2": "TRACKER",
+                  "answers": {"SAM2": {"A": {"det": 1}, "B": None, "C": {"det": 3}, "D": None},
+                              "TRACKER": {"A": {"det": 1, "identity": "CERTAIN"}, "B": {"det": 2, "identity": "CERTAIN"},
+                                          "C": None, "D": None}},
+                  "causes": {"SAM2": {"A": {"cause": None}, "B": {"cause": "NO_CLEAR_BOX", "crop_at_limit": True},
+                                      "C": {"cause": None}, "D": {"cause": "TWO_OUTLINES_ONE_BOX"}},
+                             "TRACKER": {"A": None, "B": None, "C": "TRACK_ENDED", "D": "NOT_OBSERVED_AT_END"}}}}
+    answers = {("i1", 1): {"answer": NO, "wrong": ["C"]}, ("i1", 2): {"answer": NO, "wrong": ["B"]}}
+    s = score(items, key, answers, BIG)
+    assert s["by_start"]["SAM2"]["all"]["clean"] == {"people": 2, "right": 1, "wrong": 0, "not_placed": 1,
+                                                     "silent_wrong": 0}
+    assert s["by_start"]["SAM2"]["4-6"]["late"] == {"people": 2, "right": 0, "wrong": 1, "not_placed": 1,
+                                                    "silent_wrong": 0}
+    assert s["by_start"]["TRACKER"]["all"]["clean"]["silent_wrong"] == 1
+    c = s["causes"]["SAM2"]["4-6"]
+    assert c == {"not_placed": 2, "crop_at_limit": 1, "late": 1,
+                 "by_cause": {"NO_CLEAR_BOX": 1, "TWO_OUTLINES_ONE_BOX": 1}}
+    assert s["causes"]["TRACKER"]["all"]["by_cause"] == {"TRACK_ENDED": 1, "NOT_OBSERVED_AT_END": 1}

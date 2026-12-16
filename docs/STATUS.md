@@ -3,18 +3,15 @@
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
 **SAM 2 ON BIG CROWDS 2026-12-16 (branch `evaluation/sam2-big-crowds`, measurement only, NOTHING IN THE PIPELINE
-CHANGED): STOPPED AT THE DEV CHECK, before STOP 1.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
-- The 21 two-player DEV episodes, re-run with the per-person start and the moving crop: **16 RIGHT / 0 WRONG / 5
-  ABSTAIN**, against 17 / 0 / 4 in the record. "Not worse" was not met, so the task stopped and nothing ran on the
-  five windows.
-- Two RIGHT became ABSTAIN and one ABSTAIN became RIGHT:
-  - FRESH_08_002: the crop grew 3 times and both masks were lost;
-  - FRESH_08_007: a later own start, then two masks on one player, so the shared-box check abstained;
-  - FRESH_08_006: gained.
-  Still 0 confident wrong.
-- Built and tested, not run: items from the five windows (94; 9 with 4–6 people, 5 with 7+, mostly late people),
-  the tools and `config/sam2_big_crowds.yaml`. The review page is not built.
-- Modal volume `spana-sam2-big-crowds` is kept until the task ends; spend so far about US$0.28. Waiting for Nathan.
+CHANGED): AT STOP 1, waiting for Nathan.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
+- DEV check 16 RIGHT / 0 WRONG / 5 ABSTAIN (record 17 / 0 / 4), missed by one episode; both lost episodes became
+  ABSTAIN, not wrong. Nathan chose to continue with the method unchanged (DECISIONS 2026-12-16).
+- Added, reporting only: the cause of every ABSTAIN / not-placed person (table by crowd size), and clean-start vs
+  late-start people reported separately for SAM 2 and the tracker.
+- STOP 1: three items picked by the seed (item_000 7 people, item_079 5, item_013 2) were run through SAM 2 and drawn
+  as review sheets (BEFORE, strip, Answer 1 | Answer 2 in the blind order). Nothing is scored. The review page is not
+  built yet.
+- Modal volume `spana-sam2-big-crowds` is kept until the task ends; spend so far about US$0.50.
 
 **SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
 CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)

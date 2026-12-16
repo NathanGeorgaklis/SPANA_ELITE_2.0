@@ -19,8 +19,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from tools.sam2_big_plan import (Window, addon_items, blind_order, crowd_items, load_config, own_start_index, select,
-                                 size_of, tracker_answer, video_job)
+from tools.sam2_big_plan import (Window, addon_items, blind_order, crowd_items, load_config, own_start_index, sam2_answer,
+                                 select, size_of, stop1_pick, tracker_answer, tracker_causes, video_job)
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "sam2_big_crowds.yaml"
 
@@ -80,6 +80,7 @@ def cmd_items(a, cfg):
     for it in keep:
         w = wins[it["window"]]
         it["tracker"] = tracker_answer(w, it)
+        it["tracker_causes"] = tracker_causes(w, it)
         for p in it["people"]:
             p["own_start_index"] = own_start_index(w, p)
     n = Counter(size_of(len(i["people"])) for i in keep)
@@ -201,6 +202,52 @@ def cmd_jobs(a, cfg):
           f"{sum(len(j['frames']) * len(j['objects']) for j in jobs)} object-frames")
 
 
+def cmd_stop1(a, cfg):
+    print(",".join(stop1_pick(_load(a.items)["items"], cfg["seed"])))
+
+
+def cmd_key(a, cfg):
+    """The answer key: per item with a SAM 2 result, the blind order and both answers with their causes. Kept off the
+    review page."""
+    items = _load(a.items)["items"]
+    jobs = {j["id"]: j for j in _load(a.jobs)}
+    res = {}
+    for r in a.results:
+        res.update({x["id"]: x for x in _load(r)["results"]})
+    key = {}
+    for it in items:
+        if it["id"] not in res:
+            continue
+        sam, causes = sam2_answer(it, jobs[it["id"]], res[it["id"]], cfg)
+        one, two = blind_order(it["id"], cfg["seed"])
+        key[it["id"]] = {"answer1": one, "answer2": two, "answers": {"SAM2": sam, "TRACKER": it["tracker"]},
+                         "causes": {"SAM2": causes, "TRACKER": it["tracker_causes"]}}
+    Path(a.out).write_text(json.dumps({"schema": "spana.sam2_big_key", "seed": cfg["seed"], "key": key}, indent=1))
+    print(f"{len(key)} items in the key -> {a.out}")
+
+
+def cmd_pictures(a, cfg):
+    """One sheet per item (STOP 1): BEFORE, the strip, Answer 1 | Answer 2 in the key's blind order."""
+    import cv2
+
+    from tools.sam2_big_view import item_pictures, needed_frames, read_frames, sheet
+    doc = _load(a.items)
+    wins = {m["clip"]: m for m in doc["windows"]}
+    jobs = {j["id"]: j for j in _load(a.jobs)}
+    key = _load(a.key)["key"]
+    out = Path(a.out).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    for it in doc["items"]:
+        if it["id"] not in set(a.only.split(",")):
+            continue
+        k, job, m = key[it["id"]], jobs[it["id"]], wins[it["window"]]
+        frames = read_frames(str(Path(a.pieces).expanduser() / f"{it['window']}.mp4"), 0, needed_frames(it, job, cfg))
+        pics = item_pictures(it, job, [k["answers"][k["answer1"]], k["answers"][k["answer2"]]], frames, m["fps"], cfg)
+        dst = out / f"{it['id']}.png"
+        cv2.imwrite(str(dst), sheet(it, pics, cfg))
+        print(dst)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=str(CONFIG))
@@ -232,10 +279,24 @@ def main(argv=None) -> int:
     p.add_argument("--dets", required=True)
     p.add_argument("--only", default="")
     p.add_argument("--out", required=True)
+    p = sub.add_parser("stop1")
+    p.add_argument("--items", required=True)
+    p = sub.add_parser("key")
+    p.add_argument("--items", required=True)
+    p.add_argument("--jobs", required=True)
+    p.add_argument("--results", required=True, nargs="+")
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("pictures")
+    p.add_argument("--items", required=True)
+    p.add_argument("--jobs", required=True)
+    p.add_argument("--key", required=True)
+    p.add_argument("--pieces", required=True)
+    p.add_argument("--only", required=True)
+    p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     {"items": cmd_items, "dev-jobs": cmd_dev_jobs, "dev-score": cmd_dev_score, "cut": cmd_cut,
-     "jobs": cmd_jobs}[a.cmd](a, cfg)
+     "jobs": cmd_jobs, "stop1": cmd_stop1, "key": cmd_key, "pictures": cmd_pictures}[a.cmd](a, cfg)
     return 0
 
 

@@ -3,7 +3,7 @@
 # crop padding, the frame rate, the look-back and the episode length) are NOT here: they are read unchanged from
 # `spike_config`. Every number below is a prior stated before any SAM 2 run.
 schema: spana.sam2_big_config
-schema_version: 1.0.0
+schema_version: 1.1.0
 spike_config: config/sam2_spike.yaml
 app_name: spana-sam2-big-crowds
 volume_name: spana-sam2-big-crowds   # this task only; the five label-pack windows + the four DEV clips; deleted at the end
@@ -22,3 +22,17 @@ crop_max_grows: 3               # ... at most this many times, then the item run
 strip_frames: 5                 # in-between frames (4 to 6)
 view_width: 760                 # px of each picture on the page
 page_jpeg_quality: 85
+palette:                        # outline / letter colours, one per letter in turn (RGB hex); not a prior
+  - "#e6194b"
+  - "#3cb44b"
+  - "#4363d8"
+  - "#f58231"
+  - "#911eb4"
+  - "#42d4f4"
+  - "#f032e6"
+  - "#bfef45"
+  - "#ffe119"
+  - "#469990"
+ink: "#ffffff"                  # captions and letter fill on the pictures
+paper: "#111111"                # letter outline and caption background
+grey_level: 0.45                # people not asked about: greyed and dimmed to this brightness

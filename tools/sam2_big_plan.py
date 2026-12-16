@@ -21,8 +21,9 @@ SCHEMA = "spana.sam2_big_config"
 NUM = {"seed": (0, None), "max_items": (1, None), "big_people": (2, None), "max_passbys": (0, None),
        "restart_max_gap_s": (0, None), "restart_max_dist_h": (0, None), "addon_end_s": (0, None),
        "crop_edge_px": (0, None), "crop_max_grows": (0, None), "strip_frames": (4, 6), "view_width": (200, None),
-       "page_jpeg_quality": (50, 100)}
-KEYS = {"schema", "schema_version", "spike_config", "app_name", "volume_name"} | set(NUM)
+       "page_jpeg_quality": (50, 100), "grey_level": (0, 1)}
+COLOURS = ("ink", "paper")
+KEYS = {"schema", "schema_version", "spike_config", "app_name", "volume_name", "palette"} | set(NUM) | set(COLOURS)
 LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"          # no I / O (look like 1 / 0)
 SIZES = (("1", 1, 1), ("2-3", 2, 3), ("4-6", 4, 6), ("7+", 7, 10 ** 9))
 YES, NO, CANT = "yes", "no", "cant"
@@ -41,10 +42,21 @@ def load_config(path, root=None) -> dict:
         v = cfg[k]
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v < lo or (hi is not None and v > hi):
             raise SystemExit(f"{path}: {k} must be a number in [{lo}, {hi}]")
+    pal = cfg["palette"]
+    if not isinstance(pal, list) or len(pal) < 2 or not all(_hex(c) for c in pal + [cfg[k] for k in COLOURS]):
+        raise SystemExit(f"{path}: palette (2 or more) / ink / paper must be #rrggbb colours")
     root = Path(root) if root is not None else Path(path).resolve().parents[1]
     spike = load_spike_config(root / cfg["spike_config"])
     cfg["spike"] = {**spike, "app_name": cfg["app_name"], "volume_name": cfg["volume_name"]}
     return cfg
+
+
+def _hex(c) -> bool:
+    return isinstance(c, str) and len(c) == 7 and c[0] == "#" and all(x in "0123456789abcdefABCDEF" for x in c[1:])
+
+
+def rgb(c: str) -> Tuple[int, int, int]:
+    return int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
 
 
 def size_of(n: int) -> str:
@@ -336,6 +348,54 @@ def tracker_answer(w: Window, item: dict) -> Dict[str, Optional[dict]]:
     return out
 
 
+def tracker_causes(w: Window, item: dict) -> Dict[str, Optional[str]]:
+    """Per letter, why the tracker places no one at END (None = placed): the track has a row there but is not
+    OBSERVED (held / hidden / unconfirmed), or it has no row (ended or gone)."""
+    obs, rows = w.observed(item["end"]), w.rows.get(item["end"], {})
+    return {p["letter"]: None if p["track"] in obs else "NOT_OBSERVED_AT_END" if p["track"] in rows
+            else "TRACK_ENDED" for p in item["people"]}
+
+
+# SAM 2's abstain reasons (tools/sam2_spike_plan.check), grouped as in Nathan's list of 2026-12-16
+CAUSE = {"NO_FORWARD_BOX": "EMPTY_MASK_OR_NO_BOX", "NO_BACKWARD_BOX": "EMPTY_MASK_OR_NO_BOX",
+         "FORWARD_NOT_CLEAR": "NO_CLEAR_BOX", "BACKWARD_NOT_CLEAR": "NO_CLEAR_BOX",
+         "FORWARD_SHARED_BOX": "TWO_OUTLINES_ONE_BOX", "BACKWARD_SHARED_BOX": "TWO_OUTLINES_ONE_BOX",
+         "BACKWARD_DISAGREES": "FORWARD_BACKWARD_DISAGREE"}
+
+
+def sam2_answer(item: dict, job: dict, result: Optional[dict], big: dict) -> Tuple[Dict[str, Optional[dict]], dict]:
+    """(answer, causes). Answer per letter: {"det": END detection index} where the check is CONFIDENT, else None.
+    Causes per letter: the check's reason and its group (None when placed), whether the crop ended at its limit
+    (grown max_grows times and still touched), and the late-start flag. A failed job: cause JOB_ERROR."""
+    from tools.sam2_spike_plan import check
+    late = {p["letter"]: bool(p["late"]) for p in item["people"]}
+    if result is None or "error" in result:
+        return ({L: None for L in late},
+                {L: {"reason": "JOB_ERROR", "cause": "JOB_ERROR", "crop_at_limit": False, "late": late[L]} for L in late})
+    at = result.get("attempts", [])
+    at_limit = len(at) == int(big["crop_max_grows"]) + 1 and bool(at[-1]["touched"])
+    own = {p["letter"]: p["own_start_index"] for p in item["people"]}
+    checked = check(result["forward"], result["backward"], own, big["spike"])
+    ans, causes = {}, {}
+    for L in late:
+        c = checked[L]
+        ans[L] = {"det": job["end_dets"][c["forward"]]} if c["confident"] else None
+        r = c["abstain_reason"]
+        causes[L] = {"reason": r, "cause": None if r is None else CAUSE[r], "crop_at_limit": at_limit, "late": late[L]}
+    return ans, causes
+
+
+def stop1_pick(items: Sequence[dict], seed: int) -> List[str]:
+    """STOP 1: three item ids by the seed, one each of 7+, 4-6 and 2-3 people where they exist."""
+    rng = random.Random(int(seed))
+    out = []
+    for size in ("7+", "4-6", "2-3"):
+        ids = sorted(i["id"] for i in items if size_of(len(i["people"])) == size)
+        if ids:
+            out.append(rng.choice(ids))
+    return out
+
+
 def video_job(w: Window, item: dict, video: str, big: dict, keep_masks: bool = False) -> dict:
     """The Modal job: grid frames from the earliest start to END (video frames of `video`, which starts at the
     window's first frame), one object per letter prompted at its own start, every person detection as candidate."""
@@ -386,24 +446,75 @@ def judge(drawn: Sequence[str], answer: dict) -> Dict[str, str]:
 
 
 def score(items: Sequence[dict], key: Dict[str, dict], answers: Dict[Tuple[str, int], dict], big: dict) -> dict:
-    """Per item and source (SAM2 / TRACKER): people, right, wrong, not placed, can't tell; the bar on the items with
-    >= big_people people ("Can't tell" items left out of the bar and counted)."""
-    rows = []
+    """Per item and source (SAM2 / TRACKER): people, right, wrong, not placed, can't tell; per person the same with
+    the late-start flag and, when not placed, the cause; the bar on the items with >= big_people people ("Can't tell"
+    items left out of the bar and counted)."""
+    rows, persons = [], []
     for it in items:
         k = key[it["id"]]
+        late = {p["letter"]: bool(p["late"]) for p in it["people"]}
         for n, src in ((1, k["answer1"]), (2, k["answer2"])):
             ans = k["answers"][src]
             drawn = [L for L, a in ans.items() if a is not None]
-            j = judge(drawn, answers[(it["id"], n)])
+            got = answers[(it["id"], n)]
+            j = judge(drawn, got)
             silent = sum(1 for L, v in j.items() if v == "wrong" and src == "TRACKER"
                          and ans[L].get("identity") == "CERTAIN")
             rows.append({"item": it["id"], "source": src, "kind": it["kind"], "people": len(it["people"]),
-                         "size": size_of(len(it["people"])), "late": sum(p["late"] for p in it["people"]),
-                         "answer": answers[(it["id"], n)]["answer"],
+                         "size": size_of(len(it["people"])), "late": sum(late.values()),
+                         "answer": got["answer"],
                          "right": sum(v == "right" for v in j.values()), "wrong": sum(v == "wrong" for v in j.values()),
                          "not_placed": len(ans) - len(drawn), "silent_wrong": silent,
                          "unclear": sum(v in ("cant", "unanswered", "no_letter") for v in j.values())})
-    return {"rows": rows, "bar": bar(rows, big), "tables": tables(rows)}
+            causes = k.get("causes", {}).get(src, {})
+            for L in ans:
+                c = causes.get(L)
+                c = c if isinstance(c, dict) else {"cause": c}
+                persons.append({"item": it["id"], "source": src, "letter": L, "kind": it["kind"],
+                                "size": size_of(len(it["people"])), "late": late[L], "answer": got["answer"],
+                                "status": j.get(L, "not_placed"),
+                                "silent": L in j and j[L] == "wrong" and src == "TRACKER"
+                                and ans[L].get("identity") == "CERTAIN",
+                                "cause": c.get("cause") if L not in j else None,
+                                "reason": c.get("reason") if L not in j else None,
+                                "crop_at_limit": bool(c.get("crop_at_limit")) if L not in j else False})
+    return {"rows": rows, "persons": persons, "bar": bar(rows, big), "tables": tables(rows),
+            "by_start": by_start(persons), "causes": cause_table(persons)}
+
+
+def by_start(persons: Sequence[dict]) -> dict:
+    """People followed from a clean start vs late-start people, per source and crowd size, on answers Yes / No."""
+    out: Dict[str, dict] = {}
+    for src in ("SAM2", "TRACKER"):
+        for size in ("all",) + tuple(n for n, _a, _b in SIZES):
+            for start, flag in (("clean", False), ("late", True)):
+                ps = [p for p in persons if p["source"] == src and p["late"] == flag and p["answer"] in (YES, NO)
+                      and (size == "all" or p["size"] == size)]
+                if not ps:
+                    continue
+                out.setdefault(src, {}).setdefault(size, {})[start] = {
+                    "people": len(ps), "right": sum(p["status"] == "right" for p in ps),
+                    "wrong": sum(p["status"] == "wrong" for p in ps),
+                    "not_placed": sum(p["status"] == "not_placed" for p in ps),
+                    "silent_wrong": sum(p["silent"] for p in ps)}
+    return out
+
+
+def cause_table(persons: Sequence[dict]) -> dict:
+    """Every person not placed, whatever the answer: cause counts per source and crowd size, with how many of them
+    had the crop at its limit and how many were late starts."""
+    out: Dict[str, dict] = {}
+    for p in persons:
+        if p["status"] != "not_placed":
+            continue
+        for size in ("all", p["size"]):
+            t = out.setdefault(p["source"], {}).setdefault(size, {"not_placed": 0, "crop_at_limit": 0, "late": 0,
+                                                                  "by_cause": {}})
+            t["not_placed"] += 1
+            t["crop_at_limit"] += p["crop_at_limit"]
+            t["late"] += p["late"]
+            t["by_cause"][p["cause"] or "UNKNOWN"] = t["by_cause"].get(p["cause"] or "UNKNOWN", 0) + 1
+    return out
 
 
 def _sum(rows: Sequence[dict]) -> dict:

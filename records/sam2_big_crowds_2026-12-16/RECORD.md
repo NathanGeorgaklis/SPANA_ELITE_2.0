@@ -1,4 +1,27 @@
-# SAM 2 on big crowds, 2026-12-16: STOPPED at the DEV check (before STOP 1)
+# SAM 2 on big crowds, 2026-12-16: at STOP 1 (after the DEV check, continued by Nathan)
+
+## STOP 1 (added after Nathan's decision to continue)
+
+Nathan (DECISIONS 2026-12-16): accept 16 / 0 / 5 and go on with the method unchanged; record the cause of every
+ABSTAIN / not-placed person and report clean-start and late-start people separately (reporting only).
+
+- **Three items, picked by the seed** (`stop1_pick`: one each of 7+, 4–6 and 2–3 people): item_000 (7 people, 6 late,
+  70 frames), item_079 (5 people, 4 late, 290 frames, cut at 10 s) and item_013 (2 people, 1 late, 16 frames). Run on
+  Modal (A10): 0 errors, 284 GPU-seconds in all (`stop1_runs.json`). item_000's crop grew once; item_079's crop was
+  the whole frame from the start (its starts are spread over the picture).
+- **Sheets** (local only, not committed: footage frames): `~/spana-sam2-big/stop1/item_000.png`, `item_079.png`,
+  `item_013.png`. Each: one BEFORE picture per start frame (that person's outline and big letter, everyone else
+  greyed; late starts named), a strip of 5 in-between frames, then Answer 1 | Answer 2 at END in the item's blind
+  order, letters only where that answer is sure, the rest listed as "not placed". Both answers are drawn the same
+  way (the outline of the END detection chosen), so a sheet does not say which answer is SAM 2.
+- **Seen before the scoring run, disclosed:** I looked at these three sheets to check the drawing (two fixes: rows
+  padded to full width, strip captions made readable). I did not judge any answer. The answer key for these three
+  items exists (`~/spana-sam2-big/key_stop1.json`, off the page and off the repo).
+- **Things Nathan will notice on the sheets:** the camera pans, so the same crop shows a different part of the
+  pitch at BEFORE and at END; late starts can be very close to END (item_079 A starts 0.4 s before END), which makes
+  them easy; "people" are every person detection the tracker followed, so staff on the touchline can be a letter.
+
+
 
 Branch `evaluation/sam2-big-crowds`: `evaluation/sam2-crowd-spike` 233e7f4 with
 `evaluation/crowd-identity-label-pack` 9389378 and `tracking/settle-split-fix` merged in. Nothing in `spana/tracking`,
