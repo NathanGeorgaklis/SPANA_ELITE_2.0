@@ -1,0 +1,127 @@
+{
+ "dev": [
+  {
+   "clip": "F02",
+   "labels": "data/labels/FRESH_02_G1_3000_midfield_buildup_passing/v1",
+   "tracks": "~/spana-settle-fix/ov0.2_s0.5/F02.trk.json",
+   "dets": "~/SPANA_ELITE_2.0/runs/person_view_compare/F02_local.det.json",
+   "video": "footage/F02.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player1.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player10.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player11.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player12.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player13.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player14.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player15.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player16.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player17.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player2.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player26.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player3.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player4.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player5.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player6.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player7.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player8.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_02_G1_3000_midfield_buildup_passing.player9.target.json"
+   ],
+   "emb": "~/spana-target-carry/emb/F02.emb.json"
+  },
+  {
+   "clip": "F05",
+   "labels": "data/labels/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper/v1",
+   "tracks": "~/spana-settle-fix/ov0.2_s0.5/F05.trk.json",
+   "dets": "~/SPANA_ELITE_2.0/runs/person_view_compare/F05_local.det.json",
+   "video": "footage/F05.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player1.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player10.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player11.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player12.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player2.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player3.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player4.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player5.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player6.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player7.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player8.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.player9.target.json"
+   ],
+   "emb": "~/spana-target-carry/emb/F05.emb.json"
+  },
+  {
+   "clip": "F07",
+   "labels": "data/labels/FRESH_07_G3_1205_midfield_passing_switch/v1",
+   "tracks": "~/spana-settle-fix/ov0.2_s0.5/F07.trk.json",
+   "dets": "~/SPANA_ELITE_2.0/runs/person_view_compare/F07_local.det.json",
+   "video": "footage/F07.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player1.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player10.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player11.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player12.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player13.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player14.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player15.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player16.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player17.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player18.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player19.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player2.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player23.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player24.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player3.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player4.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player5.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player6.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player7.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player8.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_07_G3_1205_midfield_passing_switch.player9.target.json"
+   ],
+   "emb": "~/spana-target-carry/emb/F07.emb.json"
+  },
+  {
+   "clip": "F08",
+   "labels": "data/labels/FRESH_08_G3_2103_attack_into_box_clearance/v1",
+   "tracks": "~/spana-settle-fix/ov0.2_s0.5/F08.trk.json",
+   "dets": "~/SPANA_ELITE_2.0/runs/person_view_compare/F08_local.det.json",
+   "video": "footage/F08.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player1.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player10.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player11.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player12.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player13.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player14.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player15.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player16.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player17.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player18.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player19.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player2.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player20.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player25.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player3.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player4.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player5.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player6.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player7.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player8.target.json",
+    "~/spana-target-crowds/base/docs/FRESH_08_G3_2103_attack_into_box_clearance.player9.target.json"
+   ],
+   "emb": "~/spana-target-carry/emb/F08.emb.json"
+  }
+ ],
+ "demo": [
+  {
+   "clip": "DEMO",
+   "tracks": "~/spana-settle-fix/demo_ov0.2_s0.5/tracks/DEV_G2_2730_180s.tracks.json",
+   "dets": "~/spana-settle-fix/demo_ov0.2_s0.5/modal/DEMO/DEV_G2_2730_180s.det.json",
+   "video": "footage/DEMO.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/demo.target.json"
+   ]
+  }
+ ]
+}

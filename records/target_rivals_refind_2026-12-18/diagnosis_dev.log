@@ -1,0 +1,149 @@
+{
+ "a": {
+  "gaps_tried": 81,
+  "not_attempted": {},
+  "results": {
+   "CONFIDENT/SAM2_BRIDGE": 30,
+   "ABSTAIN/OUT_OF_PICTURE": 24,
+   "ABSTAIN/BACKWARD_NOT_CLEAR": 9,
+   "ABSTAIN/NO_LANDING": 18
+  },
+  "rivals_prompted": 360,
+  "rivals": {
+   "E: tracked, no overlap": {
+    "OTHER_PERSON": 98,
+    "all": 103,
+    "NO_LABEL": 1,
+    "DUPLICATE_OF_HIM": 1,
+    "PART_OF_OTHER": 2,
+    "MERGED_WITH_HIM": 1
+   },
+   "E: tracked, overlaps him": {
+    "OTHER_PERSON": 1,
+    "all": 1
+   },
+   "E: untracked, no overlap": {
+    "NO_LABEL": 7,
+    "all": 11,
+    "OTHER_PERSON": 4
+   },
+   "E: untracked, overlaps him": {
+    "HE_IS_NOT_LABELLED": 2,
+    "all": 2
+   },
+   "S: tracked, no overlap": {
+    "OTHER_PERSON": 173,
+    "all": 191,
+    "PART_OF_OTHER": 5,
+    "MERGED_WITH_HIM": 7,
+    "NO_LABEL": 2,
+    "PART_OF_HIM": 1,
+    "HE_IS_NOT_LABELLED": 3
+   },
+   "S: tracked, overlaps him": {
+    "OTHER_PERSON": 8,
+    "all": 23,
+    "MERGED_WITH_HIM": 13,
+    "DUPLICATE_OF_HIM": 1,
+    "PART_OF_OTHER": 1
+   },
+   "S: untracked, no overlap": {
+    "OTHER_PERSON": 5,
+    "all": 22,
+    "PART_OF_HIM": 1,
+    "PART_OF_OTHER": 6,
+    "NO_LABEL": 9,
+    "HE_IS_NOT_LABELLED": 1
+   },
+   "S: untracked, overlaps him": {
+    "OTHER_PERSON": 2,
+    "all": 7,
+    "PART_OF_HIM": 2,
+    "HE_IS_NOT_LABELLED": 1,
+    "DUPLICATE_OF_HIM": 1,
+    "MERGED_WITH_HIM": 1
+   }
+  },
+  "abstains": 51,
+  "abstains_with_untracked_overlap": {
+   "NO_LANDING": 4,
+   "BACKWARD_NOT_CLEAR": 2
+  },
+  "abstains_with_tracked_overlap_only": {
+   "OUT_OF_PICTURE": 3,
+   "BACKWARD_NOT_CLEAR": 6,
+   "NO_LANDING": 2
+  },
+  "confident_with_untracked_overlap": 2,
+  "by_group": {
+   "outfield": {
+    "tried": 73,
+    "abstain": 47,
+    "abstain_with_untracked_overlap": 6
+   },
+   "goalkeeper": {
+    "tried": 3,
+    "abstain": 2,
+    "abstain_with_untracked_overlap": 0
+   },
+   "referee / other": {
+    "tried": 5,
+    "abstain": 2,
+    "abstain_with_untracked_overlap": 0
+   }
+  }
+ },
+ "b": {
+  "track_ends": {
+   "LOST_EXPIRED": 16,
+   "IDENTITY_SETTLED": 5,
+   "LEFT_FRAME": 29,
+   "UNCONFIRMED_MISSED": 2
+  },
+  "ends_not_left_frame": 23,
+  "expired_in_picture": 23,
+  "expired_in_picture_by_group": {
+   "outfield": 22,
+   "referee / other": 1
+  },
+  "expired_in_picture_target_again": {
+   "SAM2_BRIDGE": 4,
+   "never": 19
+  },
+  "expired_in_picture_with_offer": 1,
+  "expired_in_picture_no_offer_reason": {
+   "BELOW_MIN_SIMILARITY": 13,
+   "None": 5,
+   "MARGIN": 3,
+   "NO_SIGNATURE": 1
+  },
+  "offers": 1,
+  "offers_by_verdict": {
+   "right": 1
+  },
+  "offers_by_group_verdict": {
+   "outfield: right": 1
+  },
+  "offers_by_gap_verdict": {
+   "< 1 s: right": 1
+  }
+ },
+ "c": {
+  "position": {
+   "right: disagrees": 1
+  },
+  "role_slot": {
+   "right: unavailable": 1
+  },
+  "ball": {
+   "right: unavailable": 1
+  },
+  "margin_ok": {
+   "right: True": 1
+  },
+  "margin_and_position": {
+   "right: False": 1
+  },
+  "keeper_slot_documents_on_dev": 0
+ }
+}
