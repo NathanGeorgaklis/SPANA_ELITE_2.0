@@ -1,0 +1,11 @@
+# Team near the ball, Part A (DECISIONS 2026-12-17): priors of the measurement and of the candidates, stated before any
+# measurement and not tuned. Read only by records/team_near_ball_2026-12-17. min_votes, outlier_distance, vote_margin,
+# the clean overlap limit and the partial reading are reused unchanged from config/default.yaml.
+schema: spana.near_ball_config
+schema_version: 1.0.0
+nearest_n: 3                    # the people scored at each moment: the three nearest the ball
+near_radius_h: 2.0              # "near the ball": within this many of the person's box heights
+event_window_s: 1.0             # candidate (a): the box's kit votes over +/- this long around the moment
+link_min_iou: 0.5               # candidate (a): the same box on the next frame = the one box overlapping it this much
+app_name: spana-near-ball       # candidate (c) only (SAM 2 image masks; tools/modal_near_ball.py)
+volume_name: spana-near-ball    # this task only: the four DEV clips and the 3-minute demo piece; deleted at the end

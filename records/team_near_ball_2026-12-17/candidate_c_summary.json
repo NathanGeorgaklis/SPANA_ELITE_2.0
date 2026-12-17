@@ -1,0 +1,44 @@
+{
+ "unknown_near_ball_people_tried": 84,
+ "answered": 15,
+ "right": 15,
+ "wrong": 0,
+ "on_non_player": 0,
+ "by_rank": {
+  "nearest": {
+   "right": 5
+  },
+  "second": {
+   "right": 6
+  },
+  "third": {
+   "right": 4
+  }
+ },
+ "by_clip": {
+  "F02": {
+   "right": 2
+  },
+  "F05": {},
+  "F07": {
+   "right": 8
+  },
+  "F08": {
+   "right": 5
+  }
+ },
+ "by_group": {
+  "c_between": 2,
+  "d_uncertain": 8,
+  "a": 4,
+  "b": 1
+ },
+ "not_answered_why": {
+  "NO_VOTE": 2,
+  "TOO_FEW_VOTES": 17,
+  "MEDIAN_OUTSIDE_KIT": 50
+ },
+ "masks": 1828,
+ "gpu_s": 166.0,
+ "gpu_s_per_mask": 0.091
+}

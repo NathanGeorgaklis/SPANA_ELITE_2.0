@@ -1,0 +1,97 @@
+{
+ "seen_frames": 6979,
+ "fps": 60.0,
+ "nearest": {
+  "boxes": 6967,
+  "answered": 4797,
+  "coverage": 0.6885,
+  "seconds_unknown": 36.2,
+  "unknown_groups": {
+   "a": 41,
+   "c_between": 39,
+   "c_end": 55,
+   "c_start": 86,
+   "d_certain": 24,
+   "d_uncertain": 113,
+   "e_certain": 1508,
+   "e_uncertain": 25,
+   "f": 95,
+   "g_proxy": 184
+  }
+ },
+ "second": {
+  "boxes": 6955,
+  "answered": 5850,
+  "coverage": 0.8411,
+  "seconds_unknown": 18.4,
+  "unknown_groups": {
+   "a": 71,
+   "b": 14,
+   "c_between": 7,
+   "c_end": 54,
+   "c_start": 91,
+   "d_certain": 39,
+   "d_uncertain": 105,
+   "e_certain": 531,
+   "e_uncertain": 8,
+   "f": 65,
+   "g_proxy": 120
+  }
+ },
+ "third": {
+  "boxes": 6623,
+  "answered": 5411,
+  "coverage": 0.817,
+  "seconds_unknown": 20.2,
+  "unknown_groups": {
+   "a": 81,
+   "b": 3,
+   "c_between": 9,
+   "c_end": 87,
+   "c_start": 95,
+   "d_certain": 101,
+   "d_uncertain": 177,
+   "e_certain": 366,
+   "e_uncertain": 3,
+   "f": 98,
+   "g_proxy": 192
+  }
+ },
+ "three": {
+  "boxes": 20545,
+  "answered": 16058,
+  "coverage": 0.7816,
+  "seconds_unknown": 74.8,
+  "unknown_groups": {
+   "a": 193,
+   "b": 17,
+   "c_between": 55,
+   "c_end": 196,
+   "c_start": 272,
+   "d_certain": 164,
+   "d_uncertain": 395,
+   "e_certain": 2405,
+   "e_uncertain": 36,
+   "f": 258,
+   "g_proxy": 496
+  }
+ },
+ "by_crowd_nearest": {
+  "0": {
+   "boxes": 121,
+   "coverage": 0.7769
+  },
+  "1": {
+   "boxes": 804,
+   "coverage": 0.8035
+  },
+  "2-3": {
+   "boxes": 3260,
+   "coverage": 0.8058
+  },
+  "4+": {
+   "boxes": 2782,
+   "coverage": 0.514
+  }
+ }
+}

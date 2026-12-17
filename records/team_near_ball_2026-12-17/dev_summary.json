@@ -1,0 +1,477 @@
+{
+ "all": {
+  "nearest": {
+   "people": 221,
+   "answered": 164,
+   "wrong": 0,
+   "on_non_player": 0,
+   "coverage": 0.7421,
+   "team_players": 220,
+   "team_players_answered": 164,
+   "team_player_coverage": 0.7455,
+   "unknown_groups": {
+    "a": 3,
+    "c_between": 1,
+    "c_end": 1,
+    "c_start": 2,
+    "d_uncertain": 4,
+    "e_certain": 27,
+    "g": 1,
+    "h_no_box": 15,
+    "h_shared_box": 3
+   }
+  },
+  "second": {
+   "people": 221,
+   "answered": 185,
+   "wrong": 0,
+   "on_non_player": 0,
+   "coverage": 0.8371,
+   "team_players": 199,
+   "team_players_answered": 179,
+   "team_player_coverage": 0.8995,
+   "unknown_groups": {
+    "a": 3,
+    "b": 1,
+    "c_between": 1,
+    "d_uncertain": 4,
+    "e_certain": 3,
+    "g": 15,
+    "h_no_box": 3,
+    "h_shared_box": 6
+   }
+  },
+  "third": {
+   "people": 220,
+   "answered": 194,
+   "wrong": 0,
+   "on_non_player": 0,
+   "coverage": 0.8818,
+   "team_players": 203,
+   "team_players_answered": 190,
+   "team_player_coverage": 0.936,
+   "unknown_groups": {
+    "a": 1,
+    "b": 1,
+    "d_uncertain": 3,
+    "e_certain": 2,
+    "g": 11,
+    "h_no_box": 5,
+    "h_shared_box": 3
+   }
+  },
+  "three": {
+   "people": 662,
+   "answered": 543,
+   "wrong": 0,
+   "on_non_player": 0,
+   "coverage": 0.8202,
+   "team_players": 622,
+   "team_players_answered": 533,
+   "team_player_coverage": 0.8569,
+   "unknown_groups": {
+    "a": 7,
+    "b": 2,
+    "c_between": 2,
+    "c_end": 1,
+    "c_start": 2,
+    "d_uncertain": 11,
+    "e_certain": 32,
+    "g": 27,
+    "h_no_box": 23,
+    "h_shared_box": 12
+   }
+  }
+ },
+ "moments": {
+  "F02": 65,
+  "F05": 66,
+  "F07": 63,
+  "F08": 27
+ },
+ "per_clip": {
+  "F02": {
+   "nearest": {
+    "people": 65,
+    "answered": 31,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.4769,
+    "team_players": 65,
+    "team_players_answered": 31,
+    "team_player_coverage": 0.4769,
+    "unknown_groups": {
+     "a": 1,
+     "c_between": 1,
+     "c_start": 2,
+     "e_certain": 17,
+     "h_no_box": 13
+    }
+   },
+   "second": {
+    "people": 65,
+    "answered": 58,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8923,
+    "team_players": 59,
+    "team_players_answered": 52,
+    "team_player_coverage": 0.8814,
+    "unknown_groups": {
+     "a": 1,
+     "e_certain": 2,
+     "h_shared_box": 4
+    }
+   },
+   "third": {
+    "people": 65,
+    "answered": 59,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.9077,
+    "team_players": 61,
+    "team_players_answered": 55,
+    "team_player_coverage": 0.9016,
+    "unknown_groups": {
+     "b": 1,
+     "d_uncertain": 1,
+     "h_no_box": 2,
+     "h_shared_box": 2
+    }
+   }
+  },
+  "F05": {
+   "nearest": {
+    "people": 66,
+    "answered": 54,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8182,
+    "team_players": 65,
+    "team_players_answered": 54,
+    "team_player_coverage": 0.8308,
+    "unknown_groups": {
+     "a": 1,
+     "e_certain": 10,
+     "g": 1
+    }
+   },
+   "second": {
+    "people": 66,
+    "answered": 51,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.7727,
+    "team_players": 51,
+    "team_players_answered": 51,
+    "team_player_coverage": 1.0,
+    "unknown_groups": {
+     "g": 15
+    }
+   },
+   "third": {
+    "people": 65,
+    "answered": 61,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.9385,
+    "team_players": 63,
+    "team_players_answered": 61,
+    "team_player_coverage": 0.9683,
+    "unknown_groups": {
+     "e_certain": 1,
+     "g": 2,
+     "h_no_box": 1
+    }
+   }
+  },
+  "F07": {
+   "nearest": {
+    "people": 63,
+    "answered": 55,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.873,
+    "team_players": 63,
+    "team_players_answered": 55,
+    "team_player_coverage": 0.873,
+    "unknown_groups": {
+     "a": 1,
+     "c_end": 1,
+     "d_uncertain": 2,
+     "h_no_box": 1,
+     "h_shared_box": 3
+    }
+   },
+   "second": {
+    "people": 63,
+    "answered": 54,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8571,
+    "team_players": 62,
+    "team_players_answered": 54,
+    "team_player_coverage": 0.871,
+    "unknown_groups": {
+     "a": 2,
+     "b": 1,
+     "d_uncertain": 2,
+     "h_no_box": 2,
+     "h_shared_box": 2
+    }
+   },
+   "third": {
+    "people": 63,
+    "answered": 59,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.9365,
+    "team_players": 61,
+    "team_players_answered": 59,
+    "team_player_coverage": 0.9672,
+    "unknown_groups": {
+     "d_uncertain": 1,
+     "g": 1,
+     "h_no_box": 1,
+     "h_shared_box": 1
+    }
+   }
+  },
+  "F08": {
+   "nearest": {
+    "people": 27,
+    "answered": 24,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8889,
+    "team_players": 27,
+    "team_players_answered": 24,
+    "team_player_coverage": 0.8889,
+    "unknown_groups": {
+     "d_uncertain": 2,
+     "h_no_box": 1
+    }
+   },
+   "second": {
+    "people": 27,
+    "answered": 22,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8148,
+    "team_players": 27,
+    "team_players_answered": 22,
+    "team_player_coverage": 0.8148,
+    "unknown_groups": {
+     "c_between": 1,
+     "d_uncertain": 2,
+     "e_certain": 1,
+     "h_no_box": 1
+    }
+   },
+   "third": {
+    "people": 27,
+    "answered": 15,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.5556,
+    "team_players": 18,
+    "team_players_answered": 15,
+    "team_player_coverage": 0.8333,
+    "unknown_groups": {
+     "a": 1,
+     "d_uncertain": 1,
+     "e_certain": 1,
+     "g": 8,
+     "h_no_box": 1
+    }
+   }
+  }
+ },
+ "by_crowd": {
+  "0": {
+   "nearest": {
+    "people": 9,
+    "answered": 9,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 1.0,
+    "team_players": 9,
+    "team_players_answered": 9,
+    "team_player_coverage": 1.0,
+    "unknown_groups": {}
+   },
+   "second": {
+    "people": 9,
+    "answered": 8,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8889,
+    "team_players": 9,
+    "team_players_answered": 8,
+    "team_player_coverage": 0.8889,
+    "unknown_groups": {
+     "e_certain": 1
+    }
+   },
+   "third": {
+    "people": 9,
+    "answered": 9,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 1.0,
+    "team_players": 9,
+    "team_players_answered": 9,
+    "team_player_coverage": 1.0,
+    "unknown_groups": {}
+   }
+  },
+  "1": {
+   "nearest": {
+    "people": 6,
+    "answered": 3,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.5,
+    "team_players": 5,
+    "team_players_answered": 3,
+    "team_player_coverage": 0.6,
+    "unknown_groups": {
+     "d_uncertain": 1,
+     "g": 1,
+     "h_no_box": 1
+    }
+   },
+   "second": {
+    "people": 6,
+    "answered": 5,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8333,
+    "team_players": 6,
+    "team_players_answered": 5,
+    "team_player_coverage": 0.8333,
+    "unknown_groups": {
+     "d_uncertain": 1
+    }
+   },
+   "third": {
+    "people": 6,
+    "answered": 3,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.5,
+    "team_players": 4,
+    "team_players_answered": 3,
+    "team_player_coverage": 0.75,
+    "unknown_groups": {
+     "e_certain": 1,
+     "g": 2
+    }
+   }
+  },
+  "2-3": {
+   "nearest": {
+    "people": 94,
+    "answered": 93,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.9894,
+    "team_players": 94,
+    "team_players_answered": 93,
+    "team_player_coverage": 0.9894,
+    "unknown_groups": {
+     "d_uncertain": 1
+    }
+   },
+   "second": {
+    "people": 94,
+    "answered": 77,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8191,
+    "team_players": 79,
+    "team_players_answered": 77,
+    "team_player_coverage": 0.9747,
+    "unknown_groups": {
+     "d_uncertain": 1,
+     "g": 15,
+     "h_shared_box": 1
+    }
+   },
+   "third": {
+    "people": 93,
+    "answered": 82,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8817,
+    "team_players": 83,
+    "team_players_answered": 82,
+    "team_player_coverage": 0.988,
+    "unknown_groups": {
+     "g": 8,
+     "h_no_box": 3
+    }
+   }
+  },
+  "4+": {
+   "nearest": {
+    "people": 112,
+    "answered": 59,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.5268,
+    "team_players": 112,
+    "team_players_answered": 59,
+    "team_player_coverage": 0.5268,
+    "unknown_groups": {
+     "a": 3,
+     "c_between": 1,
+     "c_end": 1,
+     "c_start": 2,
+     "d_uncertain": 2,
+     "e_certain": 27,
+     "h_no_box": 14,
+     "h_shared_box": 3
+    }
+   },
+   "second": {
+    "people": 112,
+    "answered": 95,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8482,
+    "team_players": 105,
+    "team_players_answered": 89,
+    "team_player_coverage": 0.8476,
+    "unknown_groups": {
+     "a": 3,
+     "b": 1,
+     "c_between": 1,
+     "d_uncertain": 2,
+     "e_certain": 2,
+     "h_no_box": 3,
+     "h_shared_box": 5
+    }
+   },
+   "third": {
+    "people": 112,
+    "answered": 100,
+    "wrong": 0,
+    "on_non_player": 0,
+    "coverage": 0.8929,
+    "team_players": 107,
+    "team_players_answered": 96,
+    "team_player_coverage": 0.8972,
+    "unknown_groups": {
+     "a": 1,
+     "b": 1,
+     "d_uncertain": 3,
+     "e_certain": 1,
+     "g": 1,
+     "h_no_box": 2,
+     "h_shared_box": 3
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "centres_check": {
+  "DEV_G1": {
+   "refit": {
+    "separation": 0.7904,
+    "clusters": [
+     {
+      "label": "TEAM_A",
+      "segments": 11,
+      "evidence_frames": 803,
+      "radius": 0.4357
+     },
+     {
+      "label": "TEAM_B",
+      "segments": 14,
+      "evidence_frames": 1075,
+      "radius": 0.3608
+     }
+    ]
+   },
+   "document": {
+    "separation": 0.7904,
+    "clusters": [
+     {
+      "evidence_frames": 803,
+      "label": "TEAM_A",
+      "radius": 0.4357,
+      "segments": 11
+     },
+     {
+      "evidence_frames": 1075,
+      "label": "TEAM_B",
+      "radius": 0.3608,
+      "segments": 14
+     }
+    ]
+   },
+   "identical": true
+  },
+  "DEV_G2": {
+   "refit": {
+    "separation": 0.8587,
+    "clusters": [
+     {
+      "label": "TEAM_A",
+      "segments": 8,
+      "evidence_frames": 761,
+      "radius": 0.3758
+     },
+     {
+      "label": "TEAM_B",
+      "segments": 8,
+      "evidence_frames": 539,
+      "radius": 0.2493
+     }
+    ]
+   },
+   "document": {
+    "separation": 0.8587,
+    "clusters": [
+     {
+      "evidence_frames": 761,
+      "label": "TEAM_A",
+      "radius": 0.3758,
+      "segments": 8
+     },
+     {
+      "evidence_frames": 539,
+      "label": "TEAM_B",
+      "radius": 0.2493,
+      "segments": 8
+     }
+    ]
+   },
+   "identical": true
+  },
+  "DEV_G3": {
+   "refit": {
+    "separation": 0.986,
+    "clusters": [
+     {
+      "label": "TEAM_A",
+      "segments": 20,
+      "evidence_frames": 1480,
+      "radius": 0.447
+     },
+     {
+      "label": "TEAM_B",
+      "segments": 26,
+      "evidence_frames": 1435,
+      "radius": 0.4464
+     }
+    ]
+   },
+   "document": {
+    "separation": 0.986,
+    "clusters": [
+     {
+      "evidence_frames": 1480,
+      "label": "TEAM_A",
+      "radius": 0.447,
+      "segments": 20
+     },
+     {
+      "evidence_frames": 1435,
+      "label": "TEAM_B",
+      "radius": 0.4464,
+      "segments": 26
+     }
+    ]
+   },
+   "identical": true
+  }
+ },
+ "candidates": {
+  "a": {
+   "unknown_near_ball_people_tried": 84,
+   "answered": 0,
+   "right": 0,
+   "wrong": 0,
+   "on_non_player": 0,
+   "by_rank": {
+    "nearest": {},
+    "second": {},
+    "third": {}
+   },
+   "by_clip": {
+    "F02": {},
+    "F05": {},
+    "F07": {},
+    "F08": {}
+   },
+   "by_group": {},
+   "not_answered_why": {
+    "NO_VOTE": 23,
+    "MEDIAN_OUTSIDE_KIT": 46,
+    "TOO_FEW_VOTES": 15
+   }
+  },
+  "b": {
+   "unknown_near_ball_people_tried": 84,
+   "answered": 8,
+   "right": 8,
+   "wrong": 0,
+   "on_non_player": 0,
+   "by_rank": {
+    "nearest": {
+     "right": 3
+    },
+    "second": {
+     "right": 3
+    },
+    "third": {
+     "right": 2
+    }
+   },
+   "by_clip": {
+    "F02": {
+     "right": 2
+    },
+    "F05": {},
+    "F07": {
+     "right": 5
+    },
+    "F08": {
+     "right": 1
+    }
+   },
+   "by_group": {
+    "c_between": 1,
+    "d_uncertain": 2,
+    "a": 4,
+    "b": 1
+   },
+   "not_answered_why": {
+    "NO_VOTE": 3,
+    "TOO_FEW_VOTES": 16,
+    "MEDIAN_OUTSIDE_KIT": 57
+   }
+  }
+ }
+}
