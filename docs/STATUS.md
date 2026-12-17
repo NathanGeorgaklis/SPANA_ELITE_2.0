@@ -3,14 +3,16 @@
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
 **SAM 2 ON BIG CROWDS 2026-12-16 (branch `evaluation/sam2-big-crowds`, measurement only, NOTHING IN THE PIPELINE
-CHANGED): AT STOP 2, waiting for Nathan's review export.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
-- DEV check 16 / 0 / 5 (record 17 / 0 / 4); Nathan continued with the method unchanged.
-- All 94 items ran through SAM 2 (0 errors). Review page `~/spana-crossing-review/index.html`: 81 items, 132
-  answers to judge; 13 items left out because neither answer placed anyone (still counted, 0 right).
-- Browser check passed (10 answers, close, reopen, export). Nothing scored.
-- Reporting additions (Nathan): causes of every abstain / not placed by crowd size; clean vs late starts; late
-  starts by followed time, and the bar's numbers without late starts followed under 1 s.
-- Modal volume `spana-sam2-big-crowds` kept until the task ends; spend about US$1.60.
+CHANGED): FINAL, MAYBE.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
+- One scoring run on Nathan's export (132 of 132 answers, all Yes, confirmed by him before the freeze).
+- Bar (4+ people, 14 items, 88 people): SAM 2 0 No, right on 33 of 88 (37.5 %); tracker 32 of 88. Without the late
+  starts followed under 1 s: SAM 2 25 of 68, tracker 19 of 68, still MAYBE.
+- 4-6 people: SAM 2 24 / 41 vs tracker 18 / 41. 7+: SAM 2 9 / 47 vs tracker 14 / 47. 0 wrong and 0 tracker silent
+  swaps seen by either. RESTART: SAM 2 16 / 24, tracker 0 (its track ended, by construction).
+- SAM 2's misses at 7+ are mostly two masks ending on one box (22 of 38), not the crop (at its limit for 0 of 38).
+- Cost: 51.45 container s per footage s; 90 min about US$85, 77 h on 1 GPU, 7.7 h on 10 (crowd-heavy windows).
+- Limit: a Yes from pictures is weaker than frame-by-frame labels. Spend about US$1.60. Modal volume
+  `spana-sam2-big-crowds` DELETED 2026-12-17.
 
 **SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
 CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)

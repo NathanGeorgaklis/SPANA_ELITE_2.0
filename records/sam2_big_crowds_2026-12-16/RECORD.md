@@ -1,4 +1,132 @@
-# SAM 2 on big crowds, 2026-12-16: at STOP 2 (review page ready, waiting for Nathan's export)
+# SAM 2 on big crowds, 2026-12-16: FINAL, MAYBE (0 No; right on 33 of 88 people in 4+ crowds, tracker 32)
+
+## Final scoring (2026-12-17)
+
+**Verdict, by the bar as committed in 6a5ed8a: MAYBE.** On the 14 items with 4 or more people (88 people), SAM 2
+had 0 answers marked No and was confident and right on 33 of 88 (37.5 %): above a quarter, under half. The tracker,
+on the same people, 32 of 88. "Right clearly more often than the tracker" does not apply (33 vs 32); the MAYBE is
+the "0 No but under half" branch.
+
+- **The export:** `~/Downloads/crossing_review_d256ef5e.json` (the only export there, 17 Dec 17:27), 132 of 132
+  answers, review id matching the page. Frozen as `score/answers_frozen.json`, sha256 `cd792317…f1e3b9`. One
+  scoring run (`python -m tools.sam2_big score`), output `score/score.json`.
+- **Every answer was Yes** (132 Yes, 0 No, 0 Can't tell), SAM 2's and the tracker's alike. I asked Nathan before
+  freezing (holding Y on the page repeats the key and moves on); he confirmed it is what he judged. So no
+  placement by either source was judged wrong, and **0 tracker silent swaps** were seen. What separates the two
+  is how many people each one places.
+- **Honest limits:**
+  - A Yes from pictures is weaker than frame-by-frame labels. The pictures show BEFORE, five in-between frames
+    and END, not every frame.
+  - With 0 No in 132, the review shows no wrong placement. That is not evidence that none would turn up under
+    frame-by-frame labels.
+  - The five windows are crowd-heavy, about 60 s of one half of one DEV game.
+
+### Every person, by crowd size (94 items, 195 people; right / not placed; wrong = 0 everywhere)
+
+Answers that placed nobody were not on the page. Their people count here as not placed, with 0 right (the bar's rule).
+
+| size | items | people | SAM 2 right | SAM 2 not placed | tracker right | tracker not placed |
+|---|---|---|---|---|---|---|
+| 1 | 55 | 55 | 41 | 14 | 23 | 32 |
+| 2–3 | 25 | 52 | 36 | 16 | 38 | 14 |
+| 4–6 | 9 | 41 | **24** | 17 | 18 | 23 |
+| 7+ | 5 | 47 | **9** | 38 | 14 | 33 |
+| **4+ (the bar)** | 14 | 88 | **33** | 55 | 32 | 56 |
+| all | 94 | 195 | 110 | 85 | 93 | 102 |
+
+- **On the 88 people in 4+ crowds, person by person:**
+  - both right: 19;
+  - only SAM 2 right: 14;
+  - only the tracker right: 13;
+  - neither placed: 42.
+- **SAM 2 compared with the tracker:**
+  - SAM 2 does better at 4–6 people.
+  - It does worse at 7+.
+  - It does better on single-person items, mostly the RESTARTs below.
+
+### By kind (right / people)
+
+| kind | items | SAM 2 | tracker |
+|---|---|---|---|
+| CROWD | 58 | 75 / 149 | 76 / 149 |
+| PASS_BY | 10 | 17 / 20 | 17 / 20 |
+| RESTART | 24 | 16 / 24 | 0 / 24 |
+| KEPT_AMBIGUOUS_BOX | 1 | 1 / 1 | 0 / 1 |
+| SETTLE_SPLIT | 1 | 1 / 1 | 0 / 1 |
+
+On a RESTART the person's track has ended, so by construction the tracker cannot place it. Its 0 there says nothing
+about tracker quality. On crowds the two are level.
+
+### Clean start vs late start (answers judged Yes / No only; right / people)
+
+| | SAM 2 clean | SAM 2 late | tracker clean | tracker late |
+|---|---|---|---|---|
+| all sizes | 73 / 93 | 37 / 73 | 58 / 82 | 35 / 64 |
+| 1 | 30 / 30 | 11 / 11 | 17 / 17 | 6 / 6 |
+| 2–3 | 32 / 39 | 4 / 5 | 34 / 41 | 4 / 5 |
+| 4–6 | 9 / 16 | 15 / 25 | 6 / 16 | 12 / 21 |
+| 7+ | 2 / 8 | 7 / 32 | 1 / 8 | 13 / 32 |
+
+(The counts differ between the two sources because an answer that placed nobody was not judged. The table over
+every person is above.)
+
+### Late starts by followed time (answers judged Yes / No; right / people)
+
+| group | SAM 2 | tracker |
+|---|---|---|
+| clean start | 73 / 93 | 58 / 82 |
+| late, under 1 s | 17 / 28 | 22 / 27 |
+| late, 1–3 s | 15 / 28 | 11 / 20 |
+| late, over 3 s | 5 / 17 | 2 / 17 |
+
+**The bar without the late starts followed under 1 s** (20 people dropped from the 88):
+- SAM 2: 25 of 68 (36.8 %), 0 No.
+- Tracker: 19 of 68 (27.9 %).
+- Counted the same way, this still reads **MAYBE**.
+
+The committed verdict is the one with everyone.
+
+### Why people were not placed (every not-placed person, whatever the answer)
+
+| size | SAM 2 not placed | two outlines, one box | no clear box | empty mask / no box | fwd / bwd disagree | crop at limit | late |
+|---|---|---|---|---|---|---|---|
+| 1 | 14 | 0 | 9 | 5 | 0 | 3 | 2 |
+| 2–3 | 16 | 4 | 9 | 2 | 1 | 1 | 1 |
+| 4–6 | 17 | 5 | 9 | 3 | 0 | 0 | 10 |
+| 7+ | 38 | **22** | 5 | 10 | 1 | 0 | 27 |
+| all | 85 | 31 | 32 | 20 | 2 | 4 | 40 |
+
+| size | tracker not placed | track ended | not observed at END | late |
+|---|---|---|---|---|
+| 1 | 32 | 9 | 23 | 7 |
+| 2–3 | 14 | 1 | 13 | 1 |
+| 4–6 | 23 | 11 | 12 | 13 |
+| 7+ | 33 | 23 | 10 | 21 |
+| all | 102 | 44 | 58 | 42 |
+
+**Reading:** the shortfall in big crowds is SAM 2 and its check, not the crop.
+- The crop was at its limit for only 4 of 85 not-placed people, and for none at 7+.
+- At 7+, 22 of 38 are "two outlines claim one box": two masks end on the same detection, so both abstain. Most are
+  late starts (27 of 38). The method row foresaw this: a late person can be a second id of someone already
+  followed.
+- Next come "no clear box" (32 in all) and empty masks (20).
+
+### Cost
+
+- Rate: US$0.000306 per GPU-second (A10, `config/sam2_spike.yaml`, read 2026-12-15).
+- This task: 94 items ran, 3,045 SAM 2 GPU-seconds and 3,087 container-seconds for 60 s of footage, which is
+  51.45 container-seconds per footage second.
+- 90 minutes at that rate: about 277,848 GPU-seconds, **about US$85**, **77.2 h on 1 GPU** or **7.7 h on 10 GPUs**.
+  These windows are crowd-heavy, so this is a high-side estimate for a whole match.
+- Spend for the task: about US$1.60 of the US$30 limit. Nothing was run after STOP 2.
+
+### Volume
+
+- The Modal volume `spana-sam2-big-crowds` (the DEV clips and the five windows) **was deleted on 2026-12-17**.
+  `modal volume list` no longer shows it.
+- Local copies outside the repo:
+  - the review page `~/spana-crossing-review/`;
+  - the items, results and key in `~/spana-sam2-big/`.
 
 ## STOP 2
 
