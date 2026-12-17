@@ -197,4 +197,15 @@ def apply_keeper_sides(teams_doc: dict, keepers_doc: dict, block: dict, tcfg: Te
                                 "frame_end": sg["frame_end"], "before": before, "after": sg["label"], "slot": slot})
         decided = {x["label"] for x in t["segments"] if x["label"] != TeamLabel.UNKNOWN.value}
         t["flags"] = ["TEAM_CHANGE"] if len(decided) > 1 else []
+    if doc.get("near_ball"):    # 1.15.0: no near-ball answer on a track a keeper slot holds anywhere in the half
+        keep = []
+        for e in doc["near_ball"]:
+            spans = held.get((e["clip"], e["track_id"]), ())
+            if spans:
+                changes.append({"clip": e["clip"], "track_id": e["track_id"], "frame": e["frame"],
+                                "frame_end": e["frame"], "before": e["label"], "after": TeamLabel.UNKNOWN.value,
+                                "slot": spans[0][2], "near_ball": True})
+            else:
+                keep.append(e)
+        doc["near_ball"] = keep
     return doc, changes

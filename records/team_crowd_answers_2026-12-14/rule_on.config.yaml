@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.47.0"
+schema_version: "2.48.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -495,6 +495,10 @@ team:
   kit_looks: false                  # (2.47.0) this measurement predates the kit-looks rule
   kit_looks_k: 3
   kit_looks_min_tracks: 2
+  near_ball_answers: false          # (2.48.0) this measurement predates the near-ball rule
+  near_ball_nearest_n: 3
+  near_ball_window_s: 1.0
+  near_ball_link_min_iou: 0.5
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

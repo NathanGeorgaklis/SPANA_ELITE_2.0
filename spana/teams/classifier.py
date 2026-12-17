@@ -305,18 +305,9 @@ def model_verdict(separation: float, radii: Sequence[float], sizes: Sequence[int
     return None
 
 
-def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
-             stretches: Optional[Sequence["Stretch"]] = None, hue_bins: Optional[int] = None) -> Tuple[dict, List[dict]]:
-    """(model, tracks) parts of a spana.teams document for all segments of one match. `stretches`
-    (`crowd_stretches` of every clip) are needed when `team.crowd_answers` is on; `hue_bins` (appearance.hue_bins)
-    when `team.kit_looks` is on."""
-    if tcfg.crowd_answers and stretches is None:
-        raise ValueError("team.crowd_answers needs the clips' uncertain stretches (crowd_stretches)")
-    if tcfg.kit_looks and hue_bins is None:
-        raise ValueError("team.kit_looks needs appearance.hue_bins")
-    raw = list(segments)
-    r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
-    segs = sorted(segments, key=lambda s: s.key)
+def _fit_model(segs: Sequence[Segment], tcfg: TeamConfig, r):
+    """(model block, (TEAM_A, TEAM_B) centres or None, descriptors by id) of one match's sorted segments: the
+    match model is fitted on CERTAIN eligible segments only (classify's fit, unchanged)."""
     elig = [s for s in segs if s.certain and s.eligible(tcfg)]     # the match model is fitted on CERTAIN segments only
     desc = {id(s): s.descriptor() for s in elig}
     model = {"status": "ABSTAIN", "reason": None, "clusters": [], "separation": None, "trimmed_segments": 0,
@@ -355,6 +346,29 @@ def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
         if model["reason"] is None:
             model["status"] = "FITTED"
             centres = (ca, cb)
+    return model, centres, desc
+
+
+def match_centres(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int):
+    """Today's fitted (TEAM_A, TEAM_B) centres of one match, as classify fits them, or None when the model
+    abstains (used by the near-ball answers, spana.teams 1.15.0)."""
+    r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
+    return _fit_model(sorted(segments, key=lambda s: s.key), tcfg, r)[1]
+
+
+def classify(segments: Sequence[Segment], tcfg: TeamConfig, decimals: int,
+             stretches: Optional[Sequence["Stretch"]] = None, hue_bins: Optional[int] = None) -> Tuple[dict, List[dict]]:
+    """(model, tracks) parts of a spana.teams document for all segments of one match. `stretches`
+    (`crowd_stretches` of every clip) are needed when `team.crowd_answers` is on; `hue_bins` (appearance.hue_bins)
+    when `team.kit_looks` is on."""
+    if tcfg.crowd_answers and stretches is None:
+        raise ValueError("team.crowd_answers needs the clips' uncertain stretches (crowd_stretches)")
+    if tcfg.kit_looks and hue_bins is None:
+        raise ValueError("team.kit_looks needs appearance.hue_bins")
+    raw = list(segments)
+    r = lambda v: None if v is None else round(float(v), decimals)   # noqa: E731
+    segs = sorted(segments, key=lambda s: s.key)
+    model, centres, desc = _fit_model(segs, tcfg, r)
     tracks: Dict[Tuple[str, str], List[dict]] = {}
     outliers = 0
     segs = [x for s in segs for x in _with_partial_where_needed(s, centres, tcfg)]

@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.47.0"
+schema_version: "2.48.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -513,6 +513,15 @@ team:
   kit_looks: true                   # ON: Part B bar met (DECISIONS 2026-12-15): DEV +23 units, 0 wrong, 0 on non-players
   kit_looks_k: 3                    # STATED PRIOR (2026-12-15): sun, shade, blur; not tuned
   kit_looks_min_tracks: 2           # STATED PRIOR (2026-12-15): a look must hold frames of at least this many tracks
+  # Team answers near the ball (decision 2026-12-17, spana.teams 1.15.0, records/team_near_ball_2026-12-17): on each SEEN
+  # frame of the clip's ball path, the nearest boxes UNKNOWN today (track with no role answer) are followed by box
+  # overlap alone over +/- near_ball_window_s; their clean or partial kit votes must all go to X (>= min_votes, median
+  # within outlier_distance). Stored per box and frame (top-level near_ball), never replacing a segment answer,
+  # never a role, never in the fit, never keeper context; keeper-sides drops it on a slot's track.
+  near_ball_answers: false          # LEFT OFF (DECISIONS 2026-12-17): bar met on DEV, but the demo look shows wrong answers
+  near_ball_nearest_n: 3            # STATED PRIOR (2026-12-17)
+  near_ball_window_s: 1.0           # STATED PRIOR (2026-12-17)
+  near_ball_link_min_iou: 0.5       # STATED PRIOR (2026-12-17)
   role_min_share: 0.60         # the detector role hint alone is unreliable (DEV: 31 % referee boxes on FRESH_05)
   role_min_frames: 5
   role_conflict_share: 0.30

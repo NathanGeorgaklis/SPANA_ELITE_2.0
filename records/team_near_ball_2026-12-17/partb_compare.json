@@ -1,0 +1,198 @@
+{
+ "dev": {
+  "DEV_G1": {
+   "segments_identical": true,
+   "model_identical": true,
+   "near_ball_off": null,
+   "near_ball_on": 4,
+   "segment_score_identical": true,
+   "segment_wrong": 0,
+   "role_wrong": 0,
+   "permutation": {
+    "A": "TEAM_B",
+    "B": "TEAM_A"
+   }
+  },
+  "DEV_G2": {
+   "segments_identical": true,
+   "model_identical": true,
+   "near_ball_off": null,
+   "near_ball_on": 6,
+   "segment_score_identical": true,
+   "segment_wrong": 0,
+   "role_wrong": 0,
+   "permutation": {
+    "A": "TEAM_A",
+    "B": "TEAM_B"
+   }
+  },
+  "DEV_G3": {
+   "segments_identical": true,
+   "model_identical": true,
+   "near_ball_off": null,
+   "near_ball_on": 40,
+   "segment_score_identical": true,
+   "segment_wrong": 0,
+   "role_wrong": 0,
+   "permutation": {
+    "A": "TEAM_A",
+    "B": "TEAM_B"
+   }
+  },
+  "near_ball_judged": {
+   "all": {
+    "not_on_a_labelled_frame": 43,
+    "no_clear_label": 2,
+    "right": 5
+   },
+   "per_clip": {
+    "F02": {
+     "not_on_a_labelled_frame": 4
+    },
+    "F05": {
+     "not_on_a_labelled_frame": 5,
+     "no_clear_label": 1
+    },
+    "F07": {
+     "not_on_a_labelled_frame": 34,
+     "right": 5,
+     "no_clear_label": 1
+    },
+    "F08": {}
+   }
+  },
+  "near_ball_coverage": {
+   "F02": {
+    "nearest": {
+     "people": 65,
+     "before": 31,
+     "after": 31
+    },
+    "second": {
+     "people": 65,
+     "before": 58,
+     "after": 58
+    },
+    "third": {
+     "people": 65,
+     "before": 59,
+     "after": 59
+    }
+   },
+   "F05": {
+    "nearest": {
+     "people": 66,
+     "before": 54,
+     "after": 54
+    },
+    "second": {
+     "people": 66,
+     "before": 51,
+     "after": 51
+    },
+    "third": {
+     "people": 65,
+     "before": 61,
+     "after": 61
+    }
+   },
+   "F07": {
+    "nearest": {
+     "people": 63,
+     "before": 55,
+     "after": 57
+    },
+    "second": {
+     "people": 63,
+     "before": 54,
+     "after": 57
+    },
+    "third": {
+     "people": 63,
+     "before": 59,
+     "after": 59
+    }
+   },
+   "F08": {
+    "nearest": {
+     "people": 27,
+     "before": 24,
+     "after": 24
+    },
+    "second": {
+     "people": 27,
+     "before": 22,
+     "after": 22
+    },
+    "third": {
+     "people": 27,
+     "before": 15,
+     "after": 15
+    }
+   }
+  },
+  "whole_picture": {
+   "F02": {
+    "units": 941,
+    "answered_before": 862,
+    "coverage_before": 0.916,
+    "near_ball_answers_on_labelled_frames": 0
+   },
+   "F05": {
+    "units": 447,
+    "answered_before": 388,
+    "coverage_before": 0.868,
+    "near_ball_answers_on_labelled_frames": 1
+   },
+   "F07": {
+    "units": 1151,
+    "answered_before": 999,
+    "coverage_before": 0.8679,
+    "near_ball_answers_on_labelled_frames": 6
+   },
+   "F08": {
+    "units": 697,
+    "answered_before": 496,
+    "coverage_before": 0.7116,
+    "near_ball_answers_on_labelled_frames": 0
+   }
+  }
+ },
+ "demo": {
+  "off": {
+   "near_ball": null,
+   "near_ball_on_slot_tracks": 0
+  },
+  "on": {
+   "near_ball": 1357,
+   "near_ball_on_slot_tracks": 0
+  },
+  "near_ball_before_keeper_sides": 1418,
+  "keeper_slots_identical": true,
+  "segments_identical": true,
+  "model_identical": true,
+  "near_ball_coverage": {
+   "nearest": {
+    "boxes": 6967,
+    "before": 0.6885,
+    "after": 0.8018,
+    "unknown_seconds_before": 36.2,
+    "unknown_seconds_after": 23.0
+   },
+   "second": {
+    "boxes": 6955,
+    "before": 0.8411,
+    "after": 0.8802,
+    "unknown_seconds_before": 18.4,
+    "unknown_seconds_after": 13.9
+   },
+   "third": {
+    "boxes": 6623,
+    "before": 0.817,
+    "after": 0.8617,
+    "unknown_seconds_before": 20.2,
+    "unknown_seconds_after": 15.3
+   }
+  }
+ }
+}

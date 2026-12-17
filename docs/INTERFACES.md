@@ -140,15 +140,26 @@ What the tracking layer receives from any detector, the football detector includ
   inside its track's range; with status UNKNOWN no slot holds anything.
 - **Not a consumer contract yet:** nothing reads this document; the team side per slot is NOT DEFINED.
 
-## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.13.0: roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments, start fill, crowd answers 2026-12-14; kit looks 2026-12-15)
+## Tracks -> team classification (defined 2026-11-22; `spana.teams` 1.15.0 (near-ball answers 2026-12-17, OFF); roles, uncertain stretches, partial kit evidence, keeper kit, 2026-12-10; short segments, start fill, crowd answers 2026-12-14; kit looks 2026-12-15)
 - **Command:** `spana/teams/classifier.py`, CLI `python -m spana.cli teams --match-id M --config C --clip VIDEO TRACKS
-  DETECTIONS [--clip ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
+  DETECTIONS [--clip ...] [--ball-path PATH ...] --out teams.json`. Every clip of one match goes in together, so TEAM_A is one kit across
   the match's clips. Design: `records/design/TEAM_CLASSIFICATION_V1_DESIGN.md`.
 - **In:** per clip the video, a `spana.tracks` document (2.1.0-2.3.0), and the `spana.detections` artifact it was
   made from (`class_names` gives the role hint, used only with roles on; roles are on since 2026-12-10). Both are validated and hash-checked.
-- **Out: `spana.teams` 1.13.0** (1.0.0 - 1.12.0 still validate; 1.8.0 / 1.10.0 / 1.12.0 / 1.14.0 = 1.7.0 / 1.9.0 /
-  1.11.0 / 1.13.0 + the 1.6.0 keeper_slots block, written by `keeper-sides` from a 1.7.0 / 1.9.0 / 1.11.0 / 1.13.0
-  document):
+- **Out: `spana.teams` 1.15.0** (1.0.0 - 1.14.0 still validate; 1.8.0 / 1.10.0 / 1.12.0 / 1.14.0 / 1.16.0 = 1.7.0 /
+  1.9.0 / 1.11.0 / 1.13.0 / 1.15.0 + the 1.6.0 keeper_slots block, written by `keeper-sides` from a 1.7.0 / 1.9.0 /
+  1.11.0 / 1.13.0 / 1.15.0 document):
+  - 1.15.0 (`team.near_ball_answers`, config 2.48.0, built OFF and left OFF, `records/team_near_ball_2026-12-17`): +
+    top-level key `near_ball`: null when the rule is off or no `--ball-path` was given, else a list of {clip, frame,
+    track_id, box, label TEAM_A | TEAM_B, reason NEAR_BALL_KIT_VOTE, rank, votes, distance}. Input: an optional
+    `spana.ball_path` per clip (`--ball-path`, matched by video sha256; read only). On each SEEN frame, the
+    `near_ball_nearest_n` observed boxes nearest the ball that are UNKNOWN today on a track with no role answer, followed
+    by box overlap alone over +/- `near_ball_window_s`; their clean / partial kit votes all for X (>= min_votes, median
+    within outlier_distance). Per box and frame, beside the segment answers (never replacing them), never a role,
+    never in the fit, never keeper context; `keeper-sides` drops every near-ball answer on a track a keeper slot holds
+    (listed in `--changes` with `near_ball: true`). Validated: the rule on and a FITTED model, TEAM_A / TEAM_B only, one
+    per (clip, frame, track), on a track-frame whose segment is UNKNOWN, never on a track with a role answer, rank /
+    votes / distance inside the rule; with the tracks, the box is the track's OBSERVED box.
   - 1.13.0 (`team.kit_looks`, config 2.47.0, `records/team_kit_looks_2026-12-15`): + segment key `kit_looks` (null,
     or {reason_before COLOUR_OUTLIER | COLOUR_OUTLIER_NO_ROLE, look_distance, other_team_distance,
     not_a_player_distance, votes, frames}) and model key `kit_looks` (null, or {space "hue", not_a_player_looks,

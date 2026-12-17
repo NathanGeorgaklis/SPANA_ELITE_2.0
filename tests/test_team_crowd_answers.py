@@ -38,7 +38,7 @@ def run(tcfg, rivals, seen_until=UNSURE, specs=None, edit=None):
         edit(tracks)
     segs = segments_of_clip("c1", tracks, det, imgs, CFG.appearance, tcfg)
     model, rows = classify(segs, tcfg, CFG.output.score_decimals, crowd_stretches("c1", tracks), CFG.appearance.hue_bins)
-    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
+    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "near_ball": None, "provenance": {}, "match_id": "M",
            "inputs": [{"clip": "c1", "video_sha256": tracks["video"]["sha256"], "tracks_sha256": sha256_doc(tracks),
                        "detections_sha256": tracks["detections_sha256"]}],
            "team_config": dataclasses.asdict(tcfg), "appearance_config": dataclasses.asdict(CFG.appearance),
@@ -70,7 +70,7 @@ def test_agreement_every_candidate_one_team_and_nothing_else_changes():
         else:
             assert s in segs_of(off)
     assert [t for t in on["tracks"] if t["track_id"] != "U"] == [t for t in off["tracks"] if t["track_id"] != "U"]
-    assert on["schema_version"] == "1.13.0"
+    assert on["schema_version"] == "1.15.0"
 
 
 def test_choice_candidates_on_both_teams_the_stretchs_own_votes_choose():
@@ -133,14 +133,14 @@ def _slots(doc, tracks, held_tid):
         {"slot": "S2", "timeline": []}]}
     tcfg = dataclasses.replace(ON, keeper_from_slots=True)
     block = keeper_sides(keepers, doc, [("c1", tracks)], tcfg, "k")
-    return block, apply_keeper_sides(doc, keepers, block, tcfg, TEAMS_SLOTS_VERSIONS["1.13.0"])
+    return block, apply_keeper_sides(doc, keepers, block, tcfg, TEAMS_SLOTS_VERSIONS["1.15.0"])
 
 
 def test_keeper_sides_withdraws_a_crowd_answer_next_to_a_slot_and_writes_1_12_0():
     doc, tracks = run(ON, lambda f: ["R0"])
     _b, (out, changes) = _slots(doc, tracks, "R0")            # a candidate is a keeper slot's track
     validate_teams(out)
-    assert out["schema_version"] == "1.14.0" and not crowd(out) and label_at(out, "c1", "U", 70)[0] == "UNKNOWN"
+    assert out["schema_version"] == "1.16.0" and not crowd(out) and label_at(out, "c1", "U", 70)[0] == "UNKNOWN"
     assert ("U", UNSURE, "TEAM_A", "UNKNOWN") in {(c["track_id"], c["frame"], c["before"], c["after"]) for c in changes}
 
 

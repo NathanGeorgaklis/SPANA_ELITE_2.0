@@ -1333,12 +1333,17 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
 
 
 # ----------------------------------------------------------------------------- teams
-TEAMS_SCHEMA = ("spana.teams", "1.13.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
+TEAMS_SCHEMA = ("spana.teams", "1.15.0")   # 1.1.0: + reason COLOUR_OUTLIER, model reason CLUSTERS_OVERLAP,
 TEAMS_VERSIONS = ("1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0",
-                  "1.11.0", "1.12.0", "1.13.0", "1.14.0")
+                  "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0")
 TEAMS_SLOTS_VERSION = "1.6.0"             # written only by spana.teams.keeper_side (keeper side from slot) from 1.5.0
 TEAMS_SLOTS_VERSIONS = {"1.5.0": "1.6.0", "1.7.0": "1.8.0", "1.9.0": "1.10.0",
-                        "1.11.0": "1.12.0", "1.13.0": "1.14.0"}       # keeper-sides input -> output version
+                        "1.11.0": "1.12.0", "1.13.0": "1.14.0", "1.15.0": "1.16.0"}   # keeper-sides input -> output
+#   1.15.0 (decision 2026-12-17, team.near_ball_answers): + top-level key near_ball (null when the rule is off or no
+#   ball path was given, else a list of {clip, frame, track_id, box, label TEAM_A | TEAM_B, reason NEAR_BALL_KIT_VOTE,
+#   rank, votes, distance}): a team answer per box and frame near the ball, on a track-frame whose segment answer is
+#   UNKNOWN, from the box's own kit votes over a short window (spana/teams/near_ball.py); beside the segment answers,
+#   never replacing them, never a role. 1.16.0 = 1.15.0 after keeper-sides (no near-ball answer on a slot's track).
 #   1.13.0 (decision 2026-12-15, team.kit_looks): + segment key kit_looks (null or {reason_before, look_distance,
 #   other_team_distance, not_a_player_distance, votes, frames}): a TEAM answer on a segment that was UNKNOWN
 #   COLOUR_OUTLIER(_NO_ROLE), from each team's looks learned on its own decided players (chroma only, this match);
@@ -1379,13 +1384,14 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                             f"not in {TEAMS_VERSIONS}")
     version = doc["schema_version"]
     v16 = version in TEAMS_SLOTS_VERSIONS.values()  # 1.6.0 / 1.8.0 (decision 2026-12-13): + keeper_slots, role_slot
-    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0")   # + segment key short_evidence
-    v19 = version in ("1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0")   # (decision 2026-12-14): + segment key start_fill
-    v111 = version in ("1.11.0", "1.12.0", "1.13.0", "1.14.0")   # (decision 2026-12-14): + segment key crowd
-    v113 = version in ("1.13.0", "1.14.0")   # (decision 2026-12-15): + segment and model key kit_looks
+    v115 = version in ("1.15.0", "1.16.0")   # (decision 2026-12-17): + top-level key near_ball
+    v17 = version in ("1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0") or v115   # + segment key short_evidence
+    v19 = version in ("1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0") or v115   # (decision 2026-12-14): + segment key start_fill
+    v111 = version in ("1.11.0", "1.12.0", "1.13.0", "1.14.0") or v115   # (decision 2026-12-14): + segment key crowd
+    v113 = version in ("1.13.0", "1.14.0") or v115   # (decision 2026-12-15): + segment and model key kit_looks
     _header(doc, (TEAMS_SCHEMA[0], version), ("schema", "schema_version", "provenance", "match_id", "inputs",
                                               "team_config", "appearance_config", "feature", "model", "tracks")
-            + (("keeper_slots",) if v16 else ()))
+            + (("keeper_slots",) if v16 else ()) + (("near_ball",) if v115 else ()))
     slot_label: Dict[str, Optional[str]] = {}
     if v16:
         ks = doc["keeper_slots"]
@@ -1593,6 +1599,8 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                          not (len(ts) == 1 and t["track_id"] in sg["crowd"]["candidates"])):
                     raise ArtifactError(f"{t['track_id']}: crowd answer {sg['crowd']['rule']} without the candidates' "
                                         "teams for it")
+    if v115:
+        _validate_near_ball(doc, tracks_by_clip)
     if tracks_by_clip is not None:
         inputs = {i["clip"]: i for i in doc["inputs"]}
         if set(tracks_by_clip) != set(inputs):
@@ -1635,6 +1643,48 @@ def validate_teams(doc: Any, tracks_by_clip: Optional[Dict[str, dict]] = None) -
                             not own[span[0]]["confirmed"] or own[span[0]]["identity"] == "CERTAIN":
                         raise ArtifactError(f"teams: {clip} {t['track_id']} UNCERTAIN segment {sg['frame']}.."
                                             f"{sg['frame_end']} is not one confirmed uncertainty episode")
+
+
+_NEAR_BALL_KEYS = ("clip", "frame", "track_id", "box", "label", "reason", "rank", "votes", "distance")
+
+
+def _validate_near_ball(doc: dict, tracks_by_clip: Optional[Dict[str, dict]]) -> None:
+    """spana.teams 1.15.0 near_ball: null (rule off or no ball path), or answers each on an UNKNOWN track-frame of a
+    track with no role answer, TEAM_A / TEAM_B only, at most one per (clip, frame, track), with a FITTED model and the
+    rule on; with the tracks, the box is that track's OBSERVED box on that frame."""
+    nb = doc["near_ball"]
+    if nb is None:
+        return
+    tc = doc["team_config"]
+    if not isinstance(nb, list) or (nb and not (tc.get("near_ball_answers") and doc["model"]["status"] == "FITTED")):
+        raise ArtifactError("teams near_ball: answers need the rule on and a FITTED model")
+    segs = {(t["clip"], t["track_id"]): t["segments"] for t in doc["tracks"]}
+    roles = set(_TEAMS_ROLES_NEW) | set(_TEAMS_ROLES_OLD)
+    seen = set()
+    for e in nb:
+        _keys(e, _NEAR_BALL_KEYS, "teams near_ball entry")
+        key = (e["clip"], e["frame"], e["track_id"])
+        if key in seen:
+            raise ArtifactError(f"teams near_ball: {key} answered twice")
+        seen.add(key)
+        if e["label"] not in ("TEAM_A", "TEAM_B") or e["reason"] != "NEAR_BALL_KIT_VOTE":
+            raise ArtifactError(f"teams near_ball: {key} must be TEAM_A / TEAM_B NEAR_BALL_KIT_VOTE")
+        if not (isinstance(e["rank"], int) and 1 <= e["rank"] <= tc["near_ball_nearest_n"]
+                and isinstance(e["votes"], int) and e["votes"] >= tc["min_votes"]
+                and isinstance(e["distance"], (int, float)) and 0 <= e["distance"] <= tc["outlier_distance"]):
+            raise ArtifactError(f"teams near_ball: {key} rank / votes / distance out of the rule")
+        ss = segs.get((e["clip"], e["track_id"]), [])
+        if any(sg["label"] in roles for sg in ss):
+            raise ArtifactError(f"teams near_ball: {key} on a track with a role answer")
+        if any(sg["frame"] <= e["frame"] <= sg["frame_end"] and sg["label"] != "UNKNOWN" for sg in ss):
+            raise ArtifactError(f"teams near_ball: {key} replaces a segment answer")
+        if tracks_by_clip is not None:
+            tdoc = tracks_by_clip.get(e["clip"])
+            row = None if tdoc is None or not 0 <= e["frame"] < len(tdoc["frames"]) else next(
+                (r for r in tdoc["frames"][e["frame"]]["tracks"] if r["track_id"] == e["track_id"]), None)
+            if row is None or row["source"] != "OBSERVED" or \
+                    max(abs(a - b) for a, b in zip(row["box"], e["box"])) > 0.01:
+                raise ArtifactError(f"teams near_ball: {key} is not that track's observed box")
 
 
 # ----------------------------------------------------------------------------- ball path

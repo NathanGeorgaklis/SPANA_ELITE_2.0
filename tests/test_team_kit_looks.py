@@ -184,7 +184,7 @@ def test_end_to_end_only_the_outlier_changes_and_the_model_is_unchanged():
     assert {k: v for k, v in on["model"].items() if k != "kit_looks"} == \
         {k: v for k, v in off["model"].items() if k != "kit_looks"}             # the fitted clusters are unchanged
     assert _strip(on, ("P",)) == _strip(off, ("P",))                             # every other segment as before
-    assert on["schema_version"] == "1.13.0"
+    assert on["schema_version"] == "1.15.0"
 
 
 def test_validator_fails_closed():
@@ -242,9 +242,9 @@ def test_keeper_sides_withdraws_a_kit_looks_answer_on_a_slots_track_and_writes_1
         {"slot": "S2", "timeline": []}]}
     tcfg = dataclasses.replace(ON, keeper_from_slots=True)
     block = keeper_sides(keepers, doc, [("c1", tracks)], tcfg, "k")
-    out, changes = apply_keeper_sides(doc, keepers, block, tcfg, TEAMS_SLOTS_VERSIONS["1.13.0"])
+    out, changes = apply_keeper_sides(doc, keepers, block, tcfg, TEAMS_SLOTS_VERSIONS["1.15.0"])
     validate_teams(out)
-    assert out["schema_version"] == "1.14.0"
+    assert out["schema_version"] == "1.16.0"
     p = next(t for t in out["tracks"] if t["track_id"] == "P")["segments"]
     assert all(sg["kit_looks"] is None for sg in p)
     assert ("P", "TEAM_A", "UNKNOWN") in {(c["track_id"], c["before"], c["after"]) for c in changes}

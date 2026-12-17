@@ -149,3 +149,93 @@ box (0 inside), in that person's box heights. The nearest, second and third are 
 
 **An event whose next toucher is UNKNOWN must be left out of the stats.** With today's numbers, about one nearest
 person in four near the ball is UNKNOWN on DEV, and about one in three on the demo.
+
+# Part B: `team.near_ball_answers`, built and measured, **left OFF**
+
+Rule, priors and bar: `docs/DECISIONS.md` 2026-12-17. The rule was committed in 662a23b before any code; the bar was
+committed in 9d9c0ca.
+
+**Versions:**
+- config 2.48.0, rule OFF;
+- `spana.teams` 1.15.0, and 1.16.0 after keeper-sides.
+
+**Code:**
+- `spana/teams/near_ball.py` (new).
+- `classifier.match_centres`: the model fit moved into `_fit_model`, with no change in behaviour.
+- `spana.cli teams --ball-path`.
+- The validator for `near_ball`.
+- keeper-sides drops near-ball answers on a slot's track.
+
+**The one run:** `run_partb.sh`, then `compare_partb.py`, giving `partb_compare.json`.
+- Inputs: the adopted tracks, and DEV ball paths made with today's config from the current `spana.ball` 1.5.0
+  documents (`~/spana-near-ball/dev_paths`; SEEN frames F02 114 / 391, F05 737 / 781, F07 303 / 391, F08 60 / 391).
+- Outputs: `~/spana-near-ball/partb/<off|on>`.
+
+## The bar
+
+| point | result |
+|---|---|
+| 0 wrong team and role answers on the DEV team labels | segments **0 / 0** (identical off / on); near-ball answers on labelled frames **5 right, 0 wrong**, 2 on boxes with no clear label |
+| 0 team answers on labelled non-players | **0** |
+| none on a keeper slot's track (demo half) | **0** after keeper-sides (61 of 1,418 dropped, logged as changes) |
+| no answer decided today changes | **met**: DEV and demo-half segments identical off / on |
+| fitted centres identical | **met**: model blocks identical (the same fit, `_fit_model`) |
+| keeper slots, keeper sides, target records identical | **met**: demo keeper_slots block identical; DEV target records identical apart from the documents' hashes (the config hash is in their provenance) |
+| near-ball coverage per DEV clip, before → after | FRESH_07 nearest 55 → **57** / 63, second 54 → **57**; FRESH_02, 05 and 08 unchanged |
+| whole-picture coverage, for reference | unchanged: FRESH_02 0.916, FRESH_05 0.868, FRESH_07 0.868, FRESH_08 0.712. Near-ball answers on labelled frames: F05 1, F07 6 |
+
+**By the letter, the bar is met. The rule is still left OFF**, because of what the demo shows:
+
+- **DEV sample:** 50 near-ball answers on DEV (DEV_G1 4, G2 6, G3 40); only 7 fall on labelled frames and 5 can be
+  judged. 5 right and 0 wrong bounds nothing (95 % upper bound about 45 %).
+- **Demo (looking only)** (`sheets/demo_near_ball_tracks.jpg`: one crop per answered track, the box outlined; TEAM_A
+  = yellow, TEAM_B = green on this match):
+  - 1,357 near-ball answers on 56 tracks after keeper-sides.
+  - The nearest person's coverage would go from 68.9 % to 80.2 % (UNKNOWN 36.2 s → 23.0 s).
+  - **By eye, at least 5 of the 56 tracks carry wrong answers:**
+    - T000729 (15 frames), T000743 (29) and T000192 (10) are green-kit players answered TEAM_A.
+    - T000678 (3) is a green player with a yellow one behind him, answered TEAM_A.
+    - T000722 is answered TEAM_B on most frames but TEAM_A at frame 9752, where a yellow player passes in front.
+
+    Checked on three frames each (start, middle, end of their answers).
+  - **Cause:** the wrong ones sit just inside the kit limit (distance 0.40–0.44 against `outlier_distance` 0.45) on
+    dark, floodlit or blurred frames. One is a partial reading while another player crosses the box.
+- **Decision:** a wrong team is worse than no answer (DIRECTION 2026-12-17), so I do not switch on a rule seen to
+  give wrong answers. `team.near_ball_answers` stays **false**. It is Nathan's call whether to keep it off, re-run it
+  with a stricter stated prior on new numbers, or measure it on labelled near-ball frames of more footage. No prior
+  was changed after seeing these numbers.
+
+**What stays UNKNOWN near the ball, and why** (today, DEV, nearest person):
+- 27 of 57 are colour outliers (two players' shirts read outside both kits);
+- 15 have no box at all;
+- 3 are a box holding two people;
+- the rest are short or uncertain runs.
+
+"At all times" is not reachable with today's readings: about one nearest person in four on DEV, and one in three on
+the demo, has no team. **An event whose next toucher is UNKNOWN must be left out of the stats.**
+
+## Tests
+
+`tests/test_team_near_ball.py` (9) covers:
+- the rule answers an UNKNOWN box near the ball, per frame, and nothing else changes; OFF gives nothing;
+- only UNKNOWN boxes of tracks without a role are tried;
+- the box is followed by overlap alone, and two overlapping boxes end the chain;
+- a vote for the other team cuts the window;
+- a median outside the kit is not answered;
+- the validator refuses an answer that replaces a segment answer, is a role, comes twice, appears with the rule off,
+  or is not the track's box;
+- keeper-sides drops them on a slot's track and writes 1.16.0;
+- they are not keeper-side context;
+- the config fails closed.
+
+**Mutation checks**, run with no bytecode cache: removing each of these guards makes its test fail:
+- the other-team cut;
+- the median-outside test;
+- the role guard;
+- the "exactly one box" link;
+- the validator's "replaces a segment" check;
+- keeper-sides' drop;
+- the OFF switch.
+
+**Other test changes:** the team tests' version pins moved to 1.15.0 / 1.16.0, and their synthetic documents carry
+`near_ball`. The measurement configs in `records/` moved to 2.48.0 with the rule off.

@@ -2,6 +2,24 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**DIRECTION 2026-12-17 (Nathan): one target for the whole match; everyone else needs team A / B (or keeper /
+referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
+wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
+
+**TEAM NEAR THE BALL 2026-12-17 (branch `team/near-ball`, NOT merged; on `team/kit-looks-from-decided` +
+`evaluation/sam2-big-crowds`): BUILT, LEFT OFF.** (`records/team_near_ball_2026-12-17/RECORD.md`)
+- Today, DEV (221 moments, ball labelled VISIBLE): the nearest person to the ball has a team / role answer 74.2 %
+  (FRESH_02 31 / 65), second 83.7 %, third 88.2 %; 0 wrong, 0 on non-players. With 4+ people near the ball the
+  nearest drops to 59 / 112. Nearest UNKNOWN: colour outliers 27 (two players), no box at all 15. Demo nearest 68.9 %.
+- Candidates on DEV (84 near-ball people UNKNOWN today): (a) clean event-local vote 0 answers; (b) + partial readings
+  8 right / 0 wrong / 0 non-player; (c) SAM 2 outline 15 / 0 / 0 (spends SAM 2 on non-targets). None touches the
+  colour outliers.
+- Part B built (b) as `team.near_ball_answers` (config 2.48.0, spana.teams 1.15.0, `--ball-path`): bar met by the
+  letter (0 wrong, nothing decided changed, model / keepers / target identical; FRESH_07 nearest 55 -> 57), but only
+  5 DEV answers are judgeable and the demo look shows at least 5 of 56 answered tracks WRONG (green players answered
+  yellow). LEFT OFF; Nathan's decision. Tests 9 targeted (each guard mutation-checked); full suite 1,169 passed,
+  14 skipped. Modal volume `spana-near-ball` (candidate (c)) DELETED.
+
 **KIT LOOKS FROM DECIDED PLAYERS 2026-12-15 (branch `team/kit-looks-from-decided`, NOT merged; on
 `tracking/settle-split-fix`): ON (bar met), small yield.** (`records/team_kit_looks_2026-12-15/RECORD.md`)
 - Part A: five variants (several looks per team, chroma-only, grass-relative colour). Only c_hue (several looks,

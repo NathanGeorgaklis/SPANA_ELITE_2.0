@@ -66,7 +66,7 @@ def run(specs, tcfg=CFG.team, name="c1"):
     tracks, det, imgs = clip(specs)
     segs = segments_of_clip(name, tracks, det, imgs, CFG.appearance, tcfg)
     model, rows = classify(segs, tcfg, CFG.output.score_decimals, crowd_stretches(name, tracks), CFG.appearance.hue_bins)
-    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
+    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "near_ball": None, "provenance": {}, "match_id": "M",
            "inputs": [{"clip": name, "video_sha256": tracks["video"]["sha256"], "tracks_sha256": sha256_doc(tracks),
                        "detections_sha256": tracks["detections_sha256"]}],
            "team_config": dataclasses.asdict(tcfg), "appearance_config": dataclasses.asdict(CFG.appearance),
@@ -154,7 +154,7 @@ def test_uncertain_stretch_is_answered_from_the_kit():
     unsure = lambda f: "IDENTITY_UNCERTAIN" if f >= 40 else "CERTAIN"   # noqa: E731
     doc, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]))
     off, _ = run(two_kits([spec("U", 8, RED, identity=unsure)]), CERTAIN_ONLY)
-    assert doc["schema_version"] == "1.13.0" and doc["model"] == off["model"]     # never in the model fit
+    assert doc["schema_version"] == "1.15.0" and doc["model"] == off["model"]     # never in the model fit
     u = next(t for t in doc["tracks"] if t["track_id"] == "U")["segments"]
     assert [(g["identity"], g["label"]) for g in u] == [("CERTAIN", "TEAM_A"), ("UNCERTAIN", "TEAM_A")]
     assert u[1]["frame"] >= 40 and u[1]["votes"]["TEAM_B"] == 0
@@ -413,7 +413,7 @@ def _two_clips(second, tcfg=KIT_ON):
         segs += segments_of_clip(name, tracks, det, imgs, CFG.appearance, tcfg)
     model, rows = classify(segs, tcfg, CFG.output.score_decimals, [x for n, t in tr.items() for x in crowd_stretches(n, t)],
                            CFG.appearance.hue_bins)
-    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "provenance": {}, "match_id": "M",
+    doc = {"schema": TEAMS_SCHEMA[0], "schema_version": TEAMS_SCHEMA[1], "near_ball": None, "provenance": {}, "match_id": "M",
            "inputs": [{"clip": n, "video_sha256": t["video"]["sha256"], "tracks_sha256": sha256_doc(t),
                        "detections_sha256": t["detections_sha256"]} for n, t in tr.items()],
            "team_config": dataclasses.asdict(tcfg), "appearance_config": dataclasses.asdict(CFG.appearance),
@@ -479,7 +479,7 @@ def test_keeper_by_kit_fails_closed():
 def test_role_labels_by_schema_version():
     doc, _ = run(_sides(10))
     g = next(t for t in doc["tracks"] if t["track_id"] == "G")["segments"][0]
-    assert doc["schema_version"] == "1.13.0" and g["label"] == "GK_A"
+    assert doc["schema_version"] == "1.15.0" and g["label"] == "GK_A"
     bad = copy.deepcopy(doc)
     next(t for t in bad["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     with pytest.raises(ArtifactError, match="bad label"):
@@ -493,7 +493,7 @@ def test_role_labels_by_schema_version():
     for t in old["tracks"]:
         for sg in t["segments"]:
             del sg["role_position"], sg["identity"], sg["partial_evidence_frames"], sg["role_kit"], sg["short_evidence"], sg["start_fill"], sg["crowd"], sg["kit_looks"]
-    del old["model"]["kit_looks"]
+    del old["model"]["kit_looks"], old["near_ball"]
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GOALKEEPER"
     validate_teams(old)
     next(t for t in old["tracks"] if t["track_id"] == "G")["segments"][0]["label"] = "GK_A"

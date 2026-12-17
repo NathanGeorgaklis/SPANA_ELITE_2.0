@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.47.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.48.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -83,6 +83,8 @@ CONFIG_SCHEMA_VERSION = "2.47.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.46.0: + tracking.keep_ambiguous_box / unconfirmed_low_score (crowd breaks, decision 2026-12-14; built off).
 #   2.47.0: + team.kit_looks / kit_looks_k / kit_looks_min_tracks (each team's look from its own decided players,
 #           spana.teams 1.13.0, decision 2026-12-15; built off).
+#   2.48.0: + team.near_ball_answers / near_ball_nearest_n / near_ball_window_s / near_ball_link_min_iou (team answers
+#           per box and frame near the ball, spana.teams 1.15.0, decision 2026-12-17; built off).
 
 
 class ConfigError(ValueError):
@@ -505,6 +507,11 @@ class TeamConfig:
                                    #   only, this match) it sits in, clear of the other team's and every not-a-player look
     kit_looks_k: int               # looks per team (k-means centres)
     kit_looks_min_tracks: int      # a look is kept only with frames of at least this many tracks
+    near_ball_answers: bool        # boxes near the ball (ball path SEEN) UNKNOWN today get the team of their own kit
+                                   #   votes over a short window, followed by box overlap alone (spana.teams 1.15.0)
+    near_ball_nearest_n: int       # the boxes nearest the ball tried on each SEEN frame
+    near_ball_window_s: float      # +/- this long around the frame
+    near_ball_link_min_iou: float  # the same box on the next frame: the one person detection overlapping it this much
     referee_class: str             # detector class name of the referee role hint (detections class_names)
     goalkeeper_class: str          # detector class name of the goalkeeper role hint
 
@@ -546,6 +553,13 @@ class TeamConfig:
             raise ConfigError("team.kit_looks must be true or false")
         _pos_int("team.kit_looks_k", self.kit_looks_k)
         _pos_int("team.kit_looks_min_tracks", self.kit_looks_min_tracks)
+        if not isinstance(self.near_ball_answers, bool):
+            raise ConfigError("team.near_ball_answers must be true or false")
+        _pos_int("team.near_ball_nearest_n", self.near_ball_nearest_n)
+        _pos("team.near_ball_window_s", self.near_ball_window_s)
+        _unit("team.near_ball_link_min_iou", self.near_ball_link_min_iou)
+        if not self.near_ball_link_min_iou > 0.5 - 1e-9:
+            raise ConfigError("team.near_ball_link_min_iou must be >= 0.5 (one box at most can overlap that much)")
         if not self.short_min_margin > 0:
             raise ConfigError("team.short_min_margin must be > 0")
         if self.role_gk_team_margin_h < 0:
