@@ -1,0 +1,88 @@
+{
+ "summary": {
+  "items": 94,
+  "by_size": {
+   "1": 55,
+   "2-3": 25,
+   "4-6": 9,
+   "7+": 5
+  },
+  "by_kind": {
+   "CROWD": 58,
+   "KEPT_AMBIGUOUS_BOX": 1,
+   "PASS_BY": 10,
+   "RESTART": 24,
+   "SETTLE_SPLIT": 1
+  },
+  "late_people": 77,
+  "left_out": {
+   "CROWD NO_PERSON": 44,
+   "KEPT_AMBIGUOUS_BOX INSIDE_A_CROWD_ITEM": 187,
+   "KEPT_AMBIGUOUS_BOX NO_PERSON": 3,
+   "KEPT_AMBIGUOUS_BOX RUNS_PAST_WINDOW": 1,
+   "PASS_BY SHALLOWER_PASS_BY": 3,
+   "RESTART INSIDE_A_CROWD_ITEM": 258,
+   "RESTART NO_PERSON": 562,
+   "RESTART RUNS_PAST_WINDOW": 20,
+   "SETTLE_SPLIT INSIDE_A_CROWD_ITEM": 19,
+   "SETTLE_SPLIT NO_PERSON": 6
+  }
+ },
+ "windows": [
+  {
+   "folder": "a_stoppage_G2_H1_02370",
+   "clip": "G2_H1_02370",
+   "window": [
+    3000,
+    4200
+   ],
+   "fps": 60.0,
+   "step": 2,
+   "tracks_config_sha256": "cf339180dca782de3d5e1bc91434a67a12a65b638037306467be63c53e1fed19"
+  },
+  {
+   "folder": "b_free_kick_G2_H1_00210",
+   "clip": "G2_H1_00210",
+   "window": [
+    2400,
+    3000
+   ],
+   "fps": 60.0,
+   "step": 2,
+   "tracks_config_sha256": "cf339180dca782de3d5e1bc91434a67a12a65b638037306467be63c53e1fed19"
+  },
+  {
+   "folder": "c_attack_2054_G2_H1_01290",
+   "clip": "G2_H1_01290",
+   "window": [
+    3000,
+    3600
+   ],
+   "fps": 60.0,
+   "step": 2,
+   "tracks_config_sha256": "cf339180dca782de3d5e1bc91434a67a12a65b638037306467be63c53e1fed19"
+  },
+  {
+   "folder": "d_attack_2444_G2_H1_01470",
+   "clip": "G2_H1_01470",
+   "window": [
+    6000,
+    6600
+   ],
+   "fps": 60.0,
+   "step": 2,
+   "tracks_config_sha256": "cf339180dca782de3d5e1bc91434a67a12a65b638037306467be63c53e1fed19"
+  },
+  {
+   "folder": "e_confrontation_start_G2_H1_02190",
+   "clip": "G2_H1_02190",
+   "window": [
+    10200,
+    10800
+   ],
+   "fps": 60.0,
+   "step": 2,
+   "tracks_config_sha256": "cf339180dca782de3d5e1bc91434a67a12a65b638037306467be63c53e1fed19"
+  }
+ ]
+}

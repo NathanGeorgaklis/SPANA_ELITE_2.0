@@ -1,0 +1,106 @@
+{
+ "summary": {
+  "outfield_colour_outliers": 2,
+  "outfield_with_mask_reading": 2,
+  "outfield_inside_own_kit": 0,
+  "outfield_inside_other_kit": 0,
+  "keeper_referee_segments": 2,
+  "keeper_referee_inside_any_kit_mask": 0,
+  "keeper_referee_inside_any_kit_box": 0,
+  "model_block_reproduced": true
+ },
+ "segments": [
+  {
+   "key": "FRESH_02|T000007|3",
+   "player": "26",
+   "side": "REF",
+   "reason": "",
+   "label": "REFEREE_OTHER",
+   "frames": 135,
+   "mask_frames": 135,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.9172999805262045,
+    "TEAM_B": 0.9778575019881718
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.9064875948564449,
+    "TEAM_B": 0.9764170131088442
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.46
+  },
+  {
+   "key": "FRESH_02|T000022|114",
+   "player": "4",
+   "side": "B",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 83,
+   "mask_frames": 83,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.5556212707060633,
+    "TEAM_B": 0.6771049438746987
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.5598294342099497,
+    "TEAM_B": 0.72186022960659
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.459
+  },
+  {
+   "key": "FRESH_02|T000056|356",
+   "player": "4",
+   "side": "B",
+   "reason": "COLOUR_OUTLIER_NO_ROLE",
+   "label": "UNKNOWN",
+   "frames": 18,
+   "mask_frames": 18,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.6227201876209182,
+    "TEAM_B": 0.5802338576990075
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.6137461467378224,
+    "TEAM_B": 0.5752433980616367
+   },
+   "own_kit": "TEAM_A",
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.496
+  },
+  {
+   "key": "FRESH_02|T000007|357",
+   "player": "26",
+   "side": "REF",
+   "reason": "",
+   "label": "REFEREE_OTHER",
+   "frames": 17,
+   "mask_frames": 17,
+   "box_kit": null,
+   "box_dist": {
+    "TEAM_A": 0.9321793403087729,
+    "TEAM_B": 0.9830126375399199
+   },
+   "mask_kit": null,
+   "mask_dist": {
+    "TEAM_A": 0.9461492754818978,
+    "TEAM_B": 0.9881488725626975
+   },
+   "own_kit": null,
+   "mask_inside_own": false,
+   "mask_inside_other": false,
+   "mean_mask_box_iou": 0.506
+  }
+ ]
+}

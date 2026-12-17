@@ -1,0 +1,37 @@
+# SAM 2 crowd test (go / no-go measurement, DECISIONS 2026-12-15). Read only by tools/sam2_spike*.py and
+# tools/modal_sam2.py; the product never reads this file. Every number below is a prior stated before any run.
+schema: spana.sam2_spike_config
+schema_version: 1.0.0
+app_name: spana-sam2-spike
+volume_name: spana-sam2-spike   # this task only; holds the 4 DEV clips + the demo piece; deleted when the task ends
+gpu: A10G
+python_version: "3.13"
+timeout_minutes: 60
+max_containers: 4               # GPUs side by side (spending limit US$30, DECISIONS 2026-12-15)
+packages:                       # torch pins as config/modal_detect.yaml
+  - numpy==2.5.3
+  - opencv-python-headless==5.0.0.93
+  - PyYAML==6.0.3
+  - torch==2.15.0
+  - torchvision==0.29.2
+sam2_git: https://github.com/facebookresearch/sam2.git
+sam2_commit: 2b90b9f5ceec907a1c18123530e92e794ad901a4   # main on 2026-12-15; Apache 2.0 (code and checkpoints)
+checkpoint_url: https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
+model_cfg: configs/sam2.1/sam2.1_hiera_l.yaml
+usd_per_gpu_hour: 1.10          # Modal A10 / A10G, US$0.000306 per GPU-second
+usd_rate_source: "modal.com/pricing and modal.com/blog/nvidia-a10g-price-article, read 2026-12-15"
+# episodes
+target_fps: 30                  # SAM 2 sees every frame of a 30 fps clip, every 2nd of a 60 fps one
+max_lookback_s: 2.0             # START at most this long before the onset
+max_episode_s: 10.0             # END at most this long after the onset
+min_objects: 2                  # a crowd: at least two followed players
+apart_max_iou: 0.0              # END: every two labelled players' boxes do not overlap
+crop_pad_h: 1.0                 # crop = union of the involved tracks' boxes + this many box heights on each side
+cand_min_inside: 0.5            # a detection is a candidate when at least half of its box is inside the crop
+# the check (CONFIDENT or ABSTAIN)
+min_box_iou: 0.30               # mask vs filled detection box
+min_margin: 0.10                # best box beats the second best by this much IoU
+# demo (looking only)
+demo_end_pad_s: 0.5
+demo_moments: 3
+jpeg_quality: 95

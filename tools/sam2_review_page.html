@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing review</title>
+<!-- SAM 2 on big crowds (DECISIONS 2026-12-16): Nathan's yes / no review. Written by tools/sam2_big.py review; the
+     items, pictures and colours come from data.js (config/sam2_big_crowds.yaml). The page never says which answer is
+     SAM 2 and which is the tracker. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+           padding: 10px 16px; background: var(--paper); border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+  header b { font-size: 17px; }
+  .count { font-variant-numeric: tabular-nums; }
+  .warn { color: var(--paper); background: var(--ink); padding: 2px 8px; border-radius: 4px; display: none; }
+  button { font: inherit; color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent);
+           border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+  button.on { background: var(--ink); color: var(--paper); }
+  main { padding: 12px 16px 60px; max-width: 1600px; margin: 0 auto; }
+  h2 { font-size: 15px; margin: 18px 0 6px; opacity: .8; font-weight: 600; }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 4px; }
+  figcaption { font-size: 13px; opacity: .85; padding: 3px 0; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; }
+  .strip figure { flex: 0 0 180px; }
+  .player { max-width: 560px; position: relative; }
+  .player img { width: 100%; display: block; border-radius: 4px; }
+  .player span { position: absolute; left: 8px; top: 6px; background: var(--paper); padding: 0 6px; border-radius: 3px; font-size: 13px; }
+  .answers { display: flex; flex-wrap: wrap; gap: 16px; }
+  .answer { flex: 1 1 420px; max-width: 760px; border: 2px solid transparent; border-radius: 8px; padding: 8px; }
+  .answer.current { border-color: var(--ink); }
+  .answer h3 { margin: 0 0 6px; font-size: 16px; }
+  .btns { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .chip { min-width: 40px; font-weight: 700; border-width: 2px; }
+  .chip.on { color: var(--paper); }
+  .note { font-size: 13px; opacity: .75; }
+  .letters { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 4px; }
+  .letters i { font-style: normal; font-weight: 700; }
+  .help { font-size: 12px; opacity: .7; }
+</style>
+</head>
+<body>
+<header>
+  <b>Crossing review</b>
+  <span class="count" id="count"></span>
+  <span class="count" id="pos"></span>
+  <button id="prev" title="← previous">← Prev</button>
+  <button id="next" title="→ next">Next →</button>
+  <button id="export">Export</button>
+  <span class="warn" id="warn">Answers are NOT being saved in this browser: press Export before closing.</span>
+  <span class="help">Y yes · N no (then click the wrong letters) · U can't tell · ← → move · Space replay</span>
+</header>
+<main id="main"></main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.REVIEW;
+const KEY = "spana-crossing-review:" + D.review_id;
+document.documentElement.style.setProperty("--ink", D.ink);
+document.documentElement.style.setProperty("--paper", D.paper);
+
+// slots: one per answer that placed at least one letter (an answer that placed nobody has nothing to judge)
+const SLOTS = [];
+D.items.forEach((it, i) => it.answers.forEach((a, k) => { if (a.placed.length) SLOTS.push({ i, n: k + 1 }); }));
+
+let state = { answers: {}, at: 0 };          // answers["item_000:1"] = {value: "yes"|"no"|"cant", wrong: [..]}
+let saving = true;
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.answers) state = s; }
+  catch (e) { saving = false; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saving = true; }
+  catch (e) { saving = false; }
+  document.getElementById("warn").style.display = saving ? "none" : "inline";
+}
+const sk = s => D.items[s.i].id + ":" + s.n;
+const answered = () => SLOTS.filter(s => { const a = state.answers[sk(s)]; return a && a.value; }).length;
+
+let timer = null;
+function replay(it) {
+  const img = document.getElementById("play"), lab = document.getElementById("playlab");
+  if (!img) return;
+  const seq = it.strip.map(s => [s.img, "+" + s.t.toFixed(2) + " s"]).concat([[it.end_img, "END +" + it.end_s.toFixed(2) + " s"]]);
+  clearInterval(timer);
+  let k = 0;
+  const show = () => { img.src = seq[k][0]; lab.textContent = seq[k][1]; k += 1; if (k >= seq.length) clearInterval(timer); };
+  show();
+  timer = setInterval(show, D.replay_ms);
+}
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids) e.append(c);
+  return e;
+}
+
+function render() {
+  const slot = SLOTS[state.at];
+  const it = D.items[slot.i];
+  const m = document.getElementById("main");
+  m.innerHTML = "";
+  m.append(el("h2", {}, `${it.id} · ${it.kind} · ${it.people.length} ${it.people.length === 1 ? "person" : "people"}`));
+  const letters = el("div", { class: "letters" });
+  it.people.forEach(p => letters.append(el("span", {}, el("i", { style: `color:${p.colour}` }, p.letter),
+    ` followed ${p.followed_s.toFixed(2)} s${p.late ? " (late start)" : ""}`)));
+  m.append(el("h2", {}, "BEFORE"));
+  const before = el("div", { class: "row" });
+  it.before.forEach(b => before.append(el("figure", {}, el("img", { src: b.img, alt: "before" }),
+    el("figcaption", {}, `+${b.t.toFixed(2)} s · ${b.letters.join(" ")}` + (b.late.length ? ` (late start: ${b.late.join(" ")})` : "")))));
+  m.append(before, letters);
+  m.append(el("h2", {}, `AFTER · END +${it.end_s.toFixed(2)} s`));
+  const answers = el("div", { class: "answers" });
+  it.answers.forEach((a, k) => {
+    const n = k + 1, key = it.id + ":" + n, cur = slot.n === n;
+    const box = el("div", { class: "answer" + (cur ? " current" : "") });
+    box.append(el("h3", {}, `Answer ${n}`), el("img", { src: a.img, alt: `answer ${n}`, style: "width:100%;border-radius:4px" }),
+      el("div", { class: "note" }, "not placed: " + (a.not_placed.join(" ") || "–")));
+    if (!a.placed.length) { box.append(el("div", { class: "note" }, "This answer placed nobody: nothing to judge.")); answers.append(box); return; }
+    const got = state.answers[key] || {};
+    const btns = el("div", { class: "btns" });
+    [["yes", "Yes (Y)"], ["no", "No (N)"], ["cant", "Can't tell (U)"]].forEach(([v, t]) =>
+      btns.append(el("button", { class: got.value === v ? "on" : "", onclick: () => setAnswer(it, n, v) }, t)));
+    box.append(btns);
+    if (got.value === "no") {
+      const chips = el("div", { class: "chips" });
+      a.placed.forEach(L => {
+        const p = it.people.find(q => q.letter === L), on = (got.wrong || []).includes(L);
+        chips.append(el("button", { class: "chip" + (on ? " on" : ""), style: `border-color:${p.colour};` + (on ? `background:${p.colour}` : `color:${p.colour}`),
+          onclick: () => toggleWrong(it, n, L) }, L));
+      });
+      box.append(el("div", { class: "note" }, "Click the wrong letters:"), chips);
+    }
+    answers.append(box);
+  });
+  m.append(answers);
+  m.append(el("h2", {}, "In between"));
+  const player = el("div", { class: "player" }, el("img", { id: "play", alt: "replay" }), el("span", { id: "playlab" }));
+  const strip = el("div", { class: "strip" });
+  it.strip.forEach(s => strip.append(el("figure", {}, el("img", { src: s.img, alt: "between" }), el("figcaption", {}, `+${s.t.toFixed(2)} s`))));
+  m.append(player, el("div", { class: "btns" }, el("button", { onclick: () => replay(it) }, "Replay (Space)")), strip);
+  document.getElementById("count").textContent = `${answered()} of ${SLOTS.length} answers done`;
+  document.getElementById("pos").textContent = `item ${slot.i + 1} of ${D.items.length}`;
+  replay(it);
+}
+
+function goto(at) { state.at = Math.max(0, Math.min(SLOTS.length - 1, at)); save(); render(); window.scrollTo(0, 0); }
+function setAnswer(it, n, v) {
+  const key = it.id + ":" + n;
+  const prev = state.answers[key] || {};
+  state.answers[key] = { value: v, wrong: v === "no" ? (prev.wrong || []) : [] };
+  state.at = SLOTS.findIndex(s => D.items[s.i].id === it.id && s.n === n);
+  save();
+  if (v !== "no") goto(state.at + 1); else render();
+}
+function toggleWrong(it, n, L) {
+  const a = state.answers[it.id + ":" + n];
+  a.wrong = a.wrong.includes(L) ? a.wrong.filter(x => x !== L) : a.wrong.concat([L]).sort();
+  save(); render();
+}
+
+function exportAnswers() {
+  const out = { schema: "spana.crossing_review_export", review_id: D.review_id, exported_at: new Date().toISOString(),
+                slots: SLOTS.length, answered: answered(), answers: [] };
+  SLOTS.forEach(s => { const a = state.answers[sk(s)];
+    if (a && a.value) out.answers.push({ item: D.items[s.i].id, answer: s.n, value: a.value, wrong: a.wrong || [] }); });
+  const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  const link = el("a", { href: url, download: `crossing_review_${D.review_id.slice(0, 8)}.json` });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const s = SLOTS[state.at], it = D.items[s.i], k = e.key.toLowerCase();
+  if (k === "y") setAnswer(it, s.n, "yes");
+  else if (k === "n") setAnswer(it, s.n, "no");
+  else if (k === "u") setAnswer(it, s.n, "cant");
+  else if (e.key === "ArrowRight" || e.key === "Enter") goto(state.at + 1);
+  else if (e.key === "ArrowLeft") goto(state.at - 1);
+  else if (e.key === " ") { e.preventDefault(); replay(it); return; }
+  else return;
+  e.preventDefault();
+});
+document.getElementById("prev").onclick = () => goto(state.at - 1);
+document.getElementById("next").onclick = () => goto(state.at + 1);
+document.getElementById("export").onclick = exportAnswers;
+load(); save(); render();
+</script>
+</body>
+</html>

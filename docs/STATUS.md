@@ -18,6 +18,42 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
   rows from (c) 104.0 -> 65.6 s into (e)), tracks 383 -> 438, drops on players alone 49 -> 53 (63 -> 69 with the
   hinted non-players). Biggest group still (e). Numbers: `records/team_kit_looks_2026-12-15/demo_final_*.json`.
 
+**SAM 2 ON BIG CROWDS 2026-12-16 (branch `evaluation/sam2-big-crowds`, measurement only, NOTHING IN THE PIPELINE
+CHANGED): FINAL, MAYBE.** (`records/sam2_big_crowds_2026-12-16/RECORD.md`)
+- One scoring run on Nathan's export (132 of 132 answers, all Yes, confirmed by him before the freeze).
+- Bar (4+ people, 14 items, 88 people): SAM 2 0 No, right on 33 of 88 (37.5 %); tracker 32 of 88. Without the late
+  starts followed under 1 s: SAM 2 25 of 68, tracker 19 of 68, still MAYBE.
+- 4-6 people: SAM 2 24 / 41 vs tracker 18 / 41. 7+: SAM 2 9 / 47 vs tracker 14 / 47. 0 wrong and 0 tracker silent
+  swaps seen by either. RESTART: SAM 2 16 / 24, tracker 0 (its track ended, by construction).
+- SAM 2's misses at 7+ are mostly two masks ending on one box (22 of 38), not the crop (at its limit for 0 of 38).
+- Cost: 51.45 container s per footage s; 90 min about US$85, 77 h on 1 GPU, 7.7 h on 10 (crowd-heavy windows).
+- Limit: a Yes from pictures is weaker than frame-by-frame labels. Spend about US$1.60. Modal volume
+  `spana-sam2-big-crowds` DELETED 2026-12-17.
+
+**SAM 2 CROWD TEST 2026-12-15 (branch `evaluation/sam2-crowd-spike`, measurement only, NOTHING IN THE PIPELINE
+CHANGED): GO by the bar, on a small and easy sample.** (`records/sam2_crowd_spike_2026-12-15/RECORD.md`)
+- SAM 2.1 large (Apache 2.0, code and checkpoints) on Modal A10. Prompts are our START detection boxes; it runs
+  forward and backward, then a stated check (IoU >= 0.30, margin 0.10, both directions agree, no shared box).
+- DEV, one scoring run, 21 labelled episodes: **17 RIGHT / 0 WRONG / 4 ABSTAIN**. Objects 37 right / 0 wrong / 5
+  abstain. The forward pass alone had 1 wrong player; the check caught it.
+- Real swaps: 2 RIGHT (FRESH_07 swap-and-return; FRESH_08 hidden-player case in 1 of its 3 episodes, the other 2
+  abstain), 3 ABSTAIN.
+- Every episode has 2 players. 51 of 72 uncertainty runs could not be scored (no clean START / END), which includes
+  all big chained crowds: those are NOT measured. 0 / 21 wrong gives a 95 % bound of 13 %.
+- Colour side test: SAM 2 mask torso puts 5 of 8 outfield colour outliers inside their own kit (all on G3), 0 in the
+  other kit; 0 of 8 keeper / referee segments inside any kit.
+- Cost: 7.3 GPU s per video s for 2 players. 90 min: uncertain stretches about 26 GPU-h (US$28), everything about
+  46 GPU-h (US$51).
+- Spent about US$1–2 of the US$30 limit. The task's Modal volume (DEV clips + demo piece) was deleted.
+- Demo video: `runs/ball_demo/sam2_crowd_test_2026-12-15.mp4` (5.6 MB, "TEST, not a measurement").
+- Next (Nathan's decision): measure 4+ player crowds (the corrected crowd label pack) before building. A build would
+  be an offline mask-follow stage that clears doubt only on CONFIDENT.
+**CROWD IDENTITY LABEL PACK 2026-12-15 (branch `evaluation/crowd-identity-label-pack`, NOT merged): PREPARED, NOT
+LABELLED.** (`records/crowd_identity_label_pack_2026-12-15/RECORD.md`)
+- 60 s of DEV Game 2 first half in five crowded windows (stoppage 20 s, free kick, two attacks, start of the
+  confrontation), 300 packed frames every 0.2 s, in `~/spana-crowd-label-pack/`; pre-filled from the adopted tracks
+  (5,423 boxes) as a separate progress file + a check list per window. New `tools/label_prefill.py`; labeller gets
+  "+ later frames" for an ID change. Waiting for Nathan's corrections; nothing frozen or scored.
 **SETTLE SPLIT FIX 2026-12-15 (branch `tracking/settle-split-fix`, NOT merged; on main 7776f4a): FIXED, settle
 0.2 / 0.5 ADOPTED.** (`records/track_settle_split_fix_2026-12-15/RECORD.md`)
 - Release merge first: the seven stacked branches merged into main as `release/unknown-boxes-v1` (main 7776f4a);

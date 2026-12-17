@@ -1,0 +1,47 @@
+{
+ "gpu": [
+  "NVIDIA A10",
+  "NVIDIA A10G"
+ ],
+ "usd_per_gpu_hour": 1.1,
+ "rate_source": "modal.com/pricing and modal.com/blog/nvidia-a10g-price-article, read 2026-12-15",
+ "by_players": {
+  "2": {
+   "jobs": 110,
+   "gpu_s": 2342.1,
+   "video_s": 322.8,
+   "gpu_s_per_video_s": 7.26
+  },
+  "3": {
+   "jobs": 3,
+   "gpu_s": 58.3,
+   "video_s": 8.7,
+   "gpu_s_per_video_s": 6.73
+  }
+ },
+ "all": {
+  "gpu_s": 2400.4,
+  "video_s": 331.4,
+  "gpu_s_per_video_s": 7.24
+ },
+ "note": "gpu_s = init + forward + backward propagation on the GPU (frame decoding and model loading left out)",
+ "demo_uncertain_share_of_time": 0.531,
+ "demo_piece_s": 180.0,
+ "demo_gpu_s_per_video_s": 7.28,
+ "gpu_s_per_object_frame": 0.1192,
+ "people_tracked_per_frame_demo": 8.6,
+ "demo_followed_per_frame_uncertain_only": 4.8,
+ "demo_uncertain_runs": 266,
+ "demo_mean_tracks_per_uncertain_run": 3.5,
+ "estimate_90_min": {
+  "a_uncertain_only": {
+   "gpu_h": 25.7,
+   "usd": 28.29
+  },
+  "b_everything": {
+   "gpu_h": 45.9,
+   "usd": 50.54
+  },
+  "assumes": "the demo piece's crowd density for the whole match, the measured A10 speed, one GPU; model loading, frame decoding and CPU / memory charges left out"
+ }
+}

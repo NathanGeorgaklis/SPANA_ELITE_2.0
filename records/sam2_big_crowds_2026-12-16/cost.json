@@ -1,0 +1,15 @@
+{
+ "jobs": 94,
+ "gpu_s_sam2": 3045.4,
+ "container_s": 3087.2,
+ "footage_s": 60.0,
+ "usd_per_gpu_s": 0.0003055555555555556,
+ "rate_source": "modal.com/pricing and modal.com/blog/nvidia-a10g-price-article, read 2026-12-15",
+ "container_s_per_footage_s": 51.45,
+ "match_90min": {
+  "gpu_s": 277848,
+  "usd": 84.9,
+  "hours_on_1_gpu": 77.18,
+  "hours_on_10_gpus": 7.72
+ }
+}
