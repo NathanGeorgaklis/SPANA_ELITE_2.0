@@ -1,0 +1,434 @@
+[
+ {
+  "clip": "F02",
+  "player": "12",
+  "s": 234,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.46
+ },
+ {
+  "clip": "F02",
+  "player": "14",
+  "s": 175,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.59
+ },
+ {
+  "clip": "F02",
+  "player": "16",
+  "s": 245,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.45
+ },
+ {
+  "clip": "F02",
+  "player": "3",
+  "s": 375,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 15 frames)",
+  "nearest_rival_iou_at_S": 0.45
+ },
+ {
+  "clip": "F02",
+  "player": "4",
+  "s": 110,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.26
+ },
+ {
+  "clip": "F02",
+  "player": "9",
+  "s": 256,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "rival claims his CERTAIN box",
+  "nearest_rival_iou_at_S": 0.35
+ },
+ {
+  "clip": "F05",
+  "player": "1",
+  "s": 77,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "10",
+  "s": 480,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "11",
+  "s": 642,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "2",
+  "s": 88,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "3",
+  "s": 226,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "4",
+  "s": 348,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "5",
+  "s": 377,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "7",
+  "s": 395,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F05",
+  "player": "8",
+  "s": 470,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.43
+ },
+ {
+  "clip": "F05",
+  "player": "9",
+  "s": 346,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F07",
+  "player": "11",
+  "s": 342,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F07",
+  "player": "15",
+  "s": 40,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 95 frames)",
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F07",
+  "player": "17",
+  "s": 97,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F07",
+  "player": "4",
+  "s": 320,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 57 frames)",
+  "nearest_rival_iou_at_S": 0.14
+ },
+ {
+  "clip": "F07",
+  "player": "5",
+  "s": 280,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "rival claims his CERTAIN box",
+  "nearest_rival_iou_at_S": 0.59
+ },
+ {
+  "clip": "F07",
+  "player": "6",
+  "s": 382,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 8 frames)",
+  "nearest_rival_iou_at_S": 0.13
+ },
+ {
+  "clip": "F07",
+  "player": "9",
+  "s": 73,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.4
+ },
+ {
+  "clip": "F08",
+  "player": "1",
+  "s": 22,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "13",
+  "s": 96,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "14",
+  "s": 34,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.05
+ },
+ {
+  "clip": "F08",
+  "player": "15",
+  "s": 19,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "19",
+  "s": 137,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 139 frames)",
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "2",
+  "s": 6,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "25",
+  "s": 5,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.45
+ },
+ {
+  "clip": "F08",
+  "player": "4",
+  "s": 48,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "5",
+  "s": 59,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "6",
+  "s": 64,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "7",
+  "s": 69,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F08",
+  "player": "8",
+  "s": 5,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mixed",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.45
+ },
+ {
+  "clip": "F08",
+  "player": "9",
+  "s": 45,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.12
+ },
+ {
+  "clip": "F02",
+  "player": "15",
+  "s": 233,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.45
+ },
+ {
+  "clip": "F02",
+  "player": "8",
+  "s": 256,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.34
+ },
+ {
+  "clip": "F07",
+  "player": "19",
+  "s": 358,
+  "reason": "OUT_OF_PICTURE",
+  "kind": "mostly out of the picture",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.0
+ },
+ {
+  "clip": "F07",
+  "player": "7",
+  "s": 280,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "rival claims his CERTAIN box",
+  "nearest_rival_iou_at_S": 0.59
+ },
+ {
+  "clip": "F08",
+  "player": "10",
+  "s": 93,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 72 frames)",
+  "nearest_rival_iou_at_S": 0.33
+ },
+ {
+  "clip": "F08",
+  "player": "16",
+  "s": 304,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "rival claims his CERTAIN box",
+  "nearest_rival_iou_at_S": 0.28
+ },
+ {
+  "clip": "F08",
+  "player": "20",
+  "s": 343,
+  "reason": "BACKWARD_NOT_CLEAR",
+  "kind": "mostly on a detected box",
+  "no_landing_why": null,
+  "nearest_rival_iou_at_S": 0.31
+ },
+ {
+  "clip": "F07",
+  "player": "24",
+  "s": 358,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 19 frames)",
+  "nearest_rival_iou_at_S": 0.04
+ },
+ {
+  "clip": "F08",
+  "player": "10",
+  "s": 102,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 73 frames)",
+  "nearest_rival_iou_at_S": 0.2
+ },
+ {
+  "clip": "F08",
+  "player": "19",
+  "s": 251,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "rival claims his CERTAIN box",
+  "nearest_rival_iou_at_S": 0.55
+ },
+ {
+  "clip": "F08",
+  "player": "14",
+  "s": 367,
+  "reason": "NO_LANDING",
+  "kind": "mostly out of the picture",
+  "no_landing_why": "his box never CERTAIN (outline clear 3 frames)",
+  "nearest_rival_iou_at_S": 0.01
+ },
+ {
+  "clip": "F08",
+  "player": "10",
+  "s": 366,
+  "reason": "NO_LANDING",
+  "kind": "mostly on a detected box",
+  "no_landing_why": "his box never CERTAIN (outline clear 20 frames)",
+  "nearest_rival_iou_at_S": 0.29
+ }
+]
