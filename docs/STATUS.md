@@ -19,6 +19,13 @@ wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 - Demo (looking only): the goalkeeper TARGET 0.4 s -> 59.2 s of 106.8 s; gaps 1 (106.4 s) -> 2 (0.5 s, 47.0 s).
 - Tests 8 targeted (each guard mutation-checked); full suite 1,176 passed, 14 skipped. Modal volume
   `spana-target-crowds` DELETED. Possession needs: `records/possession_needs_2026-12-17/RECORD.md`.
+- Demo re-rendered (`--keepers`, ball trail ON at 0.8 s, target layer = the goalkeeper on today's tracks with his
+  automatic bridge, "DEMO, not a measurement"; render config `records/target_through_crowds_2026-12-17/
+  demo_render.config.yaml`, the default stays trail off): `runs/ball_demo/demo_layers_target_bridge_2026-12-17.mp4`
+  (67.4 MB), small copy `demo_target_bridge_small_2026-12-17.mp4` (19.2 MB); every earlier video kept as it was
+  (`demo_layers_settle_kit_looks_2026-12-15.mp4` the last). Target followed 0.4 s -> 59.2 s of the 106.8 s after his
+  selection; gaps 1 (106.4 s) -> 2 (0.5 s, 47.0 s); near-ball team coverage unchanged (nearest person 68.9 % of
+  ball-SEEN frames: `team.near_ball_answers` stays OFF).
 
 **KIT LOOKS FROM DECIDED PLAYERS 2026-12-15 (branch `team/kit-looks-from-decided`, NOT merged; on
 `tracking/settle-split-fix`): ON (bar met), small yield.** (`records/team_kit_looks_2026-12-15/RECORD.md`)
