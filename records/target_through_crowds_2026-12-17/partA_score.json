@@ -1,0 +1,3773 @@
+{
+ "rows": [
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "1",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "1",
+   "kind": "GAP",
+   "id": "dev:F02:1:000",
+   "s": 304,
+   "first": 305,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000008",
+   "box": [
+    858.8,
+    467.0,
+    887.4,
+    582.0
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 86,
+   "seconds": 2.867,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 22.651,
+   "wall_s": 23.204,
+   "crop_grows": 0,
+   "landing": {
+    "landed": true,
+    "frame": 323,
+    "cand": 15,
+    "track": "T000055",
+    "forward_best": 0.323,
+    "forward_second": 0.1241
+   },
+   "check": {
+    "backward_best": 0.3414,
+    "backward_second": 0.1136,
+    "backward_choice": 15,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000055",
+   "bridge_frames": 68,
+   "bridge_s": 2.267,
+   "verdict": "RIGHT",
+   "verdict_frame": 324,
+   "labelled": {
+    "correct": 12,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "10",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "10",
+   "kind": "GAP",
+   "id": "dev:F02:10:000",
+   "s": 170,
+   "first": 171,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000012",
+   "box": [
+    1111.7,
+    422.2,
+    1155.7,
+    512.3
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 220,
+   "seconds": 7.333,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 205.099,
+   "wall_s": 205.888,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 320,
+    "cand": 14,
+    "track": "T000056",
+    "forward_best": 0.4861,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4269,
+    "backward_second": 0.2392,
+    "backward_choice": 9,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000056",
+   "bridge_frames": 71,
+   "bridge_s": 2.367,
+   "verdict": "RIGHT",
+   "verdict_frame": 324,
+   "labelled": {
+    "correct": 12,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "11",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 2,
+   "seconds": 0.067,
+   "followed_frames": 13
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "12",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "12",
+   "kind": "GAP",
+   "id": "dev:F02:12:000",
+   "s": 234,
+   "first": 235,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000013",
+   "box": [
+    1539.5,
+    493.4,
+    1574.2,
+    598.3
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 156,
+   "seconds": 5.2,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 28.945,
+   "wall_s": 29.683,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 266
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "13",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "13",
+   "kind": "GAP",
+   "id": "dev:F02:13:000",
+   "s": 245,
+   "first": 246,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000003",
+   "box": [
+    1540.1,
+    508.2,
+    1594.1,
+    625.5
+   ],
+   "people": 7,
+   "size": "7+",
+   "frames": 145,
+   "seconds": 4.833,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 37.028,
+   "wall_s": 37.743,
+   "crop_grows": 0,
+   "landing": {
+    "landed": true,
+    "frame": 304,
+    "cand": 7,
+    "track": "T000052",
+    "forward_best": 0.5041,
+    "forward_second": 0.0037
+   },
+   "check": {
+    "backward_best": 0.4883,
+    "backward_second": 0.3723,
+    "backward_choice": 11,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000052",
+   "bridge_frames": 87,
+   "bridge_s": 2.9,
+   "verdict": "RIGHT",
+   "verdict_frame": 306,
+   "labelled": {
+    "correct": 15,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "14",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "14",
+   "kind": "GAP",
+   "id": "dev:F02:14:000",
+   "s": 175,
+   "first": 176,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000011",
+   "box": [
+    1418.6,
+    459.1,
+    1451.6,
+    520.0
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 215,
+   "seconds": 7.167,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 40.936,
+   "wall_s": 41.864,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 232
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "15",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "15",
+   "kind": "GAP",
+   "id": "dev:F02:15:000",
+   "s": 174,
+   "first": 175,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000009",
+   "box": [
+    1724.1,
+    450.0,
+    1757.4,
+    564.4
+   ],
+   "people": 5,
+   "size": "4-6",
+   "frames": 216,
+   "seconds": 7.2,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 85.56,
+   "wall_s": 86.252,
+   "crop_grows": 1,
+   "landing": {
+    "landed": true,
+    "frame": 198,
+    "cand": 9,
+    "track": "T000032",
+    "forward_best": 0.521,
+    "forward_second": 0.0055
+   },
+   "check": {
+    "backward_best": 0.5694,
+    "backward_second": 0.4506,
+    "backward_choice": 16,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000032",
+   "bridge_frames": 36,
+   "bridge_s": 1.2,
+   "verdict": "RIGHT",
+   "verdict_frame": 198,
+   "labelled": {
+    "correct": 5,
+    "wrong": 0,
+    "unverified": 1
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "16",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 217
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "16",
+   "kind": "GAP",
+   "id": "dev:F02:16:000",
+   "s": 245,
+   "first": 246,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000028",
+   "box": [
+    1770.4,
+    453.6,
+    1818.9,
+    571.5
+   ],
+   "people": 8,
+   "size": "7+",
+   "frames": 145,
+   "seconds": 4.833,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 67.841,
+   "wall_s": 68.54,
+   "crop_grows": 1,
+   "landing": {
+    "landed": true,
+    "frame": 318,
+    "cand": 11,
+    "track": "T000054",
+    "forward_best": 0.5732,
+    "forward_second": 0.0257
+   },
+   "check": {
+    "backward_best": 0.2898,
+    "backward_second": 0.1762,
+    "backward_choice": 10,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "17",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 175,
+   "seconds": 5.833,
+   "followed_frames": 175
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "2",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 391,
+   "seconds": 13.033,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "26",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "26",
+   "kind": "GAP",
+   "id": "dev:F02:26:000",
+   "s": 304,
+   "first": 305,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000007",
+   "box": [
+    870.4,
+    464.5,
+    911.2,
+    585.7
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 86,
+   "seconds": 2.867,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 26.753,
+   "wall_s": 27.329,
+   "crop_grows": 0,
+   "landing": {
+    "landed": true,
+    "frame": 347,
+    "cand": 1,
+    "track": "T000058",
+    "forward_best": 0.5174,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.6218,
+    "backward_second": 0.2779,
+    "backward_choice": 12,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000058",
+   "bridge_frames": 44,
+   "bridge_s": 1.467,
+   "verdict": "RIGHT",
+   "verdict_frame": 348,
+   "labelled": {
+    "correct": 8,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "3",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "3",
+   "kind": "GAP",
+   "id": "dev:F02:3:000",
+   "s": 375,
+   "first": 376,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000006",
+   "box": [
+    351.1,
+    485.9,
+    390.5,
+    605.8
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 15,
+   "seconds": 0.5,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 3.143,
+   "wall_s": 3.378,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "4",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "4",
+   "kind": "GAP",
+   "id": "dev:F02:4:000",
+   "s": 110,
+   "first": 111,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000005",
+   "box": [
+    792.3,
+    371.4,
+    821.2,
+    428.8
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 280,
+   "seconds": 9.333,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 223.305,
+   "wall_s": 224.233,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 114,
+    "cand": 12,
+    "track": "T000022",
+    "forward_best": 0.4116,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4628,
+    "backward_second": 0.4087,
+    "backward_choice": 15,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "5",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 217,
+   "seconds": 7.233,
+   "followed_frames": 217
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "6",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "6",
+   "kind": "GAP",
+   "id": "dev:F02:6:000",
+   "s": 37,
+   "first": 38,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000001",
+   "box": [
+    0.2,
+    982.4,
+    12.9,
+    1074.4
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 353,
+   "seconds": 11.767,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 194.566,
+   "wall_s": 195.559,
+   "crop_grows": 2,
+   "landing": {
+    "landed": true,
+    "frame": 61,
+    "cand": 9,
+    "track": "T000018",
+    "forward_best": 0.6477,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.5422,
+    "backward_second": 0.0,
+    "backward_choice": 12,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000018",
+   "bridge_frames": 330,
+   "bridge_s": 11.0,
+   "verdict": "RIGHT",
+   "verdict_frame": 66,
+   "labelled": {
+    "correct": 55,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "7",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "8",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "8",
+   "kind": "GAP",
+   "id": "dev:F02:8:000",
+   "s": 170,
+   "first": 171,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000010",
+   "box": [
+    1102.4,
+    412.7,
+    1132.3,
+    510.4
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 220,
+   "seconds": 7.333,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 194.442,
+   "wall_s": 195.179,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 248,
+    "cand": 8,
+    "track": "T000036",
+    "forward_best": 0.4817,
+    "forward_second": 0.1148
+   },
+   "check": {
+    "backward_best": 0.4428,
+    "backward_second": 0.2223,
+    "backward_choice": 11,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000036",
+   "bridge_frames": 9,
+   "bridge_s": 0.3,
+   "verdict": "RIGHT",
+   "verdict_frame": 252,
+   "labelled": {
+    "correct": 1,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "9",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F02",
+   "pid": "9",
+   "kind": "GAP",
+   "id": "dev:F02:9:000",
+   "s": 256,
+   "first": 257,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000014",
+   "box": [
+    1273.1,
+    389.7,
+    1305.5,
+    492.3
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 134,
+   "seconds": 4.467,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 76.164,
+   "wall_s": 76.712,
+   "crop_grows": 2,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "1",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "1",
+   "kind": "GAP",
+   "id": "dev:F05:1:000",
+   "s": 77,
+   "first": 78,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000003",
+   "box": [
+    0.0,
+    536.6,
+    72.9,
+    722.0
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 703,
+   "seconds": 11.717,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 122.298,
+   "wall_s": 123.927,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 143
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "10",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "10",
+   "kind": "GAP",
+   "id": "dev:F05:10:000",
+   "s": 480,
+   "first": 481,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000005",
+   "box": [
+    0.0,
+    308.8,
+    16.1,
+    426.5
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 300,
+   "seconds": 5.0,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 142.45,
+   "wall_s": 143.212,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 518,
+    "cand": 2,
+    "track": "T000021",
+    "forward_best": 0.6066,
+    "forward_second": 0.481
+   },
+   "check": {
+    "backward_best": 0.0,
+    "backward_second": 0.0,
+    "backward_choice": null,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "11",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 421
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "11",
+   "kind": "GAP",
+   "id": "dev:F05:11:000",
+   "s": 642,
+   "first": 643,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000014",
+   "box": [
+    1888.9,
+    268.2,
+    1920.0,
+    397.2
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 138,
+   "seconds": 2.3,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 63.005,
+   "wall_s": 63.475,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 704
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "12",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 409
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "2",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "2",
+   "kind": "GAP",
+   "id": "dev:F05:2:000",
+   "s": 88,
+   "first": 89,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000009",
+   "box": [
+    0.0,
+    368.1,
+    15.8,
+    468.4
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 692,
+   "seconds": 11.533,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 119.371,
+   "wall_s": 120.632,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 152
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "3",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "3",
+   "kind": "GAP",
+   "id": "dev:F05:3:000",
+   "s": 226,
+   "first": 227,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000006",
+   "box": [
+    0.0,
+    283.7,
+    18.7,
+    407.6
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 554,
+   "seconds": 9.233,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 228.076,
+   "wall_s": 229.295,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 288
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "4",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "4",
+   "kind": "GAP",
+   "id": "dev:F05:4:000",
+   "s": 348,
+   "first": 349,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000007",
+   "box": [
+    33.1,
+    229.2,
+    82.9,
+    328.3
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 432,
+   "seconds": 7.2,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 165.237,
+   "wall_s": 166.059,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 412
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "5",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "5",
+   "kind": "GAP",
+   "id": "dev:F05:5:000",
+   "s": 377,
+   "first": 378,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000010",
+   "box": [
+    0.0,
+    293.0,
+    16.7,
+    418.9
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 403,
+   "seconds": 6.717,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 162.132,
+   "wall_s": 162.948,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 439
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "6",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "6",
+   "kind": "GAP",
+   "id": "dev:F05:6:000",
+   "s": 428,
+   "first": 429,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000001",
+   "box": [
+    0.1,
+    801.0,
+    51.1,
+    994.1
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 352,
+   "seconds": 5.867,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 166.491,
+   "wall_s": 167.275,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 488,
+    "cand": 2,
+    "track": "T000020",
+    "forward_best": 0.5535,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.3908,
+    "backward_second": 0.0,
+    "backward_choice": 3,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000020",
+   "bridge_frames": 293,
+   "bridge_s": 4.883,
+   "verdict": "RIGHT",
+   "verdict_frame": 492,
+   "labelled": {
+    "correct": 25,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "7",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "7",
+   "kind": "GAP",
+   "id": "dev:F05:7:000",
+   "s": 395,
+   "first": 396,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_ENDED",
+   "track": "T000008",
+   "box": [
+    0.0,
+    372.7,
+    14.6,
+    494.1
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 385,
+   "seconds": 6.417,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 153.917,
+   "wall_s": 154.674,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 457
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "8",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "8",
+   "kind": "GAP",
+   "id": "dev:F05:8:000",
+   "s": 470,
+   "first": 471,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000004",
+   "box": [
+    0.0,
+    405.1,
+    18.8,
+    533.4
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 310,
+   "seconds": 5.167,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 134.56,
+   "wall_s": 135.285,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 518,
+    "cand": 2,
+    "track": "T000021",
+    "forward_best": 0.6005,
+    "forward_second": 0.4695
+   },
+   "check": {
+    "backward_best": 0.0,
+    "backward_second": 0.0,
+    "backward_choice": null,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "9",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 6,
+   "seconds": 0.1,
+   "followed_frames": 781
+  },
+  {
+   "part": "dev",
+   "clip": "F05",
+   "pid": "9",
+   "kind": "GAP",
+   "id": "dev:F05:9:000",
+   "s": 346,
+   "first": 347,
+   "last": 780,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000002",
+   "box": [
+    0.1,
+    592.6,
+    53.9,
+    810.5
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 434,
+   "seconds": 7.233,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 178.631,
+   "wall_s": 179.64,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 410
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "1",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "10",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "11",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 217
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "11",
+   "kind": "GAP",
+   "id": "dev:F07:11:000",
+   "s": 342,
+   "first": 343,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000028",
+   "box": [
+    1814.0,
+    800.5,
+    1919.8,
+    991.0
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 48,
+   "seconds": 1.6,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 9.46,
+   "wall_s": 9.918,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 376
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "12",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "13",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "13",
+   "kind": "GAP",
+   "id": "dev:F07:13:000",
+   "s": 225,
+   "first": 226,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000014",
+   "box": [
+    1467.4,
+    422.2,
+    1507.6,
+    515.6
+   ],
+   "people": 5,
+   "size": "4-6",
+   "frames": 165,
+   "seconds": 5.5,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 141.269,
+   "wall_s": 141.98,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 247,
+    "cand": 11,
+    "track": "T000035",
+    "forward_best": 0.575,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4352,
+    "backward_second": 0.2326,
+    "backward_choice": 16,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000035",
+   "bridge_frames": 47,
+   "bridge_s": 1.567,
+   "verdict": "RIGHT",
+   "verdict_frame": 252,
+   "labelled": {
+    "correct": 7,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "14",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "14",
+   "kind": "GAP",
+   "id": "dev:F07:14:000",
+   "s": 62,
+   "first": 63,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000018",
+   "box": [
+    1462.4,
+    362.5,
+    1501.9,
+    455.9
+   ],
+   "people": 6,
+   "size": "4-6",
+   "frames": 328,
+   "seconds": 10.933,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 241.766,
+   "wall_s": 242.704,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 82,
+    "cand": 9,
+    "track": "T000018",
+    "forward_best": 0.5027,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.5324,
+    "backward_second": 0.0471,
+    "backward_choice": 12,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000018",
+   "bridge_frames": 157,
+   "bridge_s": 5.233,
+   "verdict": "RIGHT",
+   "verdict_frame": 84,
+   "labelled": {
+    "correct": 26,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "15",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "15",
+   "kind": "GAP",
+   "id": "dev:F07:15:000",
+   "s": 40,
+   "first": 41,
+   "last": 42,
+   "next_target": 43,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000015",
+   "box": [
+    1479.0,
+    348.8,
+    1512.3,
+    425.6
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 2,
+   "seconds": 0.067,
+   "back_after_s": 0.1,
+   "length_bin": "< 1 s",
+   "not_attempted": null,
+   "gpu_s": 243.048,
+   "wall_s": 243.962,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "15",
+   "kind": "GAP",
+   "id": "dev:F07:15:001",
+   "s": 62,
+   "first": 63,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000015",
+   "box": [
+    1490.1,
+    346.3,
+    1525.4,
+    427.0
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 328,
+   "seconds": 10.933,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 242.05,
+   "wall_s": 243.113,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 76,
+    "cand": 15,
+    "track": "T000022",
+    "forward_best": 0.3435,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4811,
+    "backward_second": 0.0665,
+    "backward_choice": 13,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000022",
+   "bridge_frames": 167,
+   "bridge_s": 5.567,
+   "verdict": "RIGHT",
+   "verdict_frame": 78,
+   "labelled": {
+    "correct": 28,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "16",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "17",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "17",
+   "kind": "GAP",
+   "id": "dev:F07:17:000",
+   "s": 97,
+   "first": 98,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000002",
+   "box": [
+    1905.1,
+    404.1,
+    1919.7,
+    504.7
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 293,
+   "seconds": 9.767,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 233.683,
+   "wall_s": 234.72,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 131
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "18",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 85,
+   "seconds": 2.833,
+   "followed_frames": 85
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "19",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 79
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "19",
+   "kind": "GAP",
+   "id": "dev:F07:19:000",
+   "s": 348,
+   "first": 349,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000045",
+   "box": [
+    1882.6,
+    407.5,
+    1920.0,
+    522.4
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 42,
+   "seconds": 1.4,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 35.522,
+   "wall_s": 35.752,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 358,
+    "cand": 17,
+    "track": "T000063",
+    "forward_best": 0.5336,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.5191,
+    "backward_second": 0.0,
+    "backward_choice": 3,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000063",
+   "bridge_frames": 1,
+   "bridge_s": 0.033,
+   "verdict": "UNDECIDED",
+   "verdict_frame": null,
+   "labelled": {
+    "correct": 0,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "2",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "23",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "24",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "24",
+   "kind": "GAP",
+   "id": "dev:F07:24:000",
+   "s": 84,
+   "first": 85,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000017",
+   "box": [
+    373.6,
+    335.2,
+    409.9,
+    415.5
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 306,
+   "seconds": 10.2,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 126.497,
+   "wall_s": 127.391,
+   "crop_grows": 1,
+   "landing": {
+    "landed": true,
+    "frame": 140,
+    "cand": 16,
+    "track": "T000027",
+    "forward_best": 0.5121,
+    "forward_second": 0.0664
+   },
+   "check": {
+    "backward_best": 0.383,
+    "backward_second": 0.0475,
+    "backward_choice": 17,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000027",
+   "bridge_frames": 193,
+   "bridge_s": 6.433,
+   "verdict": "RIGHT",
+   "verdict_frame": 144,
+   "labelled": {
+    "correct": 32,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "3",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "4",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "4",
+   "kind": "GAP",
+   "id": "dev:F07:4:000",
+   "s": 320,
+   "first": 321,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000004",
+   "box": [
+    688.2,
+    411.2,
+    738.6,
+    487.6
+   ],
+   "people": 5,
+   "size": "4-6",
+   "frames": 70,
+   "seconds": 2.333,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 13.058,
+   "wall_s": 13.431,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "5",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "5",
+   "kind": "GAP",
+   "id": "dev:F07:5:000",
+   "s": 280,
+   "first": 281,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000009",
+   "box": [
+    708.6,
+    460.8,
+    753.0,
+    548.3
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 110,
+   "seconds": 3.667,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 20.119,
+   "wall_s": 20.631,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "6",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "6",
+   "kind": "GAP",
+   "id": "dev:F07:6:000",
+   "s": 382,
+   "first": 383,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000011",
+   "box": [
+    608.8,
+    443.4,
+    664.7,
+    558.8
+   ],
+   "people": 7,
+   "size": "7+",
+   "frames": 8,
+   "seconds": 0.267,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 1.575,
+   "wall_s": 1.754,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "7",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "7",
+   "kind": "GAP",
+   "id": "dev:F07:7:000",
+   "s": 62,
+   "first": 63,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000005",
+   "box": [
+    906.1,
+    385.3,
+    952.8,
+    480.1
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 328,
+   "seconds": 10.933,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 238.841,
+   "wall_s": 239.855,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 68,
+    "cand": 8,
+    "track": "T000021",
+    "forward_best": 0.4922,
+    "forward_second": 0.0542
+   },
+   "check": {
+    "backward_best": 0.3273,
+    "backward_second": 0.227,
+    "backward_choice": 17,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000021",
+   "bridge_frames": 213,
+   "bridge_s": 7.1,
+   "verdict": "RIGHT",
+   "verdict_frame": 72,
+   "labelled": {
+    "correct": 35,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "8",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "8",
+   "kind": "GAP",
+   "id": "dev:F07:8:000",
+   "s": 64,
+   "first": 65,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000016",
+   "box": [
+    907.2,
+    379.3,
+    944.8,
+    463.2
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 326,
+   "seconds": 10.867,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 251.281,
+   "wall_s": 252.38,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 95,
+    "cand": 7,
+    "track": "T000016",
+    "forward_best": 0.5103,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.374,
+    "backward_second": 0.0002,
+    "backward_choice": 12,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000016",
+   "bridge_frames": 131,
+   "bridge_s": 4.367,
+   "verdict": "RIGHT",
+   "verdict_frame": 96,
+   "labelled": {
+    "correct": 22,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "9",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F07",
+   "pid": "9",
+   "kind": "GAP",
+   "id": "dev:F07:9:000",
+   "s": 73,
+   "first": 74,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000013",
+   "box": [
+    964.4,
+    365.9,
+    998.5,
+    457.2
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 317,
+   "seconds": 10.567,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 252.412,
+   "wall_s": 253.433,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 149,
+    "cand": 7,
+    "track": "T000023",
+    "forward_best": 0.4791,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.29,
+    "backward_second": 0.1486,
+    "backward_choice": 13,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "1",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "1",
+   "kind": "GAP",
+   "id": "dev:F08:1:000",
+   "s": 22,
+   "first": 23,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_ENDED",
+   "track": "T000003",
+   "box": [
+    0.2,
+    408.2,
+    26.8,
+    488.7
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 368,
+   "seconds": 12.267,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 117.965,
+   "wall_s": 118.919,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 54
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "10",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "10",
+   "kind": "GAP",
+   "id": "dev:F08:10:000",
+   "s": 44,
+   "first": 45,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000012",
+   "box": [
+    912.4,
+    481.5,
+    970.1,
+    592.2
+   ],
+   "people": 6,
+   "size": "4-6",
+   "frames": 346,
+   "seconds": 11.533,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 238.345,
+   "wall_s": 239.12,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 48,
+    "cand": 10,
+    "track": "T000030",
+    "forward_best": 0.4025,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4252,
+    "backward_second": 0.0,
+    "backward_choice": 6,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000030",
+   "bridge_frames": 46,
+   "bridge_s": 1.533,
+   "verdict": "RIGHT",
+   "verdict_frame": 48,
+   "labelled": {
+    "correct": 8,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "11",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 391,
+   "seconds": 13.033,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "12",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "12",
+   "kind": "GAP",
+   "id": "dev:F08:12:000",
+   "s": 120,
+   "first": 121,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000008",
+   "box": [
+    0.1,
+    556.6,
+    20.9,
+    642.3
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 270,
+   "seconds": 9.0,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 215.023,
+   "wall_s": 215.835,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 147,
+    "cand": 5,
+    "track": "T000056",
+    "forward_best": 0.5289,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4425,
+    "backward_second": 0.0,
+    "backward_choice": 6,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000056",
+   "bridge_frames": 7,
+   "bridge_s": 0.233,
+   "verdict": "RIGHT",
+   "verdict_frame": 150,
+   "labelled": {
+    "correct": 1,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "13",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "13",
+   "kind": "GAP",
+   "id": "dev:F08:13:000",
+   "s": 96,
+   "first": 97,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_ENDED",
+   "track": "T000005",
+   "box": [
+    0.1,
+    452.2,
+    17.9,
+    541.3
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 294,
+   "seconds": 9.8,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 227.292,
+   "wall_s": 228.112,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 127
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "14",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "14",
+   "kind": "GAP",
+   "id": "dev:F08:14:000",
+   "s": 34,
+   "first": 35,
+   "last": 35,
+   "next_target": 36,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000011",
+   "box": [
+    1238.4,
+    453.2,
+    1285.1,
+    527.9
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 1,
+   "seconds": 0.033,
+   "back_after_s": 0.067,
+   "length_bin": "< 1 s",
+   "not_attempted": null,
+   "gpu_s": 238.222,
+   "wall_s": 239.16,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 91
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "14",
+   "kind": "GAP",
+   "id": "dev:F08:14:001",
+   "s": 247,
+   "first": 248,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000011",
+   "box": [
+    215.9,
+    428.8,
+    247.3,
+    490.0
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 143,
+   "seconds": 4.767,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 111.506,
+   "wall_s": 112.002,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 250,
+    "cand": 7,
+    "track": "T000060",
+    "forward_best": 0.3822,
+    "forward_second": 0.087
+   },
+   "check": {
+    "backward_best": 0.4412,
+    "backward_second": 0.1716,
+    "backward_choice": 9,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000060",
+   "bridge_frames": 8,
+   "bridge_s": 0.267,
+   "verdict": "UNDECIDED",
+   "verdict_frame": null,
+   "labelled": {
+    "correct": 0,
+    "wrong": 0,
+    "unverified": 1
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "15",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "15",
+   "kind": "GAP",
+   "id": "dev:F08:15:000",
+   "s": 19,
+   "first": 20,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000016",
+   "box": [
+    1010.9,
+    356.0,
+    1059.4,
+    425.2
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 371,
+   "seconds": 12.367,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 226.786,
+   "wall_s": 227.545,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 79
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "16",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "16",
+   "kind": "GAP",
+   "id": "dev:F08:16:000",
+   "s": 9,
+   "first": 10,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000014",
+   "box": [
+    1684.6,
+    476.0,
+    1753.0,
+    578.7
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 381,
+   "seconds": 12.7,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 233.653,
+   "wall_s": 234.487,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 41,
+    "cand": 2,
+    "track": "T000028",
+    "forward_best": 0.3538,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.3956,
+    "backward_second": 0.2546,
+    "backward_choice": 11,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000028",
+   "bridge_frames": 264,
+   "bridge_s": 8.8,
+   "verdict": "RIGHT",
+   "verdict_frame": 42,
+   "labelled": {
+    "correct": 44,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "17",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 379,
+   "seconds": 12.633,
+   "followed_frames": 379
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "18",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 2,
+   "seconds": 0.067,
+   "followed_frames": 343
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "18",
+   "kind": "GAP",
+   "id": "dev:F08:18:000",
+   "s": 111,
+   "first": 112,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000033",
+   "box": [
+    1386.4,
+    490.0,
+    1432.9,
+    592.9
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 279,
+   "seconds": 9.3,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 120.842,
+   "wall_s": 121.689,
+   "crop_grows": 1,
+   "landing": {
+    "landed": true,
+    "frame": 115,
+    "cand": 6,
+    "track": "T000055",
+    "forward_best": 0.501,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.5414,
+    "backward_second": 0.0,
+    "backward_choice": 4,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000055",
+   "bridge_frames": 96,
+   "bridge_s": 3.2,
+   "verdict": "RIGHT",
+   "verdict_frame": 120,
+   "labelled": {
+    "correct": 16,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "19",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 2,
+   "seconds": 0.067,
+   "followed_frames": 337
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "19",
+   "kind": "GAP",
+   "id": "dev:F08:19:000",
+   "s": 137,
+   "first": 138,
+   "last": 141,
+   "next_target": 142,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000040",
+   "box": [
+    1542.8,
+    478.9,
+    1583.0,
+    564.8
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 4,
+   "seconds": 0.133,
+   "back_after_s": 0.167,
+   "length_bin": "< 1 s",
+   "not_attempted": null,
+   "gpu_s": 102.657,
+   "wall_s": 103.346,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "NO_LANDING",
+    "frame": null
+   },
+   "check": {
+    "confident": false,
+    "reason": "NO_LANDING"
+   },
+   "reason": "NO_LANDING",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "19",
+   "kind": "GAP",
+   "id": "dev:F08:19:001",
+   "s": 210,
+   "first": 211,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000040",
+   "box": [
+    1440.1,
+    463.9,
+    1487.4,
+    565.1
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 180,
+   "seconds": 6.0,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 84.772,
+   "wall_s": 85.418,
+   "crop_grows": 1,
+   "landing": {
+    "landed": true,
+    "frame": 245,
+    "cand": 8,
+    "track": "T000040",
+    "forward_best": 0.4742,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.4842,
+    "backward_second": 0.2794,
+    "backward_choice": 8,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000040",
+   "bridge_frames": 7,
+   "bridge_s": 0.233,
+   "verdict": "UNDECIDED",
+   "verdict_frame": null,
+   "labelled": {
+    "correct": 0,
+    "wrong": 0,
+    "unverified": 1
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "2",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "2",
+   "kind": "GAP",
+   "id": "dev:F08:2:000",
+   "s": 6,
+   "first": 7,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000013",
+   "box": [
+    0.1,
+    511.3,
+    39.1,
+    642.8
+   ],
+   "people": 2,
+   "size": "2-3",
+   "frames": 384,
+   "seconds": 12.8,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 117.561,
+   "wall_s": 118.321,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 41
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "20",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 331
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "20",
+   "kind": "GAP",
+   "id": "dev:F08:20:000",
+   "s": 179,
+   "first": 180,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000042",
+   "box": [
+    743.3,
+    419.5,
+    774.0,
+    517.4
+   ],
+   "people": 3,
+   "size": "2-3",
+   "frames": 211,
+   "seconds": 7.033,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 173.735,
+   "wall_s": 174.33,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 192,
+    "cand": 7,
+    "track": "T000061",
+    "forward_best": 0.5726,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.6829,
+    "backward_second": 0.0,
+    "backward_choice": 7,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000061",
+   "bridge_frames": 152,
+   "bridge_s": 5.067,
+   "verdict": "RIGHT",
+   "verdict_frame": 192,
+   "labelled": {
+    "correct": 26,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "25",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 5,
+   "seconds": 0.167,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "25",
+   "kind": "GAP",
+   "id": "dev:F08:25:000",
+   "s": 5,
+   "first": 6,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000010",
+   "box": [
+    1028.3,
+    433.0,
+    1075.2,
+    529.8
+   ],
+   "people": 7,
+   "size": "7+",
+   "frames": 385,
+   "seconds": 12.833,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 232.556,
+   "wall_s": 233.362,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 77
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "3",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 391,
+   "seconds": 13.033,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "4",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "4",
+   "kind": "GAP",
+   "id": "dev:F08:4:000",
+   "s": 48,
+   "first": 49,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_ENDED",
+   "track": "T000006",
+   "box": [
+    0.0,
+    508.5,
+    29.6,
+    622.2
+   ],
+   "people": 1,
+   "size": "alone",
+   "frames": 342,
+   "seconds": 11.4,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 116.97,
+   "wall_s": 117.76,
+   "crop_grows": 1,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 79
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "5",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "5",
+   "kind": "GAP",
+   "id": "dev:F08:5:000",
+   "s": 59,
+   "first": 60,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000002",
+   "box": [
+    0.1,
+    532.5,
+    28.9,
+    649.0
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 331,
+   "seconds": 11.033,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 176.346,
+   "wall_s": 177.13,
+   "crop_grows": 2,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 91
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "6",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "6",
+   "kind": "GAP",
+   "id": "dev:F08:6:000",
+   "s": 64,
+   "first": 65,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_ENDED",
+   "track": "T000009",
+   "box": [
+    0.2,
+    534.3,
+    37.8,
+    648.9
+   ],
+   "people": 5,
+   "size": "4-6",
+   "frames": 326,
+   "seconds": 10.867,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 231.357,
+   "wall_s": 232.159,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 96
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "7",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "7",
+   "kind": "GAP",
+   "id": "dev:F08:7:000",
+   "s": 69,
+   "first": 70,
+   "last": 390,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000001",
+   "box": [
+    0.0,
+    682.1,
+    57.3,
+    858.5
+   ],
+   "people": 6,
+   "size": "4-6",
+   "frames": 321,
+   "seconds": 10.7,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 56.297,
+   "wall_s": 57.06,
+   "crop_grows": 0,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 101
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "8",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "8",
+   "kind": "GAP",
+   "id": "dev:F08:8:000",
+   "s": 5,
+   "first": 6,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/IDENTITY_UNCERTAIN",
+   "track": "T000015",
+   "box": [
+    1011.8,
+    433.5,
+    1057.9,
+    525.0
+   ],
+   "people": 7,
+   "size": "7+",
+   "frames": 385,
+   "seconds": 12.833,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 231.463,
+   "wall_s": 232.206,
+   "crop_grows": 3,
+   "landing": {
+    "landed": true,
+    "frame": 14,
+    "cand": 9,
+    "track": "T000023",
+    "forward_best": 0.3949,
+    "forward_second": 0.011
+   },
+   "check": {
+    "backward_best": 0.2172,
+    "backward_second": 0.1767,
+    "backward_choice": 14,
+    "confident": false,
+    "reason": "BACKWARD_NOT_CLEAR"
+   },
+   "reason": "BACKWARD_NOT_CLEAR",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "9",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 3,
+   "seconds": 0.1,
+   "followed_frames": 391
+  },
+  {
+   "part": "dev",
+   "clip": "F08",
+   "pid": "9",
+   "kind": "GAP",
+   "id": "dev:F08:9:000",
+   "s": 45,
+   "first": 46,
+   "last": 390,
+   "next_target": null,
+   "cause": "ABSTAIN/TRACK_OCCLUDED",
+   "track": "T000004",
+   "box": [
+    831.1,
+    513.9,
+    879.4,
+    588.3
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 345,
+   "seconds": 11.5,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 235.48,
+   "wall_s": 236.298,
+   "crop_grows": 3,
+   "landing": {
+    "landed": false,
+    "reason": "OUT_OF_PICTURE",
+    "frame": 94
+   },
+   "check": {
+    "confident": false,
+    "reason": "OUT_OF_PICTURE"
+   },
+   "reason": "OUT_OF_PICTURE",
+   "bridge": "ABSTAIN"
+  },
+  {
+   "part": "demo",
+   "clip": "DEMO",
+   "pid": "target",
+   "kind": "BEFORE_FIRST_TARGET",
+   "frames": 0,
+   "seconds": 0.0,
+   "followed_frames": 6405
+  },
+  {
+   "part": "demo",
+   "clip": "DEMO",
+   "pid": "target",
+   "kind": "GAP",
+   "id": "demo:DEMO:target:000",
+   "s": 4417,
+   "first": 4418,
+   "last": 10799,
+   "next_target": null,
+   "cause": "LOST/TRACK_LOST",
+   "track": "T000336",
+   "box": [
+    963.7,
+    0.2,
+    1032.7,
+    162.1
+   ],
+   "people": 4,
+   "size": "4-6",
+   "frames": 6382,
+   "seconds": 106.367,
+   "back_after_s": null,
+   "length_bin": "> 10 s",
+   "not_attempted": null,
+   "gpu_s": 235.226,
+   "wall_s": 236.634,
+   "crop_grows": 2,
+   "landing": {
+    "landed": true,
+    "frame": 4449,
+    "cand": 3,
+    "track": "T000373",
+    "forward_best": 0.5412,
+    "forward_second": 0.0
+   },
+   "check": {
+    "backward_best": 0.5544,
+    "backward_second": 0.0,
+    "backward_choice": 5,
+    "confident": true,
+    "reason": "SAM2_BRIDGE"
+   },
+   "reason": "SAM2_BRIDGE",
+   "bridge": "CONFIDENT",
+   "landing_track": "T000373",
+   "bridge_frames": 3531,
+   "bridge_s": 58.85
+  }
+ ],
+ "tables": {
+  "gaps_dev": {
+   "players": 72,
+   "followed_frames": 30192,
+   "before_first_target": {
+    "frames": 2238,
+    "seconds": 73.599
+   },
+   "by_cause": {
+    "ABSTAIN/IDENTITY_UNCERTAIN": {
+     "gaps": 18,
+     "frames": 3647,
+     "seconds": 121.566,
+     "target_again": 0,
+     "never": 18
+    },
+    "ABSTAIN/TRACK_OCCLUDED": {
+     "gaps": 8,
+     "frames": 1811,
+     "seconds": 60.367,
+     "target_again": 1,
+     "never": 7
+    },
+    "LOST/TRACK_LOST": {
+     "gaps": 27,
+     "frames": 8139,
+     "seconds": 199.333,
+     "target_again": 2,
+     "never": 25
+    },
+    "LOST/TRACK_ENDED": {
+     "gaps": 5,
+     "frames": 1715,
+     "seconds": 50.751,
+     "target_again": 0,
+     "never": 5
+    }
+   },
+   "by_size": {
+    "alone": {
+     "gaps": 11,
+     "frames": 3873,
+     "seconds": 87.967,
+     "target_again": 0,
+     "never": 11
+    },
+    "2-3": {
+     "gaps": 24,
+     "frames": 5947,
+     "seconds": 160.985,
+     "target_again": 2,
+     "never": 22
+    },
+    "4-6": {
+     "gaps": 18,
+     "frames": 4424,
+     "seconds": 147.466,
+     "target_again": 1,
+     "never": 17
+    },
+    "7+": {
+     "gaps": 5,
+     "frames": 1068,
+     "seconds": 35.599,
+     "target_again": 0,
+     "never": 5
+    }
+   },
+   "by_cause_and_size": {
+    "ABSTAIN/IDENTITY_UNCERTAIN | 2-3": {
+     "gaps": 6,
+     "frames": 913,
+     "seconds": 30.434,
+     "target_again": 0,
+     "never": 6
+    },
+    "ABSTAIN/TRACK_OCCLUDED | 4-6": {
+     "gaps": 4,
+     "frames": 1146,
+     "seconds": 38.2,
+     "target_again": 0,
+     "never": 4
+    },
+    "ABSTAIN/IDENTITY_UNCERTAIN | 7+": {
+     "gaps": 5,
+     "frames": 1068,
+     "seconds": 35.599,
+     "target_again": 0,
+     "never": 5
+    },
+    "ABSTAIN/TRACK_OCCLUDED | 2-3": {
+     "gaps": 4,
+     "frames": 665,
+     "seconds": 22.167,
+     "target_again": 1,
+     "never": 3
+    },
+    "LOST/TRACK_LOST | 4-6": {
+     "gaps": 6,
+     "frames": 1286,
+     "seconds": 42.866,
+     "target_again": 1,
+     "never": 5
+    },
+    "LOST/TRACK_LOST | 2-3": {
+     "gaps": 13,
+     "frames": 3984,
+     "seconds": 101.967,
+     "target_again": 1,
+     "never": 12
+    },
+    "LOST/TRACK_LOST | alone": {
+     "gaps": 8,
+     "frames": 2869,
+     "seconds": 54.5,
+     "target_again": 0,
+     "never": 8
+    },
+    "ABSTAIN/IDENTITY_UNCERTAIN | 4-6": {
+     "gaps": 7,
+     "frames": 1666,
+     "seconds": 55.533,
+     "target_again": 0,
+     "never": 7
+    },
+    "LOST/TRACK_ENDED | 2-3": {
+     "gaps": 1,
+     "frames": 385,
+     "seconds": 6.417,
+     "target_again": 0,
+     "never": 1
+    },
+    "LOST/TRACK_ENDED | alone": {
+     "gaps": 3,
+     "frames": 1004,
+     "seconds": 33.467,
+     "target_again": 0,
+     "never": 3
+    },
+    "LOST/TRACK_ENDED | 4-6": {
+     "gaps": 1,
+     "frames": 326,
+     "seconds": 10.867,
+     "target_again": 0,
+     "never": 1
+    }
+   },
+   "by_length": {
+    "> 10 s": {
+     "gaps": 55,
+     "frames": 15305,
+     "seconds": 431.784,
+     "target_again": 0,
+     "never": 55
+    },
+    "< 1 s": {
+     "gaps": 3,
+     "frames": 7,
+     "seconds": 0.233,
+     "target_again": 3,
+     "never": 0
+    }
+   }
+  },
+  "bridge_dev": {
+   "all": {
+    "CONFIDENT_RIGHT": 19,
+    "gaps": 58,
+    "ABSTAIN:OUT_OF_PICTURE": 23,
+    "ABSTAIN:BACKWARD_NOT_CLEAR": 6,
+    "ABSTAIN:NO_LANDING": 7,
+    "CONFIDENT_UNDECIDED": 3
+   },
+   "by_size": {
+    "2-3": {
+     "CONFIDENT_RIGHT": 8,
+     "gaps": 24,
+     "ABSTAIN:OUT_OF_PICTURE": 9,
+     "ABSTAIN:NO_LANDING": 2,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 2,
+     "CONFIDENT_UNDECIDED": 3
+    },
+    "4-6": {
+     "ABSTAIN:OUT_OF_PICTURE": 5,
+     "gaps": 18,
+     "CONFIDENT_RIGHT": 8,
+     "ABSTAIN:NO_LANDING": 4,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 1
+    },
+    "7+": {
+     "CONFIDENT_RIGHT": 1,
+     "gaps": 5,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 2,
+     "ABSTAIN:NO_LANDING": 1,
+     "ABSTAIN:OUT_OF_PICTURE": 1
+    },
+    "alone": {
+     "CONFIDENT_RIGHT": 2,
+     "gaps": 11,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 1,
+     "ABSTAIN:OUT_OF_PICTURE": 8
+    }
+   },
+   "by_length": {
+    "> 10 s": {
+     "CONFIDENT_RIGHT": 19,
+     "gaps": 55,
+     "ABSTAIN:OUT_OF_PICTURE": 22,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 6,
+     "ABSTAIN:NO_LANDING": 5,
+     "CONFIDENT_UNDECIDED": 3
+    },
+    "< 1 s": {
+     "ABSTAIN:NO_LANDING": 2,
+     "gaps": 3,
+     "ABSTAIN:OUT_OF_PICTURE": 1
+    }
+   },
+   "by_cause": {
+    "ABSTAIN/IDENTITY_UNCERTAIN": {
+     "CONFIDENT_RIGHT": 10,
+     "gaps": 18,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 2,
+     "ABSTAIN:NO_LANDING": 4,
+     "CONFIDENT_UNDECIDED": 1,
+     "ABSTAIN:OUT_OF_PICTURE": 1
+    },
+    "ABSTAIN/TRACK_OCCLUDED": {
+     "ABSTAIN:OUT_OF_PICTURE": 4,
+     "gaps": 8,
+     "CONFIDENT_RIGHT": 2,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 1,
+     "CONFIDENT_UNDECIDED": 1
+    },
+    "LOST/TRACK_LOST": {
+     "CONFIDENT_RIGHT": 7,
+     "gaps": 27,
+     "ABSTAIN:BACKWARD_NOT_CLEAR": 3,
+     "ABSTAIN:OUT_OF_PICTURE": 13,
+     "ABSTAIN:NO_LANDING": 3,
+     "CONFIDENT_UNDECIDED": 1
+    },
+    "LOST/TRACK_ENDED": {
+     "ABSTAIN:OUT_OF_PICTURE": 5,
+     "gaps": 5
+    }
+   },
+   "confident_frames_added": 2427,
+   "labelled_frames_added": {
+    "correct": 378,
+    "wrong": 0,
+    "unverified": 3
+   },
+   "wrong_confident": []
+  },
+  "gaps_demo": {
+   "players": 1,
+   "followed_frames": 6405,
+   "before_first_target": {
+    "frames": 0,
+    "seconds": 0.0
+   },
+   "by_cause": {
+    "LOST/TRACK_LOST": {
+     "gaps": 1,
+     "frames": 6382,
+     "seconds": 106.367,
+     "target_again": 0,
+     "never": 1
+    }
+   },
+   "by_size": {
+    "4-6": {
+     "gaps": 1,
+     "frames": 6382,
+     "seconds": 106.367,
+     "target_again": 0,
+     "never": 1
+    }
+   },
+   "by_cause_and_size": {
+    "LOST/TRACK_LOST | 4-6": {
+     "gaps": 1,
+     "frames": 6382,
+     "seconds": 106.367,
+     "target_again": 0,
+     "never": 1
+    }
+   },
+   "by_length": {
+    "> 10 s": {
+     "gaps": 1,
+     "frames": 6382,
+     "seconds": 106.367,
+     "target_again": 0,
+     "never": 1
+    }
+   }
+  },
+  "bridge_demo": {
+   "all": {
+    "CONFIDENT": 1,
+    "gaps": 1
+   },
+   "by_size": {
+    "4-6": {
+     "CONFIDENT": 1,
+     "gaps": 1
+    }
+   },
+   "by_length": {
+    "> 10 s": {
+     "CONFIDENT": 1,
+     "gaps": 1
+    }
+   },
+   "by_cause": {
+    "LOST/TRACK_LOST": {
+     "CONFIDENT": 1,
+     "gaps": 1
+    }
+   },
+   "confident_frames_added": 3531
+  }
+ },
+ "cost": {
+  "usd_per_gpu_s": 0.0003055555555555556,
+  "rate_source": "modal.com/pricing and modal.com/blog/nvidia-a10g-price-article, read 2026-12-15",
+  "dev": {
+   "jobs": 58,
+   "gpu_s": 8382.0,
+   "gpu_s_per_gap": 144.52,
+   "followed_minutes": 14.373,
+   "gaps_per_followed_minute": 4.04,
+   "match_90min": {
+    "gpu_s": 52485,
+    "usd": 16.04,
+    "hours_on_1_gpu": 14.58,
+    "hours_on_10_gpus": 1.46
+   }
+  },
+  "demo": {
+   "jobs": 1,
+   "gpu_s": 235.2,
+   "gpu_s_per_gap": 235.23,
+   "followed_minutes": 1.779,
+   "gaps_per_followed_minute": 0.56,
+   "match_90min": {
+    "gpu_s": 11899,
+    "usd": 3.64,
+    "hours_on_1_gpu": 3.31,
+    "hours_on_10_gpus": 0.33
+   }
+  }
+ }
+}
