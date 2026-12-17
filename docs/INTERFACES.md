@@ -441,7 +441,22 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.11.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.12.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.12.0 (`target.sam2_bridge`, config 2.49.0, `records/target_through_crowds_2026-12-17`; decision 2026-12-17):
+  + top-level `bridges` (automatic CONFIDENT SAM 2 bridges of the target's gaps, no tap: `{frame, track_id,
+  from_track, last_target_frame, automatic: true, evidence {forward_best, forward_second, backward_best,
+  backward_second, frames [S, E], crop, rivals_forward, rivals_backward, out_of_picture_s, gpu_s}}`) and
+  target_config `sam2_bridge, sam2_bridge_min_box_iou, sam2_bridge_min_margin, sam2_bridge_max_s,
+  sam2_bridge_out_of_picture_max_s`; + TARGET reason SAM2_BRIDGE (on the landing track from E while it is observed,
+  confirmed, CERTAIN). Made by an offline stage after the follower (`tools/target_bridge_stage.py`: per gap in time
+  order, SAM 2 forward from his last TARGET box with the nearest rivals, landing on the first frame his outline covers
+  one CERTAIN box clearly that no rival claims, backward from that box; CONFIDENT only when both directions are clear
+  and the backward outline comes back to his own box; never on forward alone); `follow(..., bridges=)` /
+  `target_document(..., bridges=)` apply them (refused with the switch off, or onto a box that cannot be TARGET).
+  Validated: bridges only with the switch on; each lands after a TARGET frame of its from_track within
+  sam2_bridge_max_s, both directions clear by the stored numbers, out_of_picture_s within the limit; with the tracks,
+  on an observed, confirmed, CERTAIN box and across no CUT / UNKNOWN camera frame; TARGET on a bridge track only from
+  its frame. A later review lists every automatic bridge from `bridges`. 2.11.0 documents keep their meaning.
   2.11.0 (`target.reentry_after_uncertain`, ON, config 2.35.0, `records/reentry_after_uncertain_2026-12-10`):
   + `target_config.reentry_after_uncertain`. A re-ID offer (`relinks[].evidence.kind` reid) may now come from a track
   that was IDENTITY_UNCERTAIN when it was hidden; its `lost_frame` is then the track's last TARGET frame
@@ -608,6 +623,8 @@ Follow the user's chosen player through a clip, and say so when unsure.
   (`--confirm` kept as an alias).
 - DEV scorer: `tools/target_score.py`. Per labelled player: selected on the first labelled frame with an
   unambiguous NESTED_V2 track match.
+  - `--bridges FILE` (2.12.0): `{clip: {player: [bridge, ...]}}` from `tools/target_bridge_stage.py`, applied to the
+    unaided follower and to the simulated reviewer (bridges first, then its taps); needs target.sam2_bridge true.
   - Reports correct / wrong / unverified / candidate (correct, wrong, unverified) / abstain / lost time, per player
     and pooled per clip.
   - Relinks are counted as proposed / right / wrong / undecided / confirmed / dropped.

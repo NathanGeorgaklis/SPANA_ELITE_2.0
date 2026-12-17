@@ -315,7 +315,8 @@ def cmd_target(a: argparse.Namespace) -> int:
             validate_target(o, tdoc)
         claims = claims_from_targets((f"{o['selection']['track_id']}@{o['selection']['frame']}", o) for o in others)
     doc = target_document(tdoc, Selection.track_at_frame(a.select_track, a.select_frame), cfg, sys.argv, confs, emb,
-                          crops, claims)
+                          crops, claims,
+                          bridges=read_json(a.bridges) if a.bridges else ())
     print(write_json_atomic(a.out, doc))
     return 0
 
@@ -595,6 +596,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="clean crop features of these tracks (spana.cli crops): confirmation gallery, conflicts")
     g.add_argument("--claims", nargs="*", default=None,
                    help="other followed identities' spana.target documents (their CERTAIN answers: conflict rule)")
+    g.add_argument("--bridges", default=None,
+                   help="JSON list of automatic SAM 2 bridges of this player (tools/target_bridge_stage.py; "
+                        "needs target.sam2_bridge true; spana.target 2.12.0)")
     g.add_argument("--out", required=True)
     c = sub.add_parser("crops", help="clean crop features of a tracks artifact (.npz) for player confirmations")
     c.add_argument("--video", required=True)

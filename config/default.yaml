@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.47.0"
+schema_version: "2.49.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -275,6 +275,17 @@ target:
   # one uncertain episode without any new event, and the tracker's later resolution re-confirms the pre-episode
   # player. Measurement only.
   confirmation_scope: range
+  # Automatic SAM 2 bridges of the target's gaps (decision 2026-12-17, spana.target 2.12.0,
+  # records/target_through_crowds_2026-12-17): an offline stage after the follower. Per gap, SAM 2 follows him alone
+  # (with the nearest rivals the check needs) forward from his last TARGET box and backward from the landing box; a
+  # CONFIDENT bridge (both directions agree, his outline covers one box clearly better than any other, no rival claims
+  # it) makes him TARGET again on the far side, reason SAM2_BRIDGE, evidence stored, no tap. Never on forward alone,
+  # never across a cut, never across a longer stretch out of the picture than below.
+  sam2_bridge: true                      # ON: Part B bar met (DECISIONS 2026-12-17): DEV correct 1,753 -> 2,294, wrong 0
+  sam2_bridge_min_box_iou: 0.30          # = config/sam2_spike.yaml min_box_iou (reused, unchanged)
+  sam2_bridge_min_margin: 0.10           # = config/sam2_spike.yaml min_margin (reused, unchanged)
+  sam2_bridge_max_s: 10.0                # STATED PRIOR (2026-12-17) = config/target_bridge.yaml bridge_max_s
+  sam2_bridge_out_of_picture_max_s: 1.0  # STATED PRIOR (2026-12-17) = config/target_bridge.yaml out_of_picture_max_s
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

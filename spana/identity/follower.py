@@ -275,13 +275,16 @@ def _holdable(tr: Optional[dict]) -> bool:
 
 def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable[dict] = (),
            embeddings: Optional[dict] = None, crops: Optional[CropFeatures] = None,
-           claims: Optional[Dict[str, Dict[int, str]]] = None) -> Tuple[List[dict], dict]:
+           claims: Optional[Dict[str, Dict[int, str]]] = None, bridges: Sequence[dict] = ()) -> Tuple[List[dict], dict]:
     """(per-frame answers, {"track_ends", "relinks", "reentry_log", "confirmation_log", "gallery",
     "gallery_reid_log"}). tracks_doc must be a validated spana.tracks doc; embeddings, if given, a validated
     spana.track_embeddings doc of it (re-entry offers, target.reentry_offer); crops, the clean crop features of the
     same tracks (confirmation gallery, appearance conflicts, gallery re-ID); claims, other followed identities' CERTAIN
-    answers {identity: {frame: track id}} (spana.identity.confirmation.claims_from_targets).
-    Raises SelectionError / UserActionError on an invalid selection / user action."""
+    answers {identity: {frame: track id}} (spana.identity.confirmation.claims_from_targets); bridges, the CONFIDENT
+    SAM 2 bridges of the target's gaps ({frame, track_id, ...}, spana.target 2.12.0, target.sam2_bridge): on its frame
+    a bridge makes its track the answered one (automatic, no tap), answered TARGET SAM2_BRIDGE while it is observed,
+    confirmed and CERTAIN. Raises SelectionError / UserActionError on an invalid selection / user action, ValueError on
+    a bridge whose track cannot be answered on its frame."""
     start = check_selection(tracks_doc, sel)
     tc = cfg.target
     acts = _parse_actions(actions)
@@ -341,6 +344,12 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
     rctx = None                            # spana.identity.reid.ReentryContext, built on the first re-entry search
     cand_ok_t = None                       # time the pending offer's track was last usable (offer hold)
     held = False
+    bridge_at = {}
+    for b in bridges:
+        if b["frame"] in bridge_at:
+            raise ValueError(f"two bridges on frame {b['frame']}")
+        bridge_at[b["frame"]] = b
+    bridged: Optional[str] = None          # the answered track came from a SAM 2 bridge (reason SAM2_BRIDGE)
 
     def usable_cand(tr_c: Optional[dict]) -> bool:
         """An offer candidate: usable, and not removed by the player's NOT_ME for its current episode."""
@@ -378,8 +387,10 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
     def answer_on(tid: str, why: str, tapped: Optional[dict] = None) -> None:
         """Make tid the answered track from this frame on (a confirmed relink or a re-selection)."""
         nonlocal cur, cur_ended, tainted, episodes0, last_obs, relinkable, search_done, vouch, anchored, sure_obs
+        nonlocal bridged
         if pending is not None:
             drop(why)
+        bridged = None
         cur, cur_ended, tainted, episodes0, anchored = tid, False, False, None, None
         last_obs, relinkable, search_done, sure_obs = None, False, False, None
         reid_done.clear()
@@ -542,6 +553,14 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
         ended = {tid: r for tid, r in fr["ended"]}
         held = False                       # the pending offer's track is briefly hidden this frame (offer hold)
 
+        # ---------------------------------------------------------------- an automatic SAM 2 bridge on this frame
+        b = bridge_at.get(f)
+        if b is not None:
+            if not _usable(live.get(b["track_id"])):
+                raise ValueError(f"bridge on frame {f}: {b['track_id']} is not observed, confirmed and CERTAIN")
+            answer_on(b["track_id"], "SAM2_BRIDGE")
+            bridged = b["track_id"]
+
         # ---------------------------------------------------------------- the user's actions on this frame
         deferred: List[dict] = []          # actions naming an offer made on this very frame: applied after it
         for a in sorted(by_frame.get(f, []), key=lambda a: a["kind"] != REJECT_CANDIDATE[0]):   # rejections first
@@ -640,6 +659,8 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                 if raw_unc:
                     reason = TargetReason.PLAYER_CONFIRMED if in_range else \
                         TargetReason.GALLERY_REID if gal_frame else TargetReason.USER_VOUCHED
+                elif bridged == cur:
+                    reason = TargetReason.SAM2_BRIDGE
                 own_tracks.add(cur)
                 c = None if crops is None else crops.get(f, cur)
                 if c is not None:                              # the target's own latest clean appearance
@@ -650,7 +671,7 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                     drop("ORIGINAL_OBSERVED")
                 last_obs = n
                 relinkable = tr["confirmed"] and not uncertain and not (tainted and not resolved) and not blocked
-                if state is TargetState.TARGET and reason is TargetReason.TRACK_OBSERVED:
+                if state is TargetState.TARGET and reason in (TargetReason.TRACK_OBSERVED, TargetReason.SAM2_BRIDGE):
                     sure_obs = n
                 elif not raw_unc:
                     sure_obs = None                # CERTAIN but not answered TARGET: its CERTAIN crops are not vouched
@@ -792,13 +813,17 @@ def reconfirmation_list(doc_or_log) -> List[dict]:
 
 def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Sequence[str] = (),
                     actions: Iterable[dict] = (), embeddings: Optional[dict] = None,
-                    crops: Optional[CropFeatures] = None, claims: Optional[Dict[str, Dict[int, str]]] = None) -> dict:
+                    crops: Optional[CropFeatures] = None, claims: Optional[Dict[str, Dict[int, str]]] = None,
+                    bridges: Sequence[dict] = ()) -> dict:
     """Validated spana.target 2.10.0 document for one selection (and the user's actions, player confirmations
     included) on one validated spana.tracks document (and, for re-entry offers, its validated spana.track_embeddings
     document; for the confirmation gallery / conflicts / gallery re-ID, its clean crop features and other identities'
     certain answers)."""
     actions = [dict(a) for a in actions]
-    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims)
+    bridges = [dict(b) for b in bridges]
+    if bridges and not cfg.target.sam2_bridge:
+        raise ValueError("bridges given while target.sam2_bridge is false")
+    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims, bridges)
     tsha = sha256_doc(tracks_doc)
     esha = None if embeddings is None else sha256_doc(embeddings)
     doc = {
@@ -832,13 +857,18 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
                           "gallery_reid_resolve": cfg.target.gallery_reid_resolve,
                           "confirmation_scope": cfg.target.confirmation_scope,
                           "reid_resolve_enabled": cfg.reid_resolve.enabled,
-                          "reid_margin": cfg.reid_resolve.margin},
+                          "reid_margin": cfg.reid_resolve.margin,
+                          "sam2_bridge": cfg.target.sam2_bridge,
+                          "sam2_bridge_min_box_iou": cfg.target.sam2_bridge_min_box_iou,
+                          "sam2_bridge_min_margin": cfg.target.sam2_bridge_min_margin,
+                          "sam2_bridge_max_s": cfg.target.sam2_bridge_max_s,
+                          "sam2_bridge_out_of_picture_max_s": cfg.target.sam2_bridge_out_of_picture_max_s},
         "track_ends": info["track_ends"], "relinks": info["relinks"], "frames": frames,
         "gaps": gaps_of(frames, info["relinks"]), "reentry_log": info["reentry_log"],
         "crop_features": None if crops is None else dict(crops.meta),
         "claims_identities": sorted(claims or {}),
         "confirmation_log": info["confirmation_log"], "gallery": info["gallery"],
-        "gallery_reid_log": info["gallery_reid_log"],
+        "gallery_reid_log": info["gallery_reid_log"], "bridges": bridges,
     }
     validate_target(doc, tracks_doc, embeddings)
     return doc

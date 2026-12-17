@@ -1,0 +1,1208 @@
+{
+ "FRESH_02_G1_3000_midfield_buildup_passing": {
+  "1": [
+   {
+    "frame": 323,
+    "track_id": "T000055",
+    "from_track": "T000008",
+    "last_target_frame": 304,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.323,
+     "forward_second": 0.1241,
+     "backward_best": 0.3414,
+     "backward_second": 0.1136,
+     "frames": [
+      304,
+      323
+     ],
+     "crop": [
+      391,
+      197,
+      1287,
+      1005
+     ],
+     "rivals_forward": {
+      "R0": 0.2972,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.273,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.5333,
+     "gpu_s": 22.651
+    }
+   }
+  ],
+  "10": [
+   {
+    "frame": 320,
+    "track_id": "T000056",
+    "from_track": "T000012",
+    "last_target_frame": 170,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4861,
+     "forward_second": 0.0,
+     "backward_best": 0.4269,
+     "backward_second": 0.2392,
+     "frames": [
+      170,
+      320
+     ],
+     "crop": [
+      546,
+      0,
+      1594,
+      882
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.2324
+     },
+     "out_of_picture_s": 0.3333,
+     "gpu_s": 205.099
+    }
+   }
+  ],
+  "13": [
+   {
+    "frame": 304,
+    "track_id": "T000052",
+    "from_track": "T000003",
+    "last_target_frame": 245,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5041,
+     "forward_second": 0.0037,
+     "backward_best": 0.4883,
+     "backward_second": 0.3723,
+     "frames": [
+      245,
+      304
+     ],
+     "crop": [
+      1361,
+      345,
+      1715,
+      743
+     ],
+     "rivals_forward": {
+      "R0": 0.0024,
+      "R1": 0.0023,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0727,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.1,
+     "gpu_s": 37.028
+    }
+   }
+  ],
+  "15": [
+   {
+    "frame": 198,
+    "track_id": "T000032",
+    "from_track": "T000009",
+    "last_target_frame": 174,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.521,
+     "forward_second": 0.0055,
+     "backward_best": 0.5694,
+     "backward_second": 0.4506,
+     "frames": [
+      174,
+      198
+     ],
+     "crop": [
+      1492,
+      129,
+      1920,
+      849
+     ],
+     "rivals_forward": {
+      "R0": 0.2764,
+      "R1": 0.0006,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0137,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0667,
+     "gpu_s": 85.56
+    }
+   }
+  ],
+  "26": [
+   {
+    "frame": 347,
+    "track_id": "T000058",
+    "from_track": "T000007",
+    "last_target_frame": 304,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5174,
+     "forward_second": 0.0,
+     "backward_best": 0.6218,
+     "backward_second": 0.2779,
+     "frames": [
+      304,
+      347
+     ],
+     "crop": [
+      391,
+      197,
+      1287,
+      1005
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.1104,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0667,
+     "gpu_s": 26.753
+    }
+   }
+  ],
+  "6": [
+   {
+    "frame": 61,
+    "track_id": "T000018",
+    "from_track": "T000001",
+    "last_target_frame": 37,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.6477,
+     "forward_second": 0.0,
+     "backward_best": 0.5422,
+     "backward_second": 0.0,
+     "frames": [
+      37,
+      61
+     ],
+     "crop": [
+      0,
+      0,
+      948,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.5333,
+     "gpu_s": 194.566
+    }
+   }
+  ],
+  "8": [
+   {
+    "frame": 248,
+    "track_id": "T000036",
+    "from_track": "T000010",
+    "last_target_frame": 170,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4817,
+     "forward_second": 0.1148,
+     "backward_best": 0.4428,
+     "backward_second": 0.2223,
+     "frames": [
+      170,
+      248
+     ],
+     "crop": [
+      546,
+      0,
+      1594,
+      882
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.104,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.2346,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.2333,
+     "gpu_s": 194.442
+    }
+   }
+  ]
+ },
+ "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper": {
+  "6": [
+   {
+    "frame": 488,
+    "track_id": "T000020",
+    "from_track": "T000001",
+    "last_target_frame": 428,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5535,
+     "forward_second": 0.0,
+     "backward_best": 0.3908,
+     "backward_second": 0.0,
+     "frames": [
+      428,
+      488
+     ],
+     "crop": [
+      0,
+      0,
+      1778,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0
+     },
+     "out_of_picture_s": 0.6667,
+     "gpu_s": 166.491
+    }
+   }
+  ]
+ },
+ "FRESH_07_G3_1205_midfield_passing_switch": {
+  "13": [
+   {
+    "frame": 247,
+    "track_id": "T000035",
+    "from_track": "T000014",
+    "last_target_frame": 225,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.575,
+     "forward_second": 0.0,
+     "backward_best": 0.4352,
+     "backward_second": 0.2326,
+     "frames": [
+      225,
+      247
+     ],
+     "crop": [
+      975,
+      0,
+      1913,
+      978
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.1353,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 141.269
+    }
+   },
+   {
+    "frame": 329,
+    "track_id": "T000048",
+    "from_track": "T000035",
+    "last_target_frame": 293,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5359,
+     "forward_second": 0.0,
+     "backward_best": 0.5449,
+     "backward_second": 0.0,
+     "frames": [
+      293,
+      329
+     ],
+     "crop": [
+      956,
+      144,
+      1514,
+      794
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 43.767
+    }
+   }
+  ],
+  "14": [
+   {
+    "frame": 82,
+    "track_id": "T000018",
+    "from_track": "T000018",
+    "last_target_frame": 62,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5027,
+     "forward_second": 0.0,
+     "backward_best": 0.5324,
+     "backward_second": 0.0471,
+     "frames": [
+      62,
+      82
+     ],
+     "crop": [
+      1091,
+      0,
+      1919,
+      886
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0676,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 241.766
+    }
+   },
+   {
+    "frame": 264,
+    "track_id": "T000039",
+    "from_track": "T000018",
+    "last_target_frame": 238,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.3846,
+     "forward_second": 0.0,
+     "backward_best": 0.4806,
+     "backward_second": 0.2271,
+     "frames": [
+      238,
+      264
+     ],
+     "crop": [
+      763,
+      0,
+      1857,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.1391,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0333,
+     "gpu_s": 138.087
+    }
+   }
+  ],
+  "15": [
+   {
+    "frame": 76,
+    "track_id": "T000022",
+    "from_track": "T000015",
+    "last_target_frame": 62,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.3435,
+     "forward_second": 0.0,
+     "backward_best": 0.4811,
+     "backward_second": 0.0665,
+     "frames": [
+      62,
+      76
+     ],
+     "crop": [
+      1091,
+      0,
+      1919,
+      886
+     ],
+     "rivals_forward": {
+      "R0": 0.0062,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0535,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.2,
+     "gpu_s": 242.05
+    }
+   },
+   {
+    "frame": 246,
+    "track_id": "T000034",
+    "from_track": "T000022",
+    "last_target_frame": 242,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.3821,
+     "forward_second": 0.0,
+     "backward_best": 0.3362,
+     "backward_second": 0.0004,
+     "frames": [
+      242,
+      246
+     ],
+     "crop": [
+      1134,
+      58,
+      1768,
+      790
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0013,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0025,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 87.885
+    }
+   },
+   {
+    "frame": 338,
+    "track_id": "T000049",
+    "from_track": "T000034",
+    "last_target_frame": 247,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.543,
+     "forward_second": 0.0,
+     "backward_best": 0.4726,
+     "backward_second": 0.0,
+     "frames": [
+      247,
+      338
+     ],
+     "crop": [
+      1145,
+      68,
+      1771,
+      784
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.1,
+     "gpu_s": 98.854
+    }
+   }
+  ],
+  "19": [
+   {
+    "frame": 358,
+    "track_id": "T000063",
+    "from_track": "T000045",
+    "last_target_frame": 348,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5336,
+     "forward_second": 0.0,
+     "backward_best": 0.5191,
+     "backward_second": 0.0,
+     "frames": [
+      348,
+      358
+     ],
+     "crop": [
+      1113,
+      0,
+      1919,
+      912
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.1,
+     "gpu_s": 35.522
+    }
+   }
+  ],
+  "24": [
+   {
+    "frame": 140,
+    "track_id": "T000027",
+    "from_track": "T000017",
+    "last_target_frame": 84,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5121,
+     "forward_second": 0.0664,
+     "backward_best": 0.383,
+     "backward_second": 0.0475,
+     "frames": [
+      84,
+      140
+     ],
+     "crop": [
+      167,
+      129,
+      877,
+      733
+     ],
+     "rivals_forward": {
+      "R0": 0.1058,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.1571,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.2,
+     "gpu_s": 126.497
+    }
+   },
+   {
+    "frame": 344,
+    "track_id": "T000056",
+    "from_track": "T000027",
+    "last_target_frame": 332,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.547,
+     "forward_second": 0.0141,
+     "backward_best": 0.5872,
+     "backward_second": 0.0,
+     "frames": [
+      332,
+      344
+     ],
+     "crop": [
+      16,
+      151,
+      798,
+      689
+     ],
+     "rivals_forward": {
+      "R0": 0.0052,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0333,
+     "gpu_s": 14.018
+    }
+   }
+  ],
+  "7": [
+   {
+    "frame": 68,
+    "track_id": "T000021",
+    "from_track": "T000005",
+    "last_target_frame": 62,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4922,
+     "forward_second": 0.0542,
+     "backward_best": 0.3273,
+     "backward_second": 0.227,
+     "frames": [
+      62,
+      68
+     ],
+     "crop": [
+      517,
+      0,
+      1383,
+      908
+     ],
+     "rivals_forward": {
+      "R0": 0.0941,
+      "R1": 0.0,
+      "R2": 0.0311
+     },
+     "rivals_backward": {
+      "B0": 0.2032,
+      "B1": 0.0181,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 238.841
+    }
+   }
+  ],
+  "8": [
+   {
+    "frame": 95,
+    "track_id": "T000016",
+    "from_track": "T000016",
+    "last_target_frame": 64,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5103,
+     "forward_second": 0.0,
+     "backward_best": 0.374,
+     "backward_second": 0.0002,
+     "frames": [
+      64,
+      95
+     ],
+     "crop": [
+      251,
+      0,
+      1381,
+      902
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0333,
+     "gpu_s": 251.281
+    }
+   },
+   {
+    "frame": 250,
+    "track_id": "T000036",
+    "from_track": "T000016",
+    "last_target_frame": 225,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5471,
+     "forward_second": 0.0,
+     "backward_best": 0.4429,
+     "backward_second": 0.1355,
+     "frames": [
+      225,
+      250
+     ],
+     "crop": [
+      975,
+      0,
+      1913,
+      978
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.2322,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 143.41
+    }
+   }
+  ]
+ },
+ "FRESH_08_G3_2103_attack_into_box_clearance": {
+  "10": [
+   {
+    "frame": 48,
+    "track_id": "T000030",
+    "from_track": "T000012",
+    "last_target_frame": 44,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4025,
+     "forward_second": 0.0,
+     "backward_best": 0.4252,
+     "backward_second": 0.0,
+     "frames": [
+      44,
+      48
+     ],
+     "crop": [
+      394,
+      9,
+      1538,
+      1079
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 238.345
+    }
+   },
+   {
+    "frame": 151,
+    "track_id": "T000057",
+    "from_track": "T000030",
+    "last_target_frame": 147,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.479,
+     "forward_second": 0.0028,
+     "backward_best": 0.4475,
+     "backward_second": 0.0175,
+     "frames": [
+      147,
+      151
+     ],
+     "crop": [
+      0,
+      0,
+      818,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0181,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0119,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 194.011
+    }
+   },
+   {
+    "frame": 359,
+    "track_id": "T000077",
+    "from_track": "T000057",
+    "last_target_frame": 301,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.548,
+     "forward_second": 0.1476,
+     "backward_best": 0.4193,
+     "backward_second": 0.2342,
+     "frames": [
+      301,
+      359
+     ],
+     "crop": [
+      10,
+      217,
+      590,
+      803
+     ],
+     "rivals_forward": {
+      "R0": 0.093,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.2432,
+      "B1": 0.0051,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.2,
+     "gpu_s": 44.22
+    }
+   }
+  ],
+  "12": [
+   {
+    "frame": 147,
+    "track_id": "T000056",
+    "from_track": "T000008",
+    "last_target_frame": 120,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5289,
+     "forward_second": 0.0,
+     "backward_best": 0.4425,
+     "backward_second": 0.0,
+     "frames": [
+      120,
+      147
+     ],
+     "crop": [
+      0,
+      59,
+      748,
+      1045
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.6667,
+     "gpu_s": 215.023
+    }
+   },
+   {
+    "frame": 157,
+    "track_id": "T000058",
+    "from_track": "T000056",
+    "last_target_frame": 153,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4249,
+     "forward_second": 0.0,
+     "backward_best": 0.6136,
+     "backward_second": 0.0,
+     "frames": [
+      153,
+      157
+     ],
+     "crop": [
+      0,
+      0,
+      836,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 192.344
+    }
+   }
+  ],
+  "14": [
+   {
+    "frame": 250,
+    "track_id": "T000060",
+    "from_track": "T000011",
+    "last_target_frame": 247,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.3822,
+     "forward_second": 0.087,
+     "backward_best": 0.4412,
+     "backward_second": 0.1716,
+     "frames": [
+      247,
+      250
+     ],
+     "crop": [
+      0,
+      39,
+      648,
+      975
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.1498,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0632,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0667,
+     "gpu_s": 111.506
+    }
+   },
+   {
+    "frame": 261,
+    "track_id": "T000067",
+    "from_track": "T000060",
+    "last_target_frame": 257,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.446,
+     "forward_second": 0.0108,
+     "backward_best": 0.4867,
+     "backward_second": 0.1214,
+     "frames": [
+      257,
+      261
+     ],
+     "crop": [
+      0,
+      52,
+      650,
+      904
+     ],
+     "rivals_forward": {
+      "R0": 0.0258,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0246,
+      "B1": 0.0,
+      "B2": 0.0032
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 102.562
+    }
+   }
+  ],
+  "16": [
+   {
+    "frame": 41,
+    "track_id": "T000028",
+    "from_track": "T000014",
+    "last_target_frame": 9,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.3538,
+     "forward_second": 0.0,
+     "backward_best": 0.3956,
+     "backward_second": 0.2546,
+     "frames": [
+      9,
+      41
+     ],
+     "crop": [
+      1154,
+      7,
+      1920,
+      1001
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.1115,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0333,
+     "gpu_s": 233.653
+    }
+   }
+  ],
+  "18": [
+   {
+    "frame": 115,
+    "track_id": "T000055",
+    "from_track": "T000033",
+    "last_target_frame": 111,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.501,
+     "forward_second": 0.0,
+     "backward_best": 0.5414,
+     "backward_second": 0.0,
+     "frames": [
+      111,
+      115
+     ],
+     "crop": [
+      644,
+      233,
+      1920,
+      1079
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0,
+     "gpu_s": 120.842
+    }
+   },
+   {
+    "frame": 383,
+    "track_id": "T000074",
+    "from_track": "T000055",
+    "last_target_frame": 210,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4515,
+     "forward_second": 0.0,
+     "backward_best": 0.3721,
+     "backward_second": 0.194,
+     "frames": [
+      210,
+      383
+     ],
+     "crop": [
+      630,
+      226,
+      1920,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.0001,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.2679,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.9667,
+     "gpu_s": 110.638
+    }
+   }
+  ],
+  "19": [
+   {
+    "frame": 245,
+    "track_id": "T000040",
+    "from_track": "T000040",
+    "last_target_frame": 210,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.4742,
+     "forward_second": 0.0,
+     "backward_best": 0.4842,
+     "backward_second": 0.2794,
+     "frames": [
+      210,
+      245
+     ],
+     "crop": [
+      630,
+      226,
+      1920,
+      1080
+     ],
+     "rivals_forward": {
+      "R0": 0.1696,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.1667,
+     "gpu_s": 84.772
+    }
+   }
+  ],
+  "20": [
+   {
+    "frame": 192,
+    "track_id": "T000061",
+    "from_track": "T000042",
+    "last_target_frame": 179,
+    "automatic": true,
+    "evidence": {
+     "forward_best": 0.5726,
+     "forward_second": 0.0,
+     "backward_best": 0.6829,
+     "backward_second": 0.0,
+     "frames": [
+      179,
+      192
+     ],
+     "crop": [
+      0,
+      6,
+      1186,
+      960
+     ],
+     "rivals_forward": {
+      "R0": 0.0,
+      "R1": 0.0,
+      "R2": 0.0
+     },
+     "rivals_backward": {
+      "B0": 0.0,
+      "B1": 0.0,
+      "B2": 0.0
+     },
+     "out_of_picture_s": 0.0667,
+     "gpu_s": 173.735
+    }
+   }
+  ]
+ }
+}

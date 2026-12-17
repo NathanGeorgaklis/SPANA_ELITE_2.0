@@ -2,7 +2,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.47.0"
+schema_version: "2.49.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -263,6 +263,11 @@ target:
   # one uncertain episode without any new event, and the tracker's later resolution re-confirms the pre-episode
   # player. Measurement only.
   confirmation_scope: range
+  sam2_bridge: false                     # (2.49.0) this measurement predates the SAM 2 bridge
+  sam2_bridge_min_box_iou: 0.30
+  sam2_bridge_min_margin: 0.10
+  sam2_bridge_max_s: 10.0
+  sam2_bridge_out_of_picture_max_s: 1.0
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

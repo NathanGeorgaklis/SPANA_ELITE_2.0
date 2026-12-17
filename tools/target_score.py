@@ -116,6 +116,17 @@ def wrong_track(tracks_frame: dict, attr_f: dict, hit: str, pid: str) -> Optiona
     hb = live[hit]["box"]
     c = lambda b: ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)     # noqa: E731
     return min(others, key=lambda t: (math.dist(c(live[t]["box"]), c(hb)), t))
+BRIDGES: Dict[Tuple[str, str], List[dict]] = {}   # (clip, player) -> CONFIDENT SAM 2 bridges (--bridges)
+BRIDGES_USED: set = set()
+
+
+def bridges_of(clip: str, pid: str) -> List[dict]:
+    """The automatic SAM 2 bridges of one followed player (spana.target 2.12.0), from --bridges; none without."""
+    if (clip, pid) in BRIDGES:
+        BRIDGES_USED.add((clip, pid))
+    return BRIDGES.get((clip, pid), [])
+
+
 COUNTS = ("correct", "wrong", "unverified", "candidate_correct", "candidate_wrong", "candidate_unverified", "abstain",
           "lost")
 
@@ -244,7 +255,7 @@ def simulated_review(tracks_doc: dict, sel: Selection, cfg, gt, attr, pid: str, 
     wrong_ids: set = set()
     gap_of: Dict[str, int] = {}            # confirmation id -> start frame of the gap it was made in
     for _ in range(max_steps):
-        frames, info = follow(tracks_doc, sel, cfg, actions, emb, crops, claims)
+        frames, info = follow(tracks_doc, sel, cfg, actions, emb, crops, claims, bridges_of(clip, pid))
         last = actions[-1] if actions else None
         if confirm and last is not None and last["kind"] == "player_confirmation":
             e = next(x for x in info["confirmation_log"] if x["confirmation_id"] == last["confirmation_id"])
@@ -340,7 +351,8 @@ def score_player(pid: str, gt, attr, tracks_doc: dict, cfg, art_dir: Optional[Pa
     confs = simulated_confirmations(tracks_doc, selection, cfg, gt, attr, pid, emb) if simulate_user else \
         simulated_review(tracks_doc, selection, cfg, gt, attr, pid, emb=emb, confirm=confirm, sim=sim, clip=clip,
                          crops=crops, claims=claims, stats=stats, policy=policy) if simulate_reviewer else []
-    doc = target_document(tracks_doc, selection, cfg, ["tools.target_score", clip, pid], confs, emb, crops, claims)
+    doc = target_document(tracks_doc, selection, cfg, ["tools.target_score", clip, pid], confs, emb, crops, claims,
+                          bridges_of(clip, pid))
     if art_dir is not None:
         write_json_atomic(art_dir / f"{clip}.player{pid}.target.json", doc)
     ans = {fr["frame"]: fr for fr in doc["frames"]}
@@ -534,11 +546,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                         "(decision 2026-11-22); 'earlier' = the reviewer of records/player_confirmation_2026-11-20")
     p.add_argument("--crops", action="store_true",
                    help="load each clip's clean crop features <tracks>.crops.npz (spana.cli crops)")
+    p.add_argument("--bridges", default=None,
+                   help="JSON {clip: {player: [bridge, ...]}}: the automatic SAM 2 bridges (target.sam2_bridge, "
+                        "spana.target 2.12.0) applied to each followed player")
     p.add_argument("--simulate-reviewer", action="store_true",
                    help="after-match review of the gap list: confirm right offers, reject wrong ones, otherwise tap "
                         "the player on the gap's first labelled frame where they have a track (best case)")
     a = p.parse_args(argv)
     cfg = load_config(a.config)
+    BRIDGES.clear()
+    BRIDGES_USED.clear()
+    if a.bridges:
+        import json as _json
+        for clip_name, per in _json.loads(Path(a.bridges).read_text()).items():
+            for pid_, bs in per.items():
+                BRIDGES[(clip_name, pid_)] = bs
     art = Path(a.artifacts_dir) if a.artifacts_dir else None
     if a.simulate_user and a.simulate_reviewer:
         raise SystemExit("choose --simulate-user or --simulate-reviewer, not both")
@@ -548,8 +570,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         raise SystemExit("--confirmations needs --simulate-reviewer")
     sim = load_review_sim(a.review_sim_config) if a.review_sim_config else None
     policy = EARLIER_POLICY if a.reviewer_policy == "earlier" else load_reviewer_policy(a.reviewer_policy)
+    if a.bridges:       # fail closed: every bridge must belong to a clip and a player scored here
+        names = {load_frozen(Path(c[0]))[0]["clip"]["name"] for c in a.clip}
+        stray = sorted({k[0] for k in BRIDGES} - names)
+        if stray:
+            raise SystemExit(f"--bridges names clips that are not scored here: {stray}")
     clips = [score_clip(Path(c[0]), Path(c[1]), cfg, art, a.simulate_user, a.simulate_reviewer,
                         Path(c[2]) if len(c) == 3 else None, a.confirmations, sim, a.crops, policy) for c in a.clip]
+    unused = sorted(set(BRIDGES) - BRIDGES_USED)
+    if unused:
+        raise SystemExit(f"--bridges names players that were not followed here: {unused}")
     report = {"tool": "tools.target_score", "match_rule": RULE.name, "config_sha256": cfg.sha256(),
               "target_config": dataclasses.asdict(cfg.target), "simulate_user": a.simulate_user,
               "simulate_reviewer": a.simulate_reviewer, "confirmations": a.confirmations,

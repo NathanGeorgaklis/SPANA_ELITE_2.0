@@ -132,7 +132,7 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
 TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
 TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
-TARGET_SCHEMA = ("spana.target", "2.11.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
+TARGET_SCHEMA = ("spana.target", "2.12.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
 class ArtifactError(ValueError):
@@ -451,7 +451,8 @@ def validate_target(doc: Any, tracks: Optional[dict] = None, embeddings: Optiona
     version = doc.get("schema_version")
     if version == "1.0.0":
         return _validate_target_v1(doc, tracks)
-    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0"):
+    if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0",
+                   "2.12.0"):
         return _validate_target_v2(doc, tracks, version, embeddings)
     raise ArtifactError(f"unsupported spana.target version {version!r}")
 
@@ -538,6 +539,9 @@ _TARGET_REASONS_V210 = {**_TARGET_REASONS_V24,
                         {TargetReason.PLAYER_CONFIRMED.value, TargetReason.GALLERY_REID.value},
                         TargetState.ABSTAIN.value: _TARGET_REASONS_V24[TargetState.ABSTAIN.value] |
                         {TargetReason.PLAYER_REJECTED.value, TargetReason.CONFIRMATION_CONFLICT.value}}
+_TARGET_REASONS_V212 = {**_TARGET_REASONS_V210,
+                        TargetState.TARGET.value: _TARGET_REASONS_V210[TargetState.TARGET.value] |
+                        {TargetReason.SAM2_BRIDGE.value}}
 _CLOG_KEYS = ("confirmation_id", "record", "status", "episode", "track_identity", "track_rivals", "target_track",
               "conflicts", "evidence", "gallery_crops", "revocation")
 _GREID_KEYS = ("track_id", "episode", "evaluated", "clear", "against", "hold", "resolved_frame", "margins", "answered")
@@ -578,21 +582,63 @@ def gaps_of(frames: Sequence[dict], relinks: Sequence[dict]) -> List[dict]:
     return out
 
 
+_BRIDGE_KEYS = ("frame", "track_id", "from_track", "last_target_frame", "automatic", "evidence")
+_BRIDGE_EVIDENCE_KEYS = ("forward_best", "forward_second", "backward_best", "backward_second", "frames", "crop",
+                         "rivals_forward", "rivals_backward", "out_of_picture_s", "gpu_s")
+
+
+def _check_bridges(doc: dict, tc: dict) -> List[dict]:
+    """spana.target 2.12.0 bridges: automatic CONFIDENT SAM 2 bridges, only with target_config.sam2_bridge; each lands
+    after its last TARGET frame within sam2_bridge_max_s, and its stored numbers pass the check (both directions
+    clear: IoU >= min_box_iou and a margin >= min_margin over the second box) and the out-of-picture limit."""
+    bs = doc["bridges"]
+    if not isinstance(bs, list) or (bs and not tc["sam2_bridge"]):
+        raise ArtifactError("bridges need target_config.sam2_bridge")
+    if not (isinstance(tc["sam2_bridge"], bool) and all(_num(tc[k]) and tc[k] >= 0 for k in (
+            "sam2_bridge_min_box_iou", "sam2_bridge_min_margin", "sam2_bridge_max_s",
+            "sam2_bridge_out_of_picture_max_s"))):
+        raise ArtifactError("bad target_config sam2_bridge keys")
+    t_of = {fr["frame"]: fr["t"] for fr in doc["frames"]}
+    seen = set()
+    for b in bs:
+        _keys(b, _BRIDGE_KEYS, "bridge")
+        _keys(b["evidence"], _BRIDGE_EVIDENCE_KEYS, "bridge evidence")
+        ev = b["evidence"]
+        if b["frame"] in seen or b["automatic"] is not True or not isinstance(b["track_id"], str):
+            raise ArtifactError(f"bad bridge on frame {b.get('frame')}")
+        seen.add(b["frame"])
+        if not (b["last_target_frame"] in t_of and b["frame"] in t_of and b["last_target_frame"] < b["frame"]
+                and t_of[b["frame"]] - t_of[b["last_target_frame"]] <= tc["sam2_bridge_max_s"] + 1e-6):
+            raise ArtifactError(f"bridge on frame {b['frame']}: not within sam2_bridge_max_s of its last TARGET frame")
+        last = next(fr for fr in doc["frames"] if fr["frame"] == b["last_target_frame"])
+        if last["state"] != "TARGET" or last["track_id"] != b["from_track"]:
+            raise ArtifactError(f"bridge on frame {b['frame']}: its last_target_frame is not a TARGET frame")
+        for d in ("forward", "backward"):
+            best, sec = ev[f"{d}_best"], ev[f"{d}_second"]
+            if not (_num(best) and _num(sec) and best >= tc["sam2_bridge_min_box_iou"] - 1e-9
+                    and best - sec >= tc["sam2_bridge_min_margin"] - 1e-9):
+                raise ArtifactError(f"bridge on frame {b['frame']}: {d} outline not clear (never on one direction)")
+        if not (_num(ev["out_of_picture_s"]) and ev["out_of_picture_s"] <= tc["sam2_bridge_out_of_picture_max_s"] + 1e-9):
+            raise ArtifactError(f"bridge on frame {b['frame']}: out of the picture too long")
+    return bs
+
+
 def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = "2.2.0",
                         embeddings: Optional[dict] = None) -> None:
     """2.0.0 - 2.9.0. Structure, then (with the source tracks) every answer and every relink against the
     tracks. 2.9.0 = 2.8.0 + target_config.resume_after_reid."""
-    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0")
+    order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0",
+             "2.12.0")
     since = lambda v: order.index(version) >= order.index(v)      # noqa: E731
     v21, v22, v23, v24, v25 = since("2.1.0"), since("2.2.0"), since("2.3.0"), since("2.4.0"), since("2.5.0")
     v26, v27, v28, v29, v210 = since("2.6.0"), since("2.7.0"), since("2.8.0"), since("2.9.0"), since("2.10.0")
-    v211 = since("2.11.0")
+    v211, v212 = since("2.11.0"), since("2.12.0")
     _header(doc, ("spana.target", version),
             ("schema", "schema_version", "provenance", "video", "tracks_sha256", "selection",
              "user_actions" if v21 else "confirmations", "target_config", "track_ends", "relinks", "frames")
             + (("gaps",) if v21 else ()) + (("embeddings_sha256",) if v24 else ()) + (("reentry_log",) if v25 else ())
             + (("crop_features", "claims_identities", "confirmation_log", "gallery", "gallery_reid_log")
-               if v210 else ()))
+               if v210 else ()) + (("bridges",) if v212 else ()))
     if v24 and doc["embeddings_sha256"] is not None and not isinstance(doc["embeddings_sha256"], str):
         raise ArtifactError("embeddings_sha256 must be a string or null")
     sel = doc["selection"]
@@ -612,7 +658,9 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
           + (("resume_after_reid",) if v29 else ())
           + (("confirm_contradict_reid_margin", "confirm_contradict_colour_margin", "gallery_reid_resolve",
               "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ())
-          + (("reentry_after_uncertain",) if v211 else ()),
+          + (("reentry_after_uncertain",) if v211 else ())
+          + (("sam2_bridge", "sam2_bridge_min_box_iou", "sam2_bridge_min_margin", "sam2_bridge_max_s",
+              "sam2_bridge_out_of_picture_max_s") if v212 else ()),
           "target_config")
     if v211 and not isinstance(tc["reentry_after_uncertain"], bool):
         raise ArtifactError("bad target_config reentry_after_uncertain")
@@ -667,6 +715,10 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
         for e in doc["confirmation_log"]:
             if e["status"] == "APPLIED" and e["record"]["verdict"] == "IS_ME":
                 is_me_at.setdefault(e["record"]["track_id"], []).append(e["record"]["frame"])
+    bridged_at: Dict[str, List[int]] = {}
+    if v212:
+        for b in _check_bridges(doc, tc):
+            bridged_at.setdefault(b["track_id"], []).append(b["frame"])
     reselected = {}
     for c in confs:
         if (c["kind"], c["version"]) == ("track_at_frame", "1.0.0"):
@@ -757,7 +809,7 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
         if not _num(fr["t"]) or fr["t"] <= prev_t:
             raise ArtifactError(f"{where}: time not strictly increasing")
         prev_t = fr["t"]
-        if fr["reason"] not in (_TARGET_REASONS_V210 if v210 else _TARGET_REASONS_V24 if v24 else
+        if fr["reason"] not in (_TARGET_REASONS_V212 if v212 else _TARGET_REASONS_V210 if v210 else _TARGET_REASONS_V24 if v24 else
                                 _TARGET_REASONS_V22 if v22 else _TARGET_REASONS_V2).get(fr["state"], set()):
             raise ArtifactError(f"{where}: state {fr['state']!r} with reason {fr['reason']!r}")
         tid, b = fr["track_id"], fr["box"]
@@ -772,8 +824,12 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
         if fr["state"] == TargetState.TARGET.value and tid != sel["track_id"] and \
                 not (tid in confirmed_at and confirmed_at[tid] <= fr["frame"]) and \
                 not any(g <= fr["frame"] for g in reselected.get(tid, [])) and \
-                not any(g <= fr["frame"] for g in is_me_at.get(tid, [])):
-            raise ArtifactError(f"{where}: TARGET on {tid}: not the selection, a re-selection or a confirmed relink")
+                not any(g <= fr["frame"] for g in is_me_at.get(tid, [])) and \
+                not any(g <= fr["frame"] for g in bridged_at.get(tid, [])):
+            raise ArtifactError(f"{where}: TARGET on {tid}: not the selection, a re-selection, a confirmed relink "
+                                "or a bridge")
+        if fr["reason"] == TargetReason.SAM2_BRIDGE.value and not any(g <= fr["frame"] for g in bridged_at.get(tid, [])):
+            raise ArtifactError(f"{where}: SAM2_BRIDGE on {tid} without a bridge to it")
         if fr["state"] == TargetState.CANDIDATE.value:
             kind = "reid" if fr["reason"] == TargetReason.REENTRY_REID.value else "predecessor"
             if not any(p <= fr["frame"] for p in proposed.get((tid, kind), [])):
@@ -781,6 +837,10 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
         if fr["reason"] == TargetReason.TRACK_ENDED.value and not (tid in ended_at and ended_at[tid] <= fr["frame"]):
             raise ArtifactError(f"{where}: TRACK_ENDED for {tid} without a recorded end")
     by_frame = {fr["frame"]: fr for fr in frames}
+    for tid, fs in bridged_at.items():
+        for g in fs:
+            if g not in by_frame or by_frame[g]["track_id"] != tid:
+                raise ArtifactError(f"bridge to {tid} on frame {g} is not reflected in the answers")
     for tid, fs in reselected.items():
         for g in fs:
             if g not in by_frame or by_frame[g]["track_id"] != tid:
@@ -808,6 +868,17 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
     if tracks["video"] != doc["video"]:
         raise ArtifactError("target video differs from the tracks video")
     src = [fr for fr in tracks["frames"] if fr["frame"] >= sel["frame"]]
+    for tid, fs in bridged_at.items():
+        for g in fs:
+            tf = next((x for x in src if x["frame"] == g), None)
+            t = None if tf is None else next((x for x in tf["tracks"] if x["track_id"] == tid), None)
+            if t is None or not (t["state"] == TrackState.ACTIVE.value and t["confirmed"] and
+                                 t["identity"] == IdentityState.CERTAIN.value):
+                raise ArtifactError(f"bridge to {tid} on frame {g} does not land on an observed, confirmed, CERTAIN box")
+    for b in (doc["bridges"] if v212 else []):
+        cams = [x["camera"]["status"] for x in tracks["frames"] if b["last_target_frame"] < x["frame"] <= b["frame"]]
+        if any(c in ("CUT", "UNKNOWN") for c in cams):
+            raise ArtifactError(f"bridge on frame {b['frame']} crosses a camera break")
     for tid, fs in reselected.items():
         for g in fs:
             tf = next((x for x in src if x["frame"] == g), None)

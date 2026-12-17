@@ -463,7 +463,8 @@ class OffPitchStatic(unittest.TestCase):
                       ("tracking", "keep_ambiguous_box"): False,     # ... and before the kept ambiguous box (2026-12-14)
                       ("tracking", "settle_s"): 1.0,                 # ... and before the looser settle (2026-12-15)
                       ("tracking", "settle_max_overlap_iou"): 0.0,
-                      ("team", "kit_looks"): False}                  # ... and before the kit looks (2026-12-15)
+                      ("team", "kit_looks"): False,                  # ... and before the kit looks (2026-12-15)
+                      ("target", "sam2_bridge"): False}              # ... and before the SAM 2 bridges (2026-12-17)
         still_off = {("ball_path", "still_rivals_silent"): False, **frozen_off}   # ... and before that rule was on
         rival_off = {("ball_path", "spare_moving_rival"): False, **still_off}   # ... and these before the moving rival
         spare_off = {("ball_path", "spare_ball"): False, **rival_off}  # ... and these before the spare-ball rule

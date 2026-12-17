@@ -1,0 +1,39 @@
+{
+ "target": [
+  {
+   "frame": 4449,
+   "track_id": "T000373",
+   "from_track": "T000336",
+   "last_target_frame": 4417,
+   "automatic": true,
+   "evidence": {
+    "forward_best": 0.5412,
+    "forward_second": 0.0,
+    "backward_best": 0.5544,
+    "backward_second": 0.0,
+    "frames": [
+     4417,
+     4449
+    ],
+    "crop": [
+     0,
+     0,
+     1920,
+     1080
+    ],
+    "rivals_forward": {
+     "R0": 0.0,
+     "R1": 0.0,
+     "R2": 0.0
+    },
+    "rivals_backward": {
+     "B0": 0.0,
+     "B1": 0.0,
+     "B2": 0.0
+    },
+    "out_of_picture_s": 0.0,
+    "gpu_s": 235.226
+   }
+  }
+ ]
+}

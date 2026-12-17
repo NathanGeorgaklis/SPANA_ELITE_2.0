@@ -2,6 +2,24 @@
 
 As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passed, 13 skipped.
 
+**DIRECTION 2026-12-17 (Nathan): one target for the whole match; everyone else needs team A / B (or keeper /
+referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
+wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
+
+**TARGET THROUGH CROWDS 2026-12-17 (branch `identity/target-through-crowds`, NOT merged; on
+`team/kit-looks-from-decided` + `evaluation/sam2-big-crowds`): `target.sam2_bridge` ON, bar met.**
+(`records/target_through_crowds_2026-12-17/RECORD.md`)
+- Part A: DEV 72 followed players, 58 gaps after a TARGET frame (55 never TARGET again: with no taps an offer
+  never becomes TARGET); target-only SAM 2 bridge CONFIDENT on 22: 19 right, 0 wrong, 3 undecided; labelled frames
+  added 378 / 0. Cost for 90 min: about US$16 at the DEV gap rate, US$3.6 at the demo rate.
+- Part B: offline stage after the follower (chained per gap, automatic, no tap, every bridge stored with its
+  evidence in the target document's `bridges`; spana.target 2.12.0, reason SAM2_BRIDGE). One scoring run: DEV unaided
+  correct 1,753 -> 2,294 (0.508 -> 0.665), wrong 0; reviewer 2,365 -> 2,599, wrong 0, actions 60 -> 47; no player
+  lower; tracks / teams / keepers byte-identical. A first void invocation (no bridge applied, keying bug) disclosed.
+- Demo (looking only): the goalkeeper TARGET 0.4 s -> 59.2 s of 106.8 s; gaps 1 (106.4 s) -> 2 (0.5 s, 47.0 s).
+- Tests 8 targeted (each guard mutation-checked); full suite 1,176 passed, 14 skipped. Modal volume
+  `spana-target-crowds` DELETED. Possession needs: `records/possession_needs_2026-12-17/RECORD.md`.
+
 **KIT LOOKS FROM DECIDED PLAYERS 2026-12-15 (branch `team/kit-looks-from-decided`, NOT merged; on
 `tracking/settle-split-fix`): ON (bar met), small yield.** (`records/team_kit_looks_2026-12-15/RECORD.md`)
 - Part A: five variants (several looks per team, chroma-only, grass-relative colour). Only c_hue (several looks,

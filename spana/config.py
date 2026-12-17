@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.47.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.49.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -83,6 +83,9 @@ CONFIG_SCHEMA_VERSION = "2.47.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.46.0: + tracking.keep_ambiguous_box / unconfirmed_low_score (crowd breaks, decision 2026-12-14; built off).
 #   2.47.0: + team.kit_looks / kit_looks_k / kit_looks_min_tracks (each team's look from its own decided players,
 #           spana.teams 1.13.0, decision 2026-12-15; built off).
+#   2.49.0: + target.sam2_bridge / sam2_bridge_min_box_iou / sam2_bridge_min_margin / sam2_bridge_max_s /
+#           sam2_bridge_out_of_picture_max_s (automatic CONFIDENT SAM 2 bridges of the target's gaps, spana.target
+#           2.12.0, decision 2026-12-17; built off). (2.48.0 is team.near_ball_* on branch team/near-ball.)
 
 
 class ConfigError(ValueError):
@@ -327,6 +330,12 @@ class TargetConfig:
                                    #   re-ID against the human-confirmed gallery (needs reid_resolve.enabled)
     confirmation_scope: str        # "range": an IS_ME answers the frames it names (fail closed); "episode": the rest
                                    #   of the episode too (measurement only: identity can change inside an episode)
+    sam2_bridge: bool              # a CONFIDENT SAM 2 bridge of a gap makes the target TARGET again on the far side,
+                                   #   automatically (no tap), marked in the document (spana.target 2.12.0)
+    sam2_bridge_min_box_iou: float # the bridge's check: an outline covers a detection box at least this much ...
+    sam2_bridge_min_margin: float  # ... and better than any other box by this much IoU
+    sam2_bridge_max_s: float       # never bridged later than this after the last TARGET frame
+    sam2_bridge_out_of_picture_max_s: float  # never across a stretch longer than this where his outline covers no box
 
     def validate(self) -> None:
         _pos("target.relink_max_gap_s", self.relink_max_gap_s)
@@ -337,6 +346,15 @@ class TargetConfig:
         _pos("target.confirm_contradict_colour_margin", self.confirm_contradict_colour_margin)
         if self.confirmation_scope not in ("range", "episode"):
             raise ConfigError("target.confirmation_scope must be 'range' or 'episode'")
+        if not isinstance(self.sam2_bridge, bool):
+            raise ConfigError("target.sam2_bridge must be true or false")
+        for n in ("sam2_bridge_min_box_iou", "sam2_bridge_min_margin"):
+            _unit(f"target.{n}", getattr(self, n))
+        if not self.sam2_bridge_min_box_iou > 0 or not self.sam2_bridge_min_margin > 0:
+            raise ConfigError("target.sam2_bridge_min_box_iou / sam2_bridge_min_margin must be > 0")
+        _pos("target.sam2_bridge_max_s", self.sam2_bridge_max_s)
+        if self.sam2_bridge_out_of_picture_max_s < 0:
+            raise ConfigError("target.sam2_bridge_out_of_picture_max_s must be >= 0")
         if not -1.0 <= self.reentry_min_similarity <= 1.0:
             raise ConfigError("target.reentry_min_similarity must be a cosine in [-1, 1]")
         if not 0.0 <= self.reentry_min_margin <= 2.0:
