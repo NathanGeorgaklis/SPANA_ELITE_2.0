@@ -273,9 +273,24 @@ def _holdable(tr: Optional[dict]) -> bool:
         tr["confirmed"] and tr["identity"] == IdentityState.CERTAIN.value
 
 
+def reacquire_ok(offer: dict, track_ends: Sequence[dict], tc) -> bool:
+    """target.reacquire_after_exit (spana.target 2.13.0; DECISIONS 2026-12-17, amended before scoring): a re-ID re-entry
+    offer becomes TARGET without a tap only when the lost track left the picture (ended LEFT_FRAME), exactly one
+    candidate fits (its combined score at least reacquire_min_margin above the next candidate's; none = fits alone) and
+    the exit-side rule is on (the candidate was born at the side he left by: geometry, a second, independent piece).
+    The re-ID rule itself (similarity floor, mutual best match) has already chosen that candidate."""
+    if not tc.reacquire_after_exit or not tc.reentry_exit_edge or offer["evidence"].get("kind") != "reid":
+        return False
+    ev = offer["evidence"]
+    left = any(e["track_id"] == offer["from_track"] and e["reason"] == "LEFT_FRAME" for e in track_ends)
+    top, sec = ev.get("combined", ev.get("similarity")), ev.get("second_combined")
+    return bool(left and top is not None and (sec is None or top - sec >= tc.reacquire_min_margin - 1e-9))
+
+
 def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable[dict] = (),
            embeddings: Optional[dict] = None, crops: Optional[CropFeatures] = None,
-           claims: Optional[Dict[str, Dict[int, str]]] = None, bridges: Sequence[dict] = ()) -> Tuple[List[dict], dict]:
+           claims: Optional[Dict[str, Dict[int, str]]] = None, bridges: Sequence[dict] = (),
+           carries: Sequence[dict] = ()) -> Tuple[List[dict], dict]:
     """(per-frame answers, {"track_ends", "relinks", "reentry_log", "confirmation_log", "gallery",
     "gallery_reid_log"}). tracks_doc must be a validated spana.tracks doc; embeddings, if given, a validated
     spana.track_embeddings doc of it (re-entry offers, target.reentry_offer); crops, the clean crop features of the
@@ -350,6 +365,13 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
             raise ValueError(f"two bridges on frame {b['frame']}")
         bridge_at[b["frame"]] = b
     bridged: Optional[str] = None          # the answered track came from a SAM 2 bridge (reason SAM2_BRIDGE)
+    carry_at: Dict[int, Tuple[str, list]] = {}   # frame -> (track, box) SAM 2 carried him on (spana.target 2.13.0)
+    for c in carries:
+        for f_c, tid_c, box_c in c["frames"]:
+            if f_c in carry_at:
+                raise ValueError(f"two carries on frame {f_c}")
+            carry_at[f_c] = (tid_c, box_c)
+    carried: Optional[str] = None          # the answered track came from a SAM 2 carry (reason SAM2_CARRY)
 
     def usable_cand(tr_c: Optional[dict]) -> bool:
         """An offer candidate: usable, and not removed by the player's NOT_ME for its current episode."""
@@ -387,10 +409,11 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
     def answer_on(tid: str, why: str, tapped: Optional[dict] = None) -> None:
         """Make tid the answered track from this frame on (a confirmed relink or a re-selection)."""
         nonlocal cur, cur_ended, tainted, episodes0, last_obs, relinkable, search_done, vouch, anchored, sure_obs
-        nonlocal bridged
+        nonlocal bridged, carried
         if pending is not None:
             drop(why)
         bridged = None
+        carried = None
         cur, cur_ended, tainted, episodes0, anchored = tid, False, False, None, None
         last_obs, relinkable, search_done, sure_obs = None, False, False, None
         reid_done.clear()
@@ -553,6 +576,17 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
         ended = {tid: r for tid, r in fr["ended"]}
         held = False                       # the pending offer's track is briefly hidden this frame (offer hold)
 
+        # ---------------------------------------------------------------- a SAM 2 carry on this frame
+        c_here = carry_at.get(f)
+        if c_here is not None:
+            tr_c = live.get(c_here[0])
+            if tr_c is None or tr_c["state"] != TrackState.ACTIVE.value or \
+                    [round(v, 3) for v in tr_c["box"]] != [round(v, 3) for v in c_here[1]]:
+                raise ValueError(f"carry on frame {f}: {c_here[0]} has no observed box there")
+            if c_here[0] != cur or carried != cur:
+                answer_on(c_here[0], "SAM2_CARRY")
+                carried = c_here[0]
+
         # ---------------------------------------------------------------- an automatic SAM 2 bridge on this frame
         b = bridge_at.get(f)
         if b is not None:
@@ -661,6 +695,8 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                         TargetReason.GALLERY_REID if gal_frame else TargetReason.USER_VOUCHED
                 elif bridged == cur:
                     reason = TargetReason.SAM2_BRIDGE
+                elif carried == cur:
+                    reason = TargetReason.SAM2_CARRY
                 own_tracks.add(cur)
                 c = None if crops is None else crops.get(f, cur)
                 if c is not None:                              # the target's own latest clean appearance
@@ -678,6 +714,14 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                 search_done = False
                 reid_done.clear()
         answer = {"frame": f, "t": t, "state": state.value, "reason": reason.value, "track_id": cur, "box": box}
+        if c_here is not None:                 # SAM 2 carries him here, whatever the tracker's state for the box
+            answer.update(state=TargetState.TARGET.value, reason=TargetReason.SAM2_CARRY.value, box=list(c_here[1]))
+            if pending is not None:
+                drop("SAM2_CARRY")
+            tainted, vouch = False, None
+            episodes0 = live[cur]["uncertain_episodes"]
+            last_obs, relinkable, search_done, sure_obs = n, True, False, n
+            reid_done.clear()
 
         # ---------------------------------------------------------------- relink search while cur is not observed
         after_unc = tc.reentry_after_uncertain and not relinkable and sure_obs is not None and not observed \
@@ -760,11 +804,12 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                 b = pending["to_track"]
                 key = (f, b)
                 auto = tc.relink_auto_confirm and pending["evidence"]["kind"] == "predecessor"   # never re-ID
-                if auto or key in confs:
+                reacq = reacquire_ok(pending, track_ends, tc)       # spana.target 2.13.0
+                if auto or reacq or key in confs:
                     if key in confs:
                         used.add(id(confs[key]))
-                    pending.update(confirmation=confs.get(key, {"kind": "auto_confirm", "frame": f}),
-                                   outcome="CONFIRMED")
+                    default = {"kind": "auto_reacquire" if reacq and not auto else "auto_confirm", "frame": f}
+                    pending.update(confirmation=confs.get(key, default), outcome="CONFIRMED")
                     cur, cur_ended, pending, vouch = b, False, None, None
                     tainted, episodes0 = False, live[b]["uncertain_episodes"]
                     anchored = live[b]["identity"] == IdentityState.CERTAIN.value
@@ -814,7 +859,7 @@ def reconfirmation_list(doc_or_log) -> List[dict]:
 def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Sequence[str] = (),
                     actions: Iterable[dict] = (), embeddings: Optional[dict] = None,
                     crops: Optional[CropFeatures] = None, claims: Optional[Dict[str, Dict[int, str]]] = None,
-                    bridges: Sequence[dict] = ()) -> dict:
+                    bridges: Sequence[dict] = (), carries: Sequence[dict] = ()) -> dict:
     """Validated spana.target 2.10.0 document for one selection (and the user's actions, player confirmations
     included) on one validated spana.tracks document (and, for re-entry offers, its validated spana.track_embeddings
     document; for the confirmation gallery / conflicts / gallery re-ID, its clean crop features and other identities'
@@ -823,7 +868,10 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
     bridges = [dict(b) for b in bridges]
     if bridges and not cfg.target.sam2_bridge:
         raise ValueError("bridges given while target.sam2_bridge is false")
-    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims, bridges)
+    carries = [dict(c) for c in carries]
+    if carries and not cfg.target.sam2_carry:
+        raise ValueError("carries given while target.sam2_carry is false")
+    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims, bridges, carries)
     tsha = sha256_doc(tracks_doc)
     esha = None if embeddings is None else sha256_doc(embeddings)
     doc = {
@@ -862,13 +910,16 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
                           "sam2_bridge_min_box_iou": cfg.target.sam2_bridge_min_box_iou,
                           "sam2_bridge_min_margin": cfg.target.sam2_bridge_min_margin,
                           "sam2_bridge_max_s": cfg.target.sam2_bridge_max_s,
-                          "sam2_bridge_out_of_picture_max_s": cfg.target.sam2_bridge_out_of_picture_max_s},
+                          "sam2_bridge_out_of_picture_max_s": cfg.target.sam2_bridge_out_of_picture_max_s,
+                          "sam2_carry": cfg.target.sam2_carry, "sam2_carry_max_s": cfg.target.sam2_carry_max_s,
+                          "reacquire_after_exit": cfg.target.reacquire_after_exit,
+                          "reacquire_min_margin": cfg.target.reacquire_min_margin},
         "track_ends": info["track_ends"], "relinks": info["relinks"], "frames": frames,
         "gaps": gaps_of(frames, info["relinks"]), "reentry_log": info["reentry_log"],
         "crop_features": None if crops is None else dict(crops.meta),
         "claims_identities": sorted(claims or {}),
         "confirmation_log": info["confirmation_log"], "gallery": info["gallery"],
-        "gallery_reid_log": info["gallery_reid_log"], "bridges": bridges,
+        "gallery_reid_log": info["gallery_reid_log"], "bridges": bridges, "carries": carries,
     }
     validate_target(doc, tracks_doc, embeddings)
     return doc

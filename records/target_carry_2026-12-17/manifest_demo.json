@@ -1,0 +1,14 @@
+{
+ "demo": [
+  {
+   "clip": "DEMO",
+   "tracks": "~/spana-settle-fix/demo_ov0.2_s0.5/tracks/DEV_G2_2730_180s.tracks.json",
+   "dets": "~/spana-settle-fix/demo_ov0.2_s0.5/modal/DEMO/DEV_G2_2730_180s.det.json",
+   "video": "footage/DEMO.mp4",
+   "docs": [
+    "~/spana-target-crowds/base/demo.target.json"
+   ],
+   "emb": "~/spana-target-carry/emb/DEMO.emb.json"
+  }
+ ]
+}

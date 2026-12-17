@@ -6,8 +6,8 @@ schema: spana.target_bridge_config
 schema_version: 1.0.0
 spike_config: config/sam2_spike.yaml
 big_config: config/sam2_big_crowds.yaml
-app_name: spana-target-crowds
-volume_name: spana-target-crowds   # this task only: the four DEV clips and the 3-minute demo piece; deleted at the end
+app_name: spana-target-carry
+volume_name: spana-target-carry    # this task only (target carry, 2026-12-17): the four DEV clips and the 3-minute demo piece; deleted at the end
 crowd_radius_h: 2.0             # people around him: detections whose centre is within this many of his box heights
 rivals_k: 3                     # the nearest other detections followed with him (forward from S, backward from E)
 bridge_max_s: 10.0              # forward at most this long after his last TARGET frame

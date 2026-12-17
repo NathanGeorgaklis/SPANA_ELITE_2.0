@@ -20,7 +20,7 @@ def _fr(f, state, track="T1", box=(0, 0, 10, 20)):
 def test_config_reuses_the_spike_check_and_fails_closed(tmp_path):
     cfg = load_config(ROOT / "config" / "target_bridge.yaml")
     assert cfg["spike"]["min_box_iou"] == 0.30 and cfg["spike"]["min_margin"] == 0.10
-    assert cfg["crop"]["max_grows"] == 3 and cfg["spike"]["volume_name"] == "spana-target-crowds"
+    assert cfg["crop"]["max_grows"] == 3 and cfg["spike"]["volume_name"] == "spana-target-carry"
     raw = yaml.safe_load((ROOT / "config" / "target_bridge.yaml").read_text())
     for bad in ({**raw, "rivals_k": 2.5}, {**raw, "extra": 1}, {**raw, "gap_bins_s": [3.0, 1.0]}):
         p = tmp_path / "c.yaml"

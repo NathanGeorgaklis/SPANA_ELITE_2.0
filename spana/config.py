@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.49.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.50.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -86,6 +86,9 @@ CONFIG_SCHEMA_VERSION = "2.49.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.49.0: + target.sam2_bridge / sam2_bridge_min_box_iou / sam2_bridge_min_margin / sam2_bridge_max_s /
 #           sam2_bridge_out_of_picture_max_s (automatic CONFIDENT SAM 2 bridges of the target's gaps, spana.target
 #           2.12.0, decision 2026-12-17; built off). (2.48.0 is team.near_ball_* on branch team/near-ball.)
+#   2.50.0: + target.sam2_carry / sam2_carry_max_s (SAM 2 carries the target through unsure stretches) and
+#           target.reacquire_after_exit / reacquire_min_margin (automatic re-ID re-find after he left the picture),
+#           spana.target 2.13.0, decision 2026-12-17; built off.
 
 
 class ConfigError(ValueError):
@@ -336,6 +339,13 @@ class TargetConfig:
     sam2_bridge_min_margin: float  # ... and better than any other box by this much IoU
     sam2_bridge_max_s: float       # never bridged later than this after the last TARGET frame
     sam2_bridge_out_of_picture_max_s: float  # never across a stretch longer than this where his outline covers no box
+    sam2_carry: bool               # SAM 2 carries him frame by frame from his last TARGET frame while his outline sits
+                                   #   on exactly one detected box (any tracker state), accepted only when a backward pass
+                                   #   from the carry's end returns to his own box (spana.target 2.13.0)
+    sam2_carry_max_s: float        # one carry job covers at most this long (it continues in the next job)
+    reacquire_after_exit: bool     # after his track left the picture, a re-ID re-entry offer becomes TARGET without a
+                                   #   tap when exactly one candidate fits by a margin and the exit side agrees (2.13.0)
+    reacquire_min_margin: float    # ... its combined score at least this above the next candidate's
 
     def validate(self) -> None:
         _pos("target.relink_max_gap_s", self.relink_max_gap_s)
@@ -355,6 +365,13 @@ class TargetConfig:
         _pos("target.sam2_bridge_max_s", self.sam2_bridge_max_s)
         if self.sam2_bridge_out_of_picture_max_s < 0:
             raise ConfigError("target.sam2_bridge_out_of_picture_max_s must be >= 0")
+        for n in ("sam2_carry", "reacquire_after_exit"):
+            if not isinstance(getattr(self, n), bool):
+                raise ConfigError(f"target.{n} must be true or false")
+        _pos("target.sam2_carry_max_s", self.sam2_carry_max_s)
+        _unit("target.reacquire_min_margin", self.reacquire_min_margin)
+        if not self.reacquire_min_margin > 0:
+            raise ConfigError("target.reacquire_min_margin must be > 0")
         if not -1.0 <= self.reentry_min_similarity <= 1.0:
             raise ConfigError("target.reentry_min_similarity must be a cosine in [-1, 1]")
         if not 0.0 <= self.reentry_min_margin <= 2.0:

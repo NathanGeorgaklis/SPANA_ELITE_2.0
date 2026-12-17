@@ -2,7 +2,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.49.0"
+schema_version: "2.50.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -279,6 +279,10 @@ target:
   sam2_bridge_min_margin: 0.10
   sam2_bridge_max_s: 10.0
   sam2_bridge_out_of_picture_max_s: 1.0
+  sam2_carry: false                      # (2.50.0) this measurement predates the carry
+  sam2_carry_max_s: 10.0
+  reacquire_after_exit: false
+  reacquire_min_margin: 0.10
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

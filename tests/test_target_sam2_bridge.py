@@ -43,7 +43,7 @@ def test_a_confident_bridge_answers_target_on_the_far_side_marked_and_nothing_be
     assert before[:6] == after[:6]                                            # frames before E unchanged
     assert {(f["state"], f["reason"], f["track_id"]) for f in after[6:]} == {("TARGET", "SAM2_BRIDGE", "t1")}
     doc = target_document(tr, SEL, ON, ["test"], bridges=[bridge()])
-    assert doc["schema_version"] == "2.12.0" and doc["bridges"][0]["automatic"] is True
+    assert doc["schema_version"] == "2.13.0" and doc["bridges"][0]["automatic"] is True
     validate_target(doc, tr)
     off = target_document(tr, SEL, OFF, ["test"])
     assert off["bridges"] == [] and CFG.target.sam2_bridge is True            # ON: Part B bar met (2026-12-17)

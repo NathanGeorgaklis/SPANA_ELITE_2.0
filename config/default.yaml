@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.49.0"
+schema_version: "2.50.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -286,6 +286,17 @@ target:
   sam2_bridge_min_margin: 0.10           # = config/sam2_spike.yaml min_margin (reused, unchanged)
   sam2_bridge_max_s: 10.0                # STATED PRIOR (2026-12-17) = config/target_bridge.yaml bridge_max_s
   sam2_bridge_out_of_picture_max_s: 1.0  # STATED PRIOR (2026-12-17) = config/target_bridge.yaml out_of_picture_max_s
+  # SAM 2 carries the target through unsure stretches (decision 2026-12-17, spana.target 2.13.0,
+  # records/target_carry_2026-12-17): from his last TARGET frame, frame by frame while his outline covers exactly one
+  # detected box (whatever the tracker's state for it) that no rival's outline covers; accepted only when a backward
+  # pass from the carry's end comes back to his own box; the first frame that fails ends it (ABSTAIN from there).
+  sam2_carry: false                      # OFF: bar missed (DECISIONS 2026-12-17): 1 wrong frame, 63 right-bridge frames lost
+  sam2_carry_max_s: 10.0                 # STATED PRIOR (2026-12-17) = sam2_bridge_max_s
+  # Re-find after he left the picture: the existing re-ID re-entry offer becomes TARGET without a tap only when exactly
+  # one candidate fits by reacquire_min_margin over the next and the exit-side rule (reentry_exit_edge) placed it at the
+  # side he left by (a second, independent piece: geometry).
+  reacquire_after_exit: true             # ON: bar met (DECISIONS 2026-12-17): DEV correct 2,294 -> 2,366, wrong 0
+  reacquire_min_margin: 0.10             # STATED PRIOR (2026-12-17, amended before scoring): combined score over the next
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

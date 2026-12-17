@@ -133,6 +133,18 @@ def nearest(box: Sequence[float], dets: Sequence[Tuple[int, List[float]]], k: in
     return [n for _, n in order[:k]]
 
 
+def holder_ids(tracks_frame: dict, dets: Sequence[Tuple[int, List[float]]]) -> List[Optional[str]]:
+    """Per detection: the id of the OBSERVED track holding it on this frame, whatever its state (the carry), else
+    None (a detection no track holds cannot carry an answer)."""
+    held = {t["detection_index"]: t for t in tracks_frame["tracks"]
+            if t["source"] == "OBSERVED" and t.get("detection_index") is not None}
+    out: List[Optional[str]] = []
+    for idx, b in dets:
+        t = held.get(idx)
+        out.append(t["track_id"] if t is not None and box_iou(t["box"], b) >= 0.99 else None)
+    return out
+
+
 def eligible_flags(tracks_frame: dict, dets: Sequence[Tuple[int, List[float]]]) -> List[Optional[str]]:
     """Per detection: the track id when an ACTIVE, confirmed, CERTAIN, OBSERVED track holds it on this frame, else
     None (only such a track can be answered TARGET)."""
@@ -148,7 +160,7 @@ def eligible_flags(tracks_frame: dict, dets: Sequence[Tuple[int, List[float]]]) 
 
 
 def bridge_job(job_id: str, gap: dict, tracks_doc: dict, dets_doc: dict, video: str, video_first: int,
-               cfg: dict) -> Tuple[Optional[dict], Optional[str]]:
+               cfg: dict, carry_on: bool = False) -> Tuple[Optional[dict], Optional[str]]:
     """The SAM 2 job of one gap, or (None, reason) when no attempt is made: NO_OWN_DETECTION (his S box is no
     detection), CAMERA_BREAK (a CUT / UNKNOWN frame right after S), NO_FRAMES."""
     frames = tracks_doc["frames"]
@@ -170,17 +182,19 @@ def bridge_job(job_id: str, gap: dict, tracks_doc: dict, dets_doc: dict, video: 
     if own is None:
         return None, "NO_OWN_DETECTION"
     land_until = gap["next_target"] if gap["next_target"] is not None else frames[-1]["frame"] + 1
-    cands, elig = {}, {}
+    cands, elig, hold = {}, {}, {}
     for f in grid:
         dd = person_dets(det_at[f], names)
         cands[str(f)] = [b for _, b in dd]
         elig[str(f)] = eligible_flags(frames[f], dd)
+        hold[str(f)] = holder_ids(frames[f], dd)
     rivals = nearest(gap["box"], d0, int(cfg["rivals_k"]), own)
     objects = [{"obj": "TARGET", "box": d0[own][1]}] + [{"obj": f"R{n}", "box": d0[r][1]} for n, r in enumerate(rivals)]
     return {"id": job_id, "video": video, "video_first": int(video_first), "W": int(tracks_doc["video"]["width"]),
             "H": int(tracks_doc["video"]["height"]), "fps": fps, "frames": grid, "s": s, "own": own,
             "land_from": gap["first"], "land_until": land_until, "objects": objects, "cands": cands,
-            "eligible": elig, "rivals_k": int(cfg["rivals_k"]), "out_max_frames": int(math.floor(
+            "eligible": elig, **({"holders": hold, "carry": True} if carry_on else {}),
+            "rivals_k": int(cfg["rivals_k"]), "out_max_frames": int(math.floor(
                 cfg["out_of_picture_max_s"] * fps / step)), "min_box_iou": cfg["spike"]["min_box_iou"],
             "min_margin": cfg["spike"]["min_margin"], **cfg["crop"]}, None
 
@@ -214,6 +228,38 @@ def landing(job: dict, forward: Dict[str, Dict[str, List[float]]]) -> dict:
         return {"landed": True, "frame": f, "cand": i, "track": job["eligible"][str(f)][i],
                 "forward_best": round(b, 4), "forward_second": round(s2, 4)}
     return {"landed": False, "reason": "NO_LANDING", "frame": None}
+
+
+def carry(job: dict, forward: Dict[str, Dict[str, List[float]]]) -> dict:
+    """The carry (target.sam2_carry): from S, grid frame by grid frame inside the gap, while his forward outline covers
+    exactly one detection clearly, a track holds it (any state) and no rival's outline covers it clearly. The first
+    frame that fails ends it, with its reason (NONE: no box clearly / TWO_BOXES: the margin fails / CLAIMED: a rival
+    covers it too / NO_TRACK: no track holds it). No out-of-picture allowance. Returns {frames [[f, cand, track,
+    best, second]], last (C or None), stop, stop_frame}."""
+    chk = {"min_box_iou": job["min_box_iou"], "min_margin": job["min_margin"]}
+    out, stop, at = [], "WINDOW_END", None
+    for f in job["frames"][1:]:
+        if f >= job["land_until"]:
+            stop, at = "TARGET_AGAIN", f
+            break
+        ious = forward[str(f)]
+        mine = ious["TARGET"]
+        i, b, s2 = best_two(mine)
+        if i is None or b < job["min_box_iou"] - 1e-9:
+            stop, at = "NONE", f
+            break
+        if b - s2 < job["min_margin"] - 1e-9:
+            stop, at = "TWO_BOXES", f
+            break
+        if any(best_two(v)[0] == i and clear(v, chk) for o, v in ious.items() if o != "TARGET"):
+            stop, at = "CLAIMED", f
+            break
+        tid = job["holders"][str(f)][i]
+        if tid is None:
+            stop, at = "NO_TRACK", f
+            break
+        out.append([f, i, tid, round(b, 4), round(s2, 4)])
+    return {"frames": out, "last": out[-1][0] if out else None, "stop": stop, "stop_frame": at}
 
 
 def backward_prompts(job: dict, land: dict) -> List[dict]:

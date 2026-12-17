@@ -441,7 +441,16 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.12.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.13.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.13.0 (config 2.50.0, `records/target_carry_2026-12-17`; decision 2026-12-17): + top-level `carries` (SAM 2 carries
+  through unsure stretches, `target.sam2_carry`, OFF: `{last_target_frame, from_track, first, last, frames
+  [[frame, track_id, box]], automatic, evidence {forward_min_best, forward_min_margin, backward_best,
+  backward_second, stop, stop_frame, crop, gpu_s}}`), TARGET reason SAM2_CARRY (on the carried box, whatever the
+  tracker's state for it; then on the carry's last track while CERTAIN), relink confirmation `{kind: auto_reacquire,
+  frame}` (`target.reacquire_after_exit`, ON: a re-ID re-entry offer after a LEFT_FRAME end, exactly one candidate
+  by `reacquire_min_margin` over the next, exit-side rule on); target_config + `sam2_carry, sam2_carry_max_s,
+  reacquire_after_exit, reacquire_min_margin`. `follow(..., carries=)` / `target_document(..., carries=)`;
+  `tools/target_score --carries`. The re-find needs track embeddings (`spana.cli embed`).
   2.12.0 (`target.sam2_bridge`, config 2.49.0, `records/target_through_crowds_2026-12-17`; decision 2026-12-17):
   + top-level `bridges` (automatic CONFIDENT SAM 2 bridges of the target's gaps, no tap: `{frame, track_id,
   from_track, last_target_frame, automatic: true, evidence {forward_best, forward_second, backward_best,

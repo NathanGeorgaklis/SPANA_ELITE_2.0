@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import copy
 
-ADDED = {"2.12.0": ("sam2_bridge", "sam2_bridge_min_box_iou", "sam2_bridge_min_margin", "sam2_bridge_max_s",
+ADDED = {"2.13.0": ("sam2_carry", "sam2_carry_max_s", "reacquire_after_exit", "reacquire_min_margin"),
+         "2.12.0": ("sam2_bridge", "sam2_bridge_min_box_iou", "sam2_bridge_min_margin", "sam2_bridge_max_s",
                     "sam2_bridge_out_of_picture_max_s"),
          "2.11.0": ("reentry_after_uncertain",),
          "2.10.0": ("confirm_contradict_reid_margin", "confirm_contradict_colour_margin", "gallery_reid_resolve",
@@ -20,12 +21,14 @@ ADDED = {"2.12.0": ("sam2_bridge", "sam2_bridge_min_box_iou", "sam2_bridge_min_m
 def older(doc: dict, version: str) -> dict:
     """Drop the target_config keys, embeddings_sha256 and relink evidence kinds added after `version`."""
     d = copy.deepcopy(doc)
-    order = ["2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0"]
+    order = ["2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0", "2.12.0", "2.13.0"]
     vt = lambda v: tuple(int(x) for x in v.split("."))      # noqa: E731
     for v in order:
         if vt(v) > vt(version):
             for k in ADDED[v]:
                 d["target_config"].pop(k, None)
+    if vt(version) < vt("2.13.0"):
+        d.pop("carries", None)
     if vt(version) < vt("2.12.0"):
         d.pop("bridges", None)
     if vt(version) < vt("2.10.0"):

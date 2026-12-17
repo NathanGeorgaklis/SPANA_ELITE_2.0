@@ -74,6 +74,8 @@ class TargetReason(str, Enum):
     PLAYER_REJECTED = "PLAYER_REJECTED"      # ABSTAIN (2.10.0): the player said NOT_ME for this track in this episode
     CONFIRMATION_CONFLICT = "CONFIRMATION_CONFLICT"  # ABSTAIN (2.10.0): a NOT_ME contradicts the target's own CERTAIN
                                              #   answer on this track: not applied, held uncertain, re-confirmation
+    SAM2_CARRY = "SAM2_CARRY"                # TARGET (2.13.0): SAM 2 carried his outline on this box through an unsure stretch
+                                             #   (target.sam2_carry), and on the carry's last track while it stays CERTAIN
     SAM2_BRIDGE = "SAM2_BRIDGE"              # TARGET (2.12.0): on a track a CONFIDENT SAM 2 bridge landed on (automatic, no
                                              #   tap; target.sam2_bridge), while it stays observed, confirmed, CERTAIN
 

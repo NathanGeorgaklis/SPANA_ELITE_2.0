@@ -132,7 +132,7 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
 TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
 TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
-TARGET_SCHEMA = ("spana.target", "2.12.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
+TARGET_SCHEMA = ("spana.target", "2.13.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
 class ArtifactError(ValueError):
@@ -452,7 +452,7 @@ def validate_target(doc: Any, tracks: Optional[dict] = None, embeddings: Optiona
     if version == "1.0.0":
         return _validate_target_v1(doc, tracks)
     if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0",
-                   "2.12.0"):
+                   "2.12.0", "2.13.0"):
         return _validate_target_v2(doc, tracks, version, embeddings)
     raise ArtifactError(f"unsupported spana.target version {version!r}")
 
@@ -542,6 +542,9 @@ _TARGET_REASONS_V210 = {**_TARGET_REASONS_V24,
 _TARGET_REASONS_V212 = {**_TARGET_REASONS_V210,
                         TargetState.TARGET.value: _TARGET_REASONS_V210[TargetState.TARGET.value] |
                         {TargetReason.SAM2_BRIDGE.value}}
+_TARGET_REASONS_V213 = {**_TARGET_REASONS_V212,
+                        TargetState.TARGET.value: _TARGET_REASONS_V212[TargetState.TARGET.value] |
+                        {TargetReason.SAM2_CARRY.value}}
 _CLOG_KEYS = ("confirmation_id", "record", "status", "episode", "track_identity", "track_rivals", "target_track",
               "conflicts", "evidence", "gallery_crops", "revocation")
 _GREID_KEYS = ("track_id", "episode", "evaluated", "clear", "against", "hold", "resolved_frame", "margins", "answered")
@@ -587,6 +590,49 @@ _BRIDGE_EVIDENCE_KEYS = ("forward_best", "forward_second", "backward_best", "bac
                          "rivals_forward", "rivals_backward", "out_of_picture_s", "gpu_s")
 
 
+_CARRY_KEYS = ("last_target_frame", "from_track", "first", "last", "frames", "automatic", "evidence")
+_CARRY_EVIDENCE_KEYS = ("forward_min_best", "forward_min_margin", "backward_best", "backward_second", "stop",
+                        "stop_frame", "crop", "gpu_s")
+
+
+def _check_carries(doc: dict, tc: dict) -> List[dict]:
+    """spana.target 2.13.0 carries: only with target_config.sam2_carry; each starts right after a TARGET frame of its
+    from_track, covers every frame first..last with one [frame, track, box], stays within sam2_carry_max_s, and its
+    stored numbers pass the check: every carried grid frame clear (min best >= min_box_iou, min margin >= min_margin)
+    and the backward pass from its end clear (never forward alone)."""
+    cs = doc["carries"]
+    if not isinstance(cs, list) or (cs and not tc["sam2_carry"]):
+        raise ArtifactError("carries need target_config.sam2_carry")
+    if not (isinstance(tc["sam2_carry"], bool) and isinstance(tc["reacquire_after_exit"], bool)
+            and _num(tc["sam2_carry_max_s"]) and tc["sam2_carry_max_s"] > 0 and _num(tc["reacquire_min_margin"])):
+        raise ArtifactError("bad target_config carry / re-find keys")
+    t_of = {fr["frame"]: fr["t"] for fr in doc["frames"]}
+    by = {fr["frame"]: fr for fr in doc["frames"]}
+    seen = set()
+    for c in cs:
+        _keys(c, _CARRY_KEYS, "carry")
+        _keys(c["evidence"], _CARRY_EVIDENCE_KEYS, "carry evidence")
+        ev, fs = c["evidence"], [x[0] for x in c["frames"]]
+        if c["automatic"] is not True or not fs or fs != list(range(c["first"], c["last"] + 1)) or \
+                c["first"] != c["last_target_frame"] + 1 or seen & set(fs):
+            raise ArtifactError(f"bad carry from frame {c.get('last_target_frame')}")
+        seen |= set(fs)
+        last = by.get(c["last_target_frame"])
+        if last is None or last["state"] != "TARGET" or last["track_id"] != c["from_track"]:
+            raise ArtifactError(f"carry from frame {c['last_target_frame']}: not after a TARGET frame of its track")
+        if t_of[c["last"]] - t_of[c["last_target_frame"]] > tc["sam2_carry_max_s"] + 1e-6:
+            raise ArtifactError(f"carry from frame {c['last_target_frame']}: longer than sam2_carry_max_s")
+        if not (_num(ev["forward_min_best"]) and ev["forward_min_best"] >= tc["sam2_bridge_min_box_iou"] - 1e-9
+                and _num(ev["forward_min_margin"]) and ev["forward_min_margin"] >= tc["sam2_bridge_min_margin"] - 1e-9):
+            raise ArtifactError(f"carry from frame {c['last_target_frame']}: forward outline not on exactly one box")
+        if not (_num(ev["backward_best"]) and _num(ev["backward_second"])
+                and ev["backward_best"] >= tc["sam2_bridge_min_box_iou"] - 1e-9
+                and ev["backward_best"] - ev["backward_second"] >= tc["sam2_bridge_min_margin"] - 1e-9):
+            raise ArtifactError(f"carry from frame {c['last_target_frame']}: backward pass not clear (never forward "
+                                "alone)")
+    return cs
+
+
 def _check_bridges(doc: dict, tc: dict) -> List[dict]:
     """spana.target 2.12.0 bridges: automatic CONFIDENT SAM 2 bridges, only with target_config.sam2_bridge; each lands
     after its last TARGET frame within sam2_bridge_max_s, and its stored numbers pass the check (both directions
@@ -628,17 +674,17 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
     """2.0.0 - 2.9.0. Structure, then (with the source tracks) every answer and every relink against the
     tracks. 2.9.0 = 2.8.0 + target_config.resume_after_reid."""
     order = ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0",
-             "2.12.0")
+             "2.12.0", "2.13.0")
     since = lambda v: order.index(version) >= order.index(v)      # noqa: E731
     v21, v22, v23, v24, v25 = since("2.1.0"), since("2.2.0"), since("2.3.0"), since("2.4.0"), since("2.5.0")
     v26, v27, v28, v29, v210 = since("2.6.0"), since("2.7.0"), since("2.8.0"), since("2.9.0"), since("2.10.0")
-    v211, v212 = since("2.11.0"), since("2.12.0")
+    v211, v212, v213 = since("2.11.0"), since("2.12.0"), since("2.13.0")
     _header(doc, ("spana.target", version),
             ("schema", "schema_version", "provenance", "video", "tracks_sha256", "selection",
              "user_actions" if v21 else "confirmations", "target_config", "track_ends", "relinks", "frames")
             + (("gaps",) if v21 else ()) + (("embeddings_sha256",) if v24 else ()) + (("reentry_log",) if v25 else ())
             + (("crop_features", "claims_identities", "confirmation_log", "gallery", "gallery_reid_log")
-               if v210 else ()) + (("bridges",) if v212 else ()))
+               if v210 else ()) + (("bridges",) if v212 else ()) + (("carries",) if v213 else ()))
     if v24 and doc["embeddings_sha256"] is not None and not isinstance(doc["embeddings_sha256"], str):
         raise ArtifactError("embeddings_sha256 must be a string or null")
     sel = doc["selection"]
@@ -660,7 +706,8 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
               "confirmation_scope", "reid_resolve_enabled", "reid_margin") if v210 else ())
           + (("reentry_after_uncertain",) if v211 else ())
           + (("sam2_bridge", "sam2_bridge_min_box_iou", "sam2_bridge_min_margin", "sam2_bridge_max_s",
-              "sam2_bridge_out_of_picture_max_s") if v212 else ()),
+              "sam2_bridge_out_of_picture_max_s") if v212 else ())
+          + (("sam2_carry", "sam2_carry_max_s", "reacquire_after_exit", "reacquire_min_margin") if v213 else ()),
           "target_config")
     if v211 and not isinstance(tc["reentry_after_uncertain"], bool):
         raise ArtifactError("bad target_config reentry_after_uncertain")
@@ -719,6 +766,13 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
     if v212:
         for b in _check_bridges(doc, tc):
             bridged_at.setdefault(b["track_id"], []).append(b["frame"])
+    carried_frames: Dict[int, Tuple[str, list]] = {}
+    carried_at: Dict[str, List[int]] = {}
+    if v213:
+        for c in _check_carries(doc, tc):
+            for f_c, tid_c, box_c in c["frames"]:
+                carried_frames[f_c] = (tid_c, box_c)
+                carried_at.setdefault(tid_c, []).append(f_c)
     reselected = {}
     for c in confs:
         if (c["kind"], c["version"]) == ("track_at_frame", "1.0.0"):
@@ -783,6 +837,14 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
             if c == {"kind": "auto_confirm", "frame": c.get("frame")}:
                 if not tc["relink_auto_confirm"]:
                     raise ArtifactError("auto-confirmed relink while relink_auto_confirm is false")
+            elif c == {"kind": "auto_reacquire", "frame": c.get("frame")}:
+                ev = r["evidence"]
+                left = any(e["track_id"] == r["from_track"] and e["reason"] == "LEFT_FRAME" for e in ends)
+                top, sec = ev.get("combined", ev.get("similarity")), ev.get("second_combined")
+                if not (v213 and tc["reacquire_after_exit"] and tc["reentry_exit_edge"] and kind == "reid" and left
+                        and top is not None and (sec is None or top - sec >= tc["reacquire_min_margin"] - 1e-9)):
+                    raise ArtifactError(f"relink {r['from_track']}->{r['to_track']}: automatic re-find not supported "
+                                        "(switch off, not after leaving the picture, or no second piece of evidence)")
             elif c in confs and (c["kind"], c["version"]) == _CONFIRM and c["track_id"] == r["to_track"]:
                 used_confs.append(c)
             elif v21 and c in confs and (c["kind"], c["version"]) == ("confirm_relink", "1.0.0") and \
@@ -809,7 +871,7 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
         if not _num(fr["t"]) or fr["t"] <= prev_t:
             raise ArtifactError(f"{where}: time not strictly increasing")
         prev_t = fr["t"]
-        if fr["reason"] not in (_TARGET_REASONS_V212 if v212 else _TARGET_REASONS_V210 if v210 else _TARGET_REASONS_V24 if v24 else
+        if fr["reason"] not in (_TARGET_REASONS_V213 if v213 else _TARGET_REASONS_V212 if v212 else _TARGET_REASONS_V210 if v210 else _TARGET_REASONS_V24 if v24 else
                                 _TARGET_REASONS_V22 if v22 else _TARGET_REASONS_V2).get(fr["state"], set()):
             raise ArtifactError(f"{where}: state {fr['state']!r} with reason {fr['reason']!r}")
         tid, b = fr["track_id"], fr["box"]
@@ -825,9 +887,15 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
                 not (tid in confirmed_at and confirmed_at[tid] <= fr["frame"]) and \
                 not any(g <= fr["frame"] for g in reselected.get(tid, [])) and \
                 not any(g <= fr["frame"] for g in is_me_at.get(tid, [])) and \
-                not any(g <= fr["frame"] for g in bridged_at.get(tid, [])):
-            raise ArtifactError(f"{where}: TARGET on {tid}: not the selection, a re-selection, a confirmed relink "
-                                "or a bridge")
+                not any(g <= fr["frame"] for g in bridged_at.get(tid, [])) and \
+                not any(g <= fr["frame"] for g in carried_at.get(tid, [])):
+            raise ArtifactError(f"{where}: TARGET on {tid}: not the selection, a re-selection, a confirmed relink, "
+                                "a bridge or a carry")
+        if fr["reason"] == TargetReason.SAM2_CARRY.value and not any(g <= fr["frame"] for g in carried_at.get(tid, [])):
+            raise ArtifactError(f"{where}: SAM2_CARRY on {tid} without a carry to it")
+        if fr["frame"] in carried_frames and (fr["state"], fr["reason"], fr["track_id"], fr["box"]) != (
+                TargetState.TARGET.value, TargetReason.SAM2_CARRY.value, *carried_frames[fr["frame"]]):
+            raise ArtifactError(f"{where}: the carry is not reflected in the answer")
         if fr["reason"] == TargetReason.SAM2_BRIDGE.value and not any(g <= fr["frame"] for g in bridged_at.get(tid, [])):
             raise ArtifactError(f"{where}: SAM2_BRIDGE on {tid} without a bridge to it")
         if fr["state"] == TargetState.CANDIDATE.value:
@@ -875,6 +943,10 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
             if t is None or not (t["state"] == TrackState.ACTIVE.value and t["confirmed"] and
                                  t["identity"] == IdentityState.CERTAIN.value):
                 raise ArtifactError(f"bridge to {tid} on frame {g} does not land on an observed, confirmed, CERTAIN box")
+    for c in (doc["carries"] if v213 else []):
+        cams = [x["camera"]["status"] for x in tracks["frames"] if c["last_target_frame"] < x["frame"] <= c["last"]]
+        if any(st in ("CUT", "UNKNOWN") for st in cams):
+            raise ArtifactError(f"carry from frame {c['last_target_frame']} crosses a camera break")
     for b in (doc["bridges"] if v212 else []):
         cams = [x["camera"]["status"] for x in tracks["frames"] if b["last_target_frame"] < x["frame"] <= b["frame"]]
         if any(c in ("CUT", "UNKNOWN") for c in cams):
@@ -926,6 +998,11 @@ def _validate_target_v2(doc: Any, tracks: Optional[dict] = None, version: str = 
             _check_vouched(tc, src, frames, k, taps)
         elif fr["reason"] in (TargetReason.PLAYER_CONFIRMED.value, TargetReason.GALLERY_REID.value):
             pass                                  # checked by _check_confirmations_against_tracks
+        elif fr["reason"] == TargetReason.SAM2_CARRY.value and fr["frame"] in carried_frames:
+            tr = next((t for t in tf["tracks"] if t["track_id"] == fr["track_id"]), None)
+            if not (tr is not None and tr["state"] == TrackState.ACTIVE.value and tr["source"] == "OBSERVED"
+                    and [round(v, 3) for v in tr["box"]] == [round(v, 3) for v in fr["box"]]):
+                raise ArtifactError(f"frame {tf['frame']}: SAM2_CARRY not on an observed box of {fr['track_id']}")
         elif fr["state"] in (TargetState.TARGET.value, TargetState.CANDIDATE.value):
             tr = next((t for t in tf["tracks"] if t["track_id"] == fr["track_id"]), None)
             if not (tr is not None and tr["state"] == TrackState.ACTIVE.value and tr["confirmed"]

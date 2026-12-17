@@ -21,7 +21,7 @@ import modal
 
 from tools.sam2_big_plan import mask_bbox, touches
 from tools.sam2_spike_plan import crop_of, mask_box_iou
-from tools.target_bridge_plan import backward_prompts, landing, load_config
+from tools.target_bridge_plan import backward_prompts, carry, landing, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 MOUNT = "/vol"
@@ -138,14 +138,16 @@ class TargetBridge:
                     break
                 crop = grown
             land = landing(job, forward)
-            backward = None
-            if land["landed"]:
-                ei = pos[land["frame"]]
-                bdir = f"{tmp}/back"
+            last = len(attempts) - 1
+
+            def back_from(frame, cand, tag):
+                """Backward from `frame` prompted with box `cand` and the nearest rivals there, read at S."""
+                ei = pos[frame]
+                bdir = f"{tmp}/back_{tag}"
                 os.makedirs(bdir)
                 for i in range(ei + 1):
-                    os.symlink(f"{tmp}/crop{len(attempts) - 1}/{i:05d}.jpg", f"{bdir}/{i:05d}.jpg")
-                prompts = backward_prompts(job, land)
+                    os.symlink(f"{tmp}/crop{last}/{i:05d}.jpg", f"{bdir}/{i:05d}.jpg")
+                prompts = backward_prompts(job, {"frame": frame, "cand": cand})
                 got = {}
 
                 def bwd(fi, mm):
@@ -153,9 +155,19 @@ class TargetBridge:
                         got.update(mm)
                 with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
                     self._propagate(bdir, {k: np.asarray(p["box"]) - off for k, p in enumerate(prompts)}, ei, True, bwd)
-                backward = {prompts[k]["obj"]: [round(mask_box_iou(m, c, (crop[0], crop[1])), 4)
-                                                for c in job["cands"][str(frames[0])]] for k, m in got.items()}
-                res["backward_prompts"] = prompts
+                return prompts, {prompts[k]["obj"]: [round(mask_box_iou(m, c, (crop[0], crop[1])), 4)
+                                                     for c in job["cands"][str(frames[0])]] for k, m in got.items()}
+            backward = None
+            if land["landed"]:
+                res["backward_prompts"], backward = back_from(land["frame"], land["cand"], "land")
+            car = carry(job, forward) if job.get("carry") else None
+            car_back = None
+            if car is not None and car["last"] is not None:
+                if land["landed"] and car["last"] == land["frame"] and car["frames"][-1][1] == land["cand"]:
+                    car_back = backward
+                else:
+                    _p, car_back = back_from(car["last"], car["frames"][-1][1], "carry")
+            res["carry"], res["carry_backward"] = car, car_back
             torch.cuda.synchronize()
             res["gpu_s"] = round(time.time() - t1, 3)
         res.update(crop=crop, attempts=attempts, forward=forward, landing=land, backward=backward,

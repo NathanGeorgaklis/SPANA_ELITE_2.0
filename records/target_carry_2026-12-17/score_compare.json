@@ -1,0 +1,229 @@
+{
+ "A": {
+  "unaided": {
+   "correct": 2294,
+   "wrong": 0,
+   "wrong_while_absent": 0,
+   "scored_frames": 3449
+  },
+  "reviewer": {
+   "correct": 2641,
+   "wrong": 0,
+   "actions": 49
+  },
+  "target_frames_by_size": {
+   "2-3": {
+    "correct": 1098,
+    "unverified": 12
+   },
+   "4-6": {
+    "correct": 925,
+    "unverified": 14
+   },
+   "7+": {
+    "correct": 94,
+    "unverified": 1
+   },
+   "alone": {
+    "correct": 177,
+    "unverified": 2
+   },
+   "not in the picture": {
+    "unverified": 8
+   }
+  },
+  "target_frames_by_reason": {
+   "SAM2_BRIDGE": {
+    "unverified": 4,
+    "correct": 541
+   },
+   "TRACK_OBSERVED": {
+    "correct": 1753,
+    "unverified": 33
+   }
+  },
+  "carries": 0,
+  "carried_frames": 0,
+  "auto_reacquired": 0
+ },
+ "B": {
+  "unaided": {
+   "correct": 2266,
+   "wrong": 1,
+   "wrong_while_absent": 0,
+   "scored_frames": 3449
+  },
+  "reviewer": {
+   "correct": 2642,
+   "wrong": 1,
+   "actions": 46
+  },
+  "target_frames_by_size": {
+   "2-3": {
+    "correct": 1071,
+    "unverified": 16
+   },
+   "4-6": {
+    "correct": 929,
+    "unverified": 20,
+    "wrong": 1
+   },
+   "7+": {
+    "correct": 92,
+    "unverified": 3
+   },
+   "alone": {
+    "correct": 174,
+    "unverified": 2
+   },
+   "not in the picture": {
+    "unverified": 9
+   }
+  },
+  "target_frames_by_reason": {
+   "SAM2_BRIDGE": {
+    "unverified": 4,
+    "correct": 312
+   },
+   "SAM2_CARRY": {
+    "correct": 201,
+    "unverified": 13,
+    "wrong": 1
+   },
+   "TRACK_OBSERVED": {
+    "correct": 1753,
+    "unverified": 33
+   }
+  },
+  "carries": 31,
+  "carried_frames": 1130,
+  "auto_reacquired": 0,
+  "today_right_bridge_frames": {
+   "frames": 541,
+   "lost": {
+    "no TARGET": 63
+   }
+  },
+  "players_lower": [
+   "FRESH_02_G1_3000_midfield_buildup_passing:1",
+   "FRESH_02_G1_3000_midfield_buildup_passing:10",
+   "FRESH_07_G3_1205_midfield_passing_switch:15"
+  ]
+ },
+ "C": {
+  "unaided": {
+   "correct": 2366,
+   "wrong": 0,
+   "wrong_while_absent": 0,
+   "scored_frames": 3449
+  },
+  "reviewer": {
+   "correct": 2641,
+   "wrong": 0,
+   "actions": 47
+  },
+  "target_frames_by_size": {
+   "2-3": {
+    "correct": 1140,
+    "unverified": 13
+   },
+   "4-6": {
+    "correct": 931,
+    "unverified": 14
+   },
+   "7+": {
+    "correct": 94,
+    "unverified": 1
+   },
+   "alone": {
+    "correct": 201,
+    "unverified": 2
+   },
+   "not in the picture": {
+    "unverified": 8
+   }
+  },
+  "target_frames_by_reason": {
+   "SAM2_BRIDGE": {
+    "unverified": 4,
+    "correct": 460
+   },
+   "TRACK_OBSERVED": {
+    "correct": 1906,
+    "unverified": 34
+   }
+  },
+  "carries": 0,
+  "carried_frames": 0,
+  "auto_reacquired": 8,
+  "today_right_bridge_frames": {
+   "frames": 541,
+   "lost": {}
+  },
+  "players_lower": []
+ },
+ "D": {
+  "unaided": {
+   "correct": 2338,
+   "wrong": 1,
+   "wrong_while_absent": 0,
+   "scored_frames": 3449
+  },
+  "reviewer": {
+   "correct": 2642,
+   "wrong": 1,
+   "actions": 44
+  },
+  "target_frames_by_size": {
+   "2-3": {
+    "correct": 1113,
+    "unverified": 17
+   },
+   "4-6": {
+    "correct": 935,
+    "unverified": 20,
+    "wrong": 1
+   },
+   "7+": {
+    "correct": 92,
+    "unverified": 3
+   },
+   "alone": {
+    "correct": 198,
+    "unverified": 2
+   },
+   "not in the picture": {
+    "unverified": 9
+   }
+  },
+  "target_frames_by_reason": {
+   "SAM2_BRIDGE": {
+    "unverified": 4,
+    "correct": 231
+   },
+   "SAM2_CARRY": {
+    "correct": 201,
+    "unverified": 13,
+    "wrong": 1
+   },
+   "TRACK_OBSERVED": {
+    "correct": 1906,
+    "unverified": 34
+   }
+  },
+  "carries": 31,
+  "carried_frames": 1130,
+  "auto_reacquired": 8,
+  "today_right_bridge_frames": {
+   "frames": 541,
+   "lost": {
+    "no TARGET": 63
+   }
+  },
+  "players_lower": [
+   "FRESH_02_G1_3000_midfield_buildup_passing:1",
+   "FRESH_02_G1_3000_midfield_buildup_passing:10",
+   "FRESH_07_G3_1205_midfield_passing_switch:15"
+  ]
+ }
+}

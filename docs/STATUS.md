@@ -6,6 +6,21 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**TARGET CARRY + RE-FIND 2026-12-17 (branch `identity/target-carry-through-uncertain`, NOT merged; from
+`identity/target-through-crowds`): re-find after exit ON, SAM 2 carry OFF.** (`records/target_carry_2026-12-17/RECORD.md`)
+- Diagnosis: the demo goalkeeper is lost at 2:13 because the bridge's no-shared-box guard was tripped by a
+  detection spanning him and the player in front of him (the 12-17 record's "no CERTAIN box" was wrong); he returns on
+  T000613 / T000674 (keeper slot holds them) and leaves for good at 9460. DEV: 28 of 48 bridge abstains have the
+  player on a detected box, 19 truly out (7 return in the clip).
+- One scoring run (DEV unaided correct; wrong): today 2,294 / 0; carry 2,266 / 1 (a swap-and-return frame), 63
+  right-bridge frames lost -> OFF; re-find 2,366 / 0, nothing lost, 8 automatic re-finds, US$19.86 per 90 min ->
+  ON (config 2.50.0, spana.target 2.13.0; needs re-ID embeddings).
+- Demo (looking only): unchanged, 59.2 s of 106.8 s; NOT followed through 2:13, NOT found again (his track expired
+  rather than left the picture; a correct re-ID offer stays a CANDIDATE). Video `runs/ball_demo/
+  demo_target_carry_2026-12-17.mp4`, small copy 19.2 MB.
+- Tests 9 targeted (each guard mutation-checked); full suite 1,185 passed, 14 skipped. Modal volume
+  `spana-target-carry` DELETED; this task's Modal spend about US$5.
+
 **TARGET THROUGH CROWDS 2026-12-17 (branch `identity/target-through-crowds`, NOT merged; on
 `team/kit-looks-from-decided` + `evaluation/sam2-big-crowds`): `target.sam2_bridge` ON, bar met.**
 (`records/target_through_crowds_2026-12-17/RECORD.md`)

@@ -118,6 +118,14 @@ def wrong_track(tracks_frame: dict, attr_f: dict, hit: str, pid: str) -> Optiona
     return min(others, key=lambda t: (math.dist(c(live[t]["box"]), c(hb)), t))
 BRIDGES: Dict[Tuple[str, str], List[dict]] = {}   # (clip, player) -> CONFIDENT SAM 2 bridges (--bridges)
 BRIDGES_USED: set = set()
+CARRIES: Dict[Tuple[str, str], List[dict]] = {}   # (clip, player) -> SAM 2 carries (--carries)
+
+
+def carries_of(clip: str, pid: str) -> List[dict]:
+    """The automatic SAM 2 carries of one followed player (spana.target 2.13.0), from --carries; none without."""
+    if (clip, pid) in CARRIES:
+        BRIDGES_USED.add(("carry", clip, pid))
+    return CARRIES.get((clip, pid), [])
 
 
 def bridges_of(clip: str, pid: str) -> List[dict]:
@@ -255,7 +263,8 @@ def simulated_review(tracks_doc: dict, sel: Selection, cfg, gt, attr, pid: str, 
     wrong_ids: set = set()
     gap_of: Dict[str, int] = {}            # confirmation id -> start frame of the gap it was made in
     for _ in range(max_steps):
-        frames, info = follow(tracks_doc, sel, cfg, actions, emb, crops, claims, bridges_of(clip, pid))
+        frames, info = follow(tracks_doc, sel, cfg, actions, emb, crops, claims, bridges_of(clip, pid),
+                              carries_of(clip, pid))
         last = actions[-1] if actions else None
         if confirm and last is not None and last["kind"] == "player_confirmation":
             e = next(x for x in info["confirmation_log"] if x["confirmation_id"] == last["confirmation_id"])
@@ -352,7 +361,7 @@ def score_player(pid: str, gt, attr, tracks_doc: dict, cfg, art_dir: Optional[Pa
         simulated_review(tracks_doc, selection, cfg, gt, attr, pid, emb=emb, confirm=confirm, sim=sim, clip=clip,
                          crops=crops, claims=claims, stats=stats, policy=policy) if simulate_reviewer else []
     doc = target_document(tracks_doc, selection, cfg, ["tools.target_score", clip, pid], confs, emb, crops, claims,
-                          bridges_of(clip, pid))
+                          bridges_of(clip, pid), carries_of(clip, pid))
     if art_dir is not None:
         write_json_atomic(art_dir / f"{clip}.player{pid}.target.json", doc)
     ans = {fr["frame"]: fr for fr in doc["frames"]}
@@ -549,6 +558,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--bridges", default=None,
                    help="JSON {clip: {player: [bridge, ...]}}: the automatic SAM 2 bridges (target.sam2_bridge, "
                         "spana.target 2.12.0) applied to each followed player")
+    p.add_argument("--carries", default=None,
+                   help="JSON {clip: {player: [carry, ...]}}: the automatic SAM 2 carries (target.sam2_carry, "
+                        "spana.target 2.13.0)")
     p.add_argument("--simulate-reviewer", action="store_true",
                    help="after-match review of the gap list: confirm right offers, reject wrong ones, otherwise tap "
                         "the player on the gap's first labelled frame where they have a track (best case)")
@@ -556,11 +568,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     cfg = load_config(a.config)
     BRIDGES.clear()
     BRIDGES_USED.clear()
+    CARRIES.clear()
+    if a.carries:
+        import json as _json
+        for clip_name, per in _json.loads(Path(a.carries).read_text()).items():
+            for pid_, cs in per.items():
+                if cs:
+                    CARRIES[(clip_name, pid_)] = cs
     if a.bridges:
         import json as _json
         for clip_name, per in _json.loads(Path(a.bridges).read_text()).items():
             for pid_, bs in per.items():
-                BRIDGES[(clip_name, pid_)] = bs
+                if bs:
+                    BRIDGES[(clip_name, pid_)] = bs
     art = Path(a.artifacts_dir) if a.artifacts_dir else None
     if a.simulate_user and a.simulate_reviewer:
         raise SystemExit("choose --simulate-user or --simulate-reviewer, not both")
@@ -570,14 +590,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         raise SystemExit("--confirmations needs --simulate-reviewer")
     sim = load_review_sim(a.review_sim_config) if a.review_sim_config else None
     policy = EARLIER_POLICY if a.reviewer_policy == "earlier" else load_reviewer_policy(a.reviewer_policy)
-    if a.bridges:       # fail closed: every bridge must belong to a clip and a player scored here
+    if a.bridges or a.carries:       # fail closed: every bridge must belong to a clip and a player scored here
         names = {load_frozen(Path(c[0]))[0]["clip"]["name"] for c in a.clip}
-        stray = sorted({k[0] for k in BRIDGES} - names)
+        stray = sorted({k[0] for k in list(BRIDGES) + list(CARRIES)} - names)
         if stray:
             raise SystemExit(f"--bridges names clips that are not scored here: {stray}")
     clips = [score_clip(Path(c[0]), Path(c[1]), cfg, art, a.simulate_user, a.simulate_reviewer,
                         Path(c[2]) if len(c) == 3 else None, a.confirmations, sim, a.crops, policy) for c in a.clip]
-    unused = sorted(set(BRIDGES) - BRIDGES_USED)
+    unused = sorted(set(BRIDGES) - BRIDGES_USED) + sorted(
+        k for k in CARRIES if ("carry",) + k not in BRIDGES_USED)
     if unused:
         raise SystemExit(f"--bridges names players that were not followed here: {unused}")
     report = {"tool": "tools.target_score", "match_rule": RULE.name, "config_sha256": cfg.sha256(),

@@ -62,6 +62,49 @@ def evidence(job: dict, res: dict, v: dict) -> dict:
             "out_of_picture_s": round(longest * step / job["fps"], 4), "gpu_s": res["gpu_s"]}
 
 
+def carry_decision(job: dict, res: dict, tdoc: dict, gap: dict):
+    """(carry entry or None, {why, stop}) of one job (target.sam2_carry): the carried grid frames from the GPU side,
+    accepted only when the backward pass from its last frame comes back clearly to his own S box and no rival's does;
+    frames between two grid frames are carried only where one track holds both neighbouring grid boxes and is observed
+    there (else the carry ends before them)."""
+    car = res.get("carry")
+    if not car or not car["frames"]:
+        return None, {"why": "EMPTY:" + (car or {}).get("stop", "NO_CARRY"), "stop": (car or {}).get("stop")}
+    c_last, cand = car["frames"][-1][0], car["frames"][-1][1]
+    v = verdict(job, {"landed": True, "frame": c_last, "cand": cand}, res.get("carry_backward"))
+    if not v["confident"]:
+        return None, {"why": "BACKWARD:" + v["reason"], "stop": car["stop"]}
+    rows = {fr["frame"]: {t["track_id"]: t for t in fr["tracks"]} for fr in tdoc["frames"]
+            if job["s"] <= fr["frame"] <= c_last}
+    grid = {f: tid for f, _i, tid, _b, _s in car["frames"]}
+    grid[job["s"]] = gap["track"]                  # S: his own TARGET box, held by the answered track
+    keys = sorted(grid)
+    out_frames = []
+    prev = job["s"]
+    for f in range(job["s"] + 1, c_last + 1):
+        if f in grid:
+            tid = grid[f]
+        else:
+            nxt = next((k for k in keys if k > f), None)
+            tid = grid[prev] if prev is not None and nxt is not None and grid[nxt] == grid[prev] else None
+        t = rows[f].get(tid) if tid is not None else None
+        if t is None or t["state"] != "ACTIVE" or t["source"] != "OBSERVED":
+            break
+        out_frames.append([f, tid, [float(x) for x in t["box"]]])
+        if f in grid:
+            prev = f
+    if not out_frames:
+        return None, {"why": "EMPTY:BETWEEN_GRID", "stop": car["stop"]}
+    kept = [x for x in car["frames"] if x[0] <= out_frames[-1][0]]
+    ev = {"forward_min_best": min(x[3] for x in kept), "forward_min_margin": round(min(x[3] - x[4] for x in kept), 4),
+          "backward_best": v["backward_best"], "backward_second": v["backward_second"],
+          "stop": car["stop"] if out_frames[-1][0] == c_last else "BETWEEN_GRID", "stop_frame": car["stop_frame"],
+          "crop": res["crop"], "gpu_s": res["gpu_s"]}
+    return ({"last_target_frame": job["s"], "from_track": gap["track"], "first": out_frames[0][0],
+             "last": out_frames[-1][0], "frames": out_frames, "automatic": True, "evidence": ev},
+            {"why": "ACCEPTED", "stop": ev["stop"]})
+
+
 def run_modal(jobs: List[dict], out: Path) -> Dict[str, dict]:
     jp = out.with_suffix(".jobs.json")
     jp.write_text(json.dumps(jobs))
@@ -94,10 +137,15 @@ def main(argv=None) -> int:
     cache: Dict[str, dict] = {}
     for d in a.cache:
         d = Path(d).expanduser()
-        res = {r["id"]: r for r in json.loads((d / "results.json").read_text())["results"] if "error" not in r}
-        for j in json.loads((d / "jobs.json").read_text()):
-            if j["id"] in res:
-                cache[job_key(j)] = res[j["id"]]
+        pairs = [(d / "jobs.json", d / "results.json")] if (d / "jobs.json").exists() else []
+        pairs += [(jp, jp.with_name(jp.name.replace(".jobs.json", ".json"))) for jp in sorted((d / "rounds").glob("*.jobs.json"))]
+        for jp, rp in pairs:
+            if not rp.exists():
+                continue
+            res = {r["id"]: r for r in json.loads(rp.read_text())["results"] if "error" not in r}
+            for j in json.loads(jp.read_text()):
+                if j["id"] in res:
+                    cache[job_key(j)] = res[j["id"]]
     man = json.loads(Path(a.manifest).read_text())
     players = []        # (part, clip, pid, tdoc, ddoc, video, selection)
     inputs = {}
@@ -107,26 +155,32 @@ def main(argv=None) -> int:
             tdoc = read_json(Path(c["tracks"]).expanduser())
             validate_tracks(tdoc)
             ddoc = read_json(Path(c["dets"]).expanduser())
-            inputs[c["clip"]] = (tdoc, ddoc)
+            emb = None
+            if c.get("emb") and cfg.target.reacquire_after_exit:
+                from spana.artifacts import validate_track_embeddings
+                emb = read_json(Path(c["emb"]).expanduser())
+                validate_track_embeddings(emb, tdoc)
+            inputs[c["clip"]] = (tdoc, ddoc, emb)
             name_of[c["clip"]] = Path(c["labels"]).parent.name if c.get("labels") else c["clip"]
             for dp in c["docs"]:
                 sel = read_json(Path(dp).expanduser())["selection"]
                 players.append((part, c["clip"], _pid(dp), c["video"], Selection.track_at_frame(sel["track_id"],
                                                                                               sel["frame"])))
     bridges: Dict[Tuple[str, str], List[dict]] = {(p[1], p[2]): [] for p in players}
+    carries: Dict[Tuple[str, str], List[dict]] = {(p[1], p[2]): [] for p in players}
     tried: Dict[Tuple[str, str], set] = {(p[1], p[2]): set() for p in players}
     log: List[dict] = []
     for rnd in range(a.max_rounds):
         todo, meta = [], {}
         for part, clip, pid, video, sel in players:
-            tdoc, ddoc = inputs[clip]
-            frames, _info = follow(tdoc, sel, cfg, (), None, None, None, bridges[(clip, pid)])
-            after = bridges[(clip, pid)][-1]["frame"] if bridges[(clip, pid)] else -1
+            tdoc, ddoc, emb = inputs[clip]
+            frames, _info = follow(tdoc, sel, cfg, (), emb, None, None, bridges[(clip, pid)], carries[(clip, pid)])
+            after = max([b["frame"] for b in bridges[(clip, pid)]] + [c["last"] for c in carries[(clip, pid)]] + [-1])
             for g in gaps({"frames": frames}):
                 if g["s"] < after or g["s"] in tried[(clip, pid)]:
                     continue
                 jid = f"r{rnd:02d}:{part}:{clip}:{pid}:{g['s']}"
-                job, why = bridge_job(jid, g, tdoc, ddoc, video, 0, bcfg)
+                job, why = bridge_job(jid, g, tdoc, ddoc, video, 0, bcfg, carry_on=cfg.target.sam2_carry)
                 if job is None:
                     tried[(clip, pid)].add(g["s"])
                     log.append({"round": rnd, "clip": clip, "player": pid, "s": g["s"], "result": "NOT_ATTEMPTED",
@@ -146,8 +200,18 @@ def main(argv=None) -> int:
         for j in todo:
             clip, pid, g = meta[j["id"]]
             res = cache[job_key(j)]
-            v = verdict(j, res["landing"], res["backward"])
             tried[(clip, pid)].add(g["s"])
+            if cfg.target.sam2_carry:
+                c_ok, c_row = carry_decision(j, res, inputs[clip][0], g)
+                if c_ok is not None:
+                    carries[(clip, pid)].append(c_ok)
+                    log.append({"round": rnd, "clip": clip, "player": pid, "s": g["s"], "cause": g["cause"],
+                                "reused": j not in fresh, "result": "CARRY", "reason": c_row["stop"],
+                                "first": c_ok["first"], "last": c_ok["last"], "gpu_s": res["gpu_s"]})
+                    continue
+                log.append({"round": rnd, "clip": clip, "player": pid, "s": g["s"], "result": "CARRY_REFUSED",
+                            "reason": c_row["why"], "gpu_s": 0.0})
+            v = verdict(j, res["landing"], res["backward"])
             row = {"round": rnd, "clip": clip, "player": pid, "s": g["s"], "cause": g["cause"],
                    "reused": j not in fresh, "result": "CONFIDENT" if v["confident"] else "ABSTAIN",
                    "reason": v["reason"], "gpu_s": res["gpu_s"]}
@@ -164,6 +228,10 @@ def main(argv=None) -> int:
     for (clip, pid), bs in bridges.items():
         by.setdefault(name_of[clip], {})[pid] = bs
     (out / "bridges.json").write_text(json.dumps(by, indent=1))
+    byc: Dict[str, Dict[str, List[dict]]] = {}
+    for (clip, pid), cs in carries.items():
+        byc.setdefault(name_of[clip], {})[pid] = cs
+    (out / "carries.json").write_text(json.dumps(byc, indent=1))
     (out / "stage_log.json").write_text(json.dumps(log, indent=1))
     print(f"{sum(len(b) for b in bridges.values())} bridges; GPU-s run "
           f"{sum(r['gpu_s'] for r in log if r.get('gpu_s') and not r.get('reused')):.0f}")
