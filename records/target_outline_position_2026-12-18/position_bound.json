@@ -1,0 +1,2362 @@
+{
+ "summary": {
+  "cases": 40,
+  "by_kind": {
+   "OUT_OF_PICTURE+EXPIRED_IN_PICTURE": 3,
+   "EXPIRED_IN_PICTURE": 16,
+   "OUT_OF_PICTURE": 21
+  },
+  "status": {
+   "MEASURED": 27,
+   "NOT_LABELLED_AGAIN": 12,
+   "NO_TRACKER_BOX_ON_HIM_AGAIN": 1
+  },
+  "status_by_kind": {
+   "EXPIRED_IN_PICTURE": {
+    "MEASURED": 15,
+    "NO_TRACKER_BOX_ON_HIM_AGAIN": 1
+   },
+   "OUT_OF_PICTURE": {
+    "NOT_LABELLED_AGAIN": 12,
+    "MEASURED": 9
+   },
+   "OUT_OF_PICTURE+EXPIRED_IN_PICTURE": {
+    "MEASURED": 3
+   }
+  },
+  "measured": 27,
+  "separated_alone": 13,
+  "separated_with_team": 25,
+  "only_with_team": 12,
+  "he_is_out_of_reach": 0,
+  "today_already_target_at_r": 2,
+  "by_gap": {
+   "1-3 s": {
+    "cases": 4,
+    "separated_alone": 1,
+    "separated_with_team": 4,
+    "he_is_out_of_reach": 0
+   },
+   "3-10 s": {
+    "cases": 7,
+    "separated_alone": 5,
+    "separated_with_team": 7,
+    "he_is_out_of_reach": 0
+   },
+   "< 1 s": {
+    "cases": 15,
+    "separated_alone": 6,
+    "separated_with_team": 13,
+    "he_is_out_of_reach": 0
+   },
+   "> 10 s": {
+    "cases": 1,
+    "separated_alone": 1,
+    "separated_with_team": 1,
+    "he_is_out_of_reach": 0
+   }
+  },
+  "by_crowd": {
+   "2-3": {
+    "cases": 9,
+    "separated_alone": 5,
+    "separated_with_team": 7,
+    "he_is_out_of_reach": 0
+   },
+   "4-6": {
+    "cases": 11,
+    "separated_alone": 6,
+    "separated_with_team": 11,
+    "he_is_out_of_reach": 0
+   },
+   "7+": {
+    "cases": 5,
+    "separated_alone": 0,
+    "separated_with_team": 5,
+    "he_is_out_of_reach": 0
+   },
+   "alone": {
+    "cases": 2,
+    "separated_alone": 2,
+    "separated_with_team": 2,
+    "he_is_out_of_reach": 0
+   }
+  },
+  "by_kind_measured": {
+   "EXPIRED_IN_PICTURE": {
+    "cases": 15,
+    "separated_alone": 5,
+    "separated_with_team": 13,
+    "he_is_out_of_reach": 0
+   },
+   "OUT_OF_PICTURE": {
+    "cases": 9,
+    "separated_alone": 7,
+    "separated_with_team": 9,
+    "he_is_out_of_reach": 0
+   },
+   "OUT_OF_PICTURE+EXPIRED_IN_PICTURE": {
+    "cases": 3,
+    "separated_alone": 1,
+    "separated_with_team": 3,
+    "he_is_out_of_reach": 0
+   }
+  },
+  "by_group": {
+   "outfield": {
+    "cases": 26,
+    "separated_alone": 13,
+    "separated_with_team": 24,
+    "he_is_out_of_reach": 0
+   },
+   "referee / other": {
+    "cases": 1,
+    "separated_alone": 0,
+    "separated_with_team": 1,
+    "he_is_out_of_reach": 0
+   }
+  },
+  "others_in_reach_all": {
+   "9": 2,
+   "0": 7,
+   "6": 3,
+   "1": 7,
+   "2": 3,
+   "3": 2,
+   "12": 1,
+   "13": 1,
+   "10": 1
+  },
+  "others_in_reach_same_side": {
+   "2": 3,
+   "0": 15,
+   "4": 1,
+   "1": 4,
+   "3": 1,
+   "5": 1,
+   "8": 1,
+   "6": 1
+  },
+  "slack_h_alone": {
+   "n": 13,
+   "min": 0.182281081231769,
+   "p10": 0.2625446669296013,
+   "median": 0.5325198540647689
+  },
+  "slack_h_with_team": {
+   "n": 24,
+   "min": 0.17790658157958078,
+   "p10": 0.3323429855289395,
+   "median": 0.8196233946084348
+  },
+  "drift": {
+   "1.0": {
+    "tried": 52,
+    "measured": 50,
+    "status": {
+     "MEASURED": 50,
+     "NO_DIRECT_MATCH": 2
+    },
+    "median_h": 0.07252599160108736,
+    "p90_h": 0.6286555010387909,
+    "max_h": 0.7749474056401063
+   },
+   "3.0": {
+    "tried": 44,
+    "measured": 38,
+    "status": {
+     "MEASURED": 38,
+     "NO_DIRECT_MATCH": 6
+    },
+    "median_h": 0.11623761612666425,
+    "p90_h": 1.8230784835499225,
+    "max_h": 10.671126885030702
+   },
+   "10.0": {
+    "tried": 16,
+    "measured": 12,
+    "status": {
+     "MEASURED": 12,
+     "NO_DIRECT_MATCH": 4
+    },
+    "median_h": 0.31486064452000895,
+    "p90_h": 1.0367143397468124,
+    "max_h": 2.2851475047031937
+   }
+  }
+ },
+ "rows": [
+  {
+   "clip": "F02",
+   "player": "12",
+   "s": 234,
+   "kinds": [
+    "OUT_OF_PICTURE",
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 240,
+   "never_target": false,
+   "r": 288,
+   "gap_s": 1.8,
+   "gap_bin": "1-3 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 3.95,
+    "his_distance_h": 0.3137440982656749,
+    "in_reach": true,
+    "others_in_reach": 9,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 3.95,
+    "his_distance_h": 0.3137440982656749,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.6625861834343524
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "14",
+   "s": 175,
+   "kinds": [
+    "OUT_OF_PICTURE",
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 180,
+   "never_target": false,
+   "r": 180,
+   "gap_s": 0.167,
+   "gap_bin": "< 1 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.6833333333333333,
+    "his_distance_h": 0.3253081581353141,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.3344618421302141
+   },
+   "same_side": {
+    "reach_h": 0.6833333333333333,
+    "his_distance_h": 0.3253081581353141,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.0146654629943392
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "15",
+   "s": 233,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 234,
+   "never_target": false,
+   "r": 282,
+   "gap_s": 1.633,
+   "gap_bin": "1-3 s",
+   "crowd": "7+",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 3.6166666666666667,
+    "his_distance_h": 0.5493804201638327,
+    "in_reach": true,
+    "others_in_reach": 6,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 3.6166666666666667,
+    "his_distance_h": 0.5493804201638327,
+    "in_reach": true,
+    "others_in_reach": 4,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.17790658157958078
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "16",
+   "s": 245,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 246,
+   "never_target": false,
+   "r": 246,
+   "gap_s": 0.033,
+   "gap_bin": "< 1 s",
+   "crowd": "7+",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.41666666666666663,
+    "his_distance_h": 0.19926263597542615,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.41666666666666663,
+    "his_distance_h": 0.19926263597542615,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.8564008637181122
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "17",
+   "s": 231,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 234,
+   "never_target": true,
+   "r": 234,
+   "gap_s": 0.1,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.55,
+    "his_distance_h": 0.06046559390808196,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.38644107418151874
+   },
+   "same_side": {
+    "reach_h": 0.55,
+    "his_distance_h": 0.06046559390808196,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.42329029787807076
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "4",
+   "s": 110,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 114,
+   "never_target": false,
+   "r": 114,
+   "gap_s": 0.133,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.6166666666666667,
+    "his_distance_h": 0.32290364962399154,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.7105095078330181
+   },
+   "same_side": {
+    "reach_h": 0.6166666666666667,
+    "his_distance_h": 0.32290364962399154,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.5966709591593502
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "5",
+   "s": 174,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 180,
+   "never_target": true,
+   "r": 180,
+   "gap_s": 0.2,
+   "gap_bin": "< 1 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.75,
+    "his_distance_h": 0.21032104352091766,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.0333539007860313
+   },
+   "same_side": {
+    "reach_h": 0.75,
+    "his_distance_h": 0.21032104352091766,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 2.7662023094917814
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "8",
+   "s": 256,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 258,
+   "never_target": false,
+   "r": 258,
+   "gap_s": 0.067,
+   "gap_bin": "< 1 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.04284251207749603,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.04284251207749603,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F02",
+   "player": "9",
+   "s": 256,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 258,
+   "never_target": false,
+   "r": 258,
+   "gap_s": 0.067,
+   "gap_bin": "< 1 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.13102261464433865,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.13102261464433865,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F05",
+   "player": "1",
+   "s": 77,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F05",
+   "player": "11",
+   "s": 642,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "goalkeeper",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F05",
+   "player": "2",
+   "s": 88,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F05",
+   "player": "3",
+   "s": 226,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F05",
+   "player": "4",
+   "s": 348,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 732,
+   "never_target": false,
+   "r": 732,
+   "gap_s": 6.4,
+   "gap_bin": "3-10 s",
+   "crowd": "alone",
+   "today_target_at_r": true,
+   "all": {
+    "reach_h": 13.15,
+    "his_distance_h": 1.2384362618773985,
+    "in_reach": true,
+    "others_in_reach": 6,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.8738950008460564
+   },
+   "same_side": {
+    "reach_h": 13.15,
+    "his_distance_h": 1.2384362618773985,
+    "in_reach": true,
+    "others_in_reach": 3,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 3.4426834388620655
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F05",
+   "player": "5",
+   "s": 377,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 612,
+   "never_target": false,
+   "r": 612,
+   "gap_s": 3.917,
+   "gap_bin": "3-10 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 8.183333333333334,
+    "his_distance_h": 1.5990565223780777,
+    "in_reach": true,
+    "others_in_reach": 3,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.5325198540647689
+   },
+   "same_side": {
+    "reach_h": 8.183333333333334,
+    "his_distance_h": 1.5990565223780777,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 3.2713863021664995
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F05",
+   "player": "7",
+   "s": 395,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 516,
+   "never_target": false,
+   "r": 516,
+   "gap_s": 2.017,
+   "gap_bin": "1-3 s",
+   "crowd": "alone",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 4.383333333333333,
+    "his_distance_h": 1.7872133355085384,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 2.0369380394159045
+   },
+   "same_side": {
+    "reach_h": 4.383333333333333,
+    "his_distance_h": 1.7872133355085384,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": null
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F05",
+   "player": "9",
+   "s": 346,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 624,
+   "never_target": false,
+   "r": 624,
+   "gap_s": 4.633,
+   "gap_bin": "3-10 s",
+   "crowd": "2-3",
+   "today_target_at_r": true,
+   "all": {
+    "reach_h": 9.616666666666667,
+    "his_distance_h": 1.9163468052086197,
+    "in_reach": true,
+    "others_in_reach": 6,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.2955499420437466
+   },
+   "same_side": {
+    "reach_h": 9.616666666666667,
+    "his_distance_h": 1.9163468052086197,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.2955499420437466
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F07",
+   "player": "11",
+   "s": 342,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F07",
+   "player": "17",
+   "s": 97,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 264,
+   "never_target": false,
+   "r": 270,
+   "gap_s": 5.767,
+   "gap_bin": "3-10 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 11.883333333333333,
+    "his_distance_h": 0.9543224529821243,
+    "in_reach": true,
+    "others_in_reach": 12,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 11.883333333333333,
+    "his_distance_h": 0.9543224529821243,
+    "in_reach": true,
+    "others_in_reach": 5,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.2220277201304028
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F07",
+   "player": "18",
+   "s": 389,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 390,
+   "status": "NO_TRACKER_BOX_ON_HIM_AGAIN"
+  },
+  {
+   "clip": "F07",
+   "player": "19",
+   "s": 358,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F07",
+   "player": "4",
+   "s": 320,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 324,
+   "never_target": false,
+   "r": 324,
+   "gap_s": 0.133,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.6166666666666667,
+    "his_distance_h": 0.38156979744340136,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.30960932659043416
+   },
+   "same_side": {
+    "reach_h": 0.6166666666666667,
+    "his_distance_h": 0.38156979744340136,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.808819141857293
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F07",
+   "player": "5",
+   "s": 280,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 282,
+   "never_target": false,
+   "r": 288,
+   "gap_s": 0.267,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.8833333333333333,
+    "his_distance_h": 0.38799414292377404,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.8833333333333333,
+    "his_distance_h": 0.38799414292377404,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.8304276473595766
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F07",
+   "player": "7",
+   "s": 280,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 282,
+   "never_target": false,
+   "r": 288,
+   "gap_s": 0.267,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.8833333333333333,
+    "his_distance_h": 0.10827588828788276,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.8833333333333333,
+    "his_distance_h": 0.10827588828788276,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.5660524906072169
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F07",
+   "player": "9",
+   "s": 73,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 78,
+   "never_target": false,
+   "r": 78,
+   "gap_s": 0.167,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.6833333333333333,
+    "his_distance_h": 0.21069753611099087,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.6833333333333333,
+    "his_distance_h": 0.21069753611099087,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.543319253530085
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "1",
+   "s": 22,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "11",
+   "s": 0,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 6,
+   "never_target": true,
+   "r": 6,
+   "gap_s": 0.2,
+   "gap_bin": "< 1 s",
+   "crowd": "7+",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.75,
+    "his_distance_h": 0.7196218712553019,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.75,
+    "his_distance_h": 0.7196218712553019,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.4181934203277226
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "13",
+   "s": 96,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 192,
+   "never_target": false,
+   "r": 192,
+   "gap_s": 3.2,
+   "gap_bin": "3-10 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 6.75,
+    "his_distance_h": 4.048833757383137,
+    "in_reach": true,
+    "others_in_reach": 3,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.7722967792804281
+   },
+   "same_side": {
+    "reach_h": 6.75,
+    "his_distance_h": 4.048833757383137,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.8478619852376426
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F08",
+   "player": "14",
+   "s": 34,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "15",
+   "s": 19,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "17",
+   "s": 40,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 42,
+   "never_target": true,
+   "r": 42,
+   "gap_s": 0.067,
+   "gap_bin": "< 1 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.14821766300837433,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.5504399598561411
+   },
+   "same_side": {
+    "reach_h": 0.4833333333333333,
+    "his_distance_h": 0.14821766300837433,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.5504399598561411
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "19",
+   "s": 251,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 252,
+   "never_target": false,
+   "r": 288,
+   "gap_s": 1.233,
+   "gap_bin": "1-3 s",
+   "crowd": "2-3",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 2.816666666666667,
+    "his_distance_h": 1.1763713603797066,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": false,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 2.816666666666667,
+    "his_distance_h": 1.1763713603797066,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 3.6482182133611705
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "2",
+   "s": 6,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "25",
+   "s": 5,
+   "kinds": [
+    "OUT_OF_PICTURE",
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "referee / other",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 6,
+   "never_target": false,
+   "r": 12,
+   "gap_s": 0.233,
+   "gap_bin": "< 1 s",
+   "crowd": "7+",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.8166666666666667,
+    "his_distance_h": 0.21472925646545785,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.8166666666666667,
+    "his_distance_h": 0.21472925646545785,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 4.149173870525773
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "4",
+   "s": 48,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "5",
+   "s": 59,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 372,
+   "never_target": false,
+   "r": 372,
+   "gap_s": 10.433,
+   "gap_bin": "> 10 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 21.21666666666667,
+    "his_distance_h": 7.907972423324241,
+    "in_reach": true,
+    "others_in_reach": 13,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.182281081231769
+   },
+   "same_side": {
+    "reach_h": 21.21666666666667,
+    "his_distance_h": 7.907972423324241,
+    "in_reach": true,
+    "others_in_reach": 8,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.182281081231769
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F08",
+   "player": "6",
+   "s": 64,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 270,
+   "never_target": false,
+   "r": 270,
+   "gap_s": 6.867,
+   "gap_bin": "3-10 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 14.083333333333332,
+    "his_distance_h": 6.938759524083713,
+    "in_reach": true,
+    "others_in_reach": 9,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 14.083333333333332,
+    "his_distance_h": 6.938759524083713,
+    "in_reach": true,
+    "others_in_reach": 2,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.746005922728243
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  },
+  {
+   "clip": "F08",
+   "player": "7",
+   "s": 69,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": false,
+   "left_and_came_back": false,
+   "status": "NOT_LABELLED_AGAIN"
+  },
+  {
+   "clip": "F08",
+   "player": "8",
+   "s": 5,
+   "kinds": [
+    "EXPIRED_IN_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": false,
+   "first_labelled": 6,
+   "never_target": false,
+   "r": 6,
+   "gap_s": 0.033,
+   "gap_bin": "< 1 s",
+   "crowd": "7+",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 0.41666666666666663,
+    "his_distance_h": 0.18792311981927373,
+    "in_reach": true,
+    "others_in_reach": 1,
+    "nearest": true,
+    "separated": false,
+    "slack_h": null
+   },
+   "same_side": {
+    "reach_h": 0.41666666666666663,
+    "his_distance_h": 0.18792311981927373,
+    "in_reach": true,
+    "others_in_reach": 0,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.6281565242053704
+   },
+   "status": "MEASURED",
+   "inside_picture": true
+  },
+  {
+   "clip": "F08",
+   "player": "9",
+   "s": 45,
+   "kinds": [
+    "OUT_OF_PICTURE"
+   ],
+   "group": "outfield",
+   "labelled_again": true,
+   "left_and_came_back": true,
+   "first_labelled": 342,
+   "never_target": false,
+   "r": 342,
+   "gap_s": 9.9,
+   "gap_bin": "3-10 s",
+   "crowd": "4-6",
+   "today_target_at_r": false,
+   "all": {
+    "reach_h": 20.150000000000002,
+    "his_distance_h": 6.765463974340764,
+    "in_reach": true,
+    "others_in_reach": 10,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 0.25429334815106497
+   },
+   "same_side": {
+    "reach_h": 20.150000000000002,
+    "his_distance_h": 6.765463974340764,
+    "in_reach": true,
+    "others_in_reach": 6,
+    "nearest": true,
+    "separated": true,
+    "slack_h": 1.0593606828485629
+   },
+   "status": "MEASURED",
+   "inside_picture": false
+  }
+ ],
+ "drift_rows": [
+  {
+   "clip": "F02",
+   "t": 0,
+   "span_s": 1.0,
+   "inliers": 1149,
+   "status": "MEASURED",
+   "drift_h": 0.10787933285606717,
+   "pan_frac": 0.12913050328863537
+  },
+  {
+   "clip": "F02",
+   "t": 0,
+   "span_s": 3.0,
+   "inliers": 941,
+   "status": "MEASURED",
+   "drift_h": 0.03533000225605891,
+   "pan_frac": 0.025250418581054455
+  },
+  {
+   "clip": "F02",
+   "t": 0,
+   "span_s": 10.0,
+   "inliers": 795,
+   "status": "MEASURED",
+   "drift_h": 0.08429509029697506,
+   "pan_frac": 0.04947651305995886
+  },
+  {
+   "clip": "F02",
+   "t": 30,
+   "span_s": 1.0,
+   "inliers": 1326,
+   "status": "MEASURED",
+   "drift_h": 0.039246624195287565,
+   "pan_frac": 0.04265384237801522
+  },
+  {
+   "clip": "F02",
+   "t": 30,
+   "span_s": 3.0,
+   "inliers": 1086,
+   "status": "MEASURED",
+   "drift_h": 0.09641291224268517,
+   "pan_frac": 0.1512790700705754
+  },
+  {
+   "clip": "F02",
+   "t": 30,
+   "span_s": 10.0,
+   "inliers": 803,
+   "status": "MEASURED",
+   "drift_h": 0.06449826661218432,
+   "pan_frac": 0.15377046651549195
+  },
+  {
+   "clip": "F02",
+   "t": 60,
+   "span_s": 1.0,
+   "inliers": 1071,
+   "status": "MEASURED",
+   "drift_h": 0.06517519688594592,
+   "pan_frac": 0.09184954333393945
+  },
+  {
+   "clip": "F02",
+   "t": 60,
+   "span_s": 3.0,
+   "inliers": 1121,
+   "status": "MEASURED",
+   "drift_h": 0.06262662500572742,
+   "pan_frac": 0.11946349531437778
+  },
+  {
+   "clip": "F02",
+   "t": 60,
+   "span_s": 10.0,
+   "inliers": 811,
+   "status": "MEASURED",
+   "drift_h": 0.049752288123854335,
+   "pan_frac": 0.11989234293736394
+  },
+  {
+   "clip": "F02",
+   "t": 90,
+   "span_s": 1.0,
+   "inliers": 1220,
+   "status": "MEASURED",
+   "drift_h": 0.014172104511623701,
+   "pan_frac": 0.03332182384377241
+  },
+  {
+   "clip": "F02",
+   "t": 90,
+   "span_s": 3.0,
+   "inliers": 1091,
+   "status": "MEASURED",
+   "drift_h": 0.04620767884184179,
+   "pan_frac": 0.03502405154564796
+  },
+  {
+   "clip": "F02",
+   "t": 90,
+   "span_s": 10.0,
+   "inliers": 841,
+   "status": "MEASURED",
+   "drift_h": 0.08981459470654282,
+   "pan_frac": 0.03518552825775288
+  },
+  {
+   "clip": "F02",
+   "t": 120,
+   "span_s": 1.0,
+   "inliers": 1809,
+   "status": "MEASURED",
+   "drift_h": 0.024642745859207428,
+   "pan_frac": 0.0019207308325648136
+  },
+  {
+   "clip": "F02",
+   "t": 120,
+   "span_s": 3.0,
+   "inliers": 1570,
+   "status": "MEASURED",
+   "drift_h": 0.051861638673816345,
+   "pan_frac": 0.0023232634742416667
+  },
+  {
+   "clip": "F02",
+   "t": 150,
+   "span_s": 1.0,
+   "inliers": 2340,
+   "status": "MEASURED",
+   "drift_h": 0.017135957774705352,
+   "pan_frac": 0.0002481715676013745
+  },
+  {
+   "clip": "F02",
+   "t": 150,
+   "span_s": 3.0,
+   "inliers": 241,
+   "status": "MEASURED",
+   "drift_h": 0.027769701641961363,
+   "pan_frac": 0.0011914611505106784
+  },
+  {
+   "clip": "F02",
+   "t": 180,
+   "span_s": 1.0,
+   "inliers": 2646,
+   "status": "MEASURED",
+   "drift_h": 0.011809246737818727,
+   "pan_frac": 3.322268768462875e-05
+  },
+  {
+   "clip": "F02",
+   "t": 180,
+   "span_s": 3.0,
+   "inliers": 2155,
+   "status": "MEASURED",
+   "drift_h": 0.028864329716003237,
+   "pan_frac": 7.442607611066221e-06
+  },
+  {
+   "clip": "F02",
+   "t": 210,
+   "span_s": 1.0,
+   "inliers": 2514,
+   "status": "MEASURED",
+   "drift_h": 0.009700781254206354,
+   "pan_frac": 2.6844391834942675e-05
+  },
+  {
+   "clip": "F02",
+   "t": 210,
+   "span_s": 3.0,
+   "inliers": 2238,
+   "status": "MEASURED",
+   "drift_h": 0.023723569330093612,
+   "pan_frac": 1.737311563060059e-05
+  },
+  {
+   "clip": "F02",
+   "t": 240,
+   "span_s": 1.0,
+   "inliers": 2532,
+   "status": "MEASURED",
+   "drift_h": 0.008442177737887182,
+   "pan_frac": 3.8018675095246626e-05
+  },
+  {
+   "clip": "F02",
+   "t": 240,
+   "span_s": 3.0,
+   "inliers": 2154,
+   "status": "MEASURED",
+   "drift_h": 0.02046664820617801,
+   "pan_frac": 3.5694104504179996e-05
+  },
+  {
+   "clip": "F02",
+   "t": 270,
+   "span_s": 1.0,
+   "inliers": 2547,
+   "status": "MEASURED",
+   "drift_h": 0.006709870471560721,
+   "pan_frac": 1.1915538379526575e-05
+  },
+  {
+   "clip": "F02",
+   "t": 270,
+   "span_s": 3.0,
+   "inliers": 2141,
+   "status": "MEASURED",
+   "drift_h": 0.018457522934676774,
+   "pan_frac": 2.7426551089007322e-05
+  },
+  {
+   "clip": "F02",
+   "t": 300,
+   "span_s": 1.0,
+   "inliers": 2600,
+   "status": "MEASURED",
+   "drift_h": 0.005704828012433099,
+   "pan_frac": 8.002104267807625e-06
+  },
+  {
+   "clip": "F02",
+   "t": 300,
+   "span_s": 3.0,
+   "inliers": 2272,
+   "status": "MEASURED",
+   "drift_h": 0.018975110557989595,
+   "pan_frac": 2.390908863145598e-05
+  },
+  {
+   "clip": "F02",
+   "t": 330,
+   "span_s": 1.0,
+   "inliers": 2618,
+   "status": "MEASURED",
+   "drift_h": 0.006671148291311704,
+   "pan_frac": 4.979776159484713e-05
+  },
+  {
+   "clip": "F02",
+   "t": 360,
+   "span_s": 1.0,
+   "inliers": 2475,
+   "status": "MEASURED",
+   "drift_h": 0.00718533132397698,
+   "pan_frac": 3.555231404526284e-05
+  },
+  {
+   "clip": "F05",
+   "t": 0,
+   "span_s": 1.0,
+   "inliers": 227,
+   "status": "MEASURED",
+   "drift_h": 0.6428426980820262,
+   "pan_frac": 0.11110416172289887
+  },
+  {
+   "clip": "F05",
+   "t": 0,
+   "span_s": 3.0,
+   "inliers": 111,
+   "status": "MEASURED",
+   "drift_h": 0.2699959553683239,
+   "pan_frac": 0.06122077416036961
+  },
+  {
+   "clip": "F05",
+   "t": 0,
+   "span_s": 10.0,
+   "inliers": 28,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 60,
+   "span_s": 1.0,
+   "inliers": 1052,
+   "status": "MEASURED",
+   "drift_h": 0.051010359885745885,
+   "pan_frac": 1.6174705103455042e-05
+  },
+  {
+   "clip": "F05",
+   "t": 60,
+   "span_s": 3.0,
+   "inliers": 211,
+   "status": "MEASURED",
+   "drift_h": 1.4673260598534315,
+   "pan_frac": 0.3185850730501543
+  },
+  {
+   "clip": "F05",
+   "t": 60,
+   "span_s": 10.0,
+   "inliers": 97,
+   "status": "MEASURED",
+   "drift_h": 0.3247075906456193,
+   "pan_frac": 0.24934551129624144
+  },
+  {
+   "clip": "F05",
+   "t": 120,
+   "span_s": 1.0,
+   "inliers": 75,
+   "status": "MEASURED",
+   "drift_h": 0.6978555462841631,
+   "pan_frac": 0.15203875084725457
+  },
+  {
+   "clip": "F05",
+   "t": 120,
+   "span_s": 3.0,
+   "inliers": 420,
+   "status": "MEASURED",
+   "drift_h": 1.6266632808850396,
+   "pan_frac": 0.31304596480797514
+  },
+  {
+   "clip": "F05",
+   "t": 120,
+   "span_s": 10.0,
+   "inliers": 129,
+   "status": "MEASURED",
+   "drift_h": 1.0144961896384594,
+   "pan_frac": 0.09081904312171753
+  },
+  {
+   "clip": "F05",
+   "t": 180,
+   "span_s": 1.0,
+   "inliers": 139,
+   "status": "MEASURED",
+   "drift_h": 0.7749474056401063,
+   "pan_frac": 0.15192636138129423
+  },
+  {
+   "clip": "F05",
+   "t": 180,
+   "span_s": 3.0,
+   "inliers": 23,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 180,
+   "span_s": 10.0,
+   "inliers": 128,
+   "status": "MEASURED",
+   "drift_h": 2.2851475047031937,
+   "pan_frac": 0.14316919570952052
+  },
+  {
+   "clip": "F05",
+   "t": 240,
+   "span_s": 1.0,
+   "inliers": 351,
+   "status": "MEASURED",
+   "drift_h": 0.19545355836654998,
+   "pan_frac": 0.030240947708515355
+  },
+  {
+   "clip": "F05",
+   "t": 240,
+   "span_s": 3.0,
+   "inliers": 131,
+   "status": "MEASURED",
+   "drift_h": 2.382734461299231,
+   "pan_frac": 0.3850931155384611
+  },
+  {
+   "clip": "F05",
+   "t": 300,
+   "span_s": 1.0,
+   "inliers": 33,
+   "status": "MEASURED",
+   "drift_h": 0.5134280331248365,
+   "pan_frac": 0.09924317681000976
+  },
+  {
+   "clip": "F05",
+   "t": 300,
+   "span_s": 3.0,
+   "inliers": 120,
+   "status": "MEASURED",
+   "drift_h": 2.6223059325456215,
+   "pan_frac": 0.45330914728729604
+  },
+  {
+   "clip": "F05",
+   "t": 360,
+   "span_s": 1.0,
+   "inliers": 19,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 360,
+   "span_s": 3.0,
+   "inliers": 16,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 420,
+   "span_s": 1.0,
+   "inliers": 324,
+   "status": "MEASURED",
+   "drift_h": 0.3811623025507278,
+   "pan_frac": 0.09000748950859257
+  },
+  {
+   "clip": "F05",
+   "t": 420,
+   "span_s": 3.0,
+   "inliers": 141,
+   "status": "MEASURED",
+   "drift_h": 0.39328378917801066,
+   "pan_frac": 0.044887999533876136
+  },
+  {
+   "clip": "F05",
+   "t": 480,
+   "span_s": 1.0,
+   "inliers": 699,
+   "status": "MEASURED",
+   "drift_h": 0.1253178525042817,
+   "pan_frac": 0.033460046463736334
+  },
+  {
+   "clip": "F05",
+   "t": 480,
+   "span_s": 3.0,
+   "inliers": 63,
+   "status": "MEASURED",
+   "drift_h": 2.2813806231013065,
+   "pan_frac": 0.46261292241438373
+  },
+  {
+   "clip": "F05",
+   "t": 540,
+   "span_s": 1.0,
+   "inliers": 81,
+   "status": "MEASURED",
+   "drift_h": 0.7558149856022629,
+   "pan_frac": 0.16034199694347503
+  },
+  {
+   "clip": "F05",
+   "t": 540,
+   "span_s": 3.0,
+   "inliers": 23,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 600,
+   "span_s": 1.0,
+   "inliers": 22,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F05",
+   "t": 600,
+   "span_s": 3.0,
+   "inliers": 31,
+   "status": "MEASURED",
+   "drift_h": 10.671126885030702,
+   "pan_frac": 1.6132626445044567
+  },
+  {
+   "clip": "F05",
+   "t": 660,
+   "span_s": 1.0,
+   "inliers": 227,
+   "status": "MEASURED",
+   "drift_h": 0.653260961738422,
+   "pan_frac": 0.12779504920975102
+  },
+  {
+   "clip": "F05",
+   "t": 720,
+   "span_s": 1.0,
+   "inliers": 228,
+   "status": "MEASURED",
+   "drift_h": 0.6270791458117647,
+   "pan_frac": 0.11850022836131271
+  },
+  {
+   "clip": "F07",
+   "t": 0,
+   "span_s": 1.0,
+   "inliers": 1193,
+   "status": "MEASURED",
+   "drift_h": 0.026463190425073686,
+   "pan_frac": 0.015420023757758314
+  },
+  {
+   "clip": "F07",
+   "t": 0,
+   "span_s": 3.0,
+   "inliers": 731,
+   "status": "MEASURED",
+   "drift_h": 0.2191327873854336,
+   "pan_frac": 0.1253657003097842
+  },
+  {
+   "clip": "F07",
+   "t": 0,
+   "span_s": 10.0,
+   "inliers": 618,
+   "status": "MEASURED",
+   "drift_h": 0.31174403141860857,
+   "pan_frac": 0.2462172844948041
+  },
+  {
+   "clip": "F07",
+   "t": 30,
+   "span_s": 1.0,
+   "inliers": 1094,
+   "status": "MEASURED",
+   "drift_h": 0.10704805370537052,
+   "pan_frac": 0.054070014933398004
+  },
+  {
+   "clip": "F07",
+   "t": 30,
+   "span_s": 3.0,
+   "inliers": 590,
+   "status": "MEASURED",
+   "drift_h": 0.3238725520983325,
+   "pan_frac": 0.19187112178289528
+  },
+  {
+   "clip": "F07",
+   "t": 30,
+   "span_s": 10.0,
+   "inliers": 616,
+   "status": "MEASURED",
+   "drift_h": 0.2998940668289388,
+   "pan_frac": 0.21307371906286898
+  },
+  {
+   "clip": "F07",
+   "t": 60,
+   "span_s": 1.0,
+   "inliers": 1151,
+   "status": "MEASURED",
+   "drift_h": 0.10801574419323817,
+   "pan_frac": 0.05523772255462796
+  },
+  {
+   "clip": "F07",
+   "t": 60,
+   "span_s": 3.0,
+   "inliers": 685,
+   "status": "MEASURED",
+   "drift_h": 0.321796697892383,
+   "pan_frac": 0.20062085588184905
+  },
+  {
+   "clip": "F07",
+   "t": 60,
+   "span_s": 10.0,
+   "inliers": 636,
+   "status": "MEASURED",
+   "drift_h": 0.3179772576214094,
+   "pan_frac": 0.19395271726918722
+  },
+  {
+   "clip": "F07",
+   "t": 90,
+   "span_s": 1.0,
+   "inliers": 856,
+   "status": "MEASURED",
+   "drift_h": 0.17551632757975275,
+   "pan_frac": 0.0934169432739347
+  },
+  {
+   "clip": "F07",
+   "t": 90,
+   "span_s": 3.0,
+   "inliers": 667,
+   "status": "MEASURED",
+   "drift_h": 0.23401413564662643,
+   "pan_frac": 0.15009198397380227
+  },
+  {
+   "clip": "F07",
+   "t": 90,
+   "span_s": 10.0,
+   "inliers": 625,
+   "status": "MEASURED",
+   "drift_h": 0.37414676566135513,
+   "pan_frac": 0.20771077329403226
+  },
+  {
+   "clip": "F07",
+   "t": 120,
+   "span_s": 1.0,
+   "inliers": 1114,
+   "status": "MEASURED",
+   "drift_h": 0.1221057270457843,
+   "pan_frac": 0.061246968713116585
+  },
+  {
+   "clip": "F07",
+   "t": 120,
+   "span_s": 3.0,
+   "inliers": 923,
+   "status": "MEASURED",
+   "drift_h": 0.18485630960492264,
+   "pan_frac": 0.08832071113887205
+  },
+  {
+   "clip": "F07",
+   "t": 150,
+   "span_s": 1.0,
+   "inliers": 1132,
+   "status": "MEASURED",
+   "drift_h": 0.04409294233782661,
+   "pan_frac": 0.010919068078586584
+  },
+  {
+   "clip": "F07",
+   "t": 150,
+   "span_s": 3.0,
+   "inliers": 1003,
+   "status": "MEASURED",
+   "drift_h": 0.11544132450262483,
+   "pan_frac": 0.05578413371626347
+  },
+  {
+   "clip": "F07",
+   "t": 180,
+   "span_s": 1.0,
+   "inliers": 1216,
+   "status": "MEASURED",
+   "drift_h": 0.06103648915381019,
+   "pan_frac": 0.029058843741160613
+  },
+  {
+   "clip": "F07",
+   "t": 180,
+   "span_s": 3.0,
+   "inliers": 914,
+   "status": "MEASURED",
+   "drift_h": 0.11190953377465054,
+   "pan_frac": 0.055108874552085636
+  },
+  {
+   "clip": "F07",
+   "t": 210,
+   "span_s": 1.0,
+   "inliers": 1302,
+   "status": "MEASURED",
+   "drift_h": 0.03826716237080024,
+   "pan_frac": 0.018104000076735283
+  },
+  {
+   "clip": "F07",
+   "t": 210,
+   "span_s": 3.0,
+   "inliers": 1279,
+   "status": "MEASURED",
+   "drift_h": 0.054827916598860285,
+   "pan_frac": 0.02255861186208561
+  },
+  {
+   "clip": "F07",
+   "t": 240,
+   "span_s": 1.0,
+   "inliers": 1360,
+   "status": "MEASURED",
+   "drift_h": 0.01646100016149023,
+   "pan_frac": 0.008047208548838702
+  },
+  {
+   "clip": "F07",
+   "t": 240,
+   "span_s": 3.0,
+   "inliers": 921,
+   "status": "MEASURED",
+   "drift_h": 0.11703390775070367,
+   "pan_frac": 0.03925109850265037
+  },
+  {
+   "clip": "F07",
+   "t": 270,
+   "span_s": 1.0,
+   "inliers": 1279,
+   "status": "MEASURED",
+   "drift_h": 0.08788108958239255,
+   "pan_frac": 0.03414571015346491
+  },
+  {
+   "clip": "F07",
+   "t": 270,
+   "span_s": 3.0,
+   "inliers": 783,
+   "status": "MEASURED",
+   "drift_h": 0.12608285708672085,
+   "pan_frac": 0.021037949252941692
+  },
+  {
+   "clip": "F07",
+   "t": 300,
+   "span_s": 1.0,
+   "inliers": 1094,
+   "status": "MEASURED",
+   "drift_h": 0.0798767863162288,
+   "pan_frac": 0.02060781691998536
+  },
+  {
+   "clip": "F07",
+   "t": 300,
+   "span_s": 3.0,
+   "inliers": 961,
+   "status": "MEASURED",
+   "drift_h": 0.1927865837984809,
+   "pan_frac": 0.07938302804170766
+  },
+  {
+   "clip": "F07",
+   "t": 330,
+   "span_s": 1.0,
+   "inliers": 1032,
+   "status": "MEASURED",
+   "drift_h": 0.09028659859108958,
+   "pan_frac": 0.034965076515395245
+  },
+  {
+   "clip": "F07",
+   "t": 360,
+   "span_s": 1.0,
+   "inliers": 1156,
+   "status": "MEASURED",
+   "drift_h": 0.1316500362723326,
+   "pan_frac": 0.05573681712159372
+  },
+  {
+   "clip": "F08",
+   "t": 0,
+   "span_s": 1.0,
+   "inliers": 287,
+   "status": "MEASURED",
+   "drift_h": 0.32508710120206263,
+   "pan_frac": 0.22138265464433624
+  },
+  {
+   "clip": "F08",
+   "t": 0,
+   "span_s": 3.0,
+   "inliers": 19,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 0,
+   "span_s": 10.0,
+   "inliers": 15,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 30,
+   "span_s": 1.0,
+   "inliers": 50,
+   "status": "MEASURED",
+   "drift_h": 0.580029734306998,
+   "pan_frac": 0.4520651379788975
+  },
+  {
+   "clip": "F08",
+   "t": 30,
+   "span_s": 3.0,
+   "inliers": 28,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 30,
+   "span_s": 10.0,
+   "inliers": 27,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 60,
+   "span_s": 1.0,
+   "inliers": 71,
+   "status": "MEASURED",
+   "drift_h": 0.5246521699076065,
+   "pan_frac": 0.29111176213489925
+  },
+  {
+   "clip": "F08",
+   "t": 60,
+   "span_s": 3.0,
+   "inliers": 22,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 60,
+   "span_s": 10.0,
+   "inliers": 25,
+   "status": "NO_DIRECT_MATCH"
+  },
+  {
+   "clip": "F08",
+   "t": 90,
+   "span_s": 1.0,
+   "inliers": 394,
+   "status": "MEASURED",
+   "drift_h": 0.38483531411320915,
+   "pan_frac": 0.19904825632697054
+  },
+  {
+   "clip": "F08",
+   "t": 90,
+   "span_s": 3.0,
+   "inliers": 185,
+   "status": "MEASURED",
+   "drift_h": 0.9484518370043015,
+   "pan_frac": 0.3306538553755459
+  },
+  {
+   "clip": "F08",
+   "t": 90,
+   "span_s": 10.0,
+   "inliers": 259,
+   "status": "MEASURED",
+   "drift_h": 1.039183023092185,
+   "pan_frac": 0.3222523597333156
+  },
+  {
+   "clip": "F08",
+   "t": 120,
+   "span_s": 1.0,
+   "inliers": 698,
+   "status": "MEASURED",
+   "drift_h": 0.2676181277227229,
+   "pan_frac": 0.08534171199470972
+  },
+  {
+   "clip": "F08",
+   "t": 120,
+   "span_s": 3.0,
+   "inliers": 584,
+   "status": "MEASURED",
+   "drift_h": 0.419878928037146,
+   "pan_frac": 0.11170655003671605
+  },
+  {
+   "clip": "F08",
+   "t": 150,
+   "span_s": 1.0,
+   "inliers": 974,
+   "status": "MEASURED",
+   "drift_h": 0.10424756053286229,
+   "pan_frac": 0.026930210610438085
+  },
+  {
+   "clip": "F08",
+   "t": 150,
+   "span_s": 3.0,
+   "inliers": 1105,
+   "status": "MEASURED",
+   "drift_h": 0.16079596803159912,
+   "pan_frac": 0.026644267560139104
+  },
+  {
+   "clip": "F08",
+   "t": 180,
+   "span_s": 1.0,
+   "inliers": 2659,
+   "status": "MEASURED",
+   "drift_h": 0.04350039303632837,
+   "pan_frac": 0.00015030894314040514
+  },
+  {
+   "clip": "F08",
+   "t": 180,
+   "span_s": 3.0,
+   "inliers": 1003,
+   "status": "MEASURED",
+   "drift_h": 0.06377945531006074,
+   "pan_frac": 0.0028894533584297288
+  },
+  {
+   "clip": "F08",
+   "t": 210,
+   "span_s": 1.0,
+   "inliers": 1881,
+   "status": "MEASURED",
+   "drift_h": 0.03279215895099868,
+   "pan_frac": 0.00020715705442838305
+  },
+  {
+   "clip": "F08",
+   "t": 210,
+   "span_s": 3.0,
+   "inliers": 1614,
+   "status": "MEASURED",
+   "drift_h": 0.0584473324339941,
+   "pan_frac": 0.00030144877136821003
+  },
+  {
+   "clip": "F08",
+   "t": 240,
+   "span_s": 1.0,
+   "inliers": 2676,
+   "status": "MEASURED",
+   "drift_h": 0.015109467419157835,
+   "pan_frac": 0.00013170288307465087
+  },
+  {
+   "clip": "F08",
+   "t": 240,
+   "span_s": 3.0,
+   "inliers": 2677,
+   "status": "MEASURED",
+   "drift_h": 0.041907591940697465,
+   "pan_frac": 8.125773252484773e-05
+  },
+  {
+   "clip": "F08",
+   "t": 270,
+   "span_s": 1.0,
+   "inliers": 2644,
+   "status": "MEASURED",
+   "drift_h": 0.01782571459487215,
+   "pan_frac": 3.7536369346164216e-05
+  },
+  {
+   "clip": "F08",
+   "t": 270,
+   "span_s": 3.0,
+   "inliers": 1188,
+   "status": "MEASURED",
+   "drift_h": 0.04154644610183459,
+   "pan_frac": 0.0034256357827356487
+  },
+  {
+   "clip": "F08",
+   "t": 300,
+   "span_s": 1.0,
+   "inliers": 2944,
+   "status": "MEASURED",
+   "drift_h": 0.010207154107313715,
+   "pan_frac": 2.8849779722825983e-05
+  },
+  {
+   "clip": "F08",
+   "t": 300,
+   "span_s": 3.0,
+   "inliers": 1181,
+   "status": "MEASURED",
+   "drift_h": 0.03664553151772636,
+   "pan_frac": 0.0032712451077179126
+  },
+  {
+   "clip": "F08",
+   "t": 330,
+   "span_s": 1.0,
+   "inliers": 1230,
+   "status": "MEASURED",
+   "drift_h": 0.016298532131677482,
+   "pan_frac": 0.003150372110582658
+  },
+  {
+   "clip": "F08",
+   "t": 360,
+   "span_s": 1.0,
+   "inliers": 2688,
+   "status": "MEASURED",
+   "drift_h": 0.013035240038684592,
+   "pan_frac": 5.482340847301157e-05
+  }
+ ]
+}
