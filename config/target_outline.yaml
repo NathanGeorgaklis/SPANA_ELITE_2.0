@@ -1,0 +1,27 @@
+# Target outline and position, MEASUREMENT ONLY (DECISIONS 2026-12-18). Read only by tools/target_outline_plan.py's
+# callers in records/target_outline_position_2026-12-18; the product never reads this file. Every number below is a
+# prior stated before any run and not tuned. SAM 2 image, checkpoint, crop and grid come unchanged from
+# config/target_bridge.yaml / config/sam2_spike.yaml.
+schema: spana.target_outline_config
+schema_version: 1.0.0
+bridge_config: config/target_bridge.yaml
+app_name: spana-target-outline
+volume_name: spana-target-outline   # this task only: the four DEV clips and the 3-minute demo piece; deleted at the end
+# A.1 where the outline is, by the labelled boxes only (share = part of the outline's pixels inside a labelled box)
+truth_most: 0.5            # "most of the outline": more than half. New, the plain meaning of "most".
+truth_clear: 0.10          # "clearly more than any other labelled box": = min_margin 0.10 (config/sam2_spike.yaml), reused
+truth_large: 0.30          # SHARED, "a large part" for him and for another: = min_box_iou 0.30 (config/sam2_spike.yaml), reused
+# A.2 checks that need no box and no label
+check_a_min_outline_iou: 0.5     # forward vs backward outline on the frame. New: the usual "same object" IoU; no value existed
+check_b_max_rival_share: 0.10    # the largest part of his outline one rival's forward outline also covers. New; the value of min_margin
+check_c_max_area_ratio: 1.5      # outline area between neighbouring grid frames, either way. New, no value existed
+check_c_max_shift_h: 0.25        # centroid move between neighbouring grid frames, in the earlier outline's height. New:
+                                 # 2.0 h/s (reentry_position_speed_h_per_s) is 0.07 h per grid frame; the rest is room for a camera pan
+# B. reach, all reused from config/default.yaml target.reentry_position_* (read from there, repeated here for the record)
+reach_base_h: 0.35         # = reentry_position_base_h
+reach_speed_h_per_s: 2.0   # = reentry_position_speed_h_per_s
+separate_margin_h: 0.35    # "nearest by a stated margin": the next person in reach is at least this much further. New; the value of reach_base_h
+body_height_m: 1.8         # to turn body heights into metres (reporting only)
+drift_spans_s: [1.0, 3.0, 10.0]
+drift_min_inliers: 30      # a direct picture-to-picture match with fewer RANSAC inliers is "not measurable"
+gap_bins_s: [1.0, 3.0, 10.0]
