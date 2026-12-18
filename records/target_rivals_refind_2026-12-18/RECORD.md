@@ -152,3 +152,30 @@ The backward answer at S was reproduced for 31 of 31.
 4. Switch 3. The per-frame check does not catch the swap-and-return frame; forward and backward agree on the wrong
    box. "Carry only fills what the bridge leaves" still fixes the 63 lost frames. Build Switch 3 knowing it will
    likely show 1 wrong frame and stay OFF, or stop here?
+
+## Nathan's answers (2026-12-18)
+
+"Go with your recommendations": use 51 as today's abstain count; Switch 1 not built; Switch 2 left out until DEV has
+material with keeper slots; Switch 3 not built until a check catches FRESH_07 player 14 frame 66. Nothing was built.
+The Modal volume `spana-target-rivals` is deleted.
+
+## What is left, measured against the goal (the target followed, never wrong, no taps)
+
+What DEV loses today, by size:
+
+| what | how many | what this diagnosis says about it |
+|---|---|---|
+| Bridge abstains, OUT_OF_PICTURE | 24 gaps | he is truly gone; only a re-find can answer |
+| Bridge abstains, NO_LANDING | 18 gaps | 4 have an untracked overlapping rival, 2 a tracked one, 12 neither |
+| Bridge abstains, BACKWARD_NOT_CLEAR | 9 gaps | 2 untracked overlapping, 6 tracked overlapping, 1 neither |
+| Tracks that expire with him in the picture, never TARGET again | 19 | 13 have no re-ID offer because similarity is below the floor; 1 offer in all |
+
+- The rival problem is real but it is mostly track-held boxes merged with him (13 of 24), which is the crowd itself,
+  not a stray detection. No rule about which detections to prompt removes that.
+- The in-picture expiries are not waiting on a second piece: there is no first piece. The appearance match does not
+  make an offer in a crowd.
+- Would a pitch position (decided 2026-12-13, not built) have closed these? Not measured here, so not claimed. Where
+  it could plausibly help: the 24 OUT_OF_PICTURE gaps and the 19 expiries, because "where on the pitch he was and
+  how far he can have run" is independent of appearance and of the picture's edge. Where it would not help: a box
+  shared by two people stays shared on the pitch too (most of NO_LANDING and BACKWARD_NOT_CLEAR).
+- The swap-and-return needs a check that is independent of SAM 2 itself: forward and backward make the same mistake.

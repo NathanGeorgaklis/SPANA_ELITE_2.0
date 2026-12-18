@@ -6,6 +6,23 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**TARGET RIVALS / RE-FIND IN THE PICTURE / PER-FRAME CARRY 2026-12-18 (branch `identity/target-rivals-refind-carry`,
+NOT merged; from `identity/target-carry-through-uncertain`): DIAGNOSIS ONLY, nothing built, target layer unchanged
+(config 2.50.0, spana.target 2.13.0).** (`records/target_rivals_refind_2026-12-18/RECORD.md`, `docs/DECISIONS.md`)
+- Today's stage on DEV: 81 gaps tried, 30 bridged, 51 abstain (OUT_OF_PICTURE 24, NO_LANDING 18,
+  BACKWARD_NOT_CLEAR 9); the 12-17 record's 48 was the stage before re-find after exit.
+- Rivals: 360 prompted, 42 held by no track, 9 of those overlap the target; 2 are a real other person by the labels
+  (2 more by eye) and only 6 of 51 abstains have one -> the skip rule was not built. 24 overlapping rivals are
+  track-held boxes.
+- Expiry in the picture: 23 followed tracks end without LEFT_FRAME while the player stays labelled (22 outfield,
+  1 referee, 0 goalkeeper); 19 never TARGET again; 1 re-ID offer (right), position disagrees on it; 13 have no offer
+  for BELOW_MIN_SIMILARITY. No keeper-slot document exists for the DEV clips -> the re-find was not built.
+- Carry: forward and backward outline on the same box on 1,122 of 1,130 carried grid frames, never on different
+  boxes; the one wrong frame (FRESH_07 player 14, frame 66) has both on the same wrong box -> a per-frame
+  agreement check does not catch it; carry stays OFF.
+- No tests run (no code change). Modal volume `spana-target-rivals` DELETED; spend 237 GPU-seconds (under US$1).
+- Open: what closes the 51 abstains and the 19 in-picture expiries is undecided (see the record's last section).
+
 **TARGET CARRY + RE-FIND 2026-12-17 (branch `identity/target-carry-through-uncertain`, NOT merged; from
 `identity/target-through-crowds`): re-find after exit ON, SAM 2 carry OFF.** (`records/target_carry_2026-12-17/RECORD.md`)
 - Diagnosis: the demo goalkeeper is lost at 2:13 because the bridge's no-shared-box guard was tripped by a
