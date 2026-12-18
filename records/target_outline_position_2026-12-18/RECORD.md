@@ -85,7 +85,7 @@ or with the team label, at least half of the cases.
 
 Two things were corrected in the measuring tools, neither a threshold:
 - Part B: a followed track that was never TARGET has no "last TARGET frame"; its last observed box stands in (4 of
-  the 19 expiries).
+  the 16 measured expiries; at least these have no window in Part A).
 - Drift tool: the first run matched the broadcast graphics (about 1,000 "inliers" at zero motion). Matches that
   stay in place while the chain says the picture moved are now left out before RANSAC.
 
@@ -141,7 +141,7 @@ on the 60 fps clip are judged with the grid frame 1/60 s before):
   eye). 80 is below the 100 the bar asks for, and 15 players gain.
 - By group, a+b+c: outfield 224 on him / 191 not; goalkeeper 7 / 0; referee 25 / 5. Prefix: outfield 59 / 4;
   goalkeeper 2 / 0; referee 19 / 5. DEV has two goalkeepers, so the goalkeeper column is thin.
-- The 19 in-picture expiries: 14 have a window (the others were never TARGET, so there is no S). On their 280
+- The 19 in-picture expiries: 14 have a window with labelled frames after the track end (the others were never TARGET, so there is no S, or have no labelled frame left). On their 280
   labelled frames after the track end the outline is ON HIM 165, ON ANOTHER 31, SHARED 6, NOTHING 78. a+b+c
   accepts 83 (67 on him, 16 not); the prefix accepts 12, all on him.
 - Frames right today: nothing is lost by fill-only. If the outline replaced the tracker box on the 653 labelled

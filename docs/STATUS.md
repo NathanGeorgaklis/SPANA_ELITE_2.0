@@ -6,6 +6,22 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**TARGET OUTLINE AND POSITION 2026-12-18 (branch `evaluation/target-outline-and-position`, NOT merged; from
+`identity/target-rivals-refind-carry`): MEASUREMENT ONLY, nothing built.**
+(`records/target_outline_position_2026-12-18/RECORD.md`, bars in `docs/DECISIONS.md`, priors `config/target_outline.yaml`)
+- A, his SAM 2 outline as the answer: **NO-GO.** On the 1,446 labelled DEV frames today does not answer, the outline
+  is on him on 460 and on another person on 270. No check set gives 0 wrong; the loose sets are wrong on about
+  45 % of what they accept; the careful one (all checks up to the first failure) gives 80 new correct, 9 shared,
+  under the 100 asked; total cost US$24.25 per 90 min. FRESH_07 player 14 frame 66: the outline was on him.
+- B, upper bound of a perfect position: **yes by the stated bar**, 25 of 40 cases (13 alone, 12 more with the team
+  label). 13 of the 25 are gaps under 1 s that today's camera estimate already covers; 12 cases, all outfield, are
+  left for a pitch reference, needing about 0.3 to 0.6 m at the tight end. No goalkeeper case, 1 absence over 10 s.
+- Demo (looking only): the outline stays on the goalkeeper from 2:13 through both returns until he leaves the
+  picture; `runs/ball_demo/demo_outline_look_2026-12-18.mp4` (4.9 MB).
+- Tests: 17 targeted (`tests/test_target_outline_plan.py`); inputs hashed, unchanged; no full suite (no shared code
+  changed). Modal volume `spana-target-outline` DELETED; spend US$2.22.
+- Recommendation: longer labelled material first (3 to 5 minute pieces, a goalkeeper among the targets).
+
 **TARGET RIVALS / RE-FIND IN THE PICTURE / PER-FRAME CARRY 2026-12-18 (branch `identity/target-rivals-refind-carry`,
 NOT merged; from `identity/target-carry-through-uncertain`): DIAGNOSIS ONLY, nothing built, target layer unchanged
 (config 2.50.0, spana.target 2.13.0).** (`records/target_rivals_refind_2026-12-18/RECORD.md`, `docs/DECISIONS.md`)
