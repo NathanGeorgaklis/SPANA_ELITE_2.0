@@ -130,8 +130,8 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
                       TargetState, TrackletSummary, TrackState)
 
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
-TRACKS_SCHEMA = ("spana.tracks", "2.4.0")   # 2.1.0 - 2.3.0 documents still validate (validate_tracks)
-TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0")
+TRACKS_SCHEMA = ("spana.tracks", "2.5.0")   # 2.1.0 - 2.4.0 documents still validate (validate_tracks)
+TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0")
 TARGET_SCHEMA = ("spana.target", "2.13.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
@@ -286,7 +286,8 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
     if not doc["frames"]:
         raise ArtifactError("tracks artifact has no frames")
     cams = {s.value for s in CameraStatus}
-    reasons = {r.value for r in EndReason} - (set() if version == "2.4.0" else {EndReason.IDENTITY_SETTLED.value})
+    v24 = version in ("2.4.0", "2.5.0")
+    reasons = {r.value for r in EndReason} - (set() if v24 else {EndReason.IDENTITY_SETTLED.value})
     prev, prev_t, prev_epoch = -1, -math.inf, 0
     seen: Dict[str, int] = {}       # track id -> epoch
     live_prev: set = set()
@@ -303,7 +304,14 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
         _keys(cam, _CAMERA_KEYS, f"{where} camera")
         if cam["status"] not in cams or (cam["status"] == CameraStatus.FIRST.value) != (n == 0):
             raise ArtifactError(f"{where}: bad camera status {cam['status']!r}")
+        carried = cam["status"] == CameraStatus.CARRIED.value
+        if carried and version != "2.5.0":
+            raise ArtifactError(f"{where}: camera status CARRIED needs spana.tracks 2.5.0")
         a = cam["affine"]
+        if carried and not (isinstance(a, list) and len(a) == 2 and [r[:2] for r in a] == [[1.0, 0.0], [0.0, 1.0]]
+                            and isinstance(cam["inliers"], int) and cam["inliers"] >= 2):
+            # a carry is a translation that at least two boxes agree on (inliers = the clearly fitting tracks)
+            raise ArtifactError(f"{where}: CARRIED needs a pure translation agreed by >= 2 boxes")
         if not (isinstance(a, list) and len(a) == 2 and all(isinstance(r, list) and len(r) == 3
                                                             and all(_num(v) for v in r) for r in a)):
             raise ArtifactError(f"{where}: bad camera affine")
@@ -382,7 +390,7 @@ def validate_tracks(doc: Any, detections: Optional[dict] = None) -> None:
                     (tr["identity"] != IdentityState.CERTAIN.value and tr["uncertain_episodes"] < 1):
                 raise ArtifactError(f"{where}: {tid} bad identity fields")
             if "resolved_by" in tr and (tr["resolved_by"] not in _RESOLVED_BY or (
-                    tr["resolved_by"] == "SETTLED" and version != "2.4.0") or (tr["resolved_by"] is not None and (
+                    tr["resolved_by"] == "SETTLED" and not v24) or (tr["resolved_by"] is not None and (
                     tr["identity"] != IdentityState.CERTAIN.value or tr["uncertain_episodes"] < 1))):
                 raise ArtifactError(f"{where}: {tid} bad resolved_by")
             if any(p not in seen for p in tr["possible_predecessors"]):
@@ -1424,7 +1432,7 @@ def validate_ball(doc: Any, detections: Optional[dict] = None) -> None:
     if len(hyps) != len(doc["hypotheses"]):
         raise ArtifactError("duplicate hypothesis ids")
     prev, prev_t = -1, -math.inf
-    cams = {c.value for c in CameraStatus}
+    cams = {c.value for c in CameraStatus} - {CameraStatus.CARRIED.value}   # CARRIED is the player tracker's only
     v13 = version not in ("1.0.0", "1.1.0", "1.2.0")
     grass = None
     if v13 and version != "1.3.0":

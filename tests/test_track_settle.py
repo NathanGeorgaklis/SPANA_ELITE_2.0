@@ -140,7 +140,7 @@ class Tracks240(unittest.TestCase):
                 "tracklets": tracklet_rows(trk.summaries())}
 
     def test_split_and_settled_documents_validate_only_as_2_4_0(self):
-        self.assertEqual(TRACKS_SCHEMA[1], "2.4.0")
+        self.assertIn(TRACKS_SCHEMA[1], ("2.4.0", "2.5.0"))       # 2.5.0 (+ CARRIED camera status) keeps these rules
         trk, boxes, frames = _crossed_pair(ON)
         _continue(trk, boxes, frames, 3.0)
         doc = self._doc(frames, trk)

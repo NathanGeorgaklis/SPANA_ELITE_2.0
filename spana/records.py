@@ -13,6 +13,9 @@ class CameraStatus(str, Enum):
     UNKNOWN = "UNKNOWN"  # could not be estimated; no compensation applied
     CUT = "CUT"          # shot change; motion continuity across this frame is meaningless
     FIRST = "FIRST"      # first frame of the video
+    CARRIED = "CARRIED"  # tracks 2.5.0 (tracking.camera_unknown_carry): the feature estimate was UNKNOWN, the motion
+                         # (a translation) was taken from the players' own boxes and the clearly fitting tracks
+                         # continue; set by the tracker, never by the camera estimator. Not a break.
 
 
 class TrackState(str, Enum):

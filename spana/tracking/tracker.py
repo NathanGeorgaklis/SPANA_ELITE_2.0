@@ -8,6 +8,23 @@ Per frame:
   1. CUT or UNKNOWN camera motion -> every track TERMINATED, new continuity epoch. Without a known inter-frame
      transform a neighbour can land on a track's prediction and inherit it; re-linking across epochs is the
      identity layer's job.
+     tracking.camera_unknown_carry (CODE TASK 2026-12-19, records/keep_ids_camera_unknown_2026-12-19): an UNKNOWN
+     frame (never a CUT) is first offered to the carry (_carry), which matches the boxes before and after
+     directly. It looks for the one shift (a translation) most tracks agree on, by voting over every size- and
+     colour-compatible track / box pair. Under a shift a box is a track's CLEAR fit when it lies within
+     carry_gate_h body heights of where the shift puts the track, its height is within carry_max_height_ratio, torso
+     colour does not veto, and every other box of a comparable size (max_height_ratio) is farther from the track,
+     and every other track (seen on the previous frame, or hidden for at most occlusion_max_s) farther from the
+     box, by carry_clear_margin_h. The frame stays a break (every track ends, new epoch; decision `carry_refused`)
+     unless the boxes support one shift: at least carry_min_tracks clear fits, at least carry_min_share of the
+     tracks seen on the previous frame AND of the high-score boxes now (a cut the cut detector missed: most boxes
+     do not match), no second, different shift fitting more than carry_max_alt_share of the best one's tracks, and
+     the clear pairs agreeing with the shift to within carry_max_scatter_h body heights (their median distance: one
+     frame apart the boxes agree almost exactly, after a jump in time each player has moved his own way).
+     Accepted, the shift IS the frame's camera motion (status CARRIED, its uncertainty the clear pairs' own
+     scatter), no epoch starts, and the frame then goes through steps 2 to 6 exactly like an OK frame: one box that
+     fits keeps the id, two that fit are contested / IDENTITY_UNCERTAIN by the rules below, a hidden track stays
+     hidden. Appearance and re-ID references are not learned on a carried frame (pan blur).
   2. OK camera motion -> every track state mapped through the inter-frame transform.
   3. Prediction to the frame time (seconds); beyond predict_max_s a LOST track's velocity is frozen (HELD).
   4. Association, in priority order (Hungarian within a stage). Every pair must pass BOTH the max-speed centre
@@ -198,6 +215,7 @@ class MultiPlayerTracker:
         self._summaries: Dict[str, TrackletSummary] = {}
         self._pending_doubt: Dict[str, int] = {}   # S3b links of this frame: track id -> detection index
         self._pending_extent: Dict[str, int] = {}  # S3c links of this frame: track id -> detection index
+        self._carried_now = False                  # this frame's camera motion came from the boxes (CARRIED)
 
     # ------------------------------------------------------------------ public
     def update(self, frame_index: int, time_s: float, detections: Sequence[Detection], camera: CameraObservation,
@@ -218,13 +236,16 @@ class MultiPlayerTracker:
         out.decisions.append({"kind": "camera", "status": camera.status.value, "inliers": camera.inliers,
                               "hist_distance": camera.hist_distance, "motion_std_px": round(camera.motion_std_px, 3)})
 
+        if camera.status == CameraStatus.UNKNOWN and self.tc.camera_unknown_carry:
+            camera = out.camera = self._carry(time_s, dets, desc, camera, out) or camera
+        self._carried_now = camera.status == CameraStatus.CARRIED
         if camera.status in (CameraStatus.CUT, CameraStatus.UNKNOWN):
             reason = EndReason.CAMERA_CUT if camera.status == CameraStatus.CUT else EndReason.CAMERA_MOTION_UNKNOWN
             for t in self._tracks:
                 self._end(t, reason, frame_index, out)
             self._tracks = []
             self._epoch += 1
-        elif camera.status == CameraStatus.OK:
+        elif camera.status in (CameraStatus.OK, CameraStatus.CARRIED):
             for t in self._tracks:
                 t.kf.apply_camera(camera.matrix(), camera.motion_std_px)
 
@@ -274,6 +295,99 @@ class MultiPlayerTracker:
 
     def summaries(self) -> List[TrackletSummary]:
         return [self._summaries[k] for k in sorted(self._summaries)]
+
+    # ------------------------------------------------- camera UNKNOWN: carry
+    def _carry(self, time_s: float, dets: Sequence[Detection], desc: Sequence[Optional[np.ndarray]],
+               camera: CameraObservation, out: FrameTracks) -> Optional[CameraObservation]:
+        """tracking.camera_unknown_carry (module docstring, step 1). Returns the CARRIED camera observation (the shift
+        the boxes agree on) or None: a break, as before. Read-only on the tracks. Positions are the tracks' own
+        predictions (velocity x elapsed time, no camera term), so the shift found is the camera's part of the
+        motion."""
+        tc = self.tc
+        anchors = [k for k, t in enumerate(self._tracks) if t.observed_last_frame]
+        hidden = [k for k, t in enumerate(self._tracks) if not t.observed_last_frame and t.confirmed
+                  and time_s - t.last_observed_t <= tc.occlusion_max_s + _EPS]
+        high = [i for i, d in enumerate(dets) if d.score >= self.cfg.detection.score_high]
+        info = {"tracks": len(anchors), "boxes": len(high)}
+
+        def refuse(reason: str, **kw) -> None:
+            out.decisions.append({"kind": "carry_refused", "reason": reason, **info, **kw})
+            return None
+
+        if len(anchors) < tc.carry_min_tracks or len(high) < tc.carry_min_tracks:
+            return refuse("TOO_FEW_BOXES")
+        rows = anchors + hidden               # rivals for a box: every track that could also be standing there
+        na = len(anchors)
+        pos = np.array([self._tracks[k].kf.x[:2] + self._tracks[k].kf.x[4:6] *
+                        max(0.0, time_s - self._tracks[k].last_update_t) for k in rows])
+        hgt = np.array([self._tracks[k].kf.height for k in rows])
+        boxes = np.array([dets[i].as_array() for i in high]).reshape(-1, 4)
+        cen = np.stack([(boxes[:, 0] + boxes[:, 2]) / 2.0, (boxes[:, 1] + boxes[:, 3]) / 2.0], axis=1)
+        ratio = np.maximum(boxes[:, 3] - boxes[:, 1], 1.0)[None, :] / hgt[:, None]
+        r_fit, r_riv = tc.carry_max_height_ratio, max(tc.carry_max_height_ratio, tc.max_height_ratio)
+        size_fit = (ratio >= 1.0 / r_fit) & (ratio <= r_fit)
+        size_riv = (ratio >= 1.0 / r_riv) & (ratio <= r_riv)
+        veto = np.zeros_like(size_fit)
+        for a, k in enumerate(rows[:na]):
+            for b, i in enumerate(high):
+                sim = similarity(desc[i], self._tracks[k].appearance)
+                veto[a, b] = sim is not None and sim < self.ac.min_similarity
+        compat = size_fit & ~veto
+        compat[na:] = False                   # a hidden track can only be a rival, never carried
+        pairs = np.argwhere(compat)
+        if not len(pairs):
+            return refuse("NO_COMPATIBLE_PAIR")
+        delta = cen[None, :, :] - pos[:, None, :]             # track -> box, per pair
+
+        def clear_pairs(shifts: np.ndarray) -> np.ndarray:
+            """Per shift (n, 2): boolean (n, tracks, boxes), True where the box is the track's one clear fit: it is
+            within the gate, it is the track's nearest box and the track is its nearest track, and the next
+            nearest box / track of a comparable size is farther by carry_clear_margin_h."""
+            d = np.linalg.norm(delta[None] - shifts[:, None, None, :], axis=3) / hgt[None, :, None]
+            fit = compat[None] & (d <= tc.carry_gate_h + _EPS)
+            d = np.where(size_riv[None], d, np.inf)          # only a box of a comparable size can be mistaken
+            pad = np.full_like(d[:, :, :1], np.inf)
+            by_box = np.sort(np.concatenate([d, pad], axis=2), axis=2)[:, :, :2]      # per track: two nearest boxes
+            by_trk = np.sort(np.concatenate([d, np.full_like(d[:, :1, :], np.inf)], axis=1),
+                             axis=1)[:, :2, :]                                        # per box: two nearest tracks
+            m = tc.carry_clear_margin_h - _EPS
+            with np.errstate(invalid="ignore"):               # inf - inf (no comparable box at all): never clear
+                lone_box = (d <= by_box[:, :, :1] + _EPS) & (by_box[:, :, 1:2] - by_box[:, :, :1] >= m)
+                lone_trk = (d <= by_trk[:, :1, :] + _EPS) & (by_trk[:, 1:2, :] - by_trk[:, :1, :] >= m)
+            return fit & lone_box & lone_trk
+
+        shifts = np.unique(np.round(delta[pairs[:, 0], pairs[:, 1]], 3), axis=0)
+        support = clear_pairs(shifts).sum(axis=(1, 2))
+        order = np.lexsort((shifts[:, 1], shifts[:, 0], np.linalg.norm(shifts, axis=1), -support))
+        best = shifts[order[0]]
+        clear = clear_pairs(best[None])[0]
+        if clear.any():                       # refine once: the median of the clear pairs' own shifts
+            ka, kb = np.nonzero(clear)
+            med = np.median(delta[ka, kb], axis=0)
+            again = clear_pairs(med[None])[0]
+            if again.sum() >= clear.sum():
+                best, clear = med, again
+        n = int(clear.sum())
+        ka, kb = np.nonzero(clear)
+        res = delta[ka, kb] - best[None]                      # what the shift leaves unexplained, per clear pair
+        scatter = float(np.median(np.linalg.norm(res, axis=1) / hgt[ka])) if n else 0.0
+        info["scatter_h"] = round(scatter, 4)
+        far = np.linalg.norm(shifts - best[None], axis=1) > tc.carry_gate_h * float(np.median(hgt[:na]))
+        alt = int(support[far].max()) if far.any() else 0
+        info.update(clear=n, other_shift=alt, shift=[round(float(v), 2) for v in best])
+        if n < tc.carry_min_tracks:
+            return refuse("TOO_FEW_CLEAR")
+        if n < tc.carry_min_share * na - _EPS or n < tc.carry_min_share * len(high) - _EPS:
+            return refuse("MOST_BOXES_DO_NOT_MATCH")
+        if alt > tc.carry_max_alt_share * n + _EPS:
+            return refuse("TWO_SHIFTS")
+        if scatter > tc.carry_max_scatter_h + _EPS:
+            return refuse("BOXES_DISAGREE")
+
+        std = float(np.sqrt((res ** 2).sum(axis=1).mean() / 2.0))
+        affine = ((1.0, 0.0, float(best[0])), (0.0, 1.0, float(best[1])))
+        out.decisions.append({"kind": "carry", **info, "std_px": round(std, 3)})
+        return CameraObservation(CameraStatus.CARRIED, affine, n, camera.hist_distance, std)
 
     # ----------------------------------------------------------- association
     def _gate_radius_h(self, t: _Track, time_s: float) -> float:
@@ -1086,11 +1200,12 @@ class MultiPlayerTracker:
                     if starting or not self.tc.doubt_resolve_self_consistent:
                         t.resolve_since_t = None        # a continuing doubt keeps a self-consistent run going
                     self._reset_reid_run(t)             # a doubt has no rival reference: re-ID cannot clear it
-                if not contested and self._clean(i, dets, matched) and desc[i] is not None:
+                if not contested and self._clean(i, dets, matched) and desc[i] is not None \
+                        and not self._carried_now:      # nothing is learned from a carried (pan-blurred) frame
                     self._clean_crops[t.track_id] = (time_s, desc[i])   # evidence only, never the model
                     if not self._uncertain(t):
                         self._update_appearance(t, desc[i], time_s)     # frozen while IDENTITY_UNCERTAIN
-                if not self._uncertain(t) and t.confirmed and emb.get(i) is not None:
+                if not self._uncertain(t) and t.confirmed and emb.get(i) is not None and not self._carried_now:
                     t.reid_ref, t.reid_ref_t = emb[i], time_s           # only requested when clean / uncontested
             else:
                 t.observed_last_frame = False

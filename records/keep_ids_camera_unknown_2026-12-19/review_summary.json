@@ -1,0 +1,39 @@
+{
+ "review_id": "a950b8b7669d9db5fb7fc3437c728b92b66070ee3fb653597aa69ca6b544f43c",
+ "seed": 20261219,
+ "items": 30,
+ "new_target_stretch_items": 0,
+ "join_items": 30,
+ "per_piece": {
+  "P1_goalmouth": {
+   "carried_runs": 6,
+   "joins": 83,
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0
+  },
+  "P2_free_kick": {
+   "carried_runs": 0,
+   "joins": 0,
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0
+  },
+  "P3_corner": {
+   "carried_runs": 2,
+   "joins": 32,
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0
+  },
+  "P4_broadcast": {
+   "carried_runs": 28,
+   "joins": 224,
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0
+  }
+ },
+ "join_items_per_piece": {
+  "P1_goalmouth": 10,
+  "P2_free_kick": 0,
+  "P3_corner": 10,
+  "P4_broadcast": 10
+ }
+}

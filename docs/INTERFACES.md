@@ -55,7 +55,7 @@ What the tracking layer receives from any detector, the football detector includ
 
 ## Player tracking — `spana/tracking/`
 - In: `spana.detections` (must match video sha256 and current `detection_config`) + video frames.
-- Artifact out: **`spana.tracks` 2.4.0** (2.3.0, 2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
+- Artifact out: **`spana.tracks` 2.5.0** (2.4.0, 2.3.0, 2.2.0 and 2.1.0 still validate with their own meaning) — top level `schema, schema_version, provenance, video,
   detections_sha256, frames, tracklets`; frame `{frame, t, camera{status, affine, inliers, hist_distance},
   tracks[], ended[[track_id, EndReason]]}`; track keys: `track_id, state, confirmed, source, box,
   detection_index, detection_score, confidence, contested, age_frames, missed_frames, time_since_observed_s,
@@ -70,6 +70,21 @@ What the tracking layer receives from any detector, the football detector includ
     occluder ends in a settle split, the hidden track's `occluder` names the new id that continues the same body
     (`records/track_settle_split_fix_2026-12-15`). Default `settle_s` 0.5 / `settle_max_overlap_iou` 0.2 since
     2026-12-15 (were 1.0 / 0.0).
+  - 2.5.0 (camera-UNKNOWN carry, `tracking.camera_unknown_carry`, OFF by default; `carry_gate_h`,
+    `carry_clear_margin_h`, `carry_max_height_ratio`, `carry_min_tracks`, `carry_min_share`, `carry_max_alt_share`,
+    `carry_max_scatter_h`; config 2.51.0; `records/keep_ids_camera_unknown_2026-12-19`): camera `status` may be
+    **`CARRIED`**. The camera estimate was UNKNOWN on that frame and the tracker took the camera motion from the
+    player boxes instead: `affine` is a pure translation (the shift most tracks agree on), `inliers` the number of
+    tracks that fit exactly one box clearly under it (>= 2 for the validator, >= `carry_min_tracks` from the
+    tracker). **A CARRIED frame is NOT a break**: no track is ended for the camera, the epoch does not change, and
+    the frame was associated by the ordinary rules. Readers that treat CUT / UNKNOWN as a break (follower, ball
+    occlusion) continue through it; readers that take evidence only on OK / FIRST frames (team colour) take none on
+    it; the tracker learns no appearance and no re-ID reference on it. UNKNOWN keeps its meaning (every track ended,
+    new epoch) and is what the frame stays when the boxes do not support one shift. The switch off writes no CARRIED
+    frame; such a document also validates as 2.4.0. The ball documents never carry CARRIED (the ball tracker has
+    its own camera reading). Decisions: `carry` (`tracks, boxes, clear, other_shift, shift, scatter_h, std_px`) and
+    `carry_refused` (same + `reason`: TOO_FEW_BOXES, NO_COMPATIBLE_PAIR, TOO_FEW_CLEAR, MOST_BOXES_DO_NOT_MATCH,
+    TWO_SHIFTS, BOXES_DISAGREE).
   - 2.4.0 (settle rule, `tracking.settle_uncertain`, ON by default since 2026-12-10 (Nathan); `settle_s`, `settle_max_overlap_iou`; config
     2.33.0; `records/track_settle_2026-12-10`): an uncertain track that stood alone (observed, uncontested, no new
     trigger, no other live track's box over it) for `settle_s` is one player from then on. `resolved_by` may be
@@ -253,7 +268,7 @@ What the tracking layer receives from any detector, the football detector includ
 | `TrackState` | ACTIVE, OCCLUDED, LOST, TERMINATED (only via `ended`) |
 | `IdentityState` (per track, orthogonal to TrackState) | CERTAIN, IDENTITY_UNCERTAIN |
 | `PositionSource` | OBSERVED (ACTIVE only), PREDICTED, HELD (OCCLUDED/LOST only) |
-| `CameraStatus` | OK, UNKNOWN, CUT, FIRST |
+| `CameraStatus` | OK, UNKNOWN, CUT, FIRST, CARRIED (`spana.tracks` 2.5.0 only: motion taken from the player boxes, not a break) |
 | `EndReason` | UNCONFIRMED_MISSED, UNCONFIRMED_TIMEOUT, LOST_EXPIRED, CAMERA_CUT, CAMERA_MOTION_UNKNOWN, LEFT_FRAME |
 | `TargetState` (target identity) | TARGET, CANDIDATE (2.0.0: proposed relink awaiting confirmation), LOST, ABSTAIN |
 | `TargetReason` (target identity) | TRACK_OBSERVED, NOT_CONFIRMED, IDENTITY_UNCERTAIN, AFTER_UNCERTAIN, TRACK_OCCLUDED, TRACK_LOST, TRACK_ENDED, RELINK_PREDECESSOR (2.0.0), USER_VOUCHED (2.2.0), REENTRY_REID (2.4.0), PLAYER_CONFIRMED / GALLERY_REID / PLAYER_REJECTED / CONFIRMATION_CONFLICT (2.10.0) |

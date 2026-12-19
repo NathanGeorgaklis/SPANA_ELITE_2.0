@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.50.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.51.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -89,6 +89,9 @@ CONFIG_SCHEMA_VERSION = "2.50.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.50.0: + target.sam2_carry / sam2_carry_max_s (SAM 2 carries the target through unsure stretches) and
 #           target.reacquire_after_exit / reacquire_min_margin (automatic re-ID re-find after he left the picture),
 #           spana.target 2.13.0, decision 2026-12-17; built off.
+#   2.51.0: + tracking.camera_unknown_carry / carry_gate_h / carry_clear_margin_h / carry_max_height_ratio /
+#           carry_min_tracks / carry_min_share / carry_max_alt_share / carry_max_scatter_h (tracks carried across a camera-UNKNOWN frame by
+#           matching the boxes directly; frame status CARRIED, spana.tracks 2.5.0; CODE TASK 2026-12-19; built off).
 
 
 class ConfigError(ValueError):
@@ -231,6 +234,17 @@ class TrackingConfig:
     keep_ambiguous_box: bool       # a confirmed track whose own next box is refused only as AMBIGUOUS_WITH_HIDDEN_TRACK
                                    #   keeps it, contested and IDENTITY_UNCERTAIN with the hidden track(s) as rivals
     unconfirmed_low_score: bool    # after S3, an unconfirmed track still without a box may take a low-score box (S2 rule)
+    camera_unknown_carry: bool     # camera motion UNKNOWN (not a CUT): carry the tracks across by matching the boxes
+                                   #   before and after directly instead of ending every track (frame status CARRIED)
+    carry_gate_h: float            # ... a box fits a track within this centre distance (body heights) after the one
+                                   #   shift the boxes agree on
+    carry_clear_margin_h: float    # ... and fits CLEARLY only when the next nearest box, and the next nearest track
+                                   #   to that box, is farther by this many body heights
+    carry_max_height_ratio: float  # ... box / track height within [1/r, r]
+    carry_min_tracks: int          # the carry needs at least this many clearly fitting tracks, else it is a break
+    carry_min_share: float         # ... and that share of the tracks seen on the frame before, and of the boxes now
+    carry_max_alt_share: float     # ... and no other shift fitting more than this share of the best shift's tracks
+    carry_max_scatter_h: float     # ... and the clear pairs' median distance from the shift at most this (body heights)
 
     def validate(self) -> None:
         for n in ("low_score_min_iou", "iou_weight", "contest_margin", "duplicate_iou", "duplicate_ioa",
@@ -251,6 +265,18 @@ class TrackingConfig:
             raise ConfigError("tracking.gate_base_h must be <= tracking.gate_max_h")
         if self.confirm_nested_ioa > self.duplicate_ioa:
             raise ConfigError("tracking.confirm_nested_ioa must be <= tracking.duplicate_ioa")
+        _pos("tracking.carry_gate_h", self.carry_gate_h)
+        _pos("tracking.carry_clear_margin_h", self.carry_clear_margin_h)
+        if self.carry_max_height_ratio < 1.0:
+            raise ConfigError("tracking.carry_max_height_ratio must be >= 1")
+        if isinstance(self.carry_min_tracks, bool) or not isinstance(self.carry_min_tracks, int) or \
+                self.carry_min_tracks < 2:
+            raise ConfigError("tracking.carry_min_tracks must be an integer >= 2 (one box proves no shift)")
+        if not 0.5 < self.carry_min_share <= 1.0:
+            raise ConfigError("tracking.carry_min_share must be in (0.5, 1]: most boxes must match")
+        _unit("tracking.carry_max_alt_share", self.carry_max_alt_share)
+        if not 0.0 < self.carry_max_scatter_h <= self.carry_gate_h:
+            raise ConfigError("tracking.carry_max_scatter_h must be in (0, carry_gate_h]")
         if self.confirm_s > self.unconfirmed_max_s:
             raise ConfigError("tracking.confirm_s must be <= tracking.unconfirmed_max_s")
         if not self.rematch_max_s <= self.occlusion_max_s <= self.lost_max_s:

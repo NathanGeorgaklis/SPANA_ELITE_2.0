@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.50.0"
+schema_version: "2.51.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -156,6 +156,30 @@ tracking:
   # OFF: DEV bar failed (FRESH_07: a new track took a low-score box on frame 1; 2 silent transfers, 47 wrong
   # target frames, 1 wrong team answer).
   unconfirmed_low_score: false
+  # Camera UNKNOWN carry (Nathan's CODE TASK 2026-12-19, records/keep_ids_camera_unknown_2026-12-19). Today a frame
+  # whose camera motion is UNKNOWN (not a CUT) ends every track; on a panning broadcast camera that ended 1,545 of
+  # 2,623 tracks in one 240 s piece. With the switch on, the tracker looks for the ONE shift (a translation) on which
+  # the boxes before and after agree, and a track keeps its number when exactly one box fits it clearly: within
+  # carry_gate_h body heights after that shift, height within carry_max_height_ratio, torso colour not vetoing, and
+  # the next nearest box (and the next nearest track to that box) farther by carry_clear_margin_h. Every other track
+  # ends as today
+  # (CAMERA_MOTION_UNKNOWN); a box that several ended tracks fitted starts a new track naming them (uncertain, as an
+  # ambiguous spawn is today). The frame is written CARRIED (spana.tracks 2.5.0), not UNKNOWN, and starts no new epoch.
+  # It stays a break (UNKNOWN, every track ends) when fewer than carry_min_tracks tracks fit clearly, or fewer than
+  # carry_min_share of the tracks seen on the frame before or of the boxes now (a cut the cut detector missed: most
+  # boxes do not match), or another shift fits more than carry_max_alt_share of the best one's tracks (two readings).
+  # gate = gate_base_h, share and other-shift limits are stated priors. carry_clear_margin_h was first a fixed radius
+  # of 0.70 (no other box within it); on DEV that dropped 36 to 50 % of boxes that were plainly the same player
+  # (players stand closer than that), so it became a margin, 0.25: on DEV the true box sits within 0.26 body heights
+  # of the shifted track on 99.9 % of frame pairs, and at 0.25 no pair could be mistaken on the four clips.
+  camera_unknown_carry: false
+  carry_gate_h: 0.35
+  carry_clear_margin_h: 0.25
+  carry_max_height_ratio: 1.3
+  carry_min_tracks: 4
+  carry_min_share: 0.6
+  carry_max_alt_share: 0.5
+  carry_max_scatter_h: 0.08
 
 appearance:
   enabled: true

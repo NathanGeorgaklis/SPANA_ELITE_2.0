@@ -6,6 +6,36 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**KEEP IDS THROUGH CAMERA UNKNOWN 2026-12-19 (branch `tracking/keep-ids-through-camera-unknown`, NOT merged; from
+`evaluation/broadcast-ceiling-look` b87e4fe): BUILT, switch `tracking.camera_unknown_carry` OFF. DEV bar MET;
+BROADCAST_LOOK bar waits for Nathan's 30 answers.** (`records/keep_ids_camera_unknown_2026-12-19/RECORD.md`)
+- Finding: on a camera-UNKNOWN frame the tracker ended every track (1,545 of the as-broadcast piece's 2,623).
+- Built (tracking only): on an UNKNOWN frame, never a CUT, the boxes before and after are matched directly. If they
+  support ONE shift (>= 4 clear fits, >= 60 % of the previous frame's tracks and of the boxes now, no second shift,
+  clear pairs agreeing to 0.08 body heights) that shift is the frame's camera motion: status `CARRIED`
+  (`spana.tracks` 2.5.0), no track ended, the ordinary association runs (one fit keeps the number, two are uncertain
+  as today). Otherwise the frame stays a break as today (`carry_refused` + reason), which also catches cuts the cut
+  detector missed. Config 2.50.0 -> 2.51.0 (7 `carry_*` keys + the switch).
+- DEV: with the switch on the four labelled clips' tracks are identical (no UNKNOWN frame in them), so 2,366 of 3,449
+  target frames, 0 wrong, 0 silent transfers stand. UNKNOWN forced on up to 4 of every 5 frames: tracks 17,998 -> 717,
+  0 wrong target time in all runs; every silent transfer (3 places) is on a track born on a REFUSED frame, i.e.
+  today's behaviour after any break (same three with the switch off), none on a kept track. DEV G2 pan pieces: tracks
+  2,894 -> 2,346 and 2,704 -> 2,286.
+- BROADCAST_LOOK, one local run, no change after it, SAM 2 bridges not run (no upload): tracks 960 / 411 / 187 /
+  2,623 -> 655 / 411 / 154 / 1,897; ended by camera UNKNOWN 1,917 -> 800 (three main-camera pieces 372 -> 24); median
+  track 0.24 / 2.24 / 0.60 / 0.08 s -> 0.76 / 2.24 / 1.26 / 0.24 s; boxes with no team 19.2 % -> 18.6 %; **target
+  33.8 s -> 33.7 s of 278.8 s, no new target stretch** (his losses are occlusion, uncertainty, a crowd, and one cut the
+  cut detector missed, which the carry refused as built).
+- Review page for Nathan (local, private footage): `~/spana-keep-ids/review/page/index.html`, 30 kept-number joins
+  (0 new target stretches exist). Switch goes ON only if none is marked wrong.
+- LOST_EXPIRED studied on DEV, NOT changed: 37 of 43 are the tracker refusing the player's own box (colour veto 15,
+  a rival also fits 9, ...). The fix for the largest cause exists and is OFF by the 2026-11-18 decision
+  (`appearance_doubt_link`); the second is "two fit", which must stay uncertain.
+- Open: tracks born right after a break start CERTAIN inside a crowd and can swap silently (today's behaviour, seen
+  under forced breaks); an unflagged cut back to the same view within ~0.5 s could be carried (22 of 379 simulated).
+- Tests: targeted 18 (`tests/test_camera_unknown_carry.py`); adjacent: DEV documents identical, forced runs; full
+  suite 1,232 passed, 14 skipped. Renders: `runs/broadcast_look/P*.target.keep_ids.mp4` (not committed).
+
 **BROADCAST CEILING LOOK 2026-12-19 (branch `evaluation/broadcast-ceiling-look`, NOT merged; from
 `evaluation/target-outline-and-position`): MEASUREMENT ONLY, nothing built. BAR 1 NOT MET, BAR 2 NOT MET.**
 (`records/broadcast_ceiling_look_2026-12-19/RECORD.md`, bars and the BROADCAST_LOOK rules in `docs/DECISIONS.md`)
