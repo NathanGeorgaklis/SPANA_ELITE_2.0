@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.51.0"
+schema_version: "2.52.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -321,6 +321,19 @@ target:
   # side he left by (a second, independent piece: geometry).
   reacquire_after_exit: true             # ON: bar met (DECISIONS 2026-12-17): DEV correct 2,294 -> 2,366, wrong 0
   reacquire_min_margin: 0.10             # STATED PRIOR (2026-12-17, amended before scoring): combined score over the next
+  # Find him again with the per-match appearance head (decision 2026-12-19, spana.target 2.14.0,
+  # spana/identity/find_again.py, records/target_find_again_2026-12-19): after a loss the rest of the unbroken shot
+  # is searched on clean crops only; tracks seen beside a TARGET answer of his, the other team, referee roles, tracks
+  # another identity holds and tracks beside his still-observed old track are ruled out first; one winner, ahead of
+  # every other candidate by the head's pinned margin (config/reid_match_head.yaml) on two separate crop sets, is
+  # answered TARGET from where its track starts, and dropped when later crops no longer lead by the margin.
+  find_again: false                      # OFF until both bars hold (DECISIONS 2026-12-19)
+  find_again_min_crops: 3                # per crop set, each side (STATED PRIOR = the head record's seen-again test)
+  find_again_max_crops: 20               # crops used per side (two sets of 10)
+  find_again_sample_gap_s: 0.2           # = config/reid_match_head.yaml sample_every_s
+  find_again_separate_max_iou: 0.3       # a box overlapping his answered box more than this is not a second person (= reid.set_max_iou)
+  find_again_check_crops: 6              # keep checking: every this many further clean crops of the found track
+  find_again_across_cut: false           # across a camera cut: searched and reported, not answered
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

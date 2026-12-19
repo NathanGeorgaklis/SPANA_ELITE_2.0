@@ -132,7 +132,7 @@ from .records import (CameraStatus, Detection, EndReason, FrameTracks, IdentityS
 DETECTIONS_SCHEMA = ("spana.detections", "1.4.0")   # 1.4.0: class_names (class_id indexes it)
 TRACKS_SCHEMA = ("spana.tracks", "2.5.0")   # 2.1.0 - 2.4.0 documents still validate (validate_tracks)
 TRACKS_ACCEPTED = ("2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0")
-TARGET_SCHEMA = ("spana.target", "2.13.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
+TARGET_SCHEMA = ("spana.target", "2.14.0")   # 1.0.0 and 2.0.0 - 2.8.0 still validate
 
 
 class ArtifactError(ValueError):
@@ -462,6 +462,8 @@ def validate_target(doc: Any, tracks: Optional[dict] = None, embeddings: Optiona
     if version in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "2.10.0", "2.11.0",
                    "2.12.0", "2.13.0"):
         return _validate_target_v2(doc, tracks, version, embeddings)
+    if version == "2.14.0":
+        return _validate_target_v214(doc, tracks, embeddings)
     raise ArtifactError(f"unsupported spana.target version {version!r}")
 
 
@@ -591,6 +593,104 @@ def gaps_of(frames: Sequence[dict], relinks: Sequence[dict]) -> List[dict]:
     for g in out:
         g["states"] = sorted(g["states"])
     return out
+
+
+_FIND_CONFIG_KEYS = ("find_again", "find_again_min_crops", "find_again_max_crops", "find_again_sample_gap_s",
+                     "find_again_separate_max_iou", "find_again_check_crops", "find_again_across_cut")
+_FIND_INPUT_KEYS = ("head_crops_sha256", "head_model", "margin", "teams_sha256", "held_tracks")
+
+
+def _validate_target_v214(doc: Any, tracks: Optional[dict], embeddings: Optional[dict]) -> None:
+    """spana.target 2.14.0 = 2.13.0 + `finds` (target.find_again: the per-match appearance head found him again on a
+    track after a loss; spana.identity.find_again), `find_again` (null, or what the search read) and the
+    target_config find_again keys. Each find's `replaced` holds the answers its TARGET FIND_AGAIN answers took the
+    place of: with them put back, the document must be a valid 2.13.0 document; then every find is checked: only
+    with target_config.find_again, after a TARGET frame, its winner ahead by the margin on both crop sets, its
+    answers on frames that had no TARGET answer, on observed CERTAIN boxes of its track (with the tracks), across a
+    camera cut only with find_again_across_cut; every FIND_AGAIN answer belongs to exactly one find."""
+    from .identity.find_again import ENDED, EVIDENCE_KEYS, FIND_KEYS, restore
+    if not isinstance(doc.get("finds"), list) or "find_again" not in doc or not isinstance(doc.get("target_config"), dict) \
+            or not isinstance(doc.get("frames"), list):
+        raise ArtifactError("spana.target 2.14.0 needs finds, find_again, target_config and frames")
+    tc = doc["target_config"]
+    for k in _FIND_CONFIG_KEYS:
+        if k not in tc:
+            raise ArtifactError(f"target_config lacks {k}")
+    if not (isinstance(tc["find_again"], bool) and isinstance(tc["find_again_across_cut"], bool)):
+        raise ArtifactError("bad target_config find_again keys")
+    finds = doc["finds"]
+    if finds and not tc["find_again"]:
+        raise ArtifactError("finds need target_config.find_again")
+    meta = doc["find_again"]
+    if meta is not None:
+        _keys(meta, _FIND_INPUT_KEYS, "find_again")
+    if finds and (meta is None or not _num(meta["margin"]) or meta["margin"] <= 0):
+        raise ArtifactError("finds need the find_again block with the pinned margin")
+    now = {fr["frame"]: fr for fr in doc["frames"] if isinstance(fr, dict) and "frame" in fr}
+    owned: Dict[int, int] = {}
+    for i, fd in enumerate(finds):
+        _keys(fd, FIND_KEYS, "find")
+        ev = fd["evidence"]
+        _keys(ev, EVIDENCE_KEYS, "find evidence")
+        where = f"find on {fd.get('track_id')!r}"
+        if not (isinstance(fd["track_id"], str) and fd["automatic"] is True and isinstance(fd["across_cut"], bool)
+                and fd["ended"] in ENDED and isinstance(fd["answers"], list) and fd["answers"]
+                and isinstance(fd["replaced"], list) and len(fd["replaced"]) == len(fd["answers"])):
+            raise ArtifactError(f"bad {where}")
+        if fd["across_cut"] and not tc["find_again_across_cut"]:
+            raise ArtifactError(f"{where}: across a camera cut without find_again_across_cut")
+        if not (_num(ev["margin"]) and ev["margin"] == meta["margin"] and isinstance(ev["scores"], list)
+                and isinstance(ev["seconds"], list) and len(ev["scores"]) == 2 and len(ev["seconds"]) == 2
+                and all(_num(a) and _num(b) and b >= 0 and a - b >= ev["margin"] - 1e-4
+                        for a, b in zip(ev["scores"], ev["seconds"]))):
+            raise ArtifactError(f"{where}: not ahead by the margin on both crop sets (never on one)")
+        if not (isinstance(ev["reference_crops"], int) and isinstance(ev["crops"], int)
+                and min(ev["reference_crops"], ev["crops"]) >= 2 * tc["find_again_min_crops"]):
+            raise ArtifactError(f"{where}: too few clean crops")
+        fs = [a[0] for a in fd["answers"]]
+        if fs != sorted(set(fs)) or fs[0] != fd["from_frame"] or fs[-1] != fd["to_frame"] \
+                or [r[0] for r in fd["replaced"]] != fs or not fd["last_target_frame"] < fs[0]:
+            raise ArtifactError(f"{where}: bad answer frames")
+        for (f, box), rep in zip(fd["answers"], fd["replaced"]):
+            fr = now.get(f)
+            if fr is None or (fr["state"], fr["reason"], fr["track_id"], fr["box"]) != (
+                    TargetState.TARGET.value, TargetReason.FIND_AGAIN.value, fd["track_id"], box):
+                raise ArtifactError(f"{where}: frame {f} is not its TARGET FIND_AGAIN answer")
+            if f in owned:
+                raise ArtifactError(f"frame {f}: answered by two finds")
+            owned[f] = i
+            if rep[1] == TargetState.TARGET.value:
+                raise ArtifactError(f"{where}: frame {f} took the place of a TARGET answer")
+    for f, fr in now.items():
+        if fr.get("reason") == TargetReason.FIND_AGAIN.value and f not in owned:
+            raise ArtifactError(f"frame {f}: FIND_AGAIN without a find")
+    base = dict(doc)
+    base["schema_version"] = "2.13.0"
+    for k in ("finds", "find_again"):
+        del base[k]
+    base["target_config"] = {k: v for k, v in tc.items() if k not in _FIND_CONFIG_KEYS}
+    base["frames"] = restore(doc["frames"], finds)
+    if finds:                    # the gaps of the answers before the finds; without finds the document's own
+        try:
+            base["gaps"] = gaps_of(base["frames"], doc["relinks"])
+        except (ValueError, KeyError, TypeError) as e:
+            raise ArtifactError(f"answers and relinks do not fit: {e}") from None
+    _validate_target_v2(base, tracks, "2.13.0", embeddings)
+    if finds and doc["gaps"] != gaps_of(doc["frames"], doc["relinks"]):
+        raise ArtifactError("gaps do not match the frames")
+    for fd in finds:
+        if base["frames"][0]["frame"] > fd["last_target_frame"] or next(
+                (fr["state"] for fr in doc["frames"] if fr["frame"] == fd["last_target_frame"]), None) \
+                != TargetState.TARGET.value:
+            raise ArtifactError(f"find on {fd['track_id']}: its last_target_frame is not a TARGET frame")
+    if tracks is not None:
+        rows = {(fr["frame"], t["track_id"]): t for fr in tracks["frames"] for t in fr["tracks"]}
+        for fd in finds:
+            for f, box in fd["answers"]:
+                r = rows.get((f, fd["track_id"]))
+                if r is None or r["state"] != TrackState.ACTIVE.value or r["source"] != "OBSERVED" \
+                        or r["identity"] != "CERTAIN" or [float(v) for v in r["box"]] != [float(v) for v in box]:
+                    raise ArtifactError(f"find on {fd['track_id']}: frame {f} is not an observed CERTAIN box of it")
 
 
 _BRIDGE_KEYS = ("frame", "track_id", "from_track", "last_target_frame", "automatic", "evidence")

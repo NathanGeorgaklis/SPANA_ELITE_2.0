@@ -20,7 +20,7 @@ from typing import Any, Mapping, Tuple, Type, TypeVar, get_args, get_origin, get
 
 import yaml
 
-CONFIG_SCHEMA_VERSION = "2.51.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
+CONFIG_SCHEMA_VERSION = "2.52.0"   # 2.1.0: + target section; 2.2.0: + target relink keys; 2.3.0: + tracking.exit_hold_s;
 #   2.4.0: + tracking appearance doubt link (+ self-consistent resolution), extent-change link, low-score recovery,
 #   target.tap_vouches_doubt / resume_after_doubt_resolved / review_min_gap_s; 2.5.0: + reid section, target re-entry
 #   offer keys; 2.6.0: + target.reentry_position_gate / reentry_mutual; 2.7.0: + target.reentry_position_* score;
@@ -89,6 +89,9 @@ CONFIG_SCHEMA_VERSION = "2.51.0"   # 2.1.0: + target section; 2.2.0: + target re
 #   2.50.0: + target.sam2_carry / sam2_carry_max_s (SAM 2 carries the target through unsure stretches) and
 #           target.reacquire_after_exit / reacquire_min_margin (automatic re-ID re-find after he left the picture),
 #           spana.target 2.13.0, decision 2026-12-17; built off.
+#   2.52.0: + target.find_again / find_again_min_crops / find_again_max_crops / find_again_sample_gap_s /
+#           find_again_separate_max_iou / find_again_check_crops / find_again_across_cut (the per-match appearance
+#           head finds the target again after a loss, spana.target 2.14.0; default off).
 #   2.51.0: + tracking.camera_unknown_carry / carry_gate_h / carry_clear_margin_h / carry_max_height_ratio /
 #           carry_min_tracks / carry_min_share / carry_max_alt_share / carry_max_scatter_h (tracks carried across a camera-UNKNOWN frame by
 #           matching the boxes directly; frame status CARRIED, spana.tracks 2.5.0; CODE TASK 2026-12-19; built off).
@@ -372,6 +375,14 @@ class TargetConfig:
     reacquire_after_exit: bool     # after his track left the picture, a re-ID re-entry offer becomes TARGET without a
                                    #   tap when exactly one candidate fits by a margin and the exit side agrees (2.13.0)
     reacquire_min_margin: float    # ... its combined score at least this above the next candidate's
+    find_again: bool               # after a loss, the per-match appearance head finds him again in the rest of the shot
+                                   #   (spana.identity.find_again, spana.target 2.14.0); automatic, fail closed
+    find_again_min_crops: int      # clean crops needed per crop set, on his side and on a candidate's
+    find_again_max_crops: int      # clean crops used per side (split alternately into the two sets)
+    find_again_sample_gap_s: float # clean crops are taken at least this far apart
+    find_again_separate_max_iou: float  # a box beside a TARGET answer is another person only below this overlap
+    find_again_check_crops: int    # keep checking: every this many further clean crops of the found track
+    find_again_across_cut: bool    # also answer a find made after a camera cut (default: reported only)
 
     def validate(self) -> None:
         _pos("target.relink_max_gap_s", self.relink_max_gap_s)
@@ -398,6 +409,17 @@ class TargetConfig:
         _unit("target.reacquire_min_margin", self.reacquire_min_margin)
         if not self.reacquire_min_margin > 0:
             raise ConfigError("target.reacquire_min_margin must be > 0")
+        for n in ("find_again", "find_again_across_cut"):
+            if not isinstance(getattr(self, n), bool):
+                raise ConfigError(f"target.{n} must be true or false")
+        for n in ("find_again_min_crops", "find_again_max_crops", "find_again_check_crops"):
+            v = getattr(self, n)
+            if not (isinstance(v, int) and not isinstance(v, bool) and v >= 1):
+                raise ConfigError(f"target.{n} must be an integer >= 1")
+        if self.find_again_max_crops < 2 * self.find_again_min_crops:
+            raise ConfigError("target.find_again_max_crops must be at least twice find_again_min_crops")
+        _pos("target.find_again_sample_gap_s", self.find_again_sample_gap_s)
+        _unit("target.find_again_separate_max_iou", self.find_again_separate_max_iou)
         if not -1.0 <= self.reentry_min_similarity <= 1.0:
             raise ConfigError("target.reentry_min_similarity must be a cosine in [-1, 1]")
         if not 0.0 <= self.reentry_min_margin <= 2.0:

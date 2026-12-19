@@ -42,6 +42,7 @@ REASON_TEXT = {
     "TRACK_ENDED": "track ended: tap your player",
     "RELINK_PREDECESSOR": "likely the same player: confirm?",
     "REENTRY_REID": "looks like your player coming back: confirm?",
+    "FIND_AGAIN": "found again by appearance",
 }
 TARGET_LABEL = "YOU"                                              # the selected player's persistent label
 OFFER_LABEL = "Is this them?  accept / decline"

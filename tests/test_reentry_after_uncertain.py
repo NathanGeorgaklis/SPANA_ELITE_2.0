@@ -68,7 +68,7 @@ class AfterUncertain(unittest.TestCase):
         self.assertFalse(any(f["state"] == "TARGET" and f["track_id"] != "t1" for f in frames))   # never on its own
         self.assertFalse(any(f["state"] == "TARGET" for f in frames if f["frame"] >= 4))
         doc = target_document(self.tr, SEL, cfg(reentry_after_uncertain=True), ["test"], (), self.emb)
-        self.assertEqual(doc["schema_version"], "2.13.0")
+        self.assertEqual(doc["schema_version"], "2.14.0")
         validate_target(doc, self.tr, self.emb)
 
     def test_confirmed_offer_becomes_the_target(self):

@@ -1,0 +1,4 @@
+P1_goalmouth head-crops 209 s
+P2_free_kick head-crops 119 s
+P3_corner head-crops 27 s
+P4_broadcast head-crops 224 s

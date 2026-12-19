@@ -1,0 +1,128 @@
+{
+ "scorer": {
+  "base": {
+   "correct": 2366,
+   "wrong": 0,
+   "unverified": 30
+  },
+  "on": {
+   "correct": 2430,
+   "wrong": 0,
+   "unverified": 30
+  }
+ },
+ "by_group": {
+  "base": {
+   "all": {
+    "correct": 2366,
+    "wrong": 0,
+    "unverified": 38,
+    "labelled": 4373
+   },
+   "outfield": {
+    "correct": 2296,
+    "wrong": 0,
+    "unverified": 38,
+    "labelled": 4281
+   },
+   "goalkeeper": {
+    "correct": 70,
+    "wrong": 0,
+    "unverified": 0,
+    "labelled": 92
+   }
+  },
+  "on": {
+   "all": {
+    "correct": 2430,
+    "wrong": 0,
+    "unverified": 38,
+    "labelled": 4373
+   },
+   "outfield": {
+    "correct": 2360,
+    "wrong": 0,
+    "unverified": 38,
+    "labelled": 4281
+   },
+   "goalkeeper": {
+    "correct": 70,
+    "wrong": 0,
+    "unverified": 0,
+    "labelled": 92
+   }
+  }
+ },
+ "right_today_no_longer_right": 0,
+ "finds": [
+  {
+   "clip": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "player": "14",
+   "group": "outfield",
+   "track": "T000030",
+   "from": 176,
+   "to": 390,
+   "ended": "TRACK_END",
+   "scores": [
+    0.824,
+    0.8121
+   ],
+   "seconds": [
+    0.4865,
+    0.5119
+   ],
+   "seconds_answered": 7.17,
+   "labelled": {
+    "correct": 36,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "clip": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "player": "15",
+   "group": "outfield",
+   "track": "T000054",
+   "from": 318,
+   "to": 390,
+   "ended": "TRACK_END",
+   "scores": [
+    0.8458,
+    0.8489
+   ],
+   "seconds": [
+    0.4679,
+    0.4711
+   ],
+   "seconds_answered": 2.43,
+   "labelled": {
+    "correct": 13,
+    "wrong": 0,
+    "unverified": 0
+   }
+  },
+  {
+   "clip": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "player": "8",
+   "group": "outfield",
+   "track": "T000048",
+   "from": 302,
+   "to": 390,
+   "ended": "TRACK_END",
+   "scores": [
+    0.6793,
+    0.699
+   ],
+   "seconds": [
+    0.2848,
+    0.2545
+   ],
+   "seconds_answered": 2.97,
+   "labelled": {
+    "correct": 15,
+    "wrong": 0,
+    "unverified": 0
+   }
+  }
+ ]
+}

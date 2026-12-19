@@ -1,0 +1,54 @@
+{
+ "note": "DEV, 72 followed players, tools.target_score unaided; the pinned margin is 0.284, the other rows only show what a lower margin would let in",
+ "followed_seconds": {
+  "today": 479.0,
+  "find_again": 491.6,
+  "of": 862.4
+ },
+ "searches": {
+  "NO_CANDIDATE": 47,
+  "SETS_DISAGREE": 5,
+  "FOUND": 3,
+  "NO_REFERENCE": 15,
+  "NOT_CLEAR": 9,
+  "LONE_CANDIDATE": 4
+ },
+ "ruled_out": {
+  "SEEN_WITH_TARGET": 354,
+  "OTHER_TEAM": 56,
+  "REFEREE": 6,
+  "OLD_TRACK_SEEN": 13
+ },
+ "by_margin": {
+  "0.284": {
+   "correct": 2430,
+   "wrong": 0,
+   "unverified": 30,
+   "finds": 3
+  },
+  "0.20": {
+   "correct": 2470,
+   "wrong": 11,
+   "unverified": 30,
+   "finds": 6
+  },
+  "0.15": {
+   "correct": 2477,
+   "wrong": 11,
+   "unverified": 30,
+   "finds": 7
+  },
+  "0.10": {
+   "correct": 2477,
+   "wrong": 11,
+   "unverified": 30,
+   "finds": 8
+  },
+  "0.05": {
+   "correct": 2477,
+   "wrong": 20,
+   "unverified": 36,
+   "finds": 12
+  }
+ }
+}

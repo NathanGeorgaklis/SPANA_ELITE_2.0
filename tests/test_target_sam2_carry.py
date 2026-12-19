@@ -89,7 +89,7 @@ def test_a_carry_keeps_him_target_through_the_unsure_stretch_and_he_stays_target
     assert {(f["state"], f["reason"]) for f in after[3:7]} == {("TARGET", "SAM2_CARRY")}
     assert {(f["state"], f["track_id"]) for f in after[7:]} == {("TARGET", "t1")}          # CERTAIN again: followed
     doc = target_document(tr, SEL, ON, ["test"], carries=[a_carry(tr)])
-    assert doc["schema_version"] == "2.13.0"
+    assert doc["schema_version"] == "2.14.0"
     validate_target(doc, tr)
     with pytest.raises(ValueError, match="sam2_carry is false"):
         target_document(tr, SEL, CFG, ["test"], carries=[a_carry(tr)])

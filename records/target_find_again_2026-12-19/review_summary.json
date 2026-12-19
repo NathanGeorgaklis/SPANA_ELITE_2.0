@@ -1,0 +1,272 @@
+{
+ "review_id": "e45bfb491e5885f135c6dc61ff3c3e362089144f879bf6b53c53307e26663c6c",
+ "items": 9,
+ "new_target_stretch_items": 0,
+ "top_three_items": 9,
+ "per_piece": {
+  "P1_goalmouth": {
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0,
+   "searches": [
+    [
+     2949,
+     [
+      2950,
+      3596
+     ],
+     false,
+     "NOT_CLEAR",
+     15
+    ]
+   ],
+   "top_three": {
+    "last_target_frame": 2949,
+    "window": [
+     2950,
+     3596
+    ],
+    "across_cut": false,
+    "outcome": "NOT_CLEAR",
+    "tracks": [
+     [
+      "T000871",
+      0.7611,
+      0.8001
+     ],
+     [
+      "T000845",
+      0.7559,
+      0.7923
+     ],
+     [
+      "T000916",
+      0.36,
+      0.3386
+     ]
+    ]
+   }
+  },
+  "P2_free_kick": {
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0,
+   "searches": [
+    [
+     143,
+     [
+      144,
+      2092
+     ],
+     false,
+     "NOT_CLEAR",
+     49
+    ]
+   ],
+   "top_three": {
+    "last_target_frame": 143,
+    "window": [
+     144,
+     2092
+    ],
+    "across_cut": false,
+    "outcome": "NOT_CLEAR",
+    "tracks": [
+     [
+      "T000251",
+      0.6704,
+      0.6541
+     ],
+     [
+      "T000077",
+      0.6235,
+      0.5574
+     ],
+     [
+      "T000352",
+      0.5658,
+      0.565
+     ]
+    ]
+   }
+  },
+  "P3_corner": {
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0,
+   "searches": [
+    [
+     102,
+     [
+      103,
+      109
+     ],
+     false,
+     "NO_CANDIDATE",
+     0
+    ],
+    [
+     113,
+     [
+      114,
+      124
+     ],
+     false,
+     "NO_CANDIDATE",
+     0
+    ],
+    [
+     113,
+     [
+      125,
+      589
+     ],
+     true,
+     "NOT_CLEAR",
+     23
+    ]
+   ],
+   "top_three": {
+    "last_target_frame": 113,
+    "window": [
+     125,
+     589
+    ],
+    "across_cut": true,
+    "outcome": "NOT_CLEAR",
+    "tracks": [
+     [
+      "T000151",
+      0.7321,
+      0.6988
+     ],
+     [
+      "T000183",
+      0.532,
+      0.5277
+     ],
+     [
+      "T000106",
+      0.2295,
+      0.2111
+     ]
+    ]
+   }
+  },
+  "P4_broadcast": {
+   "new_target_stretches": 0,
+   "new_target_seconds": 0.0,
+   "searches": [
+    [
+     2764,
+     [
+      2765,
+      2765
+     ],
+     false,
+     "NO_CANDIDATE",
+     0
+    ],
+    [
+     2954,
+     [
+      2955,
+      5999
+     ],
+     true,
+     "NOT_CLEAR",
+     87
+    ]
+   ]
+  }
+ },
+ "top_three": [
+  {
+   "piece": "P1_goalmouth",
+   "rank": 1,
+   "track": "T000871",
+   "scores": [
+    0.7611,
+    0.8001
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P1_goalmouth",
+   "rank": 2,
+   "track": "T000845",
+   "scores": [
+    0.7559,
+    0.7923
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P1_goalmouth",
+   "rank": 3,
+   "track": "T000916",
+   "scores": [
+    0.36,
+    0.3386
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P2_free_kick",
+   "rank": 1,
+   "track": "T000251",
+   "scores": [
+    0.6704,
+    0.6541
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P2_free_kick",
+   "rank": 2,
+   "track": "T000077",
+   "scores": [
+    0.6235,
+    0.5574
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P2_free_kick",
+   "rank": 3,
+   "track": "T000352",
+   "scores": [
+    0.5658,
+    0.565
+   ],
+   "across_cut": false
+  },
+  {
+   "piece": "P3_corner",
+   "rank": 1,
+   "track": "T000151",
+   "scores": [
+    0.7321,
+    0.6988
+   ],
+   "across_cut": true
+  },
+  {
+   "piece": "P3_corner",
+   "rank": 2,
+   "track": "T000183",
+   "scores": [
+    0.532,
+    0.5277
+   ],
+   "across_cut": true
+  },
+  {
+   "piece": "P3_corner",
+   "rank": 3,
+   "track": "T000106",
+   "scores": [
+    0.2295,
+    0.2111
+   ],
+   "across_cut": true
+  }
+ ]
+}

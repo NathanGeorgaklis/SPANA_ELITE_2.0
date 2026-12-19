@@ -1,7 +1,7 @@
 # SPANA default configuration.
 # CALIBRATION STATUS: every value below is an initial engineering prior, NOT calibrated on labelled footage.
 # Values must be re-derived on DEV data only (never EVAL) and the change recorded with evidence.
-schema_version: "2.51.0"
+schema_version: "2.52.0"
 
 detection:
   score_low: 0.10          # keep weak boxes for stage-2 association only
@@ -321,6 +321,13 @@ target:
   # side he left by (a second, independent piece: geometry).
   reacquire_after_exit: true             # ON: bar met (DECISIONS 2026-12-17): DEV correct 2,294 -> 2,366, wrong 0
   reacquire_min_margin: 0.10             # STATED PRIOR (2026-12-17, amended before scoring): combined score over the next
+  find_again: false
+  find_again_min_crops: 3
+  find_again_max_crops: 20
+  find_again_sample_gap_s: 0.2
+  find_again_separate_max_iou: 0.3
+  find_again_check_crops: 6
+  find_again_across_cut: false
 
 reid:
   # Which observations are embedded into a track's first / last re-ID signature (spana.identity.reid).

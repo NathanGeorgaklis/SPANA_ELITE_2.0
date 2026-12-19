@@ -79,6 +79,9 @@ class TargetReason(str, Enum):
                                              #   answer on this track: not applied, held uncertain, re-confirmation
     SAM2_CARRY = "SAM2_CARRY"                # TARGET (2.13.0): SAM 2 carried his outline on this box through an unsure stretch
                                              #   (target.sam2_carry), and on the carry's last track while it stays CERTAIN
+    FIND_AGAIN = "FIND_AGAIN"                # TARGET (2.14.0): on the one track the per-match appearance head found
+                                             #   him on after a loss (target.find_again; automatic, no tap), from
+                                             #   where that track starts while it stays CERTAIN and the match holds
     SAM2_BRIDGE = "SAM2_BRIDGE"              # TARGET (2.12.0): on a track a CONFIDENT SAM 2 bridge landed on (automatic, no
                                              #   tap; target.sam2_bridge), while it stays observed, confirmed, CERTAIN
 

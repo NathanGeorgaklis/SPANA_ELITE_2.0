@@ -456,7 +456,24 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - `track_at_frame` 1.0.0 = a tap on a box the app showed: the track must be live and ACTIVE (observed) on that
     frame. Otherwise `SelectionError` (refused, never guessed).
   - Tap is the chosen way to pick (decision 2026-11-16). Shirt number / photo may come later as hints.
-- Out: **`spana.target` 2.13.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+- Out: **`spana.target` 2.14.0** (`spana/artifacts.py` `validate_target`; canonical, atomic, never overwritten).
+  2.14.0 (config 2.52.0, `records/target_find_again_2026-12-19`; decision 2026-12-19; `target.find_again`, default
+  OFF): + top-level `finds` and `find_again`, + answer reason `FIND_AGAIN` (TARGET), + `target_config.find_again` /
+  `find_again_min_crops` / `find_again_max_crops` / `find_again_sample_gap_s` / `find_again_separate_max_iou` /
+  `find_again_check_crops` / `find_again_across_cut`. A find = the per-match appearance head found him again on one
+  track after a loss (`spana/identity/find_again.py`, see "Find the target again" below): `{track_id,
+  last_target_frame, from_frame, to_frame, across_cut, automatic: true, ended (TRACK_END | IDENTITY_UNCERTAIN |
+  NEXT_TARGET | SHOT_END | DROPPED), evidence {margin, scores [set 1, set 2], seconds [..], second_tracks,
+  candidates, ruled_out {reason: n}, reference_crops, crops, decided_frame, checks [[frame, score]], dropped},
+  answers [[frame, box]], replaced [[frame, state, reason, track_id, box]]}`. Its answers are laid over the
+  follower's finished answers: TARGET `FIND_AGAIN` only on frames that had no TARGET answer; `replaced` keeps what
+  those frames answered before, so with the finds taken out the document is the 2.13.0 document, frame for frame.
+  `find_again` = null, or what the search read `{head_crops_sha256, head_model, margin, teams_sha256, held_tracks}`.
+  The validator puts `replaced` back and validates the rest as 2.13.0, then checks every find: only with
+  `target_config.find_again`; ahead by `margin` on both crop sets; enough clean crops; after a TARGET frame; never
+  in the place of a TARGET answer; across a camera cut only with `find_again_across_cut`; with the tracks, every
+  answer on an observed CERTAIN box of its track; every `FIND_AGAIN` frame in exactly one find. `gaps` are the gaps
+  of the answers with the finds. Switched off: `finds` [], `find_again` null, answers as 2.13.0.
   2.13.0 (config 2.50.0, `records/target_carry_2026-12-17`; decision 2026-12-17): + top-level `carries` (SAM 2 carries
   through unsure stretches, `target.sam2_carry`, OFF: `{last_target_frame, from_track, first, last, frames
   [[frame, track_id, box]], automatic, evidence {forward_min_best, forward_min_margin, backward_best,
@@ -682,6 +699,32 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - Sliced into all, contested and near-ball moments.
   - Ball positions from `tools/ball_pass.py` (local detector, one class, schema `spana.class_pass` 1.0.0; DEV
     analysis only).
+
+## Find the target again — `spana/identity/find_again.py` (defined 2026-12-19; `target.find_again: false`)
+- **Layer:** target identity. Reads the tracks, the follower's answers, the head crops and, when given, the teams
+  and keepers documents and other identities' target documents. Tracks / teams / keepers are never changed.
+- **In:** (1) **`spana.head_crops` 1.0.0** (.npz, `HeadCrops`): the per-match head's embedding of every clean row
+  (`match_head.clean_row`) of a tracks document, keyed (frame, track id); `meta` = `{schema, schema_version,
+  tracks_sha256, model {name, version, sha256}, clean_max_iou, min_crop_height_px}`; refused for another tracks
+  document. CLI `python -m spana.cli head-crops --video V --tracks TRK --config C --head-config H --match-head
+  HEAD.npz --out CROPS.npz` (needs the head option on in H). (2) the player's `spana.target` document (its answers
+  without finds are searched). (3) optional `spana.teams` (+ the clip's name), `spana.keepers`, `--claims`.
+- **Command:** `python -m spana.cli find-again --tracks TRK --target TARGET.json --head-crops CROPS.npz --config C
+  --head-config H [--teams TEAMS --clip NAME] [--keepers K] [--claims T ...] --out FINDS.json` (refused unless
+  `target.find_again`); the margin is `margin` of H (`config/reid_match_head.yaml`, pinned 0.284). **Out:**
+  `{finds, find_again, log}`; `finds` + `find_again` go to `spana.cli target --finds FINDS.json` (spana.target
+  2.14.0). `log` = every search `{last_target_frame, window, across_cut, outcome (FOUND | NO_REFERENCE |
+  NO_CANDIDATE | LONE_CANDIDATE | SETS_DISAGREE | NOT_CLEAR | NOTHING_TO_ANSWER), candidates, ruled_out, top [[track,
+  score set 1, score set 2] x 3]}`. Many players at once: `tools/target_find_again.py` (manifest -> `{clip: {player:
+  {...}}}`, read by `tools/target_score.py --finds`).
+- **Rule** (module docstring is the contract): after a loss, the rest of the unbroken shot up to his next TARGET
+  answer; clean crops only on both sides, two alternate crop sets each; ruled out first: SEEN_WITH_TARGET (seen
+  beside a TARGET answer as a separate box), OTHER_TEAM / REFEREE (decided label other than his), HELD (keeper slot
+  that is not his, other identities), OLD_TRACK_SEEN (beside his still-observed old track with no tracker link);
+  accepted: the best candidate on both sets, ahead of every other by the margin on each; a lone candidate is not
+  accepted; answered from where the track starts while CERTAIN; later crops are checked every
+  `find_again_check_crops` and the answer is dropped when they no longer lead by the margin; a search after a camera
+  CUT / UNKNOWN frame is logged with `across_cut` and answered only with `find_again_across_cut`.
 
 ## Per-match appearance head — `spana/identity/match_head.py` (defined 2026-12-19; option, `enabled: false`)
 

@@ -119,6 +119,14 @@ def wrong_track(tracks_frame: dict, attr_f: dict, hit: str, pid: str) -> Optiona
 BRIDGES: Dict[Tuple[str, str], List[dict]] = {}   # (clip, player) -> CONFIDENT SAM 2 bridges (--bridges)
 BRIDGES_USED: set = set()
 CARRIES: Dict[Tuple[str, str], List[dict]] = {}   # (clip, player) -> SAM 2 carries (--carries)
+FINDS: Dict[Tuple[str, str], dict] = {}           # (clip, player) -> {"finds", "find_again"} (--finds)
+
+
+def finds_of(clip: str, pid: str) -> Tuple[List[dict], Optional[dict]]:
+    """The finds of one followed player (target.find_again, spana.target 2.14.0) and what the search read, from
+    --finds (tools.target_find_again); none without."""
+    e = FINDS.get((clip, pid))
+    return (e["finds"], e["find_again"]) if e else ([], None)
 
 
 def carries_of(clip: str, pid: str) -> List[dict]:
@@ -264,7 +272,7 @@ def simulated_review(tracks_doc: dict, sel: Selection, cfg, gt, attr, pid: str, 
     gap_of: Dict[str, int] = {}            # confirmation id -> start frame of the gap it was made in
     for _ in range(max_steps):
         frames, info = follow(tracks_doc, sel, cfg, actions, emb, crops, claims, bridges_of(clip, pid),
-                              carries_of(clip, pid))
+                              carries_of(clip, pid), finds_of(clip, pid)[0])
         last = actions[-1] if actions else None
         if confirm and last is not None and last["kind"] == "player_confirmation":
             e = next(x for x in info["confirmation_log"] if x["confirmation_id"] == last["confirmation_id"])
@@ -361,7 +369,7 @@ def score_player(pid: str, gt, attr, tracks_doc: dict, cfg, art_dir: Optional[Pa
         simulated_review(tracks_doc, selection, cfg, gt, attr, pid, emb=emb, confirm=confirm, sim=sim, clip=clip,
                          crops=crops, claims=claims, stats=stats, policy=policy) if simulate_reviewer else []
     doc = target_document(tracks_doc, selection, cfg, ["tools.target_score", clip, pid], confs, emb, crops, claims,
-                          bridges_of(clip, pid), carries_of(clip, pid))
+                          bridges_of(clip, pid), carries_of(clip, pid), *finds_of(clip, pid))
     if art_dir is not None:
         write_json_atomic(art_dir / f"{clip}.player{pid}.target.json", doc)
     ans = {fr["frame"]: fr for fr in doc["frames"]}
@@ -561,6 +569,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--carries", default=None,
                    help="JSON {clip: {player: [carry, ...]}}: the automatic SAM 2 carries (target.sam2_carry, "
                         "spana.target 2.13.0)")
+    p.add_argument("--finds", default=None,
+                   help="JSON {clip: {player: {finds, find_again}}} from tools.target_find_again (target.find_again, "
+                        "spana.target 2.14.0)")
     p.add_argument("--simulate-reviewer", action="store_true",
                    help="after-match review of the gap list: confirm right offers, reject wrong ones, otherwise tap "
                         "the player on the gap's first labelled frame where they have a track (best case)")
@@ -569,6 +580,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     BRIDGES.clear()
     BRIDGES_USED.clear()
     CARRIES.clear()
+    FINDS.clear()
+    if a.finds:
+        import json as _json
+        for clip_name, per in _json.loads(Path(a.finds).read_text()).items():
+            for pid_, e in per.items():
+                if e["finds"]:
+                    FINDS[(clip_name, pid_)] = e
     if a.carries:
         import json as _json
         for clip_name, per in _json.loads(Path(a.carries).read_text()).items():

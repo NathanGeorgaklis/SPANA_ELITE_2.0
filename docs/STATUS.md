@@ -6,6 +6,37 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**FIND THE TARGET AGAIN WITH THE MATCH HEAD 2026-12-19 (branch `identity/target-find-again-match-head`, NOT merged;
+from `identity/appearance-same-kit` c782caa): BUILT, `target.find_again` default OFF. DEV bar MET (2,430 of 3,449
+correct, 0 wrong, nothing lost; today 2,366). BROADCAST_LOOK bar NOT MET: no find on any of the four pieces, TARGET
+33.8 s of 278.8 s before and after.** (`records/target_find_again_2026-12-19/RECORD.md`)
+- Built (target layer only): `spana/identity/find_again.py`, config 2.52.0 (7 `target.find_again*` keys),
+  **spana.target 2.14.0** (`finds`, `find_again`, reason `FIND_AGAIN`), `spana.head_crops` 1.0.0, `spana.cli
+  head-crops` / `find-again` / `target --finds`, `tools/target_find_again.py`, `tools/target_score.py --finds`.
+  After a loss: the rest of the unbroken shot, clean crops only on both sides, two crop sets; ruled out first:
+  seen beside a TARGET answer, other team, referee, held by another identity, beside his still-observed old track
+  without a tracker link; accepted: one winner ahead of every other by the pinned margin 0.284 on both sets (a lone
+  candidate is refused); answered from the track's start while CERTAIN; re-checked every 6 crops and dropped when
+  it weakens; after a camera cut searched and reported, not answered. With the finds taken out the document is
+  the 2.13.0 document frame for frame; tracks / teams / keepers untouched.
+- DEV: correct 2,366 -> **2,430**, wrong 0 -> **0**, unverified 30 -> 30, right today no longer right 0. Outfield
+  2,296 -> 2,360, 0 wrong; goalkeeper 70 -> 70, 0 wrong (no keeper find). Followed 479.0 -> 491.6 s of 862.4 s.
+  3 finds of 83 searches (NO_CANDIDATE 47, NO_REFERENCE 15, NOT_CLEAR 9, SETS_DISAGREE 5, LONE_CANDIDATE 4). The
+  margin cannot be lowered: 0.20 gives 2,470 correct and 11 wrong.
+- BROADCAST_LOOK, one run, nothing changed after it: P1 6.2 / P2 5.6 / P3 3.6 / P4 18.4 s, all unchanged. Every
+  long loss ends NOT_CLEAR (P1 0.761 vs 0.756; P2 0.670 vs 0.624; P3 and P4 only after the camera break). Review
+  page `~/spana-find-again/review/page/index.html`: 0 new stretches, 9 "is this him?" items (top three later
+  tracks for P1, P2, P3), **waiting for Nathan's answers**; they score the losses, they cannot change the bar.
+- Demo (goalkeeper): 59.2 s of 106.8 s before and after. His two later tracks (T000613, T000674, both held by his
+  keeper slot) score 0.58 and 0.56, the best other person 0.09: each is the other's runner-up, so neither is clear.
+- What still loses him: (1) his own later tracks compete with each other (demo, 3 DEV players, probably P1);
+  (2) no clean crop to search with (62 of 83 DEV searches); (3) broadcast look-alikes inside the margin (P2, P4);
+  (4) the shot breaks (P3, P4). Next step, not built: let tracks never seen together in one frame stand as one
+  player when they are compared with the others.
+- Tests: 26 targeted (`tests/test_find_again.py`, each guard), adjacent 418 passed / 3 skipped, full suite once: 1,266 passed, 14 skipped.
+- Renders (not committed): `runs/broadcast_look/P{1..4}_*.target.find_again.mp4`,
+  `runs/ball_demo/demo_find_again_2026-12-19.mp4`; same answers as before.
+
 **SAME-KIT APPEARANCE: PER-MATCH HEAD 2026-12-19 (branch `identity/appearance-same-kit`, NOT merged; from
 `tracking/keep-ids-through-camera-unknown` 83a2e19): BUILT as a re-ID option, default OFF, not read by the tracker
 or the target. DEV bar MET; BROADCAST_LOOK: the one answerable return after a cut is NOT first.**

@@ -316,9 +316,11 @@ def cmd_target(a: argparse.Namespace) -> int:
         for o in others:
             validate_target(o, tdoc)
         claims = claims_from_targets((f"{o['selection']['track_id']}@{o['selection']['frame']}", o) for o in others)
+    found = read_json(a.finds) if a.finds else {"finds": [], "find_again": None}
     doc = target_document(tdoc, Selection.track_at_frame(a.select_track, a.select_frame), cfg, sys.argv, confs, emb,
                           crops, claims,
-                          bridges=read_json(a.bridges) if a.bridges else ())
+                          bridges=read_json(a.bridges) if a.bridges else (),
+                          finds=found["finds"], find_again=found["find_again"])
     print(write_json_atomic(a.out, doc))
     return 0
 
@@ -385,6 +387,62 @@ def cmd_match_head(a: argparse.Namespace) -> int:
     head = fit(Material.join(parts), mc)
     print(json.dumps({"out": a.out, "sha256": head.save(a.out), "embedding_dim": int(head.proj.shape[1]),
                       **head.stats}))
+    return 0
+
+
+def cmd_head_crops(a: argparse.Namespace) -> int:
+    """The per-match head's embedding of every clean crop of a tracks artifact (spana.head_crops, .npz), read by
+    find-again (target.find_again)."""
+    from .identity.find_again import HeadCrops
+    cfg = load_config(a.config)
+    refuse_existing(a.out)
+    tdoc = read_json(a.tracks)
+    validate_tracks(tdoc)
+    video = VideoSource(a.video, expected_sha256=tdoc["video"]["sha256"])
+    embedder = _match_head_embedder(a.head_config, a.match_head)
+    crops = HeadCrops.build(video.frames(0, tdoc["frames"][-1]["frame"] + 1), tdoc, embedder, cfg.reid,
+                            sha256_doc(tdoc))
+    print(json.dumps({"out": a.out, "sha256": crops.save(a.out), "crops": len(crops.emb)}))
+    return 0
+
+
+def cmd_find_again(a: argparse.Namespace) -> int:
+    """Find the followed player again after his losses with the per-match appearance head (target.find_again,
+    spana.target 2.14.0). Reads his spana.target document, the tracks, the head crops and, when given, the teams and
+    keepers documents; writes {"finds", "find_again", "log"}: pass it to `target --finds`."""
+    from .identity.find_again import HeadCrops, find_again, held_by_keepers, restore, team_labels
+    from .identity.match_head import load_head_config
+    cfg = load_config(a.config)
+    if not cfg.target.find_again:
+        raise SystemExit(f"{a.config}: target.find_again is false - finding him again is switched off")
+    refuse_existing(a.out)
+    tdoc = read_json(a.tracks)
+    validate_tracks(tdoc)
+    doc = read_json(a.target)
+    validate_target(doc, tdoc)
+    crops = HeadCrops.load(a.head_crops, sha256_doc(tdoc))
+    teams = read_json(a.teams) if a.teams else None
+    if teams is not None and not a.clip:
+        raise SystemExit("--teams needs --clip (the clip's name in the teams document)")
+    frames = restore(doc["frames"], doc.get("finds", []))
+    held = {}
+    if a.keepers:
+        held = held_by_keepers(read_json(a.keepers), a.clip, {fr["track_id"] for fr in frames
+                                                               if fr["state"] == "TARGET"})
+    for o in a.claims or []:
+        other = read_json(o)
+        validate_target(other, tdoc)
+        for fr in other["frames"]:
+            if fr["state"] == "TARGET":
+                held.setdefault(fr["track_id"], f"{other['selection']['track_id']}@{other['selection']['frame']}")
+    margin = load_head_config(a.head_config).margin
+    finds, log = find_again(tdoc, frames, crops, cfg.target, margin,
+                            team_labels(teams, a.clip) if teams is not None else None, held)
+    out = {"finds": finds, "log": log,
+           "find_again": {"head_crops_sha256": crops.sha256(), "head_model": crops.meta["model"], "margin": margin,
+                          "teams_sha256": None if teams is None else sha256_doc(teams), "held_tracks": len(held)}}
+    print(write_json_atomic(a.out, out))
+    print("finds", [(f["track_id"], f["from_frame"], f["to_frame"], f["ended"]) for f in finds])
     return 0
 
 
@@ -652,6 +710,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     g.add_argument("--bridges", default=None,
                    help="JSON list of automatic SAM 2 bridges of this player (tools/target_bridge_stage.py; "
                         "needs target.sam2_bridge true; spana.target 2.12.0)")
+    g.add_argument("--finds", default=None,
+                   help="the find-again result of this player (spana.cli find-again; needs target.find_again true; "
+                        "spana.target 2.14.0)")
     g.add_argument("--out", required=True)
     c = sub.add_parser("crops", help="clean crop features of a tracks artifact (.npz) for player confirmations")
     c.add_argument("--video", required=True)
@@ -675,6 +736,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     mh.add_argument("--head-config", required=True, help="config/reid_match_head.yaml")
     mh.add_argument("--piece", nargs=2, action="append", required=True, metavar=("VIDEO", "TRACKS"))
     mh.add_argument("--out", required=True, help="the head (.npz)")
+    hc = sub.add_parser("head-crops", help="the per-match head's embedding of every clean crop (.npz) for find-again")
+    hc.add_argument("--video", required=True)
+    hc.add_argument("--tracks", required=True)
+    hc.add_argument("--config", required=True)
+    hc.add_argument("--head-config", required=True, help="config/reid_match_head.yaml")
+    hc.add_argument("--match-head", required=True, help="the match's head (.npz, spana.cli match-head)")
+    hc.add_argument("--out", required=True)
+    fa = sub.add_parser("find-again", help="find the followed player again after a loss (target.find_again)")
+    fa.add_argument("--tracks", required=True)
+    fa.add_argument("--target", required=True, help="his spana.target document")
+    fa.add_argument("--head-crops", required=True, help="spana.cli head-crops of these tracks")
+    fa.add_argument("--config", required=True)
+    fa.add_argument("--head-config", required=True, help="config/reid_match_head.yaml (the pinned margin)")
+    fa.add_argument("--teams", default=None, help="the match's spana.teams document (other team / referee ruled out)")
+    fa.add_argument("--clip", default=None, help="this clip's name in the teams / keepers documents")
+    fa.add_argument("--keepers", default=None, help="the half's spana.keepers document (slot tracks are held)")
+    fa.add_argument("--claims", nargs="*", default=None, help="spana.target documents of other followed identities")
+    fa.add_argument("--out", required=True)
     kp = sub.add_parser("keepers", help="the two keeper slots of one half (spana.keepers)")
     kp.add_argument("--match-id", required=True)
     kp.add_argument("--half", type=int, required=True)
@@ -715,7 +794,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     bs.add_argument("--config", required=True)
     bs.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed, "match-head": cmd_match_head,
+    return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed, "match-head": cmd_match_head, "head-crops": cmd_head_crops, "find-again": cmd_find_again,
             "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams, "keepers": cmd_keepers,
             "keeper-sides": cmd_keeper_sides}[a.cmd](a)
 

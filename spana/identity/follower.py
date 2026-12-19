@@ -290,9 +290,10 @@ def reacquire_ok(offer: dict, track_ends: Sequence[dict], tc) -> bool:
 def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable[dict] = (),
            embeddings: Optional[dict] = None, crops: Optional[CropFeatures] = None,
            claims: Optional[Dict[str, Dict[int, str]]] = None, bridges: Sequence[dict] = (),
-           carries: Sequence[dict] = ()) -> Tuple[List[dict], dict]:
+           carries: Sequence[dict] = (), finds: Sequence[dict] = ()) -> Tuple[List[dict], dict]:
     """(per-frame answers, {"track_ends", "relinks", "reentry_log", "confirmation_log", "gallery",
-    "gallery_reid_log"}). tracks_doc must be a validated spana.tracks doc; embeddings, if given, a validated
+    "gallery_reid_log"} + "finds" when finds are given). finds (spana.target 2.14.0, target.find_again; spana.identity.find_again): laid
+    over the finished answers, TARGET FIND_AGAIN on frames that had no TARGET answer; nothing else changes. tracks_doc must be a validated spana.tracks doc; embeddings, if given, a validated
     spana.track_embeddings doc of it (re-entry offers, target.reentry_offer); crops, the clean crop features of the
     same tracks (confirmation gallery, appearance conflicts, gallery re-ID); claims, other followed identities' CERTAIN
     answers {identity: {frame: track id}} (spana.identity.confirmation.claims_from_targets); bridges, the CONFIDENT
@@ -831,8 +832,12 @@ def follow(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, actions: Iterable
                     "track_identity": None, "track_rivals": [], "target_track": None, "conflicts": [], "evidence": {},
                     "gallery_crops": 0, "revocation": dict(r)})
     greid = [{k: v for k, v in r.items() if not k.startswith("_")} for _, r in sorted(gal_runs.items())]
-    return out, {"track_ends": track_ends, "relinks": relinks, "reentry_log": reentry_log, "confirmation_log": log,
-                 "gallery": {"human_confirmed": gallery}, "gallery_reid_log": greid}
+    info = {"track_ends": track_ends, "relinks": relinks, "reentry_log": reentry_log, "confirmation_log": log,
+            "gallery": {"human_confirmed": gallery}, "gallery_reid_log": greid}
+    if finds:
+        from .find_again import apply_finds
+        out, info["finds"] = apply_finds(out, [dict(fd) for fd in finds])
+    return out, info
 
 
 def gap_duration_s(gap: dict) -> float:
@@ -859,7 +864,8 @@ def reconfirmation_list(doc_or_log) -> List[dict]:
 def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Sequence[str] = (),
                     actions: Iterable[dict] = (), embeddings: Optional[dict] = None,
                     crops: Optional[CropFeatures] = None, claims: Optional[Dict[str, Dict[int, str]]] = None,
-                    bridges: Sequence[dict] = (), carries: Sequence[dict] = ()) -> dict:
+                    bridges: Sequence[dict] = (), carries: Sequence[dict] = (), finds: Sequence[dict] = (),
+                    find_again: Optional[dict] = None) -> dict:
     """Validated spana.target 2.10.0 document for one selection (and the user's actions, player confirmations
     included) on one validated spana.tracks document (and, for re-entry offers, its validated spana.track_embeddings
     document; for the confirmation gallery / conflicts / gallery re-ID, its clean crop features and other identities'
@@ -871,7 +877,12 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
     carries = [dict(c) for c in carries]
     if carries and not cfg.target.sam2_carry:
         raise ValueError("carries given while target.sam2_carry is false")
-    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims, bridges, carries)
+    finds = [dict(fd) for fd in finds]
+    if finds and not cfg.target.find_again:
+        raise ValueError("finds given while target.find_again is false")
+    if finds and find_again is None:
+        raise ValueError("finds need the find_again block (what the search read)")
+    frames, info = follow(tracks_doc, sel, cfg, actions, embeddings, crops, claims, bridges, carries, finds)
     tsha = sha256_doc(tracks_doc)
     esha = None if embeddings is None else sha256_doc(embeddings)
     doc = {
@@ -913,13 +924,21 @@ def target_document(tracks_doc: dict, sel: Selection, cfg: SpanaConfig, argv: Se
                           "sam2_bridge_out_of_picture_max_s": cfg.target.sam2_bridge_out_of_picture_max_s,
                           "sam2_carry": cfg.target.sam2_carry, "sam2_carry_max_s": cfg.target.sam2_carry_max_s,
                           "reacquire_after_exit": cfg.target.reacquire_after_exit,
-                          "reacquire_min_margin": cfg.target.reacquire_min_margin},
+                          "reacquire_min_margin": cfg.target.reacquire_min_margin,
+                          "find_again": cfg.target.find_again,
+                          "find_again_min_crops": cfg.target.find_again_min_crops,
+                          "find_again_max_crops": cfg.target.find_again_max_crops,
+                          "find_again_sample_gap_s": cfg.target.find_again_sample_gap_s,
+                          "find_again_separate_max_iou": cfg.target.find_again_separate_max_iou,
+                          "find_again_check_crops": cfg.target.find_again_check_crops,
+                          "find_again_across_cut": cfg.target.find_again_across_cut},
         "track_ends": info["track_ends"], "relinks": info["relinks"], "frames": frames,
         "gaps": gaps_of(frames, info["relinks"]), "reentry_log": info["reentry_log"],
         "crop_features": None if crops is None else dict(crops.meta),
         "claims_identities": sorted(claims or {}),
         "confirmation_log": info["confirmation_log"], "gallery": info["gallery"],
         "gallery_reid_log": info["gallery_reid_log"], "bridges": bridges, "carries": carries,
+        "finds": info.get("finds", []), "find_again": None if find_again is None else dict(find_again),
     }
     validate_target(doc, tracks_doc, embeddings)
     return doc
