@@ -1,0 +1,15 @@
+# Target through crowds, Part A (DECISIONS 2026-12-17): priors of the target-only SAM 2 bridge, stated before any SAM 2
+# run and not tuned. Read only by tools/target_bridge*.py. The SAM 2 check (min_box_iou 0.30, min_margin 0.10), the
+# grid (target_fps 30), the crop padding and the US$ rate come unchanged from config/sam2_spike.yaml; the moving-crop
+# rule (crop_edge_px, crop_max_grows) unchanged from config/sam2_big_crowds.yaml.
+schema: spana.target_bridge_config
+schema_version: 1.0.0
+spike_config: config/sam2_spike.yaml
+big_config: config/sam2_big_crowds.yaml
+app_name: spana-broadcast-look
+volume_name: spana-broadcast-look    # this task only (target carry, 2026-12-17): the four DEV clips and the 3-minute demo piece; deleted at the end
+crowd_radius_h: 2.0             # people around him: detections whose centre is within this many of his box heights
+rivals_k: 3                     # the nearest other detections followed with him (forward from S, backward from E)
+bridge_max_s: 10.0              # forward at most this long after his last TARGET frame
+out_of_picture_max_s: 1.0       # his mask covers no detection clearly for longer than this before landing: ABSTAIN
+gap_bins_s: [1.0, 3.0, 10.0]    # reporting: gap length < 1 s, 1-3 s, 3-10 s, > 10 s (or never TARGET again)

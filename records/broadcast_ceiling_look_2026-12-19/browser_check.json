@@ -1,0 +1,18 @@
+{
+ "slots": 84,
+ "given": 84,
+ "kinds_answered": {
+  "e": 60,
+  "c": 4,
+  "second": 10,
+  "a": 6,
+  "b": 4
+ },
+ "broken_pictures": 0,
+ "counter_before_close": "84 of 84 answers done",
+ "saving_warning_shown": false,
+ "counter_after_reopen": "84 of 84 answers done",
+ "export_matches_given": true,
+ "exported_answers": 84,
+ "review_id": "11687743341a16a2f65b1d3ac06ce6ccc22f56934aecb32daded05ee13193b12"
+}

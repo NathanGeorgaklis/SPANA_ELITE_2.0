@@ -1,0 +1,15 @@
+{
+ "whole_file": {
+  "changes": 703,
+  "flagged_CUT": 299,
+  "flagged_only_UNKNOWN": 124,
+  "not_flagged": 280
+ },
+ "first_half": {
+  "changes": 253,
+  "flagged_CUT": 129,
+  "flagged_only_UNKNOWN": 35,
+  "not_flagged": 89
+ },
+ "how": "changes between MAIN and OTHER frame kinds (runs of 0.4 s or more), wipes and replay blocks left out; flagged = camera status CUT (or UNKNOWN) within 3 frames. 8 unflagged ones were looked at by eye in the first half: 1 real cut, 3 wipe edges, 3 flickers of the kind rule at a goalmouth crowd, 1 second wide camera (RECORD.md)."
+}

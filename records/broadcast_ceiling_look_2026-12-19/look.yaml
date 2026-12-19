@@ -1,0 +1,47 @@
+# BROADCAST_LOOK (private test set; not DEV, not EVAL). Values of the measuring tools of this record only.
+# Nothing here is read by spana/ and nothing is fitted on this footage: every value is a stated prior.
+schema: spana.broadcast_look_config
+schema_version: 1.0.0
+set_name: BROADCAST_LOOK
+out_dir: ~/spana-broadcast-look            # every document and picture store, outside the repository
+cut_pass:
+  thumb_every_s: 1.0                       # one small picture a second for the shot-kind rule and the sheets
+  thumb_width_px: 480                      # = camera.analysis_width_px
+  thumb_jpeg_quality: 80
+shot_kinds:                                # STATED PRIORS, written before any shot was classified. ONE amendment, before any
+                                           # piece was chosen: main_max_tallest_h 0.20 -> 0.35 (see RECORD.md, Step 1b)
+  open_frac: 0.015                         # of picture height: removes pitch lines before the tallest thing on the grass is measured
+  hist_bins: 8                             # hue x saturation bins of the per-frame picture signature kept for the wipe test
+  main_min_grass: 0.50                     # main wide camera: at least half of the picture is grass ...
+  main_max_tallest_h: 0.35                 # ... and nothing standing on the grass is taller than this share of the picture.
+                                           # First prior 0.20: it broke one unbroken shot at a goalmouth crowd (players and goal
+                                           # frame measure as one thing, 0.21-0.27); close-ups on the grass measure 0.57-0.97
+  kind_min_run_s: 0.4                      # a change of kind shorter than this inside a shot is noise, not a change of camera
+  wipe_max_distance: 0.30                  # Bhattacharyya distance to the wipe picture named in the manifest: a replay wipe
+  wipe_event_gap_s: 1.0                    # wipe frames closer than this are one wipe
+  replay_max_s: 45.0                       # a replay block is two wipes at most this far apart
+review:                                    # the review page and the score; stated before any document existed
+  seed: 20261219                           # item order and the team sample
+  ink: "#f2f2f2"
+  paper: "#16181c"
+  outline_bgr: [0, 255, 255]
+  a_pictures_min: 4                        # pictures per TARGET stretch: one per a_seconds_per_picture, 4 to 6
+  a_pictures_max: 6
+  a_seconds_per_picture: 5.0
+  gap_min_s: 1.0                           # a gap this long or longer gets an "is he in the picture" item
+  crowd_radius_h: 2.0                      # = config/target_bridge.yaml crowd_radius_h
+  crowd_bins: [0, 1, 3, 6]                 # other people within the radius: 0 (alone), 1-2, 3-5, 6+ (DEV records: alone, 2-3, 4-6, 7+ people)
+  crowd_min_others: 3                      # "inside a crowd": the 4-6 and 7+ bins
+  team_sample: 60
+  max_items: 199
+  cut_window_frames: 2                     # a gap starts "at a cut" when a camera CUT / UNKNOWN or a change of picture kind is this near its first frame
+  bar1_within_s: [1.0, 3.0]
+compare:                                   # documents of the club footage, read only, for the side-by-side line
+  dev_tracks: ~/spana-settle-fix/ov0.2_s0.5/F0*.trk.json
+  demo_tracks: ~/spana-settle-fix/demo_ov0.2_s0.5/tracks/DEV_G2_2730_180s.tracks.json
+  dev_headline: "2,366 of 3,449 labelled frames correct (68.6 %), 0 wrong; 81 gaps tried, 30 bridged, 51 abstain (records/target_rivals_refind_2026-12-18)"
+  demo_headline: "goalkeeper TARGET 59.2 s of 106.8 s followed (55 %), 0 wrong by eye; lost in the crowd at 2:13 and not found again (records/target_carry_2026-12-17)"
+  club_number_review: "none exists: no review of club footage ever asked whether the shirt number is readable"
+selection:                                 # "the first frame where he is clearly alone"
+  alone_radius_h: 2.0                      # no other person box within this many of his box heights (= the crowd radius)
+  min_iou_at_crowd_frame: 0.5              # the manifest box of the crowd picture must meet one track's box at least this well

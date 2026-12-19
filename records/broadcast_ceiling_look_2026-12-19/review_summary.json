@@ -1,0 +1,36 @@
+{
+ "review_id": "11687743341a16a2f65b1d3ac06ce6ccc22f56934aecb32daded05ee13193b12",
+ "items": 74,
+ "questions": 84,
+ "a_target_stretches": 6,
+ "b_gaps": 4,
+ "c_returns": 2,
+ "c_candidate_offers": 2,
+ "e_team_boxes": 60,
+ "team_boxes_to_draw_from": 154009,
+ "team_sample_strata": {
+  "P1_goalmouth bin 0": 4,
+  "P1_goalmouth bin 1": 4,
+  "P1_goalmouth bin 2": 4,
+  "P1_goalmouth bin 3": 4,
+  "P2_free_kick bin 0": 4,
+  "P2_free_kick bin 1": 4,
+  "P2_free_kick bin 2": 4,
+  "P2_free_kick bin 3": 4,
+  "P3_corner bin 0": 4,
+  "P3_corner bin 1": 4,
+  "P3_corner bin 2": 4,
+  "P3_corner bin 3": 4,
+  "P4_broadcast bin 0": 3,
+  "P4_broadcast bin 1": 3,
+  "P4_broadcast bin 2": 3,
+  "P4_broadcast bin 3": 3
+ },
+ "left_out": {
+  "a_target_stretches": 0,
+  "c_returns": 0,
+  "longest_left_out_stretch_s": null,
+  "longest_left_out_return_gap_s": null
+ },
+ "pictures": 120
+}

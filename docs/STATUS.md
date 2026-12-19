@@ -6,6 +6,27 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**BROADCAST CEILING LOOK 2026-12-19 (branch `evaluation/broadcast-ceiling-look`, NOT merged; from
+`evaluation/target-outline-and-position`): MEASUREMENT ONLY, nothing built. BAR 1 NOT MET, BAR 2 NOT MET.**
+(`records/broadcast_ceiling_look_2026-12-19/RECORD.md`, bars and the BROADCAST_LOOK rules in `docs/DECISIONS.md`)
+- Footage set BROADCAST_LOOK (one 1080p 25 fps TV broadcast): Nathan's private testing only; not DEV, not EVAL, never
+  fitted on, never in a demo, a training set or the repository. Four approved first-half pieces (491 s), second half
+  unopened. Today's system unchanged (`config/default.yaml`; runs at 25 fps with no config copy).
+- Target (one selection per piece, no other tap): TARGET 33.8 s of 278.8 s in the picture (12.1 %), **0 wrong**.
+  Followed 6.2, 5.6, 3.6 (goalkeeper) and 18.4 s, then lost for the rest of each piece. Inside crowds: 13.0 s
+  followed, 0 wrong, 3 losses (103.9 s), 2 never found.
+- BAR 1 (found again at once after every return, no tap, never wrong): NOT MET. 3 returns: 2 found within 1 s,
+  1 never (camera break; the right player was offered and left CANDIDATE). 3 more long losses with him in the picture
+  throughout, never found.
+- BAR 2 (every player A or B at all times): NOT MET. 19.2 % of 153,165 player boxes UNKNOWN (18.9 % in crowds);
+  sample: 0 of 48 A / B labels wrong (95 % bound 6.0 %). Keeper slots UNKNOWN from the pieces alone.
+- What loses him: tracks end (camera-motion UNKNOWN on the panning broadcast camera ended 1,545 of 2,623 tracks in
+  the as-broadcast piece; expiry behind people; a wrong LEFT_FRAME) and nothing returns him. Broadcast players are not
+  larger than club footage (median box 99 px; DEV 113, demo 183). Number readable on 3 of 10 pictures.
+- Named, not built: an automatic re-find after his track ended while he is in the picture (all 244.7 lost seconds).
+- Tests: 12 targeted passed; 92 DEV / demo documents hash the same before and after. Modal volume
+  `spana-broadcast-look` DELETED; spend US$0.18. Renders in `runs/broadcast_look/` (not committed).
+
 **TARGET OUTLINE AND POSITION 2026-12-18 (branch `evaluation/target-outline-and-position`, NOT merged; from
 `identity/target-rivals-refind-carry`): MEASUREMENT ONLY, nothing built.**
 (`records/target_outline_position_2026-12-18/RECORD.md`, bars in `docs/DECISIONS.md`, priors `config/target_outline.yaml`)

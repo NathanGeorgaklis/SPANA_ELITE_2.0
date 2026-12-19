@@ -1,0 +1,133 @@
+{
+ "schema": "spana.broadcast_look_manifest",
+ "set": "BROADCAST_LOOK",
+ "note": "Private test footage. Not DEV, not EVAL. Nothing is fitted on it; no video of it is committed or shown.",
+ "video": {
+  "file_name": "MAN_UNITED_LIVERPOOL.mp4",
+  "sha256": "1f05c3a583c28e66c5c626e94009a3c53dcb51c260bc69a0c62452a7d9b3f162",
+  "fps": 25.0,
+  "width": 1920,
+  "height": 1080,
+  "frames": 203400
+ },
+ "first_half": {
+  "first_frame": 0,
+  "last_frame": 73042,
+  "how": "by eye on one-a-second pictures: frame 0 is the kick-off; the detected cut at frame 73043 opens the second-half kick-off (half-time is not in the file)"
+ },
+ "wipe_frame": 4505,
+ "wipe_how": "by eye: a frame on which the broadcaster's replay wipe covers the whole picture (first half)",
+ "pieces": [
+  {
+   "name": "P1_goalmouth",
+   "kind": "unbroken main camera",
+   "first_frame": 34862,
+   "last_frame": 38458,
+   "crowd": "open play ending in a goalmouth crowd",
+   "crowd_frame": 38440,
+   "target": {
+    "role": "outfield",
+    "box": [
+     780,
+     380,
+     823,
+     509
+    ],
+    "neighbours": 7,
+    "note": "red shirt, between red 20 and red 39",
+    "earlier_tracks": [
+     "T000845",
+     "T000789"
+    ],
+    "earlier_tracks_note": "by eye, from pictures with the track ids drawn: T000845 became T000871 in place (identity settled); T000789 passed behind a white shirt and came out as T000845; T000789 begins where he enters the picture at the left edge during a pan, so the piece tests him from there"
+   },
+   "selection": {
+    "kind": "track_at_frame",
+    "frame": 2796,
+    "track_id": "T000789",
+    "crowd_frame_in_piece": 3578,
+    "rule": "first frame clearly alone"
+   }
+  },
+  {
+   "name": "P2_free_kick",
+   "kind": "unbroken main camera",
+   "first_frame": 67932,
+   "last_frame": 70024,
+   "crowd": "free kick with a line of players, then open play",
+   "crowd_frame": 67945,
+   "target": {
+    "role": "outfield",
+    "box": [
+     782,
+     351,
+     819,
+     439
+    ],
+    "neighbours": 8,
+    "note": "white shirt, in the line"
+   },
+   "selection": {
+    "kind": "track_at_frame",
+    "frame": 3,
+    "track_id": "T000010",
+    "crowd_frame_in_piece": 13,
+    "rule": "NOT_ALONE_BEFORE_THE_CROWD: first confirmed, certain frame of his track"
+   }
+  },
+  {
+   "name": "P3_corner",
+   "kind": "unbroken main camera",
+   "first_frame": 48763,
+   "last_frame": 49352,
+   "crowd": "corner",
+   "crowd_frame": 48795,
+   "target": {
+    "role": "goalkeeper",
+    "box": [
+     1024,
+     361,
+     1064,
+     424
+    ],
+    "neighbours": null,
+    "note": "the goalkeeper defending the corner"
+   },
+   "selection": {
+    "kind": "track_at_frame",
+    "frame": 17,
+    "track_id": "T000033",
+    "crowd_frame_in_piece": 32,
+    "rule": "NOT_ALONE_BEFORE_THE_CROWD: first confirmed, certain frame of his track"
+   }
+  },
+  {
+   "name": "P4_broadcast",
+   "kind": "as broadcast: cuts, close-ups and two replays",
+   "first_frame": 7378,
+   "last_frame": 13377,
+   "crowd": "no set piece; a loose group near the box",
+   "crowd_frame": 10175,
+   "target": {
+    "role": "outfield",
+    "box": [
+     977,
+     428,
+     1023,
+     533
+    ],
+    "neighbours": 7,
+    "note": "red 17; tie on 7 with a white shirt, higher detector score"
+   },
+   "selection": {
+    "kind": "track_at_frame",
+    "frame": 2493,
+    "track_id": "T001297",
+    "crowd_frame_in_piece": 2797,
+    "rule": "first frame clearly alone"
+   }
+  }
+ ],
+ "piece_rule": "First half only. A main-camera stretch = a longest run of MAIN frames with no detected cut (shot_kinds.py). Pieces 1-3: for each kind of crowd (goalmouth crowd in open play, free kick, corner) the LONGEST first-half stretch that holds one, judged by eye on one-a-second pictures of the 39 stretches of 15 s or more, longest first. Piece 4: the 240 s window that starts on a detected cut, overlaps no other piece, holds at least one replay block and has the most returns to the main camera (MAIN runs of 1 s or more after another kind); ties: more replay blocks, then the earliest. Not chosen by any tracker result: none exists.",
+ "target_rule": "One picture per piece (crowd_frame, chosen by eye: the set piece before it is taken, or the densest moment) was run through the local detector. Target = the outfield player with the most other person boxes within 2.0 of his own box heights (config/target_bridge.yaml crowd_radius_h) who has at least two team-mates among them (by eye); ties: the higher detector score. In the corner piece the target is instead the goalkeeper defending that corner. The selection frame (the first frame of the piece on which he is clearly alone) is fixed in Step 2."
+}

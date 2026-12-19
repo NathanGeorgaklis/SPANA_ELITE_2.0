@@ -1,0 +1,783 @@
+{
+ "review_id": "11687743341a16a2f65b1d3ac06ce6ccc22f56934aecb32daded05ee13193b12",
+ "answered": 84,
+ "slots": 84,
+ "pieces": [
+  {
+   "piece": "P1_goalmouth",
+   "followed_s": 32.04,
+   "stretches": [
+    {
+     "first": 2796,
+     "last": 2949,
+     "seconds": 6.16,
+     "same_player": "yes",
+     "crowd_s": 1.04
+    }
+   ],
+   "gaps": [
+    {
+     "first": 2950,
+     "last": 3596,
+     "seconds": 25.88,
+     "state": "ABSTAIN",
+     "reason": "TRACK_OCCLUDED",
+     "states": [
+      "ABSTAIN",
+      "LOST"
+     ],
+     "at_camera_cut": false,
+     "in_picture": "all",
+     "found_again": false,
+     "return_same_player": null,
+     "candidate_frames": 0,
+     "started_in_crowd": true,
+     "track_end": "LOST_EXPIRED",
+     "bridge": "ABSTAIN/OUT_OF_PICTURE",
+     "reid_decisions": 9,
+     "reid_offers": 0,
+     "reid_last_reason": "NOT_MUTUAL",
+     "cut_flagged_by_the_system": false
+    }
+   ],
+   "target_s": 6.16,
+   "target_marked_no_s": 0.0,
+   "target_cant_tell_s": 0.0,
+   "target_not_reviewed_s": 0.0,
+   "in_picture_s": 32.04,
+   "in_picture_s_bounds": [
+    32.04,
+    32.04
+   ],
+   "crowd": {
+    "followed_s": 1.04,
+    "wrong_s": 0.0,
+    "lost_gaps": 1,
+    "lost_never_found": 1,
+    "lost_s": 25.88
+   },
+   "returns": [
+    {
+     "gap_first": 2950,
+     "kind": "never left the picture",
+     "delay_s_at_most": 25.88,
+     "found": "never",
+     "stopped_by": "no offer",
+     "in_picture": "all",
+     "same_player": null
+    }
+   ],
+   "role": "outfield",
+   "selection": {
+    "frame": 2796,
+    "kind": "track_at_frame",
+    "track_id": "T000789",
+    "version": "1.0.0"
+   },
+   "camera_changes_in_piece": {
+    "flagged_by_the_system": 21,
+    "changes_of_picture_kind": 0
+   }
+  },
+  {
+   "piece": "P2_free_kick",
+   "followed_s": 83.6,
+   "stretches": [
+    {
+     "first": 3,
+     "last": 143,
+     "seconds": 5.64,
+     "same_player": "yes",
+     "crowd_s": 5.64
+    }
+   ],
+   "gaps": [
+    {
+     "first": 144,
+     "last": 2092,
+     "seconds": 77.96,
+     "state": "ABSTAIN",
+     "reason": "IDENTITY_UNCERTAIN",
+     "states": [
+      "ABSTAIN",
+      "LOST"
+     ],
+     "at_camera_cut": false,
+     "in_picture": "all",
+     "found_again": false,
+     "return_same_player": null,
+     "candidate_frames": 0,
+     "started_in_crowd": true,
+     "track_end": "LOST_EXPIRED",
+     "bridge": "ABSTAIN/BACKWARD_NOT_CLEAR",
+     "reid_decisions": 13,
+     "reid_offers": 0,
+     "reid_last_reason": "NO_CANDIDATE",
+     "cut_flagged_by_the_system": false
+    }
+   ],
+   "target_s": 5.64,
+   "target_marked_no_s": 0.0,
+   "target_cant_tell_s": 0.0,
+   "target_not_reviewed_s": 0.0,
+   "in_picture_s": 83.6,
+   "in_picture_s_bounds": [
+    83.6,
+    83.6
+   ],
+   "crowd": {
+    "followed_s": 5.64,
+    "wrong_s": 0.0,
+    "lost_gaps": 1,
+    "lost_never_found": 1,
+    "lost_s": 77.96
+   },
+   "returns": [
+    {
+     "gap_first": 144,
+     "kind": "never left the picture",
+     "delay_s_at_most": 77.96,
+     "found": "never",
+     "stopped_by": "no offer",
+     "in_picture": "all",
+     "same_player": null
+    }
+   ],
+   "role": "outfield",
+   "selection": {
+    "frame": 3,
+    "kind": "track_at_frame",
+    "track_id": "T000010",
+    "version": "1.0.0"
+   },
+   "camera_changes_in_piece": {
+    "flagged_by_the_system": 0,
+    "changes_of_picture_kind": 0
+   }
+  },
+  {
+   "piece": "P3_corner",
+   "followed_s": 22.92,
+   "stretches": [
+    {
+     "first": 17,
+     "last": 102,
+     "seconds": 3.44,
+     "same_player": "yes",
+     "crowd_s": 0.6
+    },
+    {
+     "first": 110,
+     "last": 113,
+     "seconds": 0.16,
+     "same_player": "yes",
+     "crowd_s": 0.0
+    }
+   ],
+   "gaps": [
+    {
+     "first": 103,
+     "last": 109,
+     "seconds": 0.28,
+     "state": "LOST",
+     "reason": "TRACK_LOST",
+     "states": [
+      "ABSTAIN",
+      "CANDIDATE",
+      "LOST"
+     ],
+     "at_camera_cut": false,
+     "in_picture": "not reviewed (under 1 s)",
+     "found_again": true,
+     "return_same_player": "yes",
+     "candidate_frames": 4,
+     "started_in_crowd": false,
+     "track_end": null,
+     "bridge": "CONFIDENT/SAM2_BRIDGE",
+     "reid_decisions": 0,
+     "reid_offers": 0,
+     "reid_last_reason": null,
+     "cut_flagged_by_the_system": false
+    },
+    {
+     "first": 114,
+     "last": 589,
+     "seconds": 19.04,
+     "state": "LOST",
+     "reason": "TRACK_LOST",
+     "states": [
+      "LOST"
+     ],
+     "at_camera_cut": false,
+     "in_picture": "all",
+     "found_again": false,
+     "return_same_player": null,
+     "candidate_frames": 0,
+     "started_in_crowd": false,
+     "track_end": "LEFT_FRAME",
+     "bridge": "ABSTAIN/NO_LANDING",
+     "reid_decisions": 5,
+     "reid_offers": 0,
+     "reid_last_reason": "BELOW_MIN_SIMILARITY",
+     "cut_flagged_by_the_system": false
+    }
+   ],
+   "target_s": 3.6,
+   "target_marked_no_s": 0.0,
+   "target_cant_tell_s": 0.0,
+   "target_not_reviewed_s": 0.0,
+   "in_picture_s": 22.92,
+   "in_picture_s_bounds": [
+    22.64,
+    22.92
+   ],
+   "crowd": {
+    "followed_s": 0.6,
+    "wrong_s": 0.0,
+    "lost_gaps": 0,
+    "lost_never_found": 0,
+    "lost_s": 0
+   },
+   "returns": [
+    {
+     "gap_first": 103,
+     "kind": "after leaving the picture",
+     "delay_s_at_most": 0.28,
+     "found": "within 1 s",
+     "stopped_by": null,
+     "in_picture": "not reviewed (under 1 s)",
+     "same_player": "yes"
+    },
+    {
+     "gap_first": 114,
+     "kind": "never left the picture",
+     "delay_s_at_most": 19.04,
+     "found": "never",
+     "stopped_by": "no offer",
+     "in_picture": "all",
+     "same_player": null
+    }
+   ],
+   "role": "goalkeeper",
+   "selection": {
+    "frame": 17,
+    "kind": "track_at_frame",
+    "track_id": "T000033",
+    "version": "1.0.0"
+   },
+   "camera_changes_in_piece": {
+    "flagged_by_the_system": 2,
+    "changes_of_picture_kind": 0
+   }
+  },
+  {
+   "piece": "P4_broadcast",
+   "followed_s": 140.28,
+   "stretches": [
+    {
+     "first": 2493,
+     "last": 2764,
+     "seconds": 10.88,
+     "same_player": "yes",
+     "crowd_s": 0.4
+    },
+    {
+     "first": 2766,
+     "last": 2954,
+     "seconds": 7.56,
+     "same_player": "yes",
+     "crowd_s": 5.36
+    }
+   ],
+   "gaps": [
+    {
+     "first": 2765,
+     "last": 2765,
+     "seconds": 0.04,
+     "state": "LOST",
+     "reason": "TRACK_LOST",
+     "states": [
+      "LOST"
+     ],
+     "at_camera_cut": false,
+     "in_picture": "not reviewed (under 1 s)",
+     "found_again": true,
+     "return_same_player": "yes",
+     "candidate_frames": 0,
+     "started_in_crowd": true,
+     "track_end": null,
+     "bridge": "ABSTAIN/OUT_OF_PICTURE",
+     "reid_decisions": 0,
+     "reid_offers": 0,
+     "reid_last_reason": null,
+     "cut_flagged_by_the_system": false
+    },
+    {
+     "first": 2955,
+     "last": 5999,
+     "seconds": 121.8,
+     "state": "LOST",
+     "reason": "TRACK_ENDED",
+     "states": [
+      "CANDIDATE",
+      "LOST"
+     ],
+     "at_camera_cut": true,
+     "in_picture": "all",
+     "found_again": false,
+     "return_same_player": null,
+     "candidate_frames": 324,
+     "started_in_crowd": false,
+     "track_end": "CAMERA_MOTION_UNKNOWN",
+     "bridge": "NOT_ATTEMPTED/CAMERA_BREAK",
+     "reid_decisions": 16,
+     "reid_offers": 1,
+     "reid_last_reason": "NO_CANDIDATE",
+     "cut_flagged_by_the_system": true
+    }
+   ],
+   "target_s": 18.44,
+   "target_marked_no_s": 0.0,
+   "target_cant_tell_s": 0.0,
+   "target_not_reviewed_s": 0.0,
+   "in_picture_s": 140.28,
+   "in_picture_s_bounds": [
+    140.24,
+    140.28
+   ],
+   "crowd": {
+    "followed_s": 5.76,
+    "wrong_s": 0.0,
+    "lost_gaps": 1,
+    "lost_never_found": 0,
+    "lost_s": 0.04
+   },
+   "returns": [
+    {
+     "gap_first": 2765,
+     "kind": "after leaving the picture",
+     "delay_s_at_most": 0.04,
+     "found": "within 1 s",
+     "stopped_by": null,
+     "in_picture": "not reviewed (under 1 s)",
+     "same_player": "yes"
+    },
+    {
+     "gap_first": 2955,
+     "kind": "after a cut",
+     "delay_s_at_most": 121.8,
+     "found": "never",
+     "stopped_by": "no rule for a cut",
+     "in_picture": "all",
+     "same_player": null
+    }
+   ],
+   "role": "outfield",
+   "selection": {
+    "frame": 2493,
+    "kind": "track_at_frame",
+    "track_id": "T001297",
+    "version": "1.0.0"
+   },
+   "camera_changes_in_piece": {
+    "flagged_by_the_system": 523,
+    "changes_of_picture_kind": 25
+   }
+  }
+ ],
+ "goalkeeper": {
+  "followed_s": 22.92,
+  "target_s": 3.6,
+  "target_marked_no_s": 0.0,
+  "in_picture_s": 22.92,
+  "target_share_of_in_picture": 0.1571,
+  "crowd": {
+   "followed_s": 0.6,
+   "wrong_s": 0.0,
+   "lost_gaps": 0,
+   "lost_never_found": 0,
+   "lost_s": 0
+  },
+  "bar1": {
+   "returns": 1,
+   "found": {
+    "within 1 s": 1
+   },
+   "stopped_by": {},
+   "after_a_cut": {},
+   "after_leaving": {
+    "within 1 s": 1
+   },
+   "lost_without_leaving": {
+    "count": 1,
+    "found": {
+     "never": 1
+    },
+    "stopped_by": {
+     "no offer": 1
+    }
+   },
+   "met": true,
+   "line": "BAR 1: MET. 1 of 1 returns found within 1 s; 0 later, 0 never, 0 wrong."
+  }
+ },
+ "outfield": {
+  "followed_s": 255.92,
+  "target_s": 30.24,
+  "target_marked_no_s": 0.0,
+  "in_picture_s": 255.92,
+  "target_share_of_in_picture": 0.1182,
+  "crowd": {
+   "followed_s": 12.44,
+   "wrong_s": 0.0,
+   "lost_gaps": 3,
+   "lost_never_found": 2,
+   "lost_s": 103.88
+  },
+  "bar1": {
+   "returns": 2,
+   "found": {
+    "within 1 s": 1,
+    "never": 1
+   },
+   "stopped_by": {
+    "no rule for a cut": 1
+   },
+   "after_a_cut": {
+    "never": 1
+   },
+   "after_leaving": {
+    "within 1 s": 1
+   },
+   "lost_without_leaving": {
+    "count": 2,
+    "found": {
+     "never": 2
+    },
+    "stopped_by": {
+     "no offer": 2
+    }
+   },
+   "met": false,
+   "line": "BAR 1: NOT MET. 1 of 2 returns found within 1 s; 0 later, 1 never, 0 wrong."
+  }
+ },
+ "all": {
+  "followed_s": 278.84,
+  "target_s": 33.84,
+  "target_marked_no_s": 0.0,
+  "in_picture_s": 278.84,
+  "target_share_of_in_picture": 0.1214,
+  "crowd": {
+   "followed_s": 13.04,
+   "wrong_s": 0.0,
+   "lost_gaps": 3,
+   "lost_never_found": 2,
+   "lost_s": 103.88
+  },
+  "bar1": {
+   "returns": 3,
+   "found": {
+    "within 1 s": 2,
+    "never": 1
+   },
+   "stopped_by": {
+    "no rule for a cut": 1
+   },
+   "after_a_cut": {
+    "never": 1
+   },
+   "after_leaving": {
+    "within 1 s": 2
+   },
+   "lost_without_leaving": {
+    "count": 3,
+    "found": {
+     "never": 3
+    },
+    "stopped_by": {
+     "no offer": 3
+    }
+   },
+   "met": false,
+   "line": "BAR 1: NOT MET. 2 of 3 returns found within 1 s; 0 later, 1 never, 0 wrong."
+  }
+ },
+ "bar1": {
+  "returns": 3,
+  "found": {
+   "within 1 s": 2,
+   "never": 1
+  },
+  "stopped_by": {
+   "no rule for a cut": 1
+  },
+  "after_a_cut": {
+   "never": 1
+  },
+  "after_leaving": {
+   "within 1 s": 2
+  },
+  "lost_without_leaving": {
+   "count": 3,
+   "found": {
+    "never": 3
+   },
+   "stopped_by": {
+    "no offer": 3
+   }
+  },
+  "met": false,
+  "line": "BAR 1: NOT MET. 2 of 3 returns found within 1 s; 0 later, 1 never, 0 wrong."
+ },
+ "bar2": {
+  "all": {
+   "boxes": 154009,
+   "called_keeper_or_referee": 844,
+   "not_called_keeper_or_referee": 153165,
+   "share_A_or_B": 0.8083,
+   "share_UNKNOWN": 0.1917,
+   "by_label": {
+    "REFEREE_OTHER": 844,
+    "TEAM_A": 65514,
+    "TEAM_B": 58284,
+    "UNKNOWN": 29367
+   }
+  },
+  "crowd": {
+   "boxes": 35239,
+   "called_keeper_or_referee": 0,
+   "not_called_keeper_or_referee": 35239,
+   "share_A_or_B": 0.8105,
+   "share_UNKNOWN": 0.1895,
+   "by_label": {
+    "TEAM_A": 15849,
+    "TEAM_B": 12711,
+    "UNKNOWN": 6679
+   }
+  },
+  "sample": {
+   "items": 60,
+   "answered": 60,
+   "A_or_B": {
+    "items": 48,
+    "right": 48,
+    "wrong": 0,
+    "not_a_player": 0,
+    "cant_tell": 0,
+    "wrong_share": 0.0,
+    "wrong_share_95_upper": 0.0605
+   },
+   "UNKNOWN": {
+    "items": 12,
+    "not_a_player": 1,
+    "on_a_player": 11,
+    "cant_tell": 0
+   },
+   "keeper_or_referee": {
+    "items": 0,
+    "right": 0,
+    "wrong": 0,
+    "not_a_player": 0,
+    "cant_tell": 0
+   }
+  },
+  "sample_crowd": {
+   "items": 30,
+   "answered": 30,
+   "A_or_B": {
+    "items": 22,
+    "right": 22,
+    "wrong": 0,
+    "not_a_player": 0,
+    "cant_tell": 0,
+    "wrong_share": 0.0,
+    "wrong_share_95_upper": 0.1273
+   },
+   "UNKNOWN": {
+    "items": 8,
+    "not_a_player": 0,
+    "on_a_player": 8,
+    "cant_tell": 0
+   },
+   "keeper_or_referee": {
+    "items": 0,
+    "right": 0,
+    "wrong": 0,
+    "not_a_player": 0,
+    "cant_tell": 0
+   }
+  },
+  "met": false,
+  "line": "BAR 2: NOT MET. 19.2 % of the boxes not called keeper or referee are UNKNOWN (18.9 % inside crowds); in the sample 0 of 48 A / B labels are wrong (95 % bound 6.0 %) and 0 of 0 keeper / referee labels are wrong."
+ },
+ "team_boxes_per_piece": {
+  "P1_goalmouth": {
+   "TEAM_A": 24480,
+   "TEAM_B": 22678,
+   "UNKNOWN": 8123,
+   "REFEREE_OTHER": 107
+  },
+  "P2_free_kick": {
+   "TEAM_B": 13468,
+   "TEAM_A": 14608,
+   "UNKNOWN": 4811,
+   "REFEREE_OTHER": 483
+  },
+  "P3_corner": {
+   "TEAM_A": 2896,
+   "TEAM_B": 2650,
+   "UNKNOWN": 1905
+  },
+  "P4_broadcast": {
+   "UNKNOWN": 14528,
+   "TEAM_A": 23530,
+   "TEAM_B": 19488,
+   "REFEREE_OTHER": 254
+  }
+ },
+ "keeper_slots": {
+  "keepers_sha256": "f5e7021636ebe07889fb521c5486a997aa9845d999f2ba23d1c4abe670eda42e",
+  "order": {
+   "TEAM_A": 0,
+   "TEAM_B": 0,
+   "frames": 0,
+   "low_team": null
+  },
+  "reason": "NO_SLOTS",
+  "slots": [
+   {
+    "HIGH": 0,
+    "LOW": 0,
+    "end": null,
+    "frames": 0,
+    "label": null,
+    "slot": "S1"
+   },
+   {
+    "HIGH": 0,
+    "LOW": 0,
+    "end": null,
+    "frames": 0,
+    "label": null,
+    "slot": "S2"
+   }
+  ],
+  "status": "UNKNOWN"
+ },
+ "team_model": {
+  "clusters": [
+   {
+    "evidence_frames": 54055,
+    "label": "TEAM_A",
+    "radius": 0.4486,
+    "segments": 302
+   },
+   {
+    "evidence_frames": 46888,
+    "label": "TEAM_B",
+    "radius": 0.4485,
+    "segments": 255
+   }
+  ],
+  "kit_looks": {
+   "TEAM_A": [
+    {
+     "frames": 22736,
+     "tracks": 276
+    },
+    {
+     "frames": 9967,
+     "tracks": 227
+    },
+    {
+     "frames": 26926,
+     "tracks": 278
+    }
+   ],
+   "TEAM_B": [
+    {
+     "frames": 16423,
+     "tracks": 206
+    },
+    {
+     "frames": 18127,
+     "tracks": 238
+    },
+    {
+     "frames": 18475,
+     "tracks": 223
+    }
+   ],
+   "not_a_player_looks": 125,
+   "space": "hue"
+  },
+  "outlier_segments": 157,
+  "reason": null,
+  "separation": 0.9558,
+  "status": "FITTED",
+  "trimmed_segments": 161
+ },
+ "number_readable": {
+  "all": {
+   "asked": 10,
+   "readable": 3,
+   "not_readable": 7,
+   "share": 0.3
+  },
+  "per_piece": {
+   "P1_goalmouth": {
+    "asked": 1,
+    "readable": 0,
+    "not_readable": 1,
+    "share": 0.0
+   },
+   "P2_free_kick": {
+    "asked": 1,
+    "readable": 0,
+    "not_readable": 1,
+    "share": 0.0
+   },
+   "P3_corner": {
+    "asked": 4,
+    "readable": 0,
+    "not_readable": 4,
+    "share": 0.0
+   },
+   "P4_broadcast": {
+    "asked": 4,
+    "readable": 3,
+    "not_readable": 1,
+    "share": 0.75
+   }
+  },
+  "club_footage": "none exists: no review of club footage ever asked whether the shirt number is readable"
+ },
+ "picture_size": {
+  "BROADCAST_LOOK": {
+   "median_px": 99.2,
+   "p10_px": 73.7,
+   "p90_px": 135.8,
+   "picture_height_px": 1080,
+   "boxes": 158280
+  },
+  "DEV": {
+   "median_px": 113.1,
+   "p10_px": 84.3,
+   "p90_px": 181.2,
+   "picture_height_px": 1080,
+   "boxes": 23524
+  },
+  "demo": {
+   "median_px": 182.7,
+   "p10_px": 107.2,
+   "p90_px": 315.9,
+   "picture_height_px": 1080,
+   "boxes": 95840
+  }
+ },
+ "club_headlines": {
+  "DEV": "2,366 of 3,449 labelled frames correct (68.6 %), 0 wrong; 81 gaps tried, 30 bridged, 51 abstain (records/target_rivals_refind_2026-12-18)",
+  "demo": "goalkeeper TARGET 59.2 s of 106.8 s followed (55 %), 0 wrong by eye; lost in the crowd at 2:13 and not found again (records/target_carry_2026-12-17)"
+ }
+}

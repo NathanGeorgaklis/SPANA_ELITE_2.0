@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast look review</title>
+<!-- Broadcast ceiling look (DECISIONS 2026-12-19): Nathan's review, one key per answer, in the style of
+     tools/sam2_review_page.html. Written by review_build.py; the items, pictures and colours come from data.js.
+     The page never says what the system decided (team items show only the label the system gave). -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+           padding: 10px 16px; background: var(--paper); border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+  header b { font-size: 17px; }
+  .count { font-variant-numeric: tabular-nums; }
+  .warn { color: var(--paper); background: var(--ink); padding: 2px 8px; border-radius: 4px; display: none; }
+  button { font: inherit; color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent);
+           border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+  button.on { background: var(--ink); color: var(--paper); }
+  main { padding: 12px 16px 60px; max-width: 1800px; margin: 0 auto; }
+  h2 { font-size: 20px; margin: 10px 0 8px; font-weight: 600; }
+  h3 { font-size: 16px; margin: 14px 0 6px; font-weight: 600; }
+  .row { display: grid; gap: 10px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 4px; }
+  figcaption { font-size: 13px; opacity: .85; padding: 3px 0; }
+  .btns { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .label { display: inline-block; font-size: 22px; font-weight: 700; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 6px; }
+  .help { font-size: 12px; opacity: .7; }
+  .done { font-size: 18px; padding: 30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <b>Broadcast look review</b>
+  <span class="count" id="count"></span>
+  <span class="count" id="pos"></span>
+  <button id="prev" title="← previous">← Prev</button>
+  <button id="next" title="→ next">Next →</button>
+  <button id="export">Export</button>
+  <span class="warn" id="warn">Answers are NOT being saved in this browser: press Export before closing.</span>
+  <span class="help">One key per answer (shown on each button) · ← → move</span>
+</header>
+<main id="main"></main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.REVIEW;
+const KEY = "spana-broadcast-review:" + D.review_id;
+document.documentElement.style.setProperty("--ink", D.ink);
+document.documentElement.style.setProperty("--paper", D.paper);
+
+// slots: one per question. Every item has its main question; items with it.second also have the second one.
+const SLOTS = [];
+D.items.forEach((it, i) => { SLOTS.push({ i, q: "main" }); if (it.second) SLOTS.push({ i, q: "second" }); });
+
+let state = { answers: {}, at: 0 };          // answers["item_000:main"] = {value: "yes"}
+let saving = true;
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.answers) state = s; }
+  catch (e) { saving = false; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saving = true; }
+  catch (e) { saving = false; }
+  document.getElementById("warn").style.display = saving ? "none" : "inline";
+}
+const sk = s => D.items[s.i].id + ":" + s.q;
+const answered = () => SLOTS.filter(s => { const a = state.answers[sk(s)]; return a && a.value; }).length;
+const question = s => s.q === "main" ? D.questions[D.items[s.i].kind] : D.questions.second;
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids) e.append(c);
+  return e;
+}
+
+function render() {
+  const slot = SLOTS[state.at], it = D.items[slot.i], Q = question(slot);
+  const m = document.getElementById("main");
+  m.innerHTML = "";
+  m.append(el("h2", {}, Q.text));
+  const got = state.answers[sk(slot)] || {};
+  const btns = el("div", { class: "btns" });
+  Q.keys.forEach(k => btns.append(el("button", { class: "key" + (got.value === k.value ? " on" : ""), "data-value": k.value,
+    onclick: () => setAnswer(k.value) }, `${k.label} (${k.key.toUpperCase()})`)));
+  m.append(btns);
+  if (it.label) m.append(el("div", {}, "The system's label: ", el("span", { class: "label" }, it.label)));
+  const row = el("div", { class: "row", style: `grid-template-columns: repeat(${it.columns || it.images.length}, 1fr)` });
+  it.images.forEach(p => row.append(el("figure", {}, el("img", { src: p.img, alt: p.caption }), el("figcaption", {}, p.caption))));
+  m.append(row);
+  document.getElementById("count").textContent = `${answered()} of ${SLOTS.length} answers done`;
+  document.getElementById("pos").textContent = `item ${slot.i + 1} of ${D.items.length}`;
+}
+
+function goto(at) { state.at = Math.max(0, Math.min(SLOTS.length - 1, at)); save(); render(); window.scrollTo(0, 0); }
+function setAnswer(v) {
+  state.answers[sk(SLOTS[state.at])] = { value: v };
+  goto(state.at + 1);
+}
+
+function exportAnswers() {
+  const out = { schema: "spana.broadcast_review_export", review_id: D.review_id, exported_at: new Date().toISOString(),
+                slots: SLOTS.length, answered: answered(), answers: [] };
+  SLOTS.forEach(s => { const a = state.answers[sk(s)];
+    if (a && a.value) out.answers.push({ item: D.items[s.i].id, question: s.q, value: a.value }); });
+  const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  const link = el("a", { href: url, download: `broadcast_review_${D.review_id.slice(0, 8)}.json` });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase(), hit = question(SLOTS[state.at]).keys.find(x => x.key === k);
+  if (hit) setAnswer(hit.value);
+  else if (e.key === "ArrowRight" || e.key === "Enter") goto(state.at + 1);
+  else if (e.key === "ArrowLeft") goto(state.at - 1);
+  else return;
+  e.preventDefault();
+});
+document.getElementById("prev").onclick = () => goto(state.at - 1);
+document.getElementById("next").onclick = () => goto(state.at + 1);
+document.getElementById("export").onclick = exportAnswers;
+load(); save(); render();
+</script>
+</body>
+</html>

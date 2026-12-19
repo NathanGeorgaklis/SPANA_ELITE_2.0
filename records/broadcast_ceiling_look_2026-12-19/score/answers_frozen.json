@@ -1,0 +1,429 @@
+{
+ "schema": "spana.broadcast_review_export",
+ "review_id": "11687743341a16a2f65b1d3ac06ce6ccc22f56934aecb32daded05ee13193b12",
+ "exported_at": "2026-12-19T04:46:59.985Z",
+ "slots": 84,
+ "answered": 84,
+ "answers": [
+  {
+   "item": "item_000",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_001",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_002",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_003",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_004",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_005",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_006",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_007",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_008",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_009",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_010",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_010",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_011",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_012",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_013",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_014",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_015",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_015",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_016",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_017",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_017",
+   "question": "second",
+   "value": "yes"
+  },
+  {
+   "item": "item_018",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_019",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_020",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_021",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_022",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_023",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_024",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_025",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_025",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_026",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_027",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_028",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_029",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_030",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_030",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_031",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_032",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_033",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_034",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_035",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_036",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_037",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_038",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_039",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_040",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_041",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_041",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_042",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_043",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_043",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_044",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_045",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_046",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_047",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_048",
+   "question": "main",
+   "value": "all"
+  },
+  {
+   "item": "item_049",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_050",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_050",
+   "question": "second",
+   "value": "no"
+  },
+  {
+   "item": "item_051",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_052",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_052",
+   "question": "second",
+   "value": "yes"
+  },
+  {
+   "item": "item_053",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_054",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_055",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_056",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_057",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_058",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_059",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_060",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_061",
+   "question": "main",
+   "value": "notplayer"
+  },
+  {
+   "item": "item_062",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_063",
+   "question": "main",
+   "value": "all"
+  },
+  {
+   "item": "item_064",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_065",
+   "question": "main",
+   "value": "all"
+  },
+  {
+   "item": "item_066",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_067",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_068",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_069",
+   "question": "main",
+   "value": "right"
+  },
+  {
+   "item": "item_070",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_071",
+   "question": "main",
+   "value": "all"
+  },
+  {
+   "item": "item_072",
+   "question": "main",
+   "value": "wrong"
+  },
+  {
+   "item": "item_073",
+   "question": "main",
+   "value": "yes"
+  },
+  {
+   "item": "item_073",
+   "question": "second",
+   "value": "yes"
+  }
+ ]
+}
