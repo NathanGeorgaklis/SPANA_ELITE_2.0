@@ -1,0 +1,157 @@
+{
+ "head": {
+  "sha256": "c0886f6aeb0bf8d1a98ec9bab3a6b8bfbeae15e33a59c01c4a789b44361d1125",
+  "crops": 23449,
+  "tracks": 728,
+  "tracks_with_covisible": 721,
+  "covisible_pairs": 7531,
+  "final_losses": [
+   0.9648,
+   0.3423,
+   0.7546,
+   0.6855,
+   0.5474
+  ]
+ },
+ "margin": 0.284,
+ "settings": {
+  "min_gap_s": 1.0,
+  "window_s": 10.0,
+  "min_crops": 3,
+  "n_crops": 5
+ },
+ "losses": [
+  {
+   "piece": "P3_corner",
+   "gap": [
+    114,
+    589
+   ],
+   "seconds": 19.04,
+   "lost_track": "T000061",
+   "lost_clean_crops": 0,
+   "candidates": 42,
+   "tracks_born_in_gap": 126,
+   "result": "NOT SCORABLE: the lost track has too few clean crops"
+  },
+  {
+   "piece": "P2_free_kick",
+   "gap": [
+    144,
+    2092
+   ],
+   "seconds": 77.96,
+   "lost_track": "T000010",
+   "lost_clean_crops": 92,
+   "candidates": 120,
+   "tracks_born_in_gap": 381,
+   "candidates_within_window_s": 32,
+   "top": [
+    {
+     "track": "T000251",
+     "score": 0.453,
+     "born_s_after_loss": 30.88,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T000077",
+     "score": 0.406,
+     "born_s_after_loss": 5.2,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T000340",
+     "score": 0.398,
+     "born_s_after_loss": 52.16,
+     "him_by_stored_review": false
+    }
+   ],
+   "top_margin": 0.047,
+   "top_clears_margin": false,
+   "his_tracks_by_stored_review": [],
+   "result": "NOT ANSWERABLE from the stored review: it says he is in the picture, not which track is his"
+  },
+  {
+   "piece": "P1_goalmouth",
+   "gap": [
+    2950,
+    3596
+   ],
+   "seconds": 25.88,
+   "lost_track": "T000789",
+   "lost_clean_crops": 127,
+   "candidates": 39,
+   "tracks_born_in_gap": 115,
+   "candidates_within_window_s": 17,
+   "top": [
+    {
+     "track": "T000871",
+     "score": 0.542,
+     "born_s_after_loss": 6.24,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T000900",
+     "score": 0.304,
+     "born_s_after_loss": 12.68,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T000916",
+     "score": 0.258,
+     "born_s_after_loss": 17.52,
+     "him_by_stored_review": false
+    }
+   ],
+   "top_margin": 0.237,
+   "top_clears_margin": false,
+   "his_tracks_by_stored_review": [],
+   "result": "NOT ANSWERABLE from the stored review: it says he is in the picture, not which track is his"
+  },
+  {
+   "piece": "P4_broadcast",
+   "gap": [
+    2955,
+    5999
+   ],
+   "seconds": 121.8,
+   "lost_track": "T001297",
+   "lost_clean_crops": 526,
+   "candidates": 222,
+   "tracks_born_in_gap": 1174,
+   "candidates_within_window_s": 21,
+   "top": [
+    {
+     "track": "T001777",
+     "score": 0.632,
+     "born_s_after_loss": 45.96,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T001637",
+     "score": 0.617,
+     "born_s_after_loss": 18.32,
+     "him_by_stored_review": false
+    },
+    {
+     "track": "T001932",
+     "score": 0.611,
+     "born_s_after_loss": 60.2,
+     "him_by_stored_review": false
+    }
+   ],
+   "top_margin": 0.015,
+   "top_clears_margin": false,
+   "his_tracks_by_stored_review": [
+    {
+     "track": "T001578",
+     "score": 0.191,
+     "rank": 34,
+     "rank_within_window": 5,
+     "margin_over_best_other": -0.44
+    }
+   ],
+   "result": "NOT FIRST"
+  }
+ ]
+}

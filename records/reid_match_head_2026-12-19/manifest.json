@@ -1,0 +1,121 @@
+{
+ "about": "DEV clips and, for each, 9 minutes of the same half around it (three 180 s pieces already cut, detected and tracked for the half-match runs; the clip lies in the middle piece). No labels are read from the pieces.",
+ "dev_cache": "~/spana-samekit/dev",
+ "order": [
+  "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper",
+  "FRESH_07_G3_1205_midfield_passing_switch",
+  "FRESH_02_G1_3000_midfield_buildup_passing",
+  "FRESH_08_G3_2103_attack_into_box_clearance"
+ ],
+ "clips": [
+  {
+   "key": "F07",
+   "name": "FRESH_07_G3_1205_midfield_passing_switch",
+   "labels": "data/labels/FRESH_07_G3_1205_midfield_passing_switch/v1",
+   "video": "~/Downloads/SPANA_fresh_clips/FRESH_07_G3_1205_midfield_passing_switch.mp4",
+   "rival_tracks": "~/spana-player-confirmation-run/base/F07_ours.trk.json",
+   "again_tracks": "~/spana-settle-fix/ov0.2_s0.5/F07.trk.json",
+   "again": "~/spana-samekit/again/F07.pkl",
+   "pieces": [
+    [
+     "~/spana-half-run-g3/h264/G3_H1_01020.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_01020.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g3/h264/G3_H1_01200.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_01200.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g3/h264/G3_H1_01380.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_01380.tracks.json"
+    ]
+   ]
+  },
+  {
+   "key": "F08",
+   "name": "FRESH_08_G3_2103_attack_into_box_clearance",
+   "labels": "data/labels/FRESH_08_G3_2103_attack_into_box_clearance/v1",
+   "video": "~/Downloads/SPANA_fresh_clips/FRESH_08_G3_2103_attack_into_box_clearance.mp4",
+   "rival_tracks": "~/spana-player-confirmation-run/base/F08_ours.trk.json",
+   "again_tracks": "~/spana-settle-fix/ov0.2_s0.5/F08.trk.json",
+   "again": "~/spana-samekit/again/F08.pkl",
+   "pieces": [
+    [
+     "~/spana-half-run-g3/h264/G3_H1_01920.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_01920.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g3/h264/G3_H1_02100.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_02100.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g3/h264/G3_H1_02280.mp4",
+     "~/spana-half-run-g3/tracks/G3_H1_02280.tracks.json"
+    ]
+   ]
+  },
+  {
+   "key": "F02",
+   "name": "FRESH_02_G1_3000_midfield_buildup_passing",
+   "labels": "data/labels/FRESH_02_G1_3000_midfield_buildup_passing/v1",
+   "video": "~/Downloads/SPANA_fresh_clips/FRESH_02_G1_3000_midfield_buildup_passing.mp4",
+   "rival_tracks": "~/spana-player-confirmation-run/base/F02_ours.trk.json",
+   "again_tracks": "~/spana-settle-fix/ov0.2_s0.5/F02.trk.json",
+   "again": "~/spana-samekit/again/F02.pkl",
+   "pieces": [
+    [
+     "~/spana-half-run-g1/h264/G1_H1_02720.mp4",
+     "~/spana-half-run-g1/tracks/G1_H1_02720.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g1/h264/G1_H1_02900.mp4",
+     "~/spana-half-run-g1/tracks/G1_H1_02900.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g1/h264/G1_H1_03080.mp4",
+     "~/spana-half-run-g1/tracks/G1_H1_03080.tracks.json"
+    ]
+   ]
+  },
+  {
+   "key": "F05",
+   "name": "FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper",
+   "labels": "data/labels/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper/v1",
+   "video": "~/Downloads/SPANA_fresh_clips/FRESH_05_G2_5705_midfield_1v1_duel_backpass_keeper.mp4",
+   "rival_tracks": "~/spana-player-confirmation-run/base/F05_ours.trk.json",
+   "again_tracks": "~/spana-settle-fix/ov0.2_s0.5/F05.trk.json",
+   "again": "~/spana-samekit/again/F05.pkl",
+   "pieces": [
+    [
+     "~/spana-half-run-g2h2/h264/G2_H2_04410.mp4",
+     "~/spana-half-run-g2h2/tracks/G2_H2_04410.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g2h2/h264/G2_H2_04590.mp4",
+     "~/spana-half-run-g2h2/tracks/G2_H2_04590.tracks.json"
+    ],
+    [
+     "~/spana-half-run-g2h2/h264/G2_H2_04770.mp4",
+     "~/spana-half-run-g2h2/tracks/G2_H2_04770.tracks.json"
+    ]
+   ]
+  }
+ ],
+ "seen_again": {
+  "min_gap_s": 1.0,
+  "window_s": 10.0,
+  "min_crops": 3,
+  "n_crops": 5
+ },
+ "report": {
+  "same_look_min_similarity": 0.7,
+  "clean_max_iou": 0.05,
+  "crowd_radius_h": 2.0,
+  "crowd_bins": [
+   0,
+   1,
+   3,
+   6
+  ]
+ }
+}

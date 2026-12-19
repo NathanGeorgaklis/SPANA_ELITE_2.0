@@ -10,6 +10,8 @@
   python -m spana.cli ball   --video V --config C --detections ball_detections.json --out ball.json
   python -m spana.cli embed  --video V --config C --tracks tracks.json --model-record models/spana_reid_v2.json \
       --out embeddings.json
+  python -m spana.cli match-head --config C --head-config config/reid_match_head.yaml --piece V TRACKS [--piece ...] \
+      --out head.npz   # per-match appearance head (an option, off); then: embed ... --match-head head.npz --head-config ...
   python -m spana.cli link   --video V --config C --linking-config config/tracking/linking.yaml --tracks tracks.json \
       --decisions tracks.decisions.jsonl --out linked.json   # offline tracklet linking (same tracks contract)
   python -m spana.cli teams  --match-id M --config C --clip VIDEO TRACKS DETECTIONS [--clip ...] --out teams.json
@@ -330,8 +332,59 @@ def cmd_embed(a: argparse.Namespace) -> int:
     tdoc = read_json(a.tracks)
     validate_tracks(tdoc)
     video = VideoSource(a.video, expected_sha256=a.video_sha256)
-    doc = embeddings_document(video, tdoc, ReidEmbedder(ReidModelRecord.load(a.model_record)), cfg, sys.argv)
+    if a.match_head:
+        embedder = _match_head_embedder(a.head_config, a.match_head)
+    elif a.model_record:
+        embedder = ReidEmbedder(ReidModelRecord.load(a.model_record))
+    else:
+        raise SystemExit("embed needs --model-record, or --match-head with --head-config")
+    doc = embeddings_document(video, tdoc, embedder, cfg, sys.argv)
     print(write_json_atomic(a.out, doc))
+    return 0
+
+
+def _match_head_parts(head_config: str):
+    """The per-match head's config and feature extractor; refused unless the option is switched on and the pinned
+    backbone is the one its margin was calibrated with."""
+    from .identity.match_head import MatchHeadError, StripeFeatures, load_head_config
+    from .identity.views import ViewBackbone
+    if not head_config:
+        raise SystemExit("the match head needs --head-config (config/reid_match_head.yaml)")
+    mc = load_head_config(head_config)
+    if not mc.enabled:
+        raise SystemExit(f"{head_config}: enabled is false - the per-match head is an option that is switched off")
+    backbone = ViewBackbone(mc.backbone_record, mc.backbone_dir)
+    if backbone.record["weights_sha256"] != mc.margin_backbone_sha256:
+        raise MatchHeadError("the backbone is not the one the match-head margin was calibrated with")
+    return mc, StripeFeatures(backbone, mc)
+
+
+def _match_head_embedder(head_config: str, head_path: str):
+    from .identity.match_head import MatchHead, MatchHeadEmbedder
+    _mc, feats = _match_head_parts(head_config)
+    return MatchHeadEmbedder(feats, MatchHead.load(head_path))
+
+
+def cmd_match_head(a: argparse.Namespace) -> int:
+    """Fit the per-match appearance head from the match's own pieces (video + tracks each; no labels). Writes the
+    head (.npz) and prints its sha256 and what it was fitted on. Fails closed when the match gives too little."""
+    from .identity.match_head import Material, collect, fit, wanted
+    cfg = load_config(a.config)
+    refuse_existing(a.out)
+    mc, feats = _match_head_parts(a.head_config)
+    parts = []
+    for video_path, tracks_path in a.piece:
+        tdoc = read_json(tracks_path)
+        validate_tracks(tdoc)
+        video = VideoSource(video_path, expected_sha256=tdoc["video"]["sha256"])
+        want, _ = wanted(tdoc, mc, cfg.reid)
+        if want:
+            parts.append(collect(video.frames(min(want), max(want) + 1), tdoc, feats, mc, cfg.reid))
+    if not parts:
+        raise SystemExit("no clean track crop in any piece: no head")
+    head = fit(Material.join(parts), mc)
+    print(json.dumps({"out": a.out, "sha256": head.save(a.out), "embedding_dim": int(head.proj.shape[1]),
+                      **head.stats}))
     return 0
 
 
@@ -612,8 +665,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     e.add_argument("--video-sha256", default=None, help="refuse to run if the video hash differs")
     e.add_argument("--tracks", required=True)
     e.add_argument("--config", required=True)
-    e.add_argument("--model-record", required=True, help="re-ID model record, e.g. models/spana_reid_v2.json")
+    e.add_argument("--model-record", default=None, help="re-ID model record, e.g. models/spana_reid_v2.json")
+    e.add_argument("--match-head", default=None, help="instead of --model-record: this match's head (spana.cli "
+                                                      "match-head); needs --head-config with enabled: true")
+    e.add_argument("--head-config", default=None, help="config/reid_match_head.yaml")
     e.add_argument("--out", required=True)
+    mh = sub.add_parser("match-head", help="fit the per-match appearance head from the match's own pieces (option, off)")
+    mh.add_argument("--config", required=True)
+    mh.add_argument("--head-config", required=True, help="config/reid_match_head.yaml")
+    mh.add_argument("--piece", nargs=2, action="append", required=True, metavar=("VIDEO", "TRACKS"))
+    mh.add_argument("--out", required=True, help="the head (.npz)")
     kp = sub.add_parser("keepers", help="the two keeper slots of one half (spana.keepers)")
     kp.add_argument("--match-id", required=True)
     kp.add_argument("--half", type=int, required=True)
@@ -654,7 +715,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     bs.add_argument("--config", required=True)
     bs.add_argument("--out", required=True)
     a = p.parse_args(argv)
-    return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed,
+    return {"ball-state": cmd_ball_state, "ball-path": cmd_ball_path, "detect": cmd_detect, "track": cmd_track, "ball": cmd_ball, "target": cmd_target, "embed": cmd_embed, "match-head": cmd_match_head,
             "link": cmd_link, "crops": cmd_crops, "teams": cmd_teams, "keepers": cmd_keepers,
             "keeper-sides": cmd_keeper_sides}[a.cmd](a)
 

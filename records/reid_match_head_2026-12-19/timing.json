@@ -1,0 +1,70 @@
+{
+ "F07": {
+  "footage_s": 540.0,
+  "collect_s": 121.9,
+  "fit_s": 16.6,
+  "head_sha256": "0874f921f7228ac8b340df1a3ecb31ca350d9dd36c62bd4adb04f2b9cecbe1b7",
+  "crops": 22412,
+  "tracks": 722,
+  "tracks_with_covisible": 722,
+  "covisible_pairs": 8515,
+  "final_losses": [
+   0.7743,
+   0.6511,
+   0.9086,
+   0.4244,
+   0.9418
+  ]
+ },
+ "F08": {
+  "footage_s": 540.0,
+  "collect_s": 104.9,
+  "fit_s": 16.1,
+  "head_sha256": "ca8684be5f7108bd7168279323e16c7d81fd356deb750a44e7e1bbc99cb4edd5",
+  "crops": 18433,
+  "tracks": 650,
+  "tracks_with_covisible": 650,
+  "covisible_pairs": 6858,
+  "final_losses": [
+   0.4635,
+   0.5869,
+   0.6324,
+   0.7157,
+   0.5507
+  ]
+ },
+ "F02": {
+  "footage_s": 540.0,
+  "collect_s": 117.5,
+  "fit_s": 16.4,
+  "head_sha256": "33665b8f63e86e500230d59d9e64ea422dc18d1425bebc96c37d91ff8b6aeab0",
+  "crops": 25283,
+  "tracks": 630,
+  "tracks_with_covisible": 630,
+  "covisible_pairs": 7936,
+  "final_losses": [
+   0.9866,
+   0.9694,
+   0.8782,
+   0.6998,
+   0.6801
+  ]
+ },
+ "F05": {
+  "footage_s": 540.0,
+  "collect_s": 101.3,
+  "fit_s": 12.0,
+  "head_sha256": "6542d6ed74d7d68f580ba7da6a983a63ffa6b6811dd79c90b52297596ff779c8",
+  "crops": 12841,
+  "tracks": 635,
+  "tracks_with_covisible": 634,
+  "covisible_pairs": 4323,
+  "final_losses": [
+   0.8107,
+   0.1034,
+   0.9958,
+   0.624,
+   0.5528
+  ]
+ }
+}

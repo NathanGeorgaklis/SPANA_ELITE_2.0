@@ -1,0 +1,16 @@
+{
+  "name": "spana_match_head",
+  "version": "1.0.0",
+  "kind": "per-match appearance head: no weights of its own are shipped; a head is fitted for each match from that match's own tracks (no labels) by spana.cli match-head",
+  "code": "spana/identity/match_head.py",
+  "config": "config/reid_match_head.yaml (enabled: false)",
+  "backbone_record": "models/dinov2_small.json",
+  "backbone_weights_sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+  "backbone_licence": "Apache-2.0 (facebook/dinov2-small model card, as recorded in models/dinov2_small.json)",
+  "licence": "the head is SPANA's own (fitted per match from the customer's footage); the backbone is Apache-2.0",
+  "features": "hidden layer 7 of 12, 8 horizontal stripes of patch tokens, input 224 x 112, bare box crop",
+  "embedding_dim": 1280,
+  "margin": 0.284,
+  "validation": "records/reid_match_head_2026-12-19/RECORD.md (DEV: same-look clean tests 167 of 427 right, 0 wrong; seen again later 14 of 14 first; held out all tests 4,209 resolved, 10 wrong, bound 0.40 %)",
+  "not_valid_for": "a view change at a camera cut (BROADCAST_LOOK: the one reviewed return after a cut ranked 34th of 222)"
+}

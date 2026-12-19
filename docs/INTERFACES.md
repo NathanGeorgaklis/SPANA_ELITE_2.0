@@ -683,6 +683,26 @@ Follow the user's chosen player through a clip, and say so when unsure.
   - Ball positions from `tools/ball_pass.py` (local detector, one class, schema `spana.class_pass` 1.0.0; DEV
     analysis only).
 
+## Per-match appearance head — `spana/identity/match_head.py` (defined 2026-12-19; option, `enabled: false`)
+
+- Config: `config/reid_match_head.yaml` (`spana.reid_match_head_config` 1.0.0, strict keys; not part of
+  `config/default.yaml`). `enabled: false`: `spana.cli match-head` and `embed --match-head` refuse to run. `margin`
+  (0.284) is valid only for `margin_backbone_sha256` and the values in the file. Model record:
+  `models/spana_match_head_v1.json` (no weights of its own; backbone `models/dinov2_small.json`).
+- `python -m spana.cli match-head --config C --head-config H --piece VIDEO TRACKS [--piece ...] --out HEAD.npz`:
+  one head per match from its pieces (validated `spana.tracks` documents and their videos; no labels). Training
+  rows = clean rows (ACTIVE, OBSERVED, confirmed, CERTAIN, not contested, overlap <= `reid.clean_max_iou`, height >=
+  `reid.min_crop_height_px`) every `sample_every_s`; negatives = tracks OBSERVED in one frame. Prints the head's
+  sha256 and what it was fitted on. `MatchHeadError` (no head) below `min_tracks` usable tracks. Deterministic for
+  the same input and config.
+- `HEAD.npz`: `mean` (d), `proj` (d x heads * out_dim), `heads`. Embedding = `heads` unit blocks side by side,
+  scaled so that the dot product of two embeddings is the mean of the heads' cosines (range -1..1).
+- `python -m spana.cli embed --video V --tracks T --config C --match-head HEAD.npz --head-config H --out E`: an
+  ordinary `spana.track_embeddings` 1.1.0 document; `model` = `{name: spana_match_head, version, sha256,
+  embedding_dim: 1280}` where sha256 covers the backbone weights, the head and the feature settings. Crops are the
+  bare box (crop pad 0) at 224 x 112. Embeddings of two matches (two heads) are NOT comparable.
+- Nothing reads these embeddings by default: the tracker's `reid_resolve` and the target follower keep re-ID v2.
+
 ## Evaluation (supporting) — `spana/evaluation.py`, `spana/labels.py`, `tools/benchmark.py`
 - Ball scorer (2026-11-22): `tools/ball_score.py --clip LABEL_DIR BALL_JSON [--clip ...] --out R.json
   [--config config/ball_score.yaml]`. `spana.ball` vs frozen DEV `spana.ball_labels` by centre distance. Since

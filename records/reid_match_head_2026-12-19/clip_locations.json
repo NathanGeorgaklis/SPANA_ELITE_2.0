@@ -1,0 +1,32 @@
+{
+ "F02": {
+  "piece": "G1_H1_02900.mp4",
+  "frame": 3000,
+  "ncc": 0.992,
+  "piece_fps": 30.0,
+  "clip_fps": 30.0,
+  "clip_frames": 471
+ },
+ "F05": {
+  "piece": "G2_H2_04590.mp4",
+  "frame": 6138,
+  "ncc": 0.9798,
+  "note": "seven clip frames matched at once; the single-frame search had picked a look-alike moment"
+ },
+ "F07": {
+  "piece": "G3_H1_01200.mp4",
+  "frame": 150,
+  "ncc": 0.9998,
+  "piece_fps": 30.0,
+  "clip_fps": 30.0,
+  "clip_frames": 481
+ },
+ "F08": {
+  "piece": "G3_H1_02100.mp4",
+  "frame": 90,
+  "ncc": 0.9999,
+  "piece_fps": 30.0,
+  "clip_fps": 30.0,
+  "clip_frames": 395
+ }
+}

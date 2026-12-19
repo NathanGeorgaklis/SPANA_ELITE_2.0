@@ -1,0 +1,31 @@
+# Per-match appearance head (spana/identity/match_head.py; records/reid_match_head_2026-12-19). A re-ID OPTION,
+# default off; nothing in the tracker or the target follower reads it.
+schema: spana.reid_match_head_config
+schema_version: "1.0.0"
+enabled: true
+# General features: the pinned DINOv2 ViT-S/14 (Apache-2.0), no football training.
+backbone_record: models/dinov2_small.json
+backbone_dir: models/dinov2_small        # weights are not in git
+layer: 7                 # of 12; DEV: the middle layers separate same-kit players, the last layers do not
+stripes: 8
+input_h: 224
+input_w: 112
+# Learn the match (no labels): crops of one clean track = one player, tracks seen in one frame = two players.
+sample_every_s: 0.2
+min_track_crops: 4
+min_tracks: 50           # fewer usable tracks: no head for this match (fail closed). Prior.
+pca_dim: 256
+pca_max_rows: 20000
+within_shrink: 0.3
+out_dim: 256            # per head (64 is clearly worse on DEV)
+heads: 5                # one head's few confident mistakes on mixed crops change with the seed; five side by side do not
+steps: 250              # per head
+tracks_per_batch: 12
+crops_per_track: 4
+temperature: 0.1
+learning_rate: 0.001
+seed: 0
+# Calibrated on DEV with the existing held-out rule (config/reid_calibration.yaml): see the record. Only valid for
+# the backbone below and the values above.
+margin: 0.284
+margin_backbone_sha256: ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1

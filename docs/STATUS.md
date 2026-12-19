@@ -6,6 +6,33 @@ As of 2026-11-22: main 94b1451. Full suite on Nathan's Mac at 94b1451: 708 passe
 referee), above all near the ball; yardsticks = target frames right and never wrong, near-ball team known and never
 wrong; no taps after the target is chosen.** (`docs/DECISIONS.md` 2026-12-17)
 
+**SAME-KIT APPEARANCE: PER-MATCH HEAD 2026-12-19 (branch `identity/appearance-same-kit`, NOT merged; from
+`tracking/keep-ids-through-camera-unknown` 83a2e19): BUILT as a re-ID option, default OFF, not read by the tracker
+or the target. DEV bar MET; BROADCAST_LOOK: the one answerable return after a cut is NOT first.**
+(`records/reid_match_head_2026-12-19/RECORD.md`)
+- Built (identity only): general DINOv2 ViT-S/14 features (layer 7, 8 stripes; no football training) and a small
+  head fitted per match from that match's own tracks, no labels: crops of one clean track = one player, tracks seen
+  in one frame = two players (`spana/identity/match_head.py`, `config/reid_match_head.yaml` `enabled: false`,
+  `models/spana_match_head_v1.json`, `spana.cli match-head`, `spana.cli embed --match-head`).
+- DEV, same tests and same held-out rule as re-ID v2 (9 min of the same half around each clip as training footage):
+  **same-look clean tests 167 of 427 right, 0 wrong (v2 62)** at the pinned margin 0.284; held out all tests 4,209
+  resolved / 10 wrong / bound 0.40 % PASS (v2 1,323 / 1); clean 1,517 of 1,917 / 1 wrong (v2 644 / 0); best of two
+  0.961 (v2 0.915). **Seen again later: his track first in 14 of 14 (v2 9), 9 of 9 with a gap >= 3 s (v2 4), never
+  lost by the margin**; first and clear by the margin in 5 of 14. General features alone: 31 of 427, bound 0.69 %
+  FAIL, 9 of 14.
+- The head's 6 wrong answers at its margin (of 3,915 given) are all on occluded / overlapping crops; 0 wrong on
+  clean crops. One trained map alone swings with the seed under the held-out rule (14 to 180 right), so 5 maps are
+  used side by side.
+- BROADCAST_LOOK, one local run, no change after it, answered from the stored review: only P4's return is
+  identified by the review, and there his track ranks 34th of 222 (after a camera cut: a view the head never saw
+  inside one track). P1, P2, P3 cannot be answered without a new review (P3 not scorable). In no piece does the top
+  track clear the margin: nobody named, 0 wrong, 0 found.
+- Time on this Mac per 90 min: fit about 1,300 s + embed about 1,700 s (v2 embed alone about 5,100 s), cost 0.
+  Modal not measured (needs an upload: ask). The larger DINOv2 was not downloaded (needs a yes; not needed on DEV).
+- Tests: 8 targeted; full suite 1,240 passed, 14 skipped.
+- Remaining: a review that says which later track is his in P1 to P3; learning across camera cuts; wiring into the
+  tracker / target is the next task; embeddings are 5 times larger than v2's.
+
 **KEEP IDS THROUGH CAMERA UNKNOWN 2026-12-19 (branch `tracking/keep-ids-through-camera-unknown`, NOT merged; from
 `evaluation/broadcast-ceiling-look` b87e4fe): BUILT, switch `tracking.camera_unknown_carry` OFF. DEV bar MET;
 BROADCAST_LOOK bar waits for Nathan's 30 answers.** (`records/keep_ids_camera_unknown_2026-12-19/RECORD.md`)

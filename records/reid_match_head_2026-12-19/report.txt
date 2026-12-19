@@ -1,0 +1,39 @@
+
+== reid_v2: margin 0.517  best-of-two 0.915  held out all 1323/5782 wrong 1 bound 0.36 %  clean 644/1917 wrong 0
+   same look, clean: {'tests': 427, 'best_of_two': 0.927, 'right': 62, 'wrong': 0}
+   all rival tests            all {'tests': 5782, 'best_of_two': 0.915, 'right': 1215, 'wrong': 0}  clean {'tests': 1917, 'best_of_two': 0.964, 'right': 594, 'wrong': 0}
+   same kit (team labels)     all {'tests': 2205, 'best_of_two': 0.853, 'right': 195, 'wrong': 0}  clean {'tests': 752, 'best_of_two': 0.938, 'right': 92, 'wrong': 0}
+   others near: 0             all {'tests': 141, 'best_of_two': 0.957, 'right': 28, 'wrong': 0}  clean {'tests': 90, 'best_of_two': 0.967, 'right': 24, 'wrong': 0}
+   others near: 1-2           all {'tests': 2174, 'best_of_two': 0.929, 'right': 578, 'wrong': 0}  clean {'tests': 1049, 'best_of_two': 0.959, 'right': 379, 'wrong': 0}
+   others near: 3-5           all {'tests': 2709, 'best_of_two': 0.897, 'right': 476, 'wrong': 0}  clean {'tests': 733, 'best_of_two': 0.97, 'right': 181, 'wrong': 0}
+   others near: 6+            all {'tests': 758, 'best_of_two': 0.929, 'right': 133, 'wrong': 0}  clean {'tests': 45, 'best_of_two': 0.978, 'right': 10, 'wrong': 0}
+   outfield                   all {'tests': 5363, 'best_of_two': 0.911, 'right': 1050, 'wrong': 0}  clean {'tests': 1803, 'best_of_two': 0.962, 'right': 522, 'wrong': 0}
+   goalkeeper                 all {'tests': 102, 'best_of_two': 0.941, 'right': 16, 'wrong': 0}  clean {'tests': 38, 'best_of_two': 1.0, 'right': 16, 'wrong': 0}
+   seen again, gap >= min {'cases': 14, 'first': 9, 'worst_margin': -0.213, 'lost_by_margin': 0, 'own_median': 0.588, 'best_other_median': 0.509, 'own_range': [0.376, 0.835], 'best_other_max': 0.76}
+   seen again, gap >= 3 s {'cases': 9, 'first': 4, 'worst_margin': -0.213, 'lost_by_margin': 0, 'own_median': 0.549, 'best_other_median': 0.566, 'own_range': [0.376, 0.82], 'best_other_max': 0.747}
+
+== general: margin 0.4  best-of-two 0.932  held out all 3010/5782 wrong 13 bound 0.69 %  clean 640/1917 wrong 2
+   same look, clean: {'tests': 427, 'best_of_two': 0.89, 'right': 31, 'wrong': 0}
+   all rival tests            all {'tests': 5782, 'best_of_two': 0.932, 'right': 1833, 'wrong': 0}  clean {'tests': 1917, 'best_of_two': 0.955, 'right': 760, 'wrong': 0}
+   same kit (team labels)     all {'tests': 2205, 'best_of_two': 0.879, 'right': 262, 'wrong': 0}  clean {'tests': 752, 'best_of_two': 0.914, 'right': 117, 'wrong': 0}
+   others near: 0             all {'tests': 141, 'best_of_two': 0.943, 'right': 36, 'wrong': 0}  clean {'tests': 90, 'best_of_two': 0.922, 'right': 30, 'wrong': 0}
+   others near: 1-2           all {'tests': 2174, 'best_of_two': 0.942, 'right': 787, 'wrong': 0}  clean {'tests': 1049, 'best_of_two': 0.96, 'right': 443, 'wrong': 0}
+   others near: 3-5           all {'tests': 2709, 'best_of_two': 0.915, 'right': 771, 'wrong': 0}  clean {'tests': 733, 'best_of_two': 0.951, 'right': 268, 'wrong': 0}
+   others near: 6+            all {'tests': 758, 'best_of_two': 0.964, 'right': 239, 'wrong': 0}  clean {'tests': 45, 'best_of_two': 0.978, 'right': 19, 'wrong': 0}
+   outfield                   all {'tests': 5363, 'best_of_two': 0.931, 'right': 1661, 'wrong': 0}  clean {'tests': 1803, 'best_of_two': 0.953, 'right': 707, 'wrong': 0}
+   goalkeeper                 all {'tests': 102, 'best_of_two': 0.892, 'right': 15, 'wrong': 0}  clean {'tests': 38, 'best_of_two': 0.947, 'right': 9, 'wrong': 0}
+   seen again, gap >= min {'cases': 14, 'first': 9, 'worst_margin': -0.35, 'lost_by_margin': 0, 'own_median': 0.511, 'best_other_median': 0.4, 'own_range': [0.181, 0.766], 'best_other_max': 0.569}
+   seen again, gap >= 3 s {'cases': 9, 'first': 4, 'worst_margin': -0.35, 'lost_by_margin': 0, 'own_median': 0.35, 'best_other_median': 0.401, 'own_range': [0.181, 0.727], 'best_other_max': 0.569}
+
+== match_head: margin 0.284  best-of-two 0.961  held out all 4209/5782 wrong 10 bound 0.4 %  clean 1517/1917 wrong 1
+   same look, clean: {'tests': 427, 'best_of_two': 0.967, 'right': 167, 'wrong': 0}
+   all rival tests            all {'tests': 5782, 'best_of_two': 0.961, 'right': 3909, 'wrong': 6}  clean {'tests': 1917, 'best_of_two': 0.987, 'right': 1440, 'wrong': 0}
+   same kit (team labels)     all {'tests': 2205, 'best_of_two': 0.923, 'right': 983, 'wrong': 4}  clean {'tests': 752, 'best_of_two': 0.971, 'right': 380, 'wrong': 0}
+   others near: 0             all {'tests': 141, 'best_of_two': 0.965, 'right': 96, 'wrong': 0}  clean {'tests': 90, 'best_of_two': 0.944, 'right': 55, 'wrong': 0}
+   others near: 1-2           all {'tests': 2174, 'best_of_two': 0.971, 'right': 1549, 'wrong': 2}  clean {'tests': 1049, 'best_of_two': 0.991, 'right': 811, 'wrong': 0}
+   others near: 3-5           all {'tests': 2709, 'best_of_two': 0.948, 'right': 1723, 'wrong': 4}  clean {'tests': 733, 'best_of_two': 0.986, 'right': 535, 'wrong': 0}
+   others near: 6+            all {'tests': 758, 'best_of_two': 0.98, 'right': 541, 'wrong': 0}  clean {'tests': 45, 'best_of_two': 0.978, 'right': 39, 'wrong': 0}
+   outfield                   all {'tests': 5363, 'best_of_two': 0.96, 'right': 3545, 'wrong': 5}  clean {'tests': 1803, 'best_of_two': 0.987, 'right': 1336, 'wrong': 0}
+   goalkeeper                 all {'tests': 102, 'best_of_two': 0.931, 'right': 75, 'wrong': 1}  clean {'tests': 38, 'best_of_two': 0.974, 'right': 30, 'wrong': 0}
+   seen again, gap >= min {'cases': 14, 'first': 14, 'worst_margin': 0.058, 'lost_by_margin': 0, 'own_median': 0.534, 'best_other_median': 0.224, 'own_range': [0.305, 0.748], 'best_other_max': 0.375}
+   seen again, gap >= 3 s {'cases': 9, 'first': 9, 'worst_margin': 0.058, 'lost_by_margin': 0, 'own_median': 0.438, 'best_other_median': 0.258, 'own_range': [0.305, 0.61], 'best_other_max': 0.375}
